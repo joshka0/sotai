@@ -1,8 +1,10 @@
 name: CI
 
-# Runs on the project's own self-hosted runner (labels below), never on GitHub-hosted runners.
-# Started by hand until that runner is attached; then add `push: { branches: [main] }` and `pull_request:`.
+# GitHub-hosted runners only, so a pull request from a fork never runs on a machine of ours.
 on:
+  push:
+    branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -18,7 +20,7 @@ concurrency:
 
 jobs:
   check:
-    runs-on: [self-hosted, linux, sotai]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

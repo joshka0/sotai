@@ -1,5 +1,5 @@
 # Builds the Sotai image for amd64 and arm64 and publishes it to
-# ghcr.io/joshka0/sotai, on the project's own self-hosted runner. Every one-click kit in deploy/ pulls this image.
+# ghcr.io/joshka0/sotai, on a GitHub-hosted runner. Every one-click kit in deploy/ pulls this image.
 #
 # Runs when a release tag (vX.Y.Z) is pushed, and by hand from the Actions tab
 # ("Run workflow"; pick a tag or a branch).
@@ -37,7 +37,7 @@ env:
 
 jobs:
   image:
-    runs-on: [self-hosted, linux, sotai]
+    runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
