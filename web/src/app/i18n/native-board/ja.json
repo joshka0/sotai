@@ -1,0 +1,121 @@
+{
+  "routes": {
+    "nativeBoard": {
+      "preview": "ボードプレビュー",
+      "newBoardHint": "新しいボード — 描画を開始",
+      "loading": "ボードを読み込み中…",
+      "fontsLoading": "ボードのフォントを読み込み中…",
+      "failed": "このボードプレビューを開けませんでした。",
+      "retry": "再試行",
+      "openEditor": "ボードエディターを開く",
+      "canvas": "ボードプレビュー",
+      "canvasKeys": "Enterキーを押すと、選択した図形、線、矢印、フレーム、またはテキストが中央に作成されます。矢印キーで選択した要素を移動します。",
+      "view": "表示",
+      "edit": "編集",
+      "tools": "ボードツール",
+      "help": {
+        "title": "ボードヘルプ",
+        "shortcuts": "キーボードショートカット",
+        "documentation": "ドキュメント",
+        "pan": "パン",
+        "panKeys": "Space + ドラッグ",
+        "move": "選択した要素を移動",
+        "create": "図形、線、矢印、フレーム、またはテキストを作成",
+        "cancel": "描画をキャンセル",
+        "finishText": "テキスト編集を終了",
+        "open": "ボードヘルプを開く"
+      },
+      "sticky": {
+        "label": "付箋",
+        "yellow": "黄色の付箋",
+        "pink": "ピンクの付箋",
+        "blue": "青の付箋",
+        "green": "緑の付箋",
+        "violet": "紫の付箋",
+        "orange": "オレンジの付箋"
+      },
+      "elements": {
+        "label": "要素",
+        "empty": "このボードには要素がありません。",
+        "locked": "ロック済み",
+        "openLink": "{{name}}のリンクを開く",
+        "connect": "接続",
+        "connectTo": "{{name}}に接続",
+        "cancelConnection": "接続をキャンセル",
+        "kinds": {
+          "rectangle": "長方形",
+          "diamond": "ひし形",
+          "ellipse": "楕円",
+          "line": "線",
+          "arrow": "矢印",
+          "freedraw": "描画",
+          "text": "テキスト",
+          "image": "画像",
+          "frame": "フレーム",
+          "magicframe": "フレーム",
+          "iframe": "埋め込み",
+          "embeddable": "埋め込み",
+          "other": "要素"
+        }
+      },
+      "select": "選択",
+      "laser": "レーザー",
+      "hand": "手のひら",
+      "eraser": "消しゴム",
+      "rectangle": "長方形",
+      "diamond": "ひし形",
+      "ellipse": "楕円",
+      "delete": "削除",
+      "duplicate": "複製",
+      "undo": "元に戻す",
+      "redo": "やり直す",
+      "permissionUnavailable": "ページの権限を確認できるまで編集は利用できません。",
+      "connection": {
+        "connecting": "接続中…",
+        "connected": "ライブ",
+        "offline": "接続なし"
+      },
+      "export": {
+        "svg": "SVGをダウンロード",
+        "excalidraw": "Excalidrawをダウンロード",
+        "png": "PNGをダウンロード",
+        "pending": "ボードをエクスポート中…"
+      },
+      "notice": {
+        "retiredConflict": "ボードが変更されたため、ボードの変更を適用できませんでした。",
+        "exportFailed": "ボードをエクスポートできませんでした。",
+        "missingGlyphs": "欠落文字を含んでエクスポートされました：{{characters}}。",
+        "conflict": "他のユーザーが変更したため、一部の要素が復元されませんでした。",
+        "unsupported": "この変更は要素に適用できません。",
+        "linkNotFound": "リンクされたボード要素が見つかりませんでした。",
+        "failed": "ボードの変更を適用できませんでした。",
+        "imageFailed": "画像を追加できませんでした。",
+        "imageTooLarge": "画像が4 MiBより大きいです。",
+        "imageBusy": "現在の画像インポートが完了するまでお待ちください。"
+      },
+      "image": {
+        "pending": "画像を追加中…",
+        "pick": "画像を追加"
+      },
+      "line": "線",
+      "arrow": "矢印",
+      "freedraw": "描画",
+      "frame": "フレーム",
+      "text": "テキスト",
+      "textEditor": {
+        "label": "ボードテキスト",
+        "done": "完了",
+        "retry": "再試行",
+        "failed": "テキストを保存できませんでした。再試行してください。",
+        "composition": "テキストの作成を完了してから、再試行してください。"
+      },
+      "camera": {
+        "label": "ボードズーム",
+        "zoomOut": "ズームアウト",
+        "zoomIn": "ズームイン",
+        "resetZoom": "ズームをリセット",
+        "fit": "画面に合わせる"
+      }
+    }
+  }
+}

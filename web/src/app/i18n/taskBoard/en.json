@@ -1,0 +1,10 @@
+{
+  "help": {
+    "shortcuts": {
+      "taskBoard": {
+        "trigger": "Task boards",
+        "desc": "New page → Task board. Click Add task in a column. Drag a card to another column."
+      }
+    }
+  }
+}

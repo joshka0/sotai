@@ -1,0 +1,48 @@
+/* The kit's record views: drop zones and tables of records. Same tokens as kit.css. */
+
+/* Drop zones (ui/DropZone.tsx): a roomy dashed box; `cover` is a drop target laid over a view (the replace-file overlay). */
+.kit-drop-zone {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px dashed var(--kit-edge-control);
+  border-radius: 0.75rem;
+  background: var(--kit-well);
+  color: var(--theme-muted);
+  font-size: var(--text-small);
+  text-align: center;
+  transition: background-color 120ms, border-color 120ms;
+}
+.kit-drop-zone[data-focus-visible] { outline: 2px solid var(--theme-focus); outline-offset: 2px; }
+.kit-drop-zone[data-drop-target] { border-color: var(--theme-accent); background: var(--theme-accent-muted); }
+.kit-drop-zone--cover { padding: 0; border: 2px dashed var(--theme-accent); background: var(--theme-accent-muted); color: var(--theme-accent); }
+.kit-drop-zone__label { font-weight: 500; }
+.kit-drop-zone--cover .kit-drop-zone__label { color: var(--theme-accent); }
+
+/* Tables of records (ui/DataTable.tsx): a header band, row rules, a pinned first column that covers what slides under it. */
+.kit-table__scroll { position: relative; }
+.kit-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--text-body); color: var(--theme-foreground); }
+.kit-table__header {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--kit-edge);
+  background: var(--kit-band);
+  color: var(--theme-muted);
+  font-size: var(--text-small);
+  font-weight: 600;
+  text-align: start;
+  white-space: nowrap;
+}
+.kit-table__cell { padding: 0.625rem 0.75rem; border-bottom: 1px solid var(--kit-edge); vertical-align: middle; }
+.kit-table--top .kit-table__cell { vertical-align: top; }
+.kit-table__row:last-child > .kit-table__cell { border-bottom: 0; }
+.kit-table--actionable .kit-table__row { cursor: pointer; }
+.kit-table--actionable .kit-table__row[data-hovered] > .kit-table__cell { background: var(--theme-surface-muted); }
+.kit-table__row[data-focus-visible] { outline: 2px solid var(--theme-focus); outline-offset: -2px; }
+.kit-table--align-center { text-align: center; }
+.kit-table--align-end { text-align: end; }
+.kit-table__pinned { position: sticky; inset-inline-start: 0; z-index: 1; background: var(--kit-panel); }
+.kit-table__header.kit-table__pinned { background: var(--kit-band); }

@@ -1,0 +1,1978 @@
+{
+  "_language": "English",
+  "newVersion": {
+    "reload": "Reload",
+    "dismiss": "Dismiss"
+  },
+  "auth": {
+    "loading": "Loading…",
+    "retry": "Retry",
+    "name": "Name",
+    "password": "Password",
+    "demo": {
+      "heading": "Public demo — sign in as…",
+      "hint": "Pick an account to sign in with one click.",
+      "note_one": "Data resets every hour; don't store anything private.",
+      "note_other": "Data resets every {{count}} hours; don't store anything private.",
+      "noteNoInterval": "Data is reset regularly; don't store anything private.",
+      "signInAs": "Sign in as {{name}}",
+      "banner_one": "Public demo · shared login · data resets every hour · don't enter personal data or API keys",
+      "banner_other": "Public demo · shared login · data resets every {{count}} hours · don't enter personal data or API keys",
+      "bannerNoInterval": "Public demo · shared login · data is reset regularly · don't enter personal data or API keys"
+    },
+    "setup": {
+      "title": "Create the first account",
+      "passwordLabel": "Password (at least 8 characters)",
+      "failed": "Could not create the account",
+      "creating": "Creating…",
+      "submit": "Create and sign in",
+      "back": "Back to sign in"
+    },
+    "userMenu": {
+      "label": "User menu",
+      "settings": "Settings",
+      "users": "Users",
+      "spaces": "Spaces",
+      "assistantAnalytics": "Assistant analytics",
+      "help": "Tips",
+      "signOut": "Sign out",
+      "reportProblem": "Report a problem",
+      "sections": {
+        "tools": "Tools",
+        "admin": "Administration"
+      }
+    }
+  },
+  "settings": {
+    "title": "Personal settings",
+    "name": {
+      "label": "Name",
+      "placeholder": "your name",
+      "required": "Name can't be empty",
+      "saveFailed": "Couldn't save the name"
+    },
+    "width": {
+      "label": "Width",
+      "narrow": "Narrow",
+      "wide": "Wide"
+    },
+    "theme": {
+      "label": "Theme",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "language": {
+      "label": "Language"
+    },
+    "username": {
+      "label": "Username (@…)",
+      "placeholder": "username",
+      "taken": "That username is already taken",
+      "saveFailed": "Couldn't save the username",
+      "willBeSaved": "Will be saved as @{{username}}"
+    }
+  },
+  "history": {
+    "justNow": "just now",
+    "minutesAgo_one": "{{count}} minute ago",
+    "minutesAgo_other": "{{count}} minutes ago",
+    "hoursAgo_one": "{{count}} hour ago",
+    "hoursAgo_other": "{{count}} hours ago",
+    "daysAgo_one": "{{count}} day ago",
+    "daysAgo_other": "{{count}} days ago",
+    "panel": {
+      "title": "Page history",
+      "loadFailed": "Could not load the history.",
+      "empty": "No history yet.",
+      "selectVersion": "Select a version on the left.",
+      "selectVersionRight": "Select a version on the right.",
+      "showDiff": "Show changes",
+      "hideDiff": "Hide changes",
+      "loadingDiff": "Comparing versions…",
+      "restored": "Version restored",
+      "restoreFailed": "Could not restore the version",
+      "versionFrom": "Version from {{date}}",
+      "restoreThisVersion": "Restore this version",
+      "loadingVersion": "Loading version…",
+      "contentLoadFailed": "Could not load the version's content.",
+      "versionEmpty": "This version is empty.",
+      "restoreConfirmTitle": "Restore this version?",
+      "restoreConfirmAction": "Restore",
+      "restoreConfirmBody": "The page's current content will be replaced by the version from {{date}}. This becomes a new edit (through the live document), not a history rollback.",
+      "boardVersionAlt": "Board version",
+      "fileName": "File name at that time: {{name}}",
+      "fileSize": "File size: {{size}}",
+      "downloadVersion": "Download this version",
+      "restoreConfirmBodyFile": "The page's file will be replaced by the version from {{date}}. This becomes a new version in the history, and the current file stays in the history too.",
+      "revision": "Revision {{rev}}"
+    }
+  },
+  "header": {
+    "showSidebar": "Show sidebar",
+    "hideSidebar": "Hide sidebar",
+    "history": "History",
+    "moreActions": "More actions",
+    "searchAndGo": "Search and jump to…",
+    "breadcrumbs": {
+      "label": "Breadcrumbs",
+      "navigateFailed": "Could not navigate",
+      "renameFailed": "Could not rename the page",
+      "rename": "Rename"
+    },
+    "presence": {
+      "you": "you",
+      "summary": "{{count}} people here now: {{names}}"
+    }
+  },
+  "pageAccess": {
+    "button": "Page access",
+    "title": "Page access",
+    "description": "Choose which actual space members may view and edit this page.",
+    "spaceWide": "Available to all space members",
+    "restricted": "Access is restricted",
+    "everyone": "All space members",
+    "everyoneHint": "Permissions are inherited from the space.",
+    "onlyMe": "Only me",
+    "onlyMeHint": "Only you can see this page.",
+    "custom": "Selected people",
+    "customHint": "Give specific people view or edit access.",
+    "owner": "owner",
+    "roleFor": "Role for {{name}}",
+    "noAccess": "No access",
+    "viewer": "Can view",
+    "editor": "Can edit",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Page access updated",
+    "saveFailed": "Could not update page access"
+  },
+  "star": {
+    "noun": {
+      "space": "space",
+      "page": "page"
+    },
+    "add": "Star this {{noun}}",
+    "remove": "Unstar this {{noun}}"
+  },
+  "roles": {
+    "viewer": "Viewer",
+    "editor": "Editor",
+    "admin": "Admin"
+  },
+  "errors": {
+    "invalidCredentials": "Wrong email or password.",
+    "authRequired": "Please sign in — your session has ended.",
+    "tooManyAttempts": "Too many attempts. Try again in a minute.",
+    "requiresRole": "Needs the “{{role}}” role or higher in this space.",
+    "requiresRolePage": "Needs the “{{role}}” role or higher in this page's space.",
+    "requiresSpaceAdmin": "Needs the admin role in this space.",
+    "tokenWriteScope": "This access token is read-only.",
+    "demoDisabled": "Disabled in the public demo.",
+    "notViaToken": "This action isn't available to an API token — sign in to the app.",
+    "onlyCreator": "Only its creator or a space admin can change or revoke this.",
+    "spaceNotFound": "No such space.",
+    "pageNotFound": "No such page.",
+    "formTableNotFound": "The table paired with this form was not found (looked for the path \"{{path}}\").",
+    "userNotFound": "No such user.",
+    "shareNotFound": "Share link not found — it may have been revoked.",
+    "inviteNotFound": "Invite not found.",
+    "revisionNotFound": "That version is no longer in the history.",
+    "assetNotFound": "File not found.",
+    "trashItemNotFound": "That item is no longer in the trash.",
+    "inviteInvalid": "This invite is no longer valid — exhausted, revoked, or expired.",
+    "lastSpaceAdmin": "That's the last admin of this space — appoint another one first.",
+    "pageSlugTaken": "A page with this address already exists in this folder.",
+    "pageExistsAtDestination": "The destination folder already has a page with this name.",
+    "emailTaken": "A user with this email already exists.",
+    "usernameTaken": "That username is already taken.",
+    "spaceSlugTaken": "A space with this address already exists.",
+    "undoUnsafe": "The page changed after this action. Automatic undo could erase newer changes.",
+    "undoUnavailable": "This change can no longer be safely undone.",
+    "invalidRepoUrl": "Invalid repository URL.",
+    "repoUrlRequired": "Enter a repository URL.",
+    "titleRequired": "Enter a title.",
+    "spaceNameRequired": "Enter a space name.",
+    "invalidSlug": "Invalid address: latin letters, digits and hyphens only.",
+    "pathEscapes": "The path points outside the space.",
+    "notAPageId": "That's a folder, not a page — this action doesn't apply to it.",
+    "unavailable": "The server is temporarily unavailable (it may be updating). Try again in a minute.",
+    "status": {
+      "badRequest": "The server rejected the request: {{detail}}",
+      "unauthorized": "Please sign in — your session has ended.",
+      "forbidden": "You don't have permission to do that.",
+      "notFound": "Not found.",
+      "conflict": "That can't be done — it conflicts with the current state.",
+      "gone": "This link is no longer valid.",
+      "tooLarge": "The file is too large.",
+      "tooManyRequests": "Too many requests. Wait a moment and try again.",
+      "server": "Server error: {{detail}}",
+      "unknown": "Something went wrong."
+    },
+    "gitBranchesFailed": "Could not list the repository's branches — check the URL and your access.",
+    "gitDirsFailed": "Could not list the folders — check the branch and your access.",
+    "spaceAlreadyConnected": "This space is already connected to a git repository.",
+    "repoNotEmpty": "The repository is not empty. The space already has its own content and git history, and two histories cannot be merged automatically. Create a new space from that repository instead.",
+    "emptyBoardOverwrite": "An empty scene cannot replace a non-empty board. Reload the board.",
+    "subdomainTaken": "This subdomain is already taken — pick another one.",
+    "domainInUse": "This domain is already used by another space.",
+    "notPublicSite": "This is not a public site.",
+    "invitationRequired": "Accounts are created by invitation only."
+  },
+  "admin": {
+    "noAccess": "You don't have access to this page.",
+    "backHome": "Go home",
+    "role": "Role",
+    "isAdmin": "Administrator",
+    "editUser": {
+      "title": "User: {{name}}",
+      "saving": "Saving…",
+      "save": "Save",
+      "newPassword": "New password",
+      "newPasswordPlaceholder": "Leave blank to keep it unchanged",
+      "disabled": "Disabled",
+      "failed": "Could not save the changes"
+    },
+    "spaces": {
+      "notLive": "The server hasn't been updated yet — the spaces section is coming soon.",
+      "empty": "No spaces yet.",
+      "name": "Name",
+      "slug": "Slug",
+      "pages": "Pages",
+      "git": "Git repository",
+      "local": "Local space",
+      "actions": "Space actions",
+      "exportZip": "ZIP",
+      "syncNow": "Sync now",
+      "syncComplete": "Git sync finished",
+      "syncFailed": "Could not sync with Git",
+      "rename": "Rename",
+      "renameTitle": "Rename “{{name}}”",
+      "renameLabel": "New space name",
+      "renamed": "Space renamed",
+      "renameFailed": "Could not rename the space",
+      "delete": "Delete space",
+      "deleteTitle": "Delete “{{name}}”?",
+      "deleteBody": "The space and its {{count}} pages will be moved to Trash and can be restored.",
+      "deleted": "Space moved to Trash",
+      "deleteFailed": "Could not delete the space",
+      "lastSync": "{{date}} · {{name}}",
+      "neverSynced": "Not synced yet",
+      "members_one": "{{count}} member",
+      "members_other": "{{count}} members"
+    }
+  },
+  "routes": {
+    "notFound": {
+      "generic": "This page doesn't exist.",
+      "title": "Not found",
+      "pageNotFound": "Page not found."
+    },
+    "noAccess": {
+      "title": "No access",
+      "space": "You don't have access to the space “{{space}}”.",
+      "restrictedPage": "This page is restricted to specific people. Ask the page owner or a space admin to add you.",
+      "generic": "You don't have access to this page."
+    },
+    "root": {
+      "noSpacesYet": "No spaces yet. Create the first one to start your wiki — from scratch or from an existing git repository.",
+      "createSpace": "Create a space"
+    },
+    "spaceHome": {
+      "loading": "Loading the space…",
+      "notFound": "Space \"{{space}}\" not found.",
+      "openFailed": "Could not open the space"
+    },
+    "board": {
+      "empty": "This board is empty for now.",
+      "readOnly": "View only — you don't have permission to edit this board."
+    },
+    "pdf": {
+      "openInNewTab": "Open in a new tab",
+      "download": "Download"
+    },
+    "office": {
+      "loading": "Loading document…",
+      "renderFailed": "This file could not be shown in the browser."
+    },
+    "table": {
+      "connecting": "Connecting to the table…"
+    },
+    "form": {
+      "invalid": "This form file could not be read: {{message}}",
+      "createFromTable": "Create a form",
+      "createFromTableFailed": "Could not create the form: {{message}}",
+      "viewTable": "View table",
+      "editDefinition": "Edit form",
+      "fieldTitle": "Form title",
+      "fieldDescription": "Description",
+      "fieldSubmitButton": "Submit button text",
+      "submitButtonPlaceholder": "Submit",
+      "fieldPublic": "Allow anonymous responses via a share link",
+      "publicHint": "Works together with this page's own \"Share\" link — turn on both for the form to accept responses without signing in.",
+      "fieldsHeading": "Fields",
+      "fieldHelpPlaceholder": "Help text (optional)",
+      "fieldRequired": "Required field",
+      "addField": "Add field",
+      "newFieldNamePlaceholder": "Field name",
+      "deleteField": "Delete field",
+      "deleteFieldHint": "Removes the field from the form only — the column and any answers already collected stay in the table.",
+      "tableNotReady": "Waiting for the linked table to load — try again in a moment.",
+      "tableNotFound": "Could not save: {{message}}",
+      "save": "Save",
+      "saving": "Saving…",
+      "draftBanner": "There is an unsaved draft of this form from {{time}}.",
+      "draftStale": "The form was changed after this draft was started — restoring replaces those changes.",
+      "draftRestore": "Restore",
+      "draftDiscard": "Discard",
+      "draftSaved": "Draft saved on this device",
+      "closeTitle": "Discard changes?",
+      "closeBody": "You have unsaved changes to this form. They are kept as a draft on this device until you save or discard them.",
+      "closeKeepEditing": "Keep editing",
+      "closeKeepDraft": "Close, keep draft",
+      "closeDiscard": "Discard changes"
+    },
+    "folder": {
+      "loadFailed": "Could not load the folder.",
+      "notFound": "No such folder — it may now have an index.md/README.md and become a regular page.",
+      "empty": "Pages and folders in this space appear here."
+    },
+    "page": {
+      "crashed": "This page could not be shown.",
+      "chunkFailed": "Part of the app could not be loaded. Reload the page.",
+      "loading": "Loading the page…",
+      "notFound": "This page wasn't found — it may have been deleted or moved.",
+      "loadFailed": "Could not load the page"
+    }
+  },
+  "outline": {
+    "show": "Show outline",
+    "hide": "Hide outline",
+    "label": "Outline"
+  },
+  "notes": {
+    "label": "Notes",
+    "hide": "Hide the notes",
+    "show": "Show notes",
+    "tasksDone": "{{done}} of {{total}} checked"
+  },
+  "pageChrome": {
+    "saveFailed": "Could not save",
+    "uploadFailed": "Could not upload the image",
+    "change": "Change",
+    "remove": "Remove",
+    "icon": "Page icon",
+    "favoritesFailed": "Could not save some of your favorite emoji",
+    "addCover": "Add a cover",
+    "emojiPicker": {
+      "search": "Search emoji…",
+      "favorites": "Favorites",
+      "nothingFound": "Nothing found",
+      "custom": "Custom icon (emoji)…",
+      "clear": "Remove icon",
+      "addFavorite": "Add {{emoji}} to favorites",
+      "removeFavorite": "Remove {{emoji}} from favorites",
+      "categories": {
+        "business": "Business",
+        "smileys": "Smileys & emotion",
+        "people": "People & gestures",
+        "nature": "Animals & nature",
+        "food": "Food & drink",
+        "activity": "Activities",
+        "travel": "Travel & places",
+        "symbols": "Symbols"
+      }
+    }
+  },
+  "help": {
+    "title": "Editor commands",
+    "shortcuts": {
+      "slash": {
+        "trigger": "/",
+        "desc": "block insert menu (table, Mermaid diagram, image, callout…)"
+      },
+      "pageLink": {
+        "trigger": "[[",
+        "desc": "link to a page (search by title)"
+      },
+      "emojiPicker": {
+        "trigger": "((",
+        "desc": "quick emoji insert (favorites first)"
+      },
+      "emojiName": {
+        "trigger": ":name",
+        "desc": "emoji by name (e.g. :plus)"
+      },
+      "quickSwitcher": {
+        "trigger": "⌘K",
+        "desc": "search and jump to"
+      },
+      "pageSearch": {
+        "trigger": "⌘F",
+        "desc": "search within the page"
+      },
+      "sidebarToggle": {
+        "trigger": "⌘B / Ctrl+B · ⌥T / Alt+T",
+        "desc": "show or hide the sidebar"
+      },
+      "dragDrop": {
+        "trigger": "Drag a file into the text",
+        "desc": "upload and insert"
+      },
+      "diagram": {
+        "trigger": "Click a diagram",
+        "desc": "source + preview; \"Edit\" opens the full editor"
+      },
+      "toolbar": {
+        "trigger": "⌥⇧P / Alt+Shift+P",
+        "desc": "show or hide the command toolbar"
+      },
+      "tableMerge": {
+        "trigger": "||| and ^^",
+        "desc": "merge cells: ||| spans columns, ^^ inherits the cell above (github shows empty cells and literal ^^)"
+      },
+      "tableMeta": {
+        "trigger": "[//]: # (sotai-table: …)",
+        "desc": "invisible table metadata: cell backgrounds and column widths"
+      }
+    }
+  },
+  "switcher": {
+    "createPage": "Create a page",
+    "createTable": "Create a data table",
+    "createForm": "Create a form",
+    "createBase": "New base",
+    "saveAsBase": "Save as base…",
+    "cycleTheme": "Toggle theme (now: {{theme}})",
+    "syncSpace": "Sync the space",
+    "label": "Quick switcher",
+    "placeholder": "Page name or an action…",
+    "recent": "Recent",
+    "searching": "Searching…",
+    "searchResults": "Search results",
+    "noResults": "No pages match your search.",
+    "actions": "Actions",
+    "emptyHint": "Start typing to find a page or an action."
+  },
+  "share": {
+    "button": "Share",
+    "mode": {
+      "view": "View",
+      "edit": "Edit"
+    },
+    "linkCopied": "Link copied",
+    "linkCreatedNoCopy": "Link created — copy it from the list",
+    "createFailed": "Could not create the link",
+    "revokeFailed": "Could not revoke the link",
+    "revokeConfirmTitle": "Revoke this link?",
+    "revokeConfirmBody": "The \"{{mode}}\" link will stop working immediately — anyone who already opened it loses access.",
+    "copyLink": "Copy link",
+    "revokeLink": "Revoke link",
+    "creating": "Creating…",
+    "createLink": "Create link",
+    "public": {
+      "pill": "Opened via link · {{mode}}",
+      "editMode": "Edit",
+      "viewMode": "View only",
+      "invalid": "This link is invalid — it was revoked or never existed.",
+      "loadFailed": "Could not load the page through this link.",
+      "navLabel": "Pages",
+      "navRoot": "Root page"
+    },
+    "mdCopied": "MD link copied",
+    "mdCopyFailed": "Could not copy the MD link — copy it manually",
+    "copyFailed": "Could not copy — copy the link manually",
+    "includeChildren": "Include child pages",
+    "includeChildrenHint": "The link also shows the child pages, and in exports and the MD link they are collated into a single document.",
+    "asMarkdown": "Markdown for an agent",
+    "asMarkdownHint": "Shows and copies a link to this page's raw markdown — to feed it to an AI agent or a script in one command."
+  },
+  "export": {
+    "button": "Export",
+    "exporting": "Exporting…",
+    "format": {
+      "md": "Markdown (.md)",
+      "pdf": "PDF (.pdf)",
+      "docx": "Word (.docx)",
+      "yaml": "YAML (.yaml)"
+    },
+    "includeChildren": "Include child pages",
+    "includeChildrenHint": "The page and all its descendants are collated into a single document.",
+    "failed": "Could not export the page",
+    "pdfUnavailable": "PDF export is unavailable: the server has no chromium. Ask an administrator — Markdown and DOCX still work.",
+    "truncated": {
+      "pages": "The document was truncated: the page limit was exceeded. Pages saved: {{pages}}.",
+      "bytes": "The document was truncated: the size limit was exceeded. Pages saved: {{pages}}.",
+      "rows": "The document was truncated: a table had too many rows. Pages saved: {{pages}}.",
+      "generic": "The document was truncated by the assembly limits. Pages saved: {{pages}}."
+    },
+    "tableView": "Table view"
+  },
+  "members": {
+    "menuLabel": "Members",
+    "setRoleFailed": "Could not change the role",
+    "removeFailed": "Could not remove the member",
+    "title": "Members of \"{{space}}\"",
+    "loadFailed": "Could not load members.",
+    "empty": "No members in this space yet.",
+    "removeNamed": "Remove {{name}}",
+    "removeConfirmTitle": "Remove this member?",
+    "removeConfirmBody": "\"{{name}}\" will lose access to \"{{space}}\".",
+    "user": "User",
+    "noCandidates": "No available users",
+    "selectUser": "Select…",
+    "add": "Add",
+    "instanceAdminAccess": "instance-admin access",
+    "accessLogLink": "Access changes",
+    "visibility": {
+      "label": "Visibility",
+      "changed": "Space visibility updated.",
+      "confirmInstanceTitle": "Make “{{space}}” visible to the whole instance?",
+      "confirmPrivateTitle": "Make “{{space}}” private?",
+      "confirmPrivateBody": "Only the explicit members listed above will see the space.",
+      "confirmPublicTitle": "Publish “{{space}}” on the internet?",
+      "confirmPublicBody": "Anyone on the internet will be able to read this space without signing in. Restricted pages and .agent rules stay hidden."
+    }
+  },
+  "invites": {
+    "title": "Share invites",
+    "notLive": "The server hasn't been updated yet — invites are coming soon.",
+    "accept": {
+      "continue": "Continue",
+      "continuing": "Continuing…",
+      "continueFailed": "Could not accept the invite for this account",
+      "signingOut": "Signing out…",
+      "loadFailed": "Could not load the invite.",
+      "reasonExpired": "This invite link has expired.",
+      "reasonRevoked": "This invite link was revoked.",
+      "reasonExhausted": "This invite link has already been used.",
+      "reasonNotFound": "This invite wasn't found.",
+      "title": "{{name}} invited you",
+      "spacesIntro": "to:",
+      "subtitle": "Create an account to accept the invite.",
+      "emailPinnedHint": "This email is pinned to the invite",
+      "failed": "Could not accept the invite",
+      "accepting": "Accepting…"
+    },
+    "empty": "No active invites yet.",
+    "createLink": "Invite by link",
+    "linkCreated": "The link was created and already copied to the clipboard.",
+    "linkCopied": "Link copied",
+    "revokeFailed": "Could not revoke the invite",
+    "revokeConfirmTitle": "Revoke this invite?",
+    "revokeConfirmBody": "The link will stop working immediately — anyone who already accepted it keeps their access; this can't be undone.",
+    "instanceAdmin": "instance admin",
+    "expiresAt": "until {{date}}",
+    "presetSpace": "Space \"{{space}}\", role:",
+    "grantInstanceAdmin": "Grant instance-admin",
+    "expiresInDays": "Expires in, days",
+    "createFailed": "Could not create the invite",
+    "creating": "Creating…",
+    "email": "Email (only this address can accept the invite)",
+    "accepted": "accepted"
+  },
+  "import": {
+    "title": "Import from Confluence",
+    "pageUrl": "Confluence page URL",
+    "authKind": {
+      "label": "Authorization type",
+      "pat": "On-prem (PAT)",
+      "basic": "Cloud (email + token)"
+    },
+    "email": "Email",
+    "pat": "Personal Access Token",
+    "apiToken": "API token",
+    "target": {
+      "label": "Import into",
+      "new": "New space",
+      "existing": "Existing space"
+    },
+    "newSpaceName": "New space name",
+    "existingSpace": "Space",
+    "targetPath": "Path inside the space",
+    "includeChildren": "Include child pages",
+    "start": "Start import",
+    "starting": "Starting…",
+    "progress": "Imported {{done}} of {{total}}",
+    "doneCount_one": "Imported {{count}} page",
+    "doneCount_other": "Imported {{count}} pages",
+    "openSpace": "Open the space",
+    "runInBackground": "Keep running in the background",
+    "savedCredential": {
+      "using": "Use the saved token ({{label}})",
+      "useManual": "Enter another"
+    },
+    "saveForNextTime": "Save for future imports",
+    "errors": {
+      "requiredUrl": "Enter a Confluence page link",
+      "required": "Fill in the page URL and access token",
+      "spaceName": "Enter a name for the new space",
+      "generic": "The import failed",
+      "confluence": {
+        "unauthorized": "The token is invalid or has expired",
+        "forbidden": "The token is valid but has no access to this page or space",
+        "notFound": "Page not found — check the link (Confluence hides a missing page and missing access to it the same way)",
+        "rateLimited": "Too many requests to Confluence — try again later",
+        "unavailable": "Confluence is currently unavailable"
+      }
+    }
+  },
+  "git": {
+    "repos": {
+      "errors": {
+        "tokenInvalid": "The saved token for {{host}} was rejected: it is invalid or has expired. Save a new token and try again.",
+        "rateLimited": "{{host}} is limiting requests from this token. Wait a few minutes and try again.",
+        "ssoRequired": "The organization behind some repositories requires SAML single sign-on. Authorize the token for that organization in your {{host}} token settings, then try again.",
+        "forbidden": "{{host}} refused the request. The token may lack the permission to list repositories.",
+        "unreachable": "Could not reach {{host}}. Check the address and your network, then try again.",
+        "failed": "{{host}} returned an unexpected response."
+      }
+    },
+    "conflictBanner": {
+      "intro": "This space has unresolved git conflicts — open the pages with",
+      "outro": "markers and resolve them as plain text.",
+      "affectedPages": "Affected pages:"
+    },
+    "status": {
+      "local": "local",
+      "synced": "Synced",
+      "syncing": "Syncing…",
+      "pendingChanges": "There are unpushed/unpulled changes",
+      "conflict": "Conflict",
+      "syncError": "Sync error"
+    },
+    "resetToRemote": {
+      "menuLabel": "Take the version from git",
+      "confirmTitle": "Take the version from git?",
+      "confirmBody": "Local changes not yet in git will be replaced by the git version. A backup of the current state is kept on the server.",
+      "confirmButton": "Take the version from git",
+      "success": "Took the version from git — files changed: {{count}}",
+      "failed": "Could not take the version from git"
+    },
+    "pageConflictBanner": {
+      "text": "This page has an unresolved git merge conflict."
+    },
+    "confluenceCredentials": {
+      "intro": "Saved Confluence tokens are filled in automatically when the link's host matches.",
+      "notLive": "This feature is not available yet.",
+      "empty": "No saved Confluence credentials yet.",
+      "deleteNamed": "Delete credential \"{{name}}\"",
+      "deleteFailed": "Could not delete the credential",
+      "deleteConfirmTitle": "Delete credential?",
+      "deleteConfirmBody": "The next import from this host will have to be authorised manually.",
+      "kind": {
+        "pat": "On-prem (PAT)",
+        "cloud": "Cloud (email + token)"
+      }
+    },
+    "credentials": {
+      "title": "Git access",
+      "intro": "Saved tokens are used automatically when creating a space from a repository on the same host — no need to enter it again.",
+      "loadFailed": "Could not load saved credentials.",
+      "empty": "No saved credentials yet.",
+      "deleteFailed": "Could not delete the credential",
+      "deleteNamed": "Delete the \"{{name}}\" credential",
+      "saved": "Credential saved",
+      "connectPrompt": "Connect GitLab/GitHub",
+      "deleteConfirmTitle": "Delete this credential?",
+      "deleteConfirmBody": "Spaces already created with it will keep working — a new one will need the token entered manually.",
+      "provider": "Provider",
+      "host": "Host",
+      "token": "Access token (PAT)",
+      "label": "Label",
+      "labelPlaceholder": "optional, e.g. \"personal\"",
+      "saveFailed": "Could not save the credential",
+      "connecting": "Connecting…",
+      "connect": "Connect",
+      "github": {
+        "oauthBadge": "OAuth",
+        "oauthBadgeTitle": "Connected with GitHub as @{{login}}"
+      },
+      "tokenHelp": {
+        "github": "GitHub: a classic token needs the repo scope; a fine-grained token needs Contents (read and write) and Metadata (read).",
+        "gitlab": "GitLab: the token needs the read_api and write_repository scopes.",
+        "createLink": "Create a token"
+      }
+    }
+  },
+  "sidebar": {
+    "graphHint": "A map of this space: pages as dots, links between them as lines. Click a dot to open the page. Only pages you can open are shown.",
+    "branchField": {
+      "emptyRepo": "the repository is empty — a main branch will be created",
+      "fetchError": "couldn't fetch branches — enter one manually"
+    },
+    "templates": {
+      "createFailed": "Could not create a page from the template"
+    },
+    "resizeHandle": {
+      "label": "Resize the sidebar",
+      "title": "Drag to resize — double-click to reset"
+    },
+    "changes": {
+      "title": "My recent changes",
+      "undoLatest": "Undo",
+      "undoing": "Undoing…",
+      "undoThis": "Undo this change",
+      "undoNewerFirst": "Undo newer changes first",
+      "loading": "Loading changes…",
+      "empty": "No structural changes to undo yet.",
+      "undone": "Latest change undone",
+      "undoFailed": "Could not undo the change",
+      "rename": "{{before}} → {{after}}",
+      "move": "Moved: {{before}} → {{after}}",
+      "slug": "Address: {{before}} → {{after}}",
+      "create": "Page created",
+      "copy": "Page copy created",
+      "delete": "Deleted \"{{title}}\""
+    },
+    "newTable": "New data table",
+    "newForm": "New form",
+    "newBase": "New base",
+    "newPage": "New page",
+    "uploadFile": "Upload file",
+    "createPageFailed": "Could not create the page",
+    "uploadPdfFailed": "Could not upload the file",
+    "syncFailed": "Could not sync the space",
+    "fromTemplate": "From template: \"{{title}}\"",
+    "spaceHome": "Space home",
+    "scanSettings": {
+      "title": "Indexing & files",
+      "ignoreLabel": "Do not index",
+      "defaultsLabel": "Always skipped:",
+      "ignorePlaceholder": "Templates/\ndraft-*",
+      "invalid": "Not a valid entry: {{entry}}. Use the name of a top-level file or folder, without \"..\" or \"/\" inside.",
+      "tooMany": "At most {{max}} entries.",
+      "lightLabel": "Light footprint (no ids in files)",
+      "lightAlways": "A space bound to a sub-folder of a repository is always light.",
+      "rescanNote": "The space is re-indexed when you save.",
+      "save": "Save",
+      "saving": "Saving…",
+      "saveFailed": "Could not save the settings"
+    },
+    "imageStorage": {
+      "title": "Image storage",
+      "label": "Link images from the page tree",
+      "hint": "New images get a relative path under assets/. Existing image links stay unchanged.",
+      "save": "Save",
+      "saving": "Saving…",
+      "saveFailed": "Could not save the setting"
+    },
+    "spaceMenu": {
+      "label": "Space menu",
+      "sync": "Sync",
+      "siteSettings": "Site & PDF settings…",
+      "imageStorage": "Image storage",
+      "scanSettings": "Indexing & files…",
+      "openRepo": "Open repository",
+      "connectGit": "Connect git",
+      "publish": "Publish as website"
+    },
+    "newPageMenu": {
+      "label": "New page at the space root"
+    },
+    "spaceSwitcher": {
+      "label": "Switch space",
+      "searchLabel": "Search spaces",
+      "searchPlaceholder": "Search spaces…",
+      "noMatches": "No matching spaces",
+      "noSpaces": "No spaces",
+      "newSpace": "New space",
+      "personal": "Personal"
+    },
+    "starred": {
+      "title": "Starred",
+      "unavailable": "Unavailable",
+      "deleted": "Page deleted",
+      "deletedHint": "This page is gone. If it was deleted, it can be restored from the trash.",
+      "noAccess": "No access",
+      "noAccessHint": "The page exists, but you have no access to its space.",
+      "remove": "Remove from favourites"
+    },
+    "tree": {
+      "loading": "Loading the tree…",
+      "loadFailed": "Could not load the page tree.",
+      "empty": "No other pages in this space yet.",
+      "label": "Page tree",
+      "collapse": "Collapse",
+      "expand": "Expand",
+      "addPage": "Add a page",
+      "conflictMarker": "This page has an unresolved git merge conflict",
+      "moreActions": "More actions",
+      "copyLink": "Copy link",
+      "linkCopied": "Link copied",
+      "move": "Move",
+      "copyTo": "Copy to…",
+      "duplicate": "Duplicate",
+      "duplicateTitle": "{{title}} (copy)",
+      "duplicateFailed": "Could not duplicate the page",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "reorderFailed": "Could not reorder the pages",
+      "deleteFailed": "Could not delete the page",
+      "deleteConfirmTitle": "Delete this page?",
+      "deleteConfirmBody": "\"{{title}}\" will be moved to",
+      "deleteConfirmBodyWithChildren": "\"{{title}}\" and all its child pages will be moved to"
+    },
+    "agent": {
+      "empty": "No rules pages yet — add the first one with «+».",
+      "about": "These pages go into the AI assistant’s context on every request in this space. Visible to admins only.",
+      "hint": "Rules for this space’s AI assistant: added to the context of every request. Admins only.",
+      "demoNote": "Shared demo: anyone can edit these rules; they reset daily."
+    },
+    "move": {
+      "failed": "Could not move the page",
+      "title": "Move \"{{title}}\"",
+      "moving": "Moving…",
+      "action": "Move",
+      "subtitle": "Choose a new directory in \"{{space}}\".",
+      "spaceRoot": "Space root",
+      "current": "current"
+    },
+    "copy": {
+      "failed": "Could not copy the page",
+      "title": "Copy “{{title}}”",
+      "copying": "Copying…",
+      "action": "Copy",
+      "space": "Space",
+      "destination": "Destination",
+      "spaceRoot": "Space root",
+      "includeChildren": "Copy child pages too",
+      "hint": "Choose a page to create the copy under."
+    },
+    "slug": {
+      "menuLabel": "Change slug",
+      "title": "Change slug — \"{{title}}\"",
+      "current": "Current slug: {{slug}}",
+      "label": "New slug",
+      "hint": "lowercase letters, digits, hyphen",
+      "invalid": "Only lowercase latin letters, digits and hyphens are allowed (no leading hyphen)",
+      "preview": "New path: {{path}}",
+      "warning": "Incoming links will be updated automatically",
+      "conflict": "That slug is already taken",
+      "notLive": "The server hasn't been updated yet — changing the slug is coming soon",
+      "failed": "Could not change the slug",
+      "changing": "Changing…",
+      "action": "Change",
+      "renameTitle": "Rename — \"{{title}}\"",
+      "currentName": "Current name: {{name}}",
+      "nameLabel": "New name",
+      "nameHint": "Any letters, digits and spaces; the extension {{ext}} is kept",
+      "nameInvalid": "The name must not be empty, start or end with a dot, or contain / \\ : * ? \" < > |",
+      "nameConflict": "A file with this name already exists in this folder",
+      "nameFailed": "Could not rename the file",
+      "renameWarning": "Links to it in notes and canvases will be updated automatically"
+    },
+    "createSpace": {
+      "title": "New space",
+      "creating": "Creating…",
+      "tabEmpty": "Empty space",
+      "tabGit": "From a git repository",
+      "name": "Name",
+      "credential": "Credential",
+      "repository": "Repository",
+      "loadingRepos": "Loading repositories…",
+      "reposFailed": "Could not fetch the list — enter the URL manually below",
+      "selectRepo": "Select a repository…",
+      "noRepos": "No repositories found",
+      "repoUrl": "Repository URL",
+      "branch": "Branch",
+      "rootPath": "Root path inside the repository",
+      "rootPathPlaceholder": "empty = repository root",
+      "rootPathHint": "Leave empty to use the whole repository. Set a subfolder when one repo holds several spaces.",
+      "rootPathTreeLabel": "Or pick from the repository's folder tree:",
+      "rootPathTreeRoot": "Repository root",
+      "rootPathTreeToggle": "Expand / collapse folder",
+      "rootPathTreeEmpty": "No subfolders",
+      "usingSavedToken": "Using the saved token",
+      "enterManually": "Enter manually",
+      "tokenPlaceholder": "for private https repositories",
+      "multiSpaceHint": "Multiple spaces can point at the same repo with different roots.",
+      "lightFootprint": "Light footprint (no ids in files)",
+      "failed": "Could not create the space",
+      "progress": {
+        "preparing": "Preparing import…",
+        "checking": "Checking repository…",
+        "cloning": "Downloading repository…",
+        "scanning": "Indexing pages…",
+        "finalizing": "Finishing setup…",
+        "done": "Import complete",
+        "error": "Import failed",
+        "files": "{{done}} of {{total}} files",
+        "waiting": "Counting files…"
+      }
+    },
+    "connectGit": {
+      "title": "Connect a git repository",
+      "description": "This space already has its own files and its own git history. Connecting is only possible to an EMPTY repository — all of the space's existing content will be pushed to it as the initial commit.",
+      "connecting": "Connecting…",
+      "action": "Connect",
+      "notEmptyWarning": "This repository isn't empty — connecting would create a conflict between two unrelated histories. Create a new space from this repository instead of connecting this one.",
+      "tokenPlaceholder": "for a private https repository",
+      "savedTokenHint": "If a token for this host is already saved, you can leave this blank.",
+      "failed": "Could not connect the repository",
+      "probeFailed": "Could not check whether this repository is empty. You can try to connect anyway — the server re-checks and refuses if it already has a history of its own."
+    },
+    "layout": {
+      "menu": "Customize sidebar",
+      "title": "Sidebar layout",
+      "done": "Done",
+      "reset": "Reset",
+      "moveUp": "Move {{section}} up",
+      "moveDown": "Move {{section}} down",
+      "show": "Show {{section}}",
+      "hide": "Hide {{section}}",
+      "pinned": "{{section}} always shows",
+      "density": "Row spacing",
+      "comfortable": "Comfortable",
+      "compact": "Compact",
+      "sections": {
+        "starred": "Starred",
+        "tree": "Pages",
+        "agent": ".agent",
+        "tags": "Tags",
+        "graph": "Graph"
+      }
+    }
+  },
+  "tokens": {
+    "title": "API tokens",
+    "notLive": "The server hasn't been updated yet — the API tokens section is coming soon.",
+    "empty": "No tokens yet.",
+    "createToken": "Create token",
+    "revealOnce": "Copy it now — we won't show it again.",
+    "copiedDismiss": "I've copied it, hide",
+    "createdAt": "created {{date}}",
+    "lastUsedAt": "used {{date}}",
+    "neverUsed": "never used",
+    "revokeNamed": "Revoke {{name}}",
+    "revoke": "Revoke",
+    "name": "Name",
+    "namePlaceholder": "e.g. MCP on my laptop",
+    "creating": "Creating…",
+    "createFailed": "Could not create the token",
+    "revokeFailed": "Could not revoke the token",
+    "revokeConfirmTitle": "Revoke this token?",
+    "revokeConfirmBody": "The token \"{{name}}\" will stop working immediately — this can't be undone.",
+    "scope": {
+      "read": "Read",
+      "write": "Write"
+    },
+    "connected": {
+      "title": "Connected apps",
+      "disconnect": "Disconnect",
+      "disconnectNamed": "Disconnect {{name}}",
+      "confirmTitle": "Disconnect this app?",
+      "failed": "Could not disconnect the app",
+      "from": "via {{host}}",
+      "demoNote": "Shared demo account: connections from other visitors are visible here and reset daily."
+    },
+    "tokenPlaceholder": "<your token>",
+    "mcp": {
+      "title": "Connect MCP",
+      "tabOther": "Other",
+      "cursorHint": "Paste into ~/.cursor/mcp.json",
+      "replaceHint": "Replace the token placeholder with a real one — create a new one above or paste an existing one."
+    }
+  },
+  "feedback": {
+    "title": "Report a problem",
+    "messageLabel": "What went wrong?",
+    "messagePlaceholder": "Describe what you did and what happened instead. You can paste a screenshot here.",
+    "attach": "Attach a screenshot",
+    "removeImage": "Remove the screenshot",
+    "tooLarge": "The image is larger than 5 MB.",
+    "send": "Send",
+    "sending": "Sending…",
+    "thanks": "Thank you, the report was sent.",
+    "failed": "Could not send the report. Try again in a moment.",
+    "attachReplay": "Attach a recording of recent actions (text hidden)",
+    "replayWhat": "What is recorded?",
+    "replayInfo": "The last minute or so of what you did in this tab: clicks, scrolling and which screens opened. All text, form fields and images are replaced by placeholders and board drawings are not recorded, so what you wrote and read stays on your device. Untick to send the report without it.",
+    "forError": "The report is linked to the error you just saw.",
+    "reportCrash": "Report a problem"
+  },
+  "oauth": {
+    "consent": {
+      "title": "Allow access",
+      "signedInAs": "Signed in as {{name}} ({{email}}).",
+      "scopesIntro": "It asks to:",
+      "scope": {
+        "read": "Read the pages you can read",
+        "write": "Create and change the pages you can edit",
+        "offlineAccess": "Stay connected until you disconnect it"
+      },
+      "revokeHint": "You can disconnect the app at any time under API tokens → Connected apps.",
+      "allow": "Allow",
+      "deny": "Deny",
+      "failed": "Could not save your answer",
+      "invalid": "This authorization link is not valid. Start the connection again from the app."
+    }
+  },
+  "ui": {
+    "clear": "Clear",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "pleaseWait": "Please wait…",
+    "close": "Close",
+    "loading": "Loading…",
+    "pagination": {
+      "range": "{{from}}–{{to}} of {{total}}",
+      "prev": "Previous",
+      "next": "Next"
+    },
+    "create": "Create",
+    "copy": "Copy",
+    "delete": "Delete",
+    "back": "Back",
+    "revoke": "Revoke",
+    "remove": "Remove"
+  },
+  "access": {
+    "title": "Access",
+    "loadFailed": "Could not load the access matrix.",
+    "tabs": {
+      "people": "People",
+      "matrix": "Matrix",
+      "spaces": "Spaces"
+    },
+    "addPerson": {
+      "title": "Add a person",
+      "save": "Save",
+      "failed": "Could not save the person",
+      "adminWarning": "Manages users and access; does not get access to any space's content."
+    },
+    "block": {
+      "title": "Access",
+      "spaceLabel": "Space",
+      "roleLabel": "Role",
+      "selectSpace": "Select a space…",
+      "addSpace": "Add a space",
+      "copyFrom": "Copy access from",
+      "selectUser": "Select a person…",
+      "copyApply": "Copy"
+    },
+    "people": {
+      "searchPlaceholder": "Search by name or email…",
+      "filterAll": "All",
+      "filterNoAccess": "No access",
+      "filterAdmins": "Instance admins",
+      "filterDisabled": "Disabled",
+      "empty": "No matching people.",
+      "toggleNamed": "Toggle {{name}}'s access",
+      "editAccount": "Edit account",
+      "noMemberships": "No explicit access yet.",
+      "addSpace": "Add",
+      "recentChanges": "Recent changes",
+      "changeFailed": "Could not change the access",
+      "person": "Person",
+      "access": "Access",
+      "status": "Status",
+      "actions": "Actions",
+      "active": "Active",
+      "disabled": "Deactivated",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "deactivateTitle": "Deactivate {{name}}?",
+      "deactivateBody": "They will be signed out and will not be able to sign in until reactivated."
+    },
+    "matrix": {
+      "searchUsers": "Search people…",
+      "searchSpaces": "Search spaces…",
+      "person": "Person",
+      "implicitViewer": "viewer (all)",
+      "selectedCount": "{{count}} selected",
+      "revoke": "— revoke —",
+      "applyBulk": "Set the role",
+      "undo": "Undo",
+      "undone": "Reverted",
+      "bulkApplied": "Changed access for {{count}} people",
+      "bulkPartialFailure": "{{count}} changes failed — see the rows",
+      "changeFailed": "Could not change the access",
+      "spaceActions": "Actions for \"{{name}}\"",
+      "goToSpace": "Open the space",
+      "copyMembersFrom": "Add all members from…"
+    },
+    "spaces": {
+      "visibility": "Visibility",
+      "visibilityPrivate": "Private",
+      "visibilityInstance": "Instance-wide",
+      "members": "Members",
+      "addMember": "Add a member",
+      "oneAdminWarning": "This space has only one admin",
+      "toggleLog": "Access log for \"{{name}}\"",
+      "logTitle": "Access changes",
+      "logEmpty": "No access changes yet.",
+      "logFailed": "Could not load the access log.",
+      "visibilityFailed": "Could not change the visibility",
+      "makePrivate": "Make private",
+      "makeInstance": "Make instance-wide",
+      "visibilityPublic": "Public",
+      "makePublic": "Make public"
+    },
+    "visibility": {
+      "toInstanceTitle": "Make \"{{space}}\" instance-wide?",
+      "toInstanceBody": "\"{{space}}\" will become visible to all {{count}} users of the instance, as read-only viewers.",
+      "toPrivateTitle": "Make \"{{space}}\" private?",
+      "toPrivateBody": "\"{{space}}\" will only be visible to its explicit members. These people will lose access:",
+      "toPrivateNoneLost": "No one loses access — everyone who can see this space is already an explicit member.",
+      "toPublicTitle": "Publish \"{{space}}\" on the internet?",
+      "toPublicBody": "Anyone on the internet will be able to read this space without signing in. Restricted pages and .agent rules stay hidden.",
+      "toInstanceFromPublicBody": "\"{{space}}\" will stop being public. It stays visible to all {{count}} users of the instance, as read-only viewers."
+    },
+    "log": {
+      "access_grant": "granted access",
+      "access_revoke": "revoked access",
+      "access_self_grant": "granted themselves access",
+      "space_visibility": "changed visibility",
+      "space_public_settings": "changed publishing settings",
+      "settingOn": "on",
+      "settingOff": "off",
+      "settingDownload": "download: {{state}}",
+      "settingAssistant": "assistant: {{state}}",
+      "settingSubdomain": "subdomain: {{value}}",
+      "settingDomain": "domain: {{value}}"
+    }
+  },
+  "trash": {
+    "title": "Trash",
+    "empty": "Deleted pages appear here until you restore or remove them.",
+    "loadFailed": "Failed to load the trash.",
+    "columns": {
+      "what": "What",
+      "kind": "Type",
+      "where": "Original location",
+      "who": "Deleted by",
+      "when": "When"
+    },
+    "kinds": {
+      "doc": "Page",
+      "table": "Table",
+      "pdf": "PDF",
+      "office": "Office file",
+      "form": "Form",
+      "canvas": "Canvas",
+      "base": "Base",
+      "folder": "Folder",
+      "space": "Space"
+    },
+    "childrenCount": "+{{count}} pages",
+    "unknownUser": "unknown",
+    "filters": {
+      "space": "Space",
+      "kind": "Type",
+      "dates": "Date",
+      "allSpaces": "All spaces",
+      "allKinds": "All types"
+    },
+    "restore": "Restore",
+    "restoreFailed": "Failed to restore.",
+    "restored": "Restored: {{path}}",
+    "restoredConflict": "The path was taken — restored alongside as: {{path}}",
+    "restoredSpace": "Space restored: {{space}}",
+    "restrictedItem": "Restricted page",
+    "restoredRestricted": "Restored. The page stays restricted to the same people.",
+    "open": "Open",
+    "deleteForever": "Delete forever",
+    "deleteForeverTitle": "Delete forever?",
+    "deleteForeverText": "\"{{title}}\" will be deleted permanently, with no way to restore it.",
+    "deleteFailed": "Failed to delete.",
+    "emptyTrash": "Empty trash",
+    "emptyTrashTitle": "Empty the trash?",
+    "emptyTrashText": "Every item in the trash will be deleted permanently.",
+    "emptyTrashTextSpace": "Every trash item of the \"{{space}}\" space will be deleted permanently.",
+    "emptied": "Trash emptied: {{count}}",
+    "retention": {
+      "label": "Keep deleted items (days)",
+      "hint": "Leave empty for no auto-purge: by default the trash is never cleaned automatically.",
+      "save": "Save",
+      "saved": "Setting saved.",
+      "failed": "Failed to save the setting."
+    }
+  },
+  "assistant": {
+    "settings": {
+      "source": "Key source",
+      "sources": {
+        "personal": "My key",
+        "space": "Shared key of this space",
+        "instance": "Shared key of this instance",
+        "environment": "Server key",
+        "none": "Not configured"
+      },
+      "keyName": "Key name",
+      "connected": "Connected",
+      "personalIgnored": "Your saved personal key is ignored: personal keys are turned off on this instance.",
+      "sharedInUse": "A shared key is in use. A key you connect here takes priority over it.",
+      "runtimeUnavailable": "Cursor SDK needs Node.js 22.13 or newer. Update the server runtime.",
+      "encryptionUnavailable": "SOTAI_SECRET isn't configured on the server, so a personal key can't be stored securely.",
+      "keyLabel": "Cursor API key",
+      "keyPlaceholder": "Paste a Cursor API key",
+      "keyHint": "The key is checked against Cursor and stored encrypted.",
+      "save": "Check & connect",
+      "savedAs": "Key connected: {{name}}",
+      "check": "Check saved key",
+      "checkOk": "Cursor confirmed the key: {{name}}",
+      "checkFailed": "Cursor didn't confirm the key. Check it or create a new one.",
+      "saveFailed": "Couldn't check and save the key.",
+      "disconnect": "Forget my key",
+      "forgetConfirmBody": "The key will be removed from the server. Continue?",
+      "forgetFailed": "Couldn't remove the key.",
+      "model": "Model",
+      "autoModel": "Auto",
+      "modelHint": "Cursor picks the model automatically. This setting applies to new conversations.",
+      "modelsFailed": "Cursor model catalog unavailable",
+      "modelSaveFailed": "Couldn't save the model."
+    },
+    "sharedKey": {
+      "introInstance": "One Cursor key for the whole instance. It is used wherever a member has no personal key and the space has no key of its own.",
+      "introSpace": "One Cursor key for this space. Members chatting with the assistant here use it unless they connected a personal key.",
+      "connected": "Connected: {{name}}",
+      "account": "Cursor account: {{email}}",
+      "updatedBy": "Set by {{name}} on {{date}}",
+      "updatedAt": "Set on {{date}}",
+      "notConfigured": "No shared key yet. Paste a Cursor API key below to turn the assistant on.",
+      "replaceLabel": "Replace with a new Cursor API key",
+      "saved": "Shared key connected: {{name}}",
+      "remove": "Remove key",
+      "removeTitle": "Remove the shared key?",
+      "removeConfirmBody": "The key will be removed from the server. The assistant stops working for everyone who relies on it until a new key is set. Continue?",
+      "removeFailed": "Couldn't remove the key.",
+      "encryptionUnavailable": "SOTAI_SECRET isn't configured on the server, so the key can't be stored securely.",
+      "policyLabel": "Allow members to use their own personal keys",
+      "policyHint": "When off, the shared key is used for everyone and personal keys are ignored.",
+      "policyNoKey": "Personal keys are off, but no shared key is set. The assistant won't work for members until you add one.",
+      "policyFailed": "Couldn't change the policy.",
+      "loadFailed": "Couldn't load the shared key."
+    },
+    "chat": {
+      "shortTitle": "Ask AI",
+      "close": "Close chat",
+      "minimize": "Minimize",
+      "expand": "Expand",
+      "new": "New conversation",
+      "history": "History",
+      "noHistory": "No conversations yet.",
+      "untitled": "Untitled conversation",
+      "notConfiguredTitle": "Connect Cursor first",
+      "notConfiguredDescription": "The agent needs your Cursor API key and a compatible server runtime.",
+      "openSettings": "Open settings",
+      "emptyTitle": "How can I help?",
+      "status": {
+        "starting": "Starting the agent…",
+        "thinking": "The agent is analyzing the request…",
+        "tool": "Working with {{tool}}…",
+        "writing": "The agent is writing a reply…"
+      },
+      "stop": "Stop",
+      "finished": "Agent finished",
+      "reconnecting": "Reconnecting…",
+      "sendFailed": "Couldn't send the message. Try again or check your Cursor key in settings.",
+      "send": "Send",
+      "modes": {
+        "ask": "Ask",
+        "agent": "Agent"
+      },
+      "modeHints": {
+        "ask": "Read-only",
+        "agent": "Can make allowed changes"
+      },
+      "agentRules": ".agent rules ({{count}})",
+      "agentRulesHint": "Rules for the AI assistant in this space — admins maintain them.",
+      "privacyNote": "Administrators can review conversations with the assistant.",
+      "feedback": {
+        "group": "Rate this answer",
+        "up": "Helpful answer",
+        "down": "Not helpful",
+        "failed": "Couldn't save your rating."
+      },
+      "survey": {
+        "question": "Did the assistant solve your question?",
+        "solved": "Yes",
+        "partly": "Partly",
+        "notSolved": "No",
+        "skip": "Not now",
+        "commentPlaceholder": "What was missing? (optional)",
+        "send": "Send",
+        "skipComment": "Skip comment",
+        "thanks": "Thanks for your feedback!",
+        "failed": "Couldn't save your answer."
+      },
+      "errors": {
+        "keyRequired": "Connect your Cursor key in settings first.",
+        "busy": "Please wait, the previous request is still running.",
+        "generic": "Couldn't get a reply. Please try again."
+      }
+    }
+  },
+  "assistantAdmin": {
+    "title": "Assistant analytics",
+    "loadFailed": "Failed to load assistant analytics.",
+    "scopeNote": "You see conversations from the spaces you administer: {{spaces}}.",
+    "empty": "No conversations yet.",
+    "emptyUnanswered": "No unanswered questions.",
+    "restatedByAssistant": "Assistant's wording",
+    "spaceDeleted": "deleted",
+    "spaceDeletedHint": "Space \"{{slug}}\" no longer exists",
+    "openConversation": "Open conversation",
+    "likes": "Helpful answers (👍)",
+    "dislikes": "Not helpful answers (👎)",
+    "tabs": {
+      "conversations": "Conversations",
+      "unanswered": "Questions without an answer",
+      "key": "Runtime"
+    },
+    "filters": {
+      "space": "Space",
+      "allSpaces": "All spaces",
+      "user": "User",
+      "allUsers": "All users",
+      "reason": "Reason",
+      "allReasons": "Any reason",
+      "dates": "Date"
+    },
+    "columns": {
+      "date": "Date",
+      "user": "User",
+      "space": "Space",
+      "firstQuestion": "First question",
+      "questions": "Questions",
+      "ratings": "Ratings",
+      "survey": "Survey",
+      "unanswered": "Unanswered",
+      "question": "Question",
+      "reason": "Reason",
+      "missing": "What's missing"
+    },
+    "reasons": {
+      "no_answer": "No answer",
+      "low_confidence": "Not sure"
+    },
+    "surveyShort": {
+      "solved": "Solved",
+      "partly": "Partly",
+      "notSolved": "Not solved"
+    },
+    "surveyAnswers": {
+      "solved": "Solved",
+      "partly": "Partly solved",
+      "not_solved": "Not solved",
+      "skipped": "Skipped"
+    },
+    "conversation": {
+      "back": "Back",
+      "notFound": "This conversation was not found.",
+      "started": "Started",
+      "updated": "Last activity",
+      "title": "Title",
+      "survey": "Survey: {{answer}}",
+      "unanswered": "Question without an answer",
+      "missing": "Missing",
+      "ratedUp": "Helpful",
+      "ratedDown": "Not helpful",
+      "hiddenMessages_one": "{{count}} message outside your spaces is hidden.",
+      "hiddenMessages_other": "{{count}} messages outside your spaces are hidden.",
+      "views": {
+        "title": "Who opened this conversation",
+        "hint": "Every opening of a conversation in the analytics is recorded.",
+        "empty": "No openings recorded yet.",
+        "loadFailed": "Could not load the list of openings.",
+        "deletedUser": "Deleted user",
+        "earlier_one": "and {{count}} earlier opening",
+        "earlier_other": "and {{count}} earlier openings"
+      }
+    }
+  },
+  "timer": {
+    "button": "Timer",
+    "buttonTitle": "Timer — shared with everyone on this page",
+    "buttonTitleSpace": "Timer — shared with everyone viewing a folder of this space",
+    "title": "Timer",
+    "sharedPage": "Everyone who has this page open sees and hears it.",
+    "sharedSpace": "Everyone looking at a folder of this space sees and hears it.",
+    "presets": "Presets",
+    "minutesShort": "{{count}} min",
+    "custom": "Custom",
+    "minutes": "Minutes",
+    "seconds": "Seconds",
+    "start": "Start",
+    "invalid": "Enter a time between 1 second and 3 hours.",
+    "pause": "Pause",
+    "resume": "Resume",
+    "addMinute": "+1 min",
+    "reset": "Reset",
+    "paused": "Paused, {{time}} left",
+    "finished": "Time is up",
+    "timeUp": "Time is up",
+    "startedBy": "Started by {{name}}",
+    "pill": "Timer: {{time}}",
+    "pillPaused": "Timer paused: {{time}}",
+    "pillFinished": "Timer: time is up",
+    "muteLabel": "Play a sound when time is up",
+    "soundLocked": "Sound is blocked by the browser — click anywhere on the page to enable it.",
+    "enableSound": "Enable sound",
+    "soundLockedToast": "Click anywhere to enable the sound.",
+    "failed": "Could not change the timer"
+  },
+  "notifications": {
+    "bell": "Notifications",
+    "bellUnread": "Notifications ({{count}} unread)",
+    "empty": "No notifications yet.",
+    "decideFailed": "Could not save the decision",
+    "request": {
+      "asks": "{{name}} is asking for access to “{{space}}”",
+      "roleLabel": "Role",
+      "approve": "Grant access",
+      "deny": "Deny",
+      "someone": "An administrator",
+      "approvedBy": "{{name}} granted access — {{role}}",
+      "deniedBy": "{{name}} denied the request"
+    },
+    "decision": {
+      "approved": "Access to “{{space}}” granted — {{role}}",
+      "denied": "Access to “{{space}}” was denied"
+    },
+    "requestAccess": {
+      "action": "Request access",
+      "sending": "Sending…",
+      "sent": "Request sent — the space administrators will see it.",
+      "already": "You already have access to this space — try reloading the page.",
+      "failed": "Could not send the request"
+    }
+  },
+  "onboarding": {
+    "title": "Set up your workspace",
+    "choice": {
+      "import": "Import from Confluence",
+      "blank": "Start blank",
+      "starter": "Use a template"
+    },
+    "continue": "Continue",
+    "back": "Back",
+    "spaceName": "Space name",
+    "spaceNameDefault": "Team wiki",
+    "createSpace": "Create space",
+    "pageUrl": "Confluence page URL",
+    "token": "Personal access token",
+    "startImport": "Start import",
+    "working": "Working…",
+    "template": {
+      "home": "Home",
+      "work": "How we work",
+      "runbooks": "Runbooks",
+      "meeting": "Meeting notes"
+    },
+    "noSpace": {
+      "title": "Ask your admin for access",
+      "body": "Your admin can give you access to a space."
+    },
+    "report": {
+      "title": "Import report",
+      "imported": "Imported",
+      "skipped": "Skipped",
+      "failed": "Failed",
+      "back": "Back to workspace"
+    },
+    "dismiss": "Dismiss tip",
+    "hint": {
+      "ask-ai": "Ask a question about your pages to find answers with sources.",
+      "graph": "Follow a connection to explore related pages.",
+      "table": "Use columns to organize your records and views to explore them."
+    }
+  },
+  "files": {
+    "replace": {
+      "action": "Replace with new version…",
+      "done": "File replaced.",
+      "undo": "Undo",
+      "same": "The new file is identical to the current one, nothing changed.",
+      "undone": "Previous version restored",
+      "failed": "Could not replace the file",
+      "undoFailed": "Could not restore the previous version",
+      "unsupportedType": "Only .pdf, .docx, .xlsx and .pptx files can replace this page's file.",
+      "dropOne": "Drop a single file to replace the page's file.",
+      "dropHint": "Drop to replace the file",
+      "dropTitle": "Replace with “{{name}}”?",
+      "dropConfirm": "Replace",
+      "dropBody": "The file of this page is replaced by the new version. The page keeps its link, place in the tree and access; the old version stays in the page history.",
+      "dropBodyExt": "The file type changes from {{from}} to {{to}}: the file name changes too, and links to it from other pages are updated."
+    }
+  },
+  "offline": {
+    "pageUnavailable": "This page is not available offline: it has not been opened on this device yet. It will load by itself as soon as the connection is back.",
+    "status": {
+      "offline": "Offline",
+      "degraded": "Poor connection",
+      "syncing": "Syncing…",
+      "pending": "Not synced: {{count}}"
+    },
+    "title": {
+      "offline": "The server cannot be reached. New pages and edits are kept on this device and sent as soon as the connection is back.",
+      "degraded": "The connection is slow or unstable. Saving may lag; nothing is lost."
+    },
+    "panel": {
+      "heading": "Waiting to sync",
+      "empty": "Everything is synced.",
+      "unsyncedEdits": "Pages with unsent edits: {{count}}",
+      "syncNow": "Sync now",
+      "retry": "Retry",
+      "state": {
+        "pending": "waiting for a connection",
+        "syncing": "sending",
+        "failed": "refused by the server"
+      }
+    },
+    "toast": {
+      "offline": "You are offline. Changes are kept on this device.",
+      "online": "Connection restored.",
+      "synced": "Synced with the server: {{count}}"
+    },
+    "createdLocally": "Created on this device. It will reach the server when the connection is back.",
+    "unsupportedKind": "Only pages and boards can be created without a connection.",
+    "tree": {
+      "localMarker": "Not synced with the server yet",
+      "discard": "Discard draft",
+      "discardConfirmTitle": "Discard this draft?",
+      "discardConfirmBody": "“{{title}}” exists on this device only. Once discarded it cannot be recovered."
+    }
+  },
+  "publicSite": {
+    "loadFailed": "Could not load this page.",
+    "treeFailed": "Could not load the page list.",
+    "pageNotFound": "This page doesn't exist on this site.",
+    "backHome": "Back to the home page",
+    "empty": "This site has no pages yet.",
+    "openMenu": "Open the page menu",
+    "closeMenu": "Close the menu",
+    "breadcrumbs": "Breadcrumbs",
+    "signIn": "Sign in",
+    "notPublic": {
+      "title": "This space is not public"
+    },
+    "nav": {
+      "home": "Space home"
+    },
+    "tree": {
+      "label": "Pages",
+      "expand": "Expand “{{title}}”",
+      "collapse": "Collapse “{{title}}”"
+    },
+    "index": {
+      "label": "All pages"
+    },
+    "search": {
+      "placeholder": "Search this site…",
+      "label": "Search this site",
+      "button": "Search",
+      "hint": "Type to search the pages of this site.",
+      "clear": "Clear search",
+      "searching": "Searching…",
+      "noResults": "Nothing found for “{{query}}”",
+      "failed": "Search failed. Try again."
+    },
+    "download": {
+      "button": "Download",
+      "disabled": "Downloads are turned off for this site.",
+      "pdfUnavailable": "PDF download is unavailable right now. Markdown and DOCX still work.",
+      "truncated": "The file was cut short because the page is too large."
+    },
+    "ask": {
+      "button": "Ask AI about this space",
+      "buttonShort": "Ask AI",
+      "title": "Ask AI",
+      "intro": "Answers come from the pages of {{space}} only.",
+      "placeholder": "Ask a question about this site…",
+      "send": "Send",
+      "stop": "Stop",
+      "newConversation": "New conversation",
+      "rateLimited": "Too many questions for now, try again in a few minutes.",
+      "rateLimitedIn_one": "Too many questions for now, try again in {{count}} minute.",
+      "rateLimitedIn_other": "Too many questions for now, try again in {{count}} minutes."
+    }
+  },
+  "publish": {
+    "indexing": "Allow search engines to index this site",
+    "indexingHint": "When off, every page is marked noindex and robots.txt disallows the site.",
+    "primaryHost": "Primary address",
+    "primaryHostHint": "The canonical address that search engines are pointed to.",
+    "primaryHostSubdomain": "Subdomain",
+    "primaryHostDomain": "Custom domain",
+    "appearanceLink": "Appearance, SEO and CSS of the site →",
+    "title": "Publish “{{space}}” as a website",
+    "save": "Save",
+    "saved": "Site settings saved.",
+    "saveFailed": "Could not save the site settings",
+    "loadFailed": "Could not load the site settings",
+    "visibility": {
+      "heading": "Who can read this space",
+      "privateHint": "Only the people you add as members.",
+      "publicHint": "Anyone on the internet can read it as a website, without signing in. Restricted pages and .agent rules stay hidden."
+    },
+    "site": {
+      "heading": "Website",
+      "needsPublic": "Make the space public to turn the website on.",
+      "subdomain": "Subdomain",
+      "subdomainPlaceholder": "my-docs",
+      "subdomainInvalid": "Lowercase letters, digits and hyphens (not at the start or the end).",
+      "domain": "Custom domain",
+      "domainInvalid": "Enter a host name such as docs.example.com.",
+      "allowDownload": "Allow visitors to download pages (Markdown, PDF, DOCX)"
+    }
+  },
+  "spaceSettings": {
+    "title": "Site & PDF settings",
+    "noAccess": "Only space admins can change the site and PDF settings.",
+    "backToSpace": "Back to the space",
+    "loadFailed": "Could not load the settings",
+    "filesForbidden": "Only space admins can edit site and PDF settings.",
+    "tabs": {
+      "site": "Site",
+      "appearance": "Site appearance",
+      "pdf": "PDF"
+    },
+    "unsaved": "Unsaved changes",
+    "save": "Save",
+    "saved": "Settings saved",
+    "saveFailed": "Could not save the settings",
+    "repoFile": {
+      "open": "Open in repository",
+      "notCreated": "Not in the repository yet — created on save",
+      "legacy": "Legacy location, moves to .sotai/ on save"
+    },
+    "conflict": {
+      "title": "Changed elsewhere",
+      "body": "{{files}} changed after you opened this page. Your draft is kept.",
+      "reload": "Reload",
+      "showDiff": "Show diff",
+      "hideDiff": "Hide diff",
+      "keepMine": "Keep mine",
+      "noDiff": "The saved version is not available here. Use Reload.",
+      "diffLabel": "Differences",
+      "legend": "- saved version   + your draft",
+      "unchanged": "… {{count}} unchanged lines …"
+    },
+    "publication": {
+      "title": "Publication",
+      "change": "Change…",
+      "visibility": "Visibility",
+      "addresses": "Addresses",
+      "needsPublic": "Make the space public to turn the website on."
+    },
+    "seo": {
+      "title": "Search and sharing",
+      "intro": "How the site appears in search results and link previews.",
+      "siteTitle": "Site title",
+      "tagline": "Tagline",
+      "description": "Description",
+      "descriptionCount": "{{count}} / {{limit}}",
+      "descriptionHint": "search engines show about 160 characters",
+      "lang": "Language",
+      "langDefault": "Instance default",
+      "langOther": "Other…",
+      "langCustom": "Language code",
+      "langInvalid": "Use a code like en, uk or en-GB.",
+      "ogImage": "Social image",
+      "favicon": "Favicon",
+      "logo": "Logo",
+      "noImage": "None",
+      "missingFile": "{{name}} (not in assets)",
+      "upload": "Upload…",
+      "remove": "Remove",
+      "invalidJson": "The saved site settings contain invalid JSON. Correct the settings and reload the page.",
+      "invalidFields": "Some values are not valid: {{fields}}.",
+      "previewSearch": "In search results",
+      "previewSocial": "As a link card",
+      "previewNoDescription": "No description — search engines will show an excerpt of the page.",
+      "previewNoImage": "No image",
+      "pageDescriptionHint": "A page’s own description: set `description` in the front matter of that page."
+    },
+    "appearance": {
+      "title": "Site stylesheet",
+      "intro": "CSS applied to the public site only (never inside the app). Saved to .sotai/site.css.",
+      "editorLabel": "Site stylesheet (CSS)",
+      "warnings": "These parts will not be applied as written:",
+      "hooks": "Stable selectors",
+      "preview": "Preview",
+      "previewTitle": "Preview of the published site",
+      "previewHint": "Shows your draft as you type, without saving. The saved stylesheet is switched off in the preview.",
+      "previewNeedsPublic": "Publish the space to preview the site."
+    },
+    "assets": {
+      "title": "Assets",
+      "hint": "Files of .sotai/assets/ are public while the space is public. Refer to them by name in the stylesheet (fonts, images) and in the PDF header.",
+      "empty": "No files yet.",
+      "upload": "Upload…",
+      "uploaded": "Uploaded {{name}}",
+      "uploadFailed": "Could not upload the file",
+      "tooBig": "The file is larger than 1 MB.",
+      "badName": "Use a png, jpg, webp, gif, svg, ico, woff or woff2 file with a simple name.",
+      "replaceTitle": "Replace {{name}}?",
+      "replaceBody": "A file with this name is already in the assets folder. Pages and styles that use it will show the new file.",
+      "replace": "Replace",
+      "deleteLabel": "Delete {{name}}",
+      "deleteTitle": "Delete {{name}}?",
+      "deleteBody": "Remove this asset from the site settings. References to this name will stop working.",
+      "deleted": "Deleted {{name}}",
+      "deleteFailed": "Could not delete the file"
+    },
+    "pdf": {
+      "legacyBanner": "PDF settings will move into .sotai/ on save.",
+      "separateDocs": "The header and footer are separate documents: only inline styles apply, the CSS below does not reach them. An empty field keeps the default footer with the page number.",
+      "header": "Header",
+      "footer": "Footer",
+      "placeholders": "{{field}}: placeholders",
+      "insert": "Insert:",
+      "uploadLogo": "Upload logo…",
+      "css": "Print stylesheet",
+      "cssHint": "CSS for the body of the pages in the PDF (export.css).",
+      "test": "Test PDF",
+      "noPages": "The space has no pages to print yet."
+    }
+  },
+  "tags": {
+    "title": "Tags",
+    "search": "Search pages tagged #{{tag}}",
+    "menu": "Actions for #{{tag}}",
+    "expand": "Expand #{{tag}}",
+    "collapse": "Collapse #{{tag}}",
+    "rename": {
+      "menu": "Rename tag…",
+      "title": "Rename #{{tag}}",
+      "hint": "Renames #{{tag}} and its sub-tags (#{{tag}}/…) in page text and in front matter, in one commit. Pages you cannot edit are skipped.",
+      "label": "New name",
+      "invalid": "A tag has letters, digits, _ - and / only, and at least one letter.",
+      "action": "Rename",
+      "done": "Tag renamed. Pages changed: {{changed}}.",
+      "doneSkipped": "Tag renamed. Pages changed: {{changed}}, skipped (no edit access): {{skipped}}.",
+      "failed": "Could not rename the tag"
+    }
+  },
+  "search": {
+    "operators": {
+      "title": "Operators",
+      "label": "Search operators",
+      "tag": "Pages with a tag, sub-tags included: tag:project/alpha",
+      "kind": "Page kind: doc, table, board, form, pdf, office",
+      "status": "Status: draft, published, archived",
+      "in": "Inside a folder: in:guides/",
+      "prop": "Front matter property: prop:owner=anna, or prop:owner for any value",
+      "phrase": "Exact phrase: \"release notes\"",
+      "exclude": "Leave a word out: -draft"
+    },
+    "saved": {
+      "title": "Saved searches",
+      "save": "Save this search…",
+      "dialogTitle": "Save this search",
+      "nameLabel": "Name",
+      "onlyThisSpace": "Only in the space {{space}}",
+      "allSpaces": "All spaces",
+      "resetScope": "Search in all spaces",
+      "saved": "Search saved",
+      "saveAction": "Save",
+      "saveFailed": "Could not save the search",
+      "delete": "Delete saved search {{name}}",
+      "deleteTitle": "Delete saved search?",
+      "deleteBody": "“{{name}}” will be removed from your saved searches. The pages it finds are not affected.",
+      "deleteFailed": "Could not delete the search"
+    }
+  },
+  "graph": {
+    "title": "Graph",
+    "settings": "Graph settings",
+    "reset": "Restore defaults",
+    "counts": "Pages: {{pages}} · links: {{links}}",
+    "truncated": "Showing the {{shown}} most recently changed pages of {{total}}. Open a page's local graph to see its neighbourhood.",
+    "error": "Could not load the graph.",
+    "empty": "Nothing to show: no pages match the filters.",
+    "aria": "Link graph: {{nodes}} nodes, {{links}} links. Use + and - to zoom, the arrow keys to pan, 0 to fit.",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit to screen",
+    "legendFilter": "Show only {{query}} (click again to show everything)",
+    "open": "Open",
+    "searchTag": "Search",
+    "local": {
+      "title": "Local graph",
+      "of": "Graph: {{title}}",
+      "wholeSpace": "Whole space",
+      "short": "Neighbours",
+      "depth": "Depth",
+      "depthN": "Depth {{depth}}",
+      "direction": "Links",
+      "both": "Both ways",
+      "out": "Outgoing",
+      "in": "Incoming",
+      "expand": "Open full size",
+      "hide": "Hide local graph",
+      "show": "Show local graph",
+      "none": "Link pages to each other — they will appear here.",
+      "depthHint1": "1 — direct links",
+      "depthHint2": "2 — through one page",
+      "depthHint3": "3 — through two pages",
+      "collapse": "Collapse local graph",
+      "expandSection": "Expand local graph"
+    },
+    "filters": {
+      "title": "Filters",
+      "search": "Search: words, tag:, kind:, in:, status:",
+      "hint": "Same syntax as search; it filters pages, and tags, files and unresolved links follow the pages they hang on.",
+      "tags": "Tags",
+      "files": "Attachments",
+      "unresolved": "Unresolved links",
+      "orphans": "Orphans",
+      "tree": "Tree structure",
+      "treeHint": "Parent → child lines of the page tree (dashed), so nested pages show their place even without links."
+    },
+    "groups": {
+      "title": "Groups",
+      "colorBy": "Colour by",
+      "byKind": "Page kind",
+      "byFolder": "Top folder",
+      "byTag": "Tag",
+      "none": "Nothing",
+      "color": "Group colour",
+      "query": "Query, e.g. tag:project or in:docs/",
+      "remove": "Remove group",
+      "add": "New group",
+      "rootFolder": "Space root",
+      "otherSpace": "Other spaces"
+    },
+    "display": {
+      "title": "Display",
+      "arrows": "Arrows",
+      "sizeByDegree": "Size by number of links",
+      "labelZoom": "Text fade threshold",
+      "nodeSize": "Node size",
+      "linkThickness": "Link thickness"
+    },
+    "forces": {
+      "title": "Forces",
+      "center": "Center force",
+      "repel": "Repel force",
+      "link": "Link force",
+      "distance": "Link distance"
+    },
+    "kinds": {
+      "doc": "Documents",
+      "folder": "Folders",
+      "table": "Tables",
+      "pdf": "PDF",
+      "office": "Office files",
+      "form": "Forms",
+      "tag": "Tags",
+      "file": "Attachments",
+      "unresolved": "Unresolved"
+    }
+  },
+  "agentSurface": {
+    "tour": {
+      "title": "Guided tour",
+      "step": "Step {{n}} of {{total}}",
+      "type": "Type: {{text}}",
+      "end": "End tour",
+      "done": "That was the last step. You did it yourself.",
+      "away": "This step is not available now: {{reason}}",
+      "agentOnly": "The tour shows the way. You make every click.",
+      "started": "The agent proposed a guided tour.",
+      "stepOf": "Step {{at}} of {{count}}",
+      "finished": "Tour finished."
+    },
+    "undo": {
+      "undone": "Undone",
+      "sent": "Undo sent to the server.",
+      "redone": "Redone",
+      "nothing": "Nothing to undo",
+      "nothingRedo": "Nothing to redo",
+      "barrier": "That step reached the server and cannot be undone here yet. Press Cmd-Z again for the step before it.",
+      "conflict": "Not undone: this part of the sidebar changed since.",
+      "agentUndone_one": "Undid {{count}} change by the agent.",
+      "agentUndone_other": "Undid the agent's {{count}} changes.",
+      "agentUndoneKept_one": "Undid {{count}} change by the agent. The agent's saved steps stay saved: {{kept}}.",
+      "agentUndoneKept_other": "Undid the agent's {{count}} changes. The agent's saved steps stay saved: {{kept}}.",
+      "agentKeptOnly": "Nothing to undo. The agent's saved steps stay saved: {{kept}}.",
+      "agentNothing": "The agent has changed nothing that can be undone here.",
+      "agentButton_one": "Undo {{count}} change by the agent",
+      "agentButton_other": "Undo the agent's {{count}} changes"
+    },
+    "stage": {
+      "filled_one": "The agent filled {{count}} field. Check it before you start.",
+      "filled_other": "The agent filled {{count}} fields. Check them before you start.",
+      "filledSettings_one": "The agent changed {{count}} field on this tab. Check it before you save.",
+      "filledSettings_other": "The agent changed {{count}} fields on this tab. Check them before you save.",
+      "keep": "Keep",
+      "revert": "Revert",
+      "accepted": "Kept the agent's values.",
+      "reverted_one": "Put back {{count}} field.",
+      "reverted_other": "Put back {{count}} fields.",
+      "proposed_one": "The agent filled {{count}} field for you to check.",
+      "proposed_other": "The agent filled {{count}} fields for you to check."
+    },
+    "cue": {
+      "chip": "Agent can change this screen",
+      "empty": "No agent changes yet",
+      "toolCount_one": "The agent can do {{count}} thing on this screen:",
+      "toolCount_other": "The agent can do {{count}} things on this screen:"
+    }
+  },
+  "tours": {
+    "title": "Tours",
+    "menuLabel": "Tours",
+    "intro": "Each tour shows one part of Sotai. You make every click; the tour waits for you.",
+    "start": "Start",
+    "running": "Running",
+    "unavailable": {
+      "noPages": "Needs a folder with a page in this space.",
+      "cannotEdit": "Needs edit rights in this space.",
+      "noSidebar": "Open a space to take this tour.",
+      "step": "Not available on this screen now.",
+      "online": "Shows while you are offline or changes wait to sync."
+    },
+    "offer": {
+      "text": "New here? Take a short tour of this space.",
+      "start": "Take the tour",
+      "later": "Not now"
+    },
+    "welcome": {
+      "title": "Welcome: where things are",
+      "about": "The page tree, a page, the space home and your account menu.",
+      "openFolder": "Open {{title}}. A folder holds pages.",
+      "openPage": "Open {{title}} to read it.",
+      "home": "Space home takes you back to the start of the space.",
+      "account": "Your account menu holds settings, Tours and sign out."
+    },
+    "findYourWay": {
+      "title": "Find your way",
+      "about": "Stars, tags and the graph of linked pages.",
+      "star": "Star {{title}} to keep it at hand.",
+      "tags": "Tags group pages across folders. Open the tag list.",
+      "graph": "The graph shows how pages link to each other."
+    },
+    "makeItYours": {
+      "title": "Make it yours",
+      "about": "Arrange the sidebar and choose its density.",
+      "menu": "Open your account menu.",
+      "layout": "Choose Layout to arrange the sidebar.",
+      "compact": "Try the compact density.",
+      "comfortable": "Try the comfortable density.",
+      "done": "Close the layout editor. Your choice stays."
+    },
+    "stayInTouch": {
+      "title": "Stay in touch",
+      "about": "Notifications and the focus timer.",
+      "bell": "The bell shows mentions, comments and tasks for you.",
+      "bellClose": "Close the notifications with the bell.",
+      "timer": "The focus timer keeps a block of work time."
+    },
+    "workOffline": {
+      "title": "Work offline",
+      "about": "See whether you are online and what waits to sync.",
+      "status": "This shows whether you are online and what waits to sync.",
+      "close": "Close it again."
+    },
+    "bringContentIn": {
+      "title": "Bring content in",
+      "about": "Import pages from Confluence.",
+      "menu": "Open your account menu.",
+      "open": "Choose Import from Confluence. You fill in the form and start the import yourself."
+    }
+  }
+}

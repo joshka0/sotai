@@ -1,0 +1,115 @@
+{
+  "newVersion": {
+    "message": "Eine neue Version von {{productName}} ist verfügbar."
+  },
+  "auth": {
+    "connectionError": "Der {{productName}}-Server konnte nicht erreicht werden.",
+    "login": {
+      "title": "Bei {{productName}} anmelden",
+      "firstAccountHint": "Richten Sie dieses {{productName}} ein?",
+      "ssoError": {
+        "tenant": "Ihre Organisation darf sich nicht bei diesem {{productName}} anmelden. Verwenden Sie ein Microsoft-Konto einer zugelassenen Organisation oder wenden Sie sich an einen Administrator."
+      }
+    },
+    "setup": {
+      "subtitle": "Nur die als erster Administrator dieses {{productName}} hinterlegte Adresse kann sich hier registrieren. Das Konto wird ein Instanz-Administrator."
+    }
+  },
+  "errors": {
+    "requiresInstanceAdmin": "Erfordert {{productName}}-Administratorrechte.",
+    "lastInstanceAdmin": "Das ist der letzte aktive {{productName}}-Administrator – ernennen Sie zuerst einen anderen."
+  },
+  "admin": {
+    "spaces": {
+      "system": "{{productName}}"
+    }
+  },
+  "routes": {
+    "root": {
+      "connectionError": "Der {{productName}}-Server konnte nicht erreicht werden. Stellen Sie sicher, dass der Server läuft, und laden Sie die Seite neu.",
+      "welcome": "Willkommen bei {{productName}}"
+    }
+  },
+  "members": {
+    "visibility": {
+      "confirmInstanceBody": "Jeder aktive {{productName}}-Benutzer kann diesen Space ohne Einladung lesen. Die Bearbeitung bleibt expliziten Mitgliedern vorbehalten."
+    }
+  },
+  "sidebar": {
+    "scanSettings": {
+      "ignoreHint": "Dateien und Ordner der obersten Ebene, die {{productName}} überspringt, ein Name pro Zeile. \"*\" steht für beliebige Zeichen; ein abschließendes \"/\" bedeutet nur Ordner. Dateien auf der Festplatte werden nie verändert.",
+      "lightHint": "Betrifft nur das, was {{productName}} ab jetzt schreibt; IDs, die Dateien bereits tragen, bleiben erhalten."
+    },
+    "spaceMenu": {
+      "assistantKey": "{{productName}} AI-Schlüssel"
+    },
+    "createSpace": {
+      "vaultDetected": "Obsidian Vault erkannt: {{productName}} hält IDs aus Ihren Dateien fern und ignoriert .obsidian/ und .trash/",
+      "lightFootprintHint": "{{productName}} fügt Ihren Dateien niemals eine ID hinzu – Seiten-IDs befinden sich in der eigenen Datenbank. Für einen Obsidian Vault oder einen Docs-Ordner in einem Produkt-Repository."
+    }
+  },
+  "tokens": {
+    "connected": {
+      "empty": "Noch keine Apps verbunden. Fügen Sie {{productName}} als Connector in Claude oder ChatGPT hinzu, und es erscheint hier.",
+      "confirmBody": "\"{{name}}\" verliert sofort den Zugriff auf {{productName}}. Sie können es später erneut verbinden."
+    }
+  },
+  "feedback": {
+    "privacy": "Wird mit der Seitenadresse (ohne Abfrage), dem Seitentyp, der App-Version und Ihrem Browser an das {{productName}}-Team gesendet. Der Seitentext ist nicht enthalten."
+  },
+  "oauth": {
+    "consent": {
+      "heading": "{{app}} möchte Ihr {{productName}} verwenden"
+    }
+  },
+  "access": {
+    "addPerson": {
+      "inviteHint": "{{productName}} erstellt einen Einladungslink für diese Adresse. Die Person wählt einen Namen und ein Passwort, wenn sie die Einladung annimmt."
+    }
+  },
+  "assistant": {
+    "menu": {
+      "label": "{{productName}} AI"
+    },
+    "settings": {
+      "title": "{{productName}} AI (Cursor)",
+      "personalDisabled": "Diese Instanz verwendet einen gemeinsam genutzten {{productName}} AI-Schlüssel, der von einem Administrator verwaltet wird."
+    },
+    "sharedKey": {
+      "titleInstance": "Gemeinsam genutzter {{productName}} AI-Schlüssel",
+      "titleSpace": "{{productName}} AI-Schlüssel dieses Spaces"
+    },
+    "chat": {
+      "title": "{{productName}} AI",
+      "placeholder": "Fragen Sie zu {{productName}} …"
+    }
+  },
+  "publicSite": {
+    "poweredBy": "Bereitgestellt von {{productName}}",
+    "formReadOnly": "Dieses Formular kann nur innerhalb von {{productName}} ausgefüllt werden – melden Sie sich an, um es zu senden.",
+    "notPublic": {
+      "hint": "Die Website wurde möglicherweise nicht veröffentlicht oder die Adresse ist falsch. Wenn Sie ein Konto haben, melden Sie sich an, um sie in {{productName}} zu öffnen."
+    },
+    "ask": {
+      "notConfigured": "{{productName}} AI ist für diese Website noch nicht eingerichtet.",
+      "poweredBy": "Bereitgestellt von {{productName}} AI"
+    }
+  },
+  "publish": {
+    "primaryHostAuto": "Automatisch",
+    "primaryHostPath": "Adresse auf diesem {{productName}}",
+    "visibility": {
+      "instanceHint": "Jeder angemeldete Benutzer dieser {{productName}}-Instanz kann sie lesen."
+    },
+    "site": {
+      "pathUrl": "Adresse auf diesem {{productName}}",
+      "domainHint": "Richten Sie einen CNAME auf {{mainHost}} und leiten Sie den Host in Ihrem Reverse-Proxy an {{productName}} weiter",
+      "allowAssistant": "Besuchern erlauben, {{productName}} AI zu diesem Space zu befragen (verwendet den gemeinsam genutzten Schlüssel des Spaces oder der Instanz)"
+    }
+  },
+  "spaceSettings": {
+    "appearance": {
+      "hooksHint": "Diese Hooks bleiben zwischen {{productName}}-Versionen gleich; andere Klassennamen können sich ändern."
+    }
+  }
+}

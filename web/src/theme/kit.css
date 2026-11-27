@@ -1,0 +1,295 @@
+/*
+ * The UI kit's tokens (Button, Modal, ConfirmDialog, inputs, the Access page).
+ * Every color derives from a --theme-* variable, so the instance theme and the
+ * light/dark switch stay the only source of color. `light-dark()` follows the
+ * same `color-scheme` switch as styles.css (OS preference, or an explicit
+ * data-theme), so each token changes with the mode without a second copy of the
+ * palette. The deep-red danger fill is derived from the theme's danger hue:
+ * in light mode the theme danger is already deep, in dark mode it is a light
+ * tint for text, so the fill takes its hue and sets its own lightness.
+ */
+:root {
+  /* Surface levels: page < raised panel < dialog; the sunken well sits below its surface. */
+  --kit-page: var(--theme-background);
+  --kit-panel: var(--theme-surface);
+  --kit-dialog: var(--theme-surface);
+  --kit-band: light-dark(var(--theme-surface-muted), color-mix(in oklab, var(--theme-surface) 60%, var(--theme-background)));
+  --kit-well: var(--theme-background);
+  --kit-edge: color-mix(in oklab, var(--theme-border) 35%, var(--theme-background));
+  --kit-edge-control: color-mix(in oklab, var(--theme-border) 60%, var(--theme-background));
+  --kit-shadow-panel: 0 1px 2px color-mix(in oklab, var(--theme-overlay) 25%, transparent);
+  --kit-shadow-dialog: 0 24px 48px color-mix(in oklab, var(--theme-overlay) 90%, transparent);
+  --kit-shadow-well: inset 0 1px 2px color-mix(in oklab, var(--theme-overlay) 45%, transparent);
+
+  /* One control height: buttons, inputs, selects and date fields line up in a row. */
+  --kit-control-height: 2.25rem;
+  --kit-control-height-sm: 2rem;
+
+  /* Buttons. */
+  --kit-secondary: color-mix(in oklab, var(--theme-surface-muted) 60%, var(--theme-surface));
+  --kit-secondary-hover: color-mix(in oklab, var(--theme-surface-muted) 85%, var(--theme-foreground));
+  --kit-primary-hover: color-mix(in oklab, var(--theme-accent) 82%, var(--theme-foreground));
+  --kit-primary-glow: 0 2px 8px color-mix(in oklab, var(--theme-accent) 27%, transparent);
+  --kit-disabled-bg: color-mix(in oklab, var(--theme-surface-muted) 55%, var(--theme-background));
+  --kit-disabled-fg: color-mix(in oklab, var(--theme-muted) 70%, var(--theme-background));
+
+  /* Danger: a deep red fill with light text in dark mode; the theme's own deep red in light mode. */
+  --kit-danger-fill: light-dark(var(--theme-danger), oklch(from var(--theme-danger) 0.4 0.14 h));
+  --kit-danger-fill-hover: light-dark(color-mix(in oklab, var(--theme-danger) 85%, var(--theme-foreground)), oklch(from var(--theme-danger) 0.46 0.15 h));
+  --kit-danger-fill-foreground: light-dark(var(--theme-danger-foreground), color-mix(in oklab, var(--theme-danger) 40%, var(--theme-foreground)));
+  --kit-danger-fill-edge: light-dark(color-mix(in oklab, var(--theme-danger) 75%, var(--theme-foreground)), oklch(from var(--theme-danger) 0.52 0.17 h));
+}
+
+@theme {
+  /* Type scale. Titles lead: each step is clearly larger or heavier than the next. */
+  --text-page-title: 1.875rem;
+  --text-page-title--line-height: 2.25rem;
+  --text-page-title--font-weight: 650;
+  --text-section-heading: 1.125rem;
+  --text-section-heading--line-height: 1.625rem;
+  --text-section-heading--font-weight: 600;
+  --text-dialog-title: 1.0625rem;
+  --text-dialog-title--line-height: 1.5rem;
+  --text-dialog-title--font-weight: 650;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.375rem;
+  --text-small: 0.75rem;
+  --text-small--line-height: 1.125rem;
+}
+
+@theme inline {
+  --color-page: var(--kit-page);
+  --color-panel: var(--kit-panel);
+  --color-dialog: var(--kit-dialog);
+  --color-band: var(--kit-band);
+  --color-well: var(--kit-well);
+  --color-edge: var(--kit-edge);
+  --color-edge-control: var(--kit-edge-control);
+  --color-danger-fill: var(--kit-danger-fill);
+  --color-danger-fill-hover: var(--kit-danger-fill-hover);
+  --color-danger-fill-foreground: var(--kit-danger-fill-foreground);
+  --color-danger-fill-edge: var(--kit-danger-fill-edge);
+  --shadow-panel: var(--kit-shadow-panel);
+  /* Tailwind's own shadow scale (shadow-sm ... shadow-2xl) uses the kit shadows, so no shadow is plain black. */
+  --shadow-xs: var(--kit-shadow-panel);
+  --shadow-sm: var(--kit-shadow-panel);
+  --shadow-md: var(--kit-shadow-panel);
+  --shadow-lg: var(--kit-shadow-dialog);
+  --shadow-xl: var(--kit-shadow-dialog);
+  --shadow-2xl: var(--kit-shadow-dialog);
+  --shadow-dialog: var(--kit-shadow-dialog);
+  --shadow-well: var(--kit-shadow-well);
+}
+
+/* Buttons: every kit button has a fill and an edge; HeroUI's own variables carry the colors. */
+.kit-button {
+  border-radius: 0.5rem;
+  border: 1px solid transparent;
+  font-weight: 500;
+}
+.kit-button:focus-visible:not([data-focused]),
+.kit-button[data-focus-visible='true'] {
+  outline: 2px solid var(--theme-focus);
+  outline-offset: 2px;
+}
+.kit-button--primary {
+  --button-bg: var(--theme-accent);
+  --button-bg-hover: var(--kit-primary-hover);
+  --button-bg-pressed: var(--kit-primary-hover);
+  --button-fg: var(--theme-accent-foreground);
+  font-weight: 600;
+}
+.kit-button--primary:hover { box-shadow: var(--kit-primary-glow); }
+.kit-button--secondary,
+.kit-button--icon {
+  --button-bg: var(--kit-secondary);
+  --button-bg-hover: var(--kit-secondary-hover);
+  --button-bg-pressed: var(--kit-secondary-hover);
+  --button-fg: var(--theme-foreground);
+  border-color: var(--kit-edge-control);
+}
+.kit-button--danger {
+  --button-bg: var(--kit-danger-fill);
+  --button-bg-hover: var(--kit-danger-fill-hover);
+  --button-bg-pressed: var(--kit-danger-fill-hover);
+  --button-fg: var(--kit-danger-fill-foreground);
+  border-color: var(--kit-danger-fill-edge);
+  font-weight: 600;
+}
+.kit-button:is(:disabled, [aria-disabled='true']) {
+  --button-bg: var(--kit-disabled-bg);
+  --button-bg-hover: var(--kit-disabled-bg);
+  --button-bg-pressed: var(--kit-disabled-bg);
+  --button-fg: var(--kit-disabled-fg);
+  border-color: var(--kit-edge-control);
+  box-shadow: none;
+  /* The kit colors already read as disabled; HeroUI's half opacity on top made the button nearly vanish. */
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+/* A small bar action (page chrome: Properties, Comments, Add a cover): filled and edged, never bare text. */
+.kit-bar-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 1.875rem;
+  padding: 0 0.625rem;
+  border: 1px solid var(--kit-edge-control);
+  border-radius: 0.5rem;
+  background: var(--kit-secondary);
+  color: var(--theme-foreground);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.kit-bar-button:hover { background: var(--kit-secondary-hover); }
+.kit-bar-button:focus-visible { outline: 2px solid var(--theme-focus); outline-offset: 2px; }
+.kit-bar-button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* A tray: quiet icon tools grouped in one edged strip (page header). Empty trays take no space. */
+.kit-tray {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.125rem;
+  border: 1px solid var(--kit-edge-control);
+  border-radius: 0.6rem;
+}
+.kit-tray:empty { display: none; }
+
+/* A switch that is off: its track uses the control border color, so it stands out from a panel or dialog (3:1 or more). */
+.kit-switch { --switch-control-bg: var(--theme-border); }
+
+/* Inputs: a sunken well, darker than its surface so it never looks like a button. */
+.kit-well {
+  background: var(--kit-well);
+  border: 1px solid var(--theme-border);
+  border-radius: 0.5rem;
+  box-shadow: var(--kit-shadow-well);
+  color: var(--theme-foreground);
+}
+.kit-well:focus-visible {
+  border-color: var(--theme-focus);
+  outline: 3px solid color-mix(in oklab, var(--theme-focus) 30%, transparent);
+  outline-offset: 0;
+}
+.kit-well:disabled {
+  border-style: dashed;
+  color: var(--kit-disabled-fg);
+}
+
+/* Selects (ui/Select.tsx and the Foldkit select): a filled control, since it picks rather than takes text; one chevron at a fixed inset. */
+.kit-native-select { position: relative; display: inline-flex; }
+.kit-native-select > .kit-select__control { width: 100%; }
+.kit-select__control {
+  height: var(--kit-control-height);
+  min-height: 0;
+  padding-block: 0;
+  padding-inline: 0.625rem 2.125rem;
+  border: 1px solid var(--kit-edge-control);
+  border-radius: 0.5rem;
+  background: var(--kit-secondary);
+  box-shadow: none;
+  color: var(--theme-foreground);
+  font-size: var(--text-body);
+  font-weight: 500;
+}
+.kit-select--sm .kit-select__control { height: var(--kit-control-height-sm); }
+.kit-select__control:hover { background: var(--kit-secondary-hover); }
+.kit-select__control:focus-visible { outline: 2px solid var(--theme-focus); outline-offset: 2px; }
+.kit-select__control:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Date fields and ranges (ui/DateRange.tsx, ui/DatePicker.tsx): HeroUI's field at the kit control height, its label above it like a filter label. */
+.kit-date-range,
+.kit-date-field { display: flex; flex-direction: column; gap: 0.375rem; }
+.kit-date-range .date-input-group,
+.kit-date-field .date-input-group { height: var(--kit-control-height); min-height: 0; }
+.kit-date-range .label,
+.kit-date-field .label { font-size: var(--text-small); line-height: var(--text-small--line-height); font-weight: 500; color: var(--theme-muted); }
+.kit-date-field--inline .date-input-group { width: 100%; }
+.kit-date-field--picker .date-input-group { width: fit-content; }
+
+/* Number fields (ui/NumberField.tsx): the step buttons and the entry at the kit control height. */
+.kit-number-field .number-field__group { height: var(--kit-control-height); }
+.kit-number-field .label { font-size: var(--text-small); line-height: var(--text-small--line-height); font-weight: 500; color: var(--theme-muted); }
+
+/* Text areas (ui/TextArea.tsx): resize up and down only, never narrower than the column. */
+.kit-textarea { resize: vertical; min-height: calc(var(--kit-control-height) * 1.5); }
+
+/*
+ * Choice groups (ui/RadioGroup.tsx, ui/Checkbox.tsx): HeroUI spaces the options with a top margin under a vertical group;
+ * the kit spaces them with a gap so a group without a label starts flush. The doubled class beats HeroUI's selector.
+ * `card` makes each option an edged, full-width row that lights up when chosen.
+ */
+.kit-choices { gap: 0.5rem; }
+.kit-choices.kit-choices[data-orientation] [data-slot='radio'],
+.kit-choices.kit-choices [data-slot='checkbox'] { margin-top: 0; }
+.kit-choices .label { font-size: var(--text-small); font-weight: 500; color: var(--theme-muted); }
+.kit-choices--card [data-slot='radio'],
+.kit-choices--card [data-slot='checkbox'] {
+  border: 1px solid var(--kit-edge-control);
+  border-radius: 0.75rem;
+  background: var(--kit-panel);
+}
+.kit-choices--card [data-slot='radio-content'],
+.kit-choices--card [data-slot='checkbox-content'] { width: 100%; padding: 0.625rem 0.75rem; }
+.kit-choices--card [data-slot='description'] { padding: 0 0.75rem 0.625rem; }
+.kit-choices--card [data-slot='radio'][data-selected='true'],
+.kit-choices--card [data-slot='checkbox'][data-selected='true'] {
+  border-color: var(--theme-focus);
+  background: var(--theme-accent-muted);
+}
+
+/* Toggle button groups (ui/ToggleButtonGroup.tsx): a strip of buttons at the dense control height, the chosen one filled. */
+.kit-toggle-group .toggle-button {
+  height: var(--kit-control-height-sm);
+  padding-inline: 0.75rem;
+  font-size: var(--text-body);
+  --toggle-button-bg: var(--kit-secondary);
+  --toggle-button-bg-hover: var(--kit-secondary-hover);
+  --toggle-button-bg-selected: var(--theme-accent-muted);
+  --toggle-button-bg-selected-hover: var(--theme-accent-muted);
+  --toggle-button-fg-selected: var(--theme-foreground);
+  border: 1px solid var(--kit-edge-control);
+}
+.kit-toggle-group .toggle-button[data-selected='true'] { border-color: var(--theme-accent); font-weight: 600; }
+
+/* Spinners (ui/Spinner.tsx): two sizes; the doubled class beats HeroUI's size variants. */
+.kit-spinner.kit-spinner--sm { width: 0.875rem; height: 0.875rem; }
+.kit-spinner.kit-spinner--md { width: 1.25rem; height: 1.25rem; }
+
+/* Empty states (ui/EmptyState.tsx): body-size muted text, centered with room around it. */
+.kit-empty-state { padding: 1rem 0.75rem; text-align: center; font-size: var(--text-body); line-height: var(--text-body--line-height); color: var(--theme-muted); }
+
+/* Avatars (ui/Avatar.tsx): initials on a theme fill; the doubled class beats HeroUI's size and fill. */
+.kit-avatar.kit-avatar--sm { width: 1.75rem; height: 1.75rem; }
+.kit-avatar.kit-avatar--md { width: 2rem; height: 2rem; }
+.kit-avatar .avatar__fallback { font-size: var(--text-small); line-height: var(--text-small--line-height); font-weight: 600; }
+.kit-avatar.kit-avatar--accent .avatar__fallback { background: var(--theme-accent); color: var(--theme-accent-foreground); }
+.kit-avatar.kit-avatar--success .avatar__fallback { background: var(--theme-success); color: var(--theme-success-foreground); }
+.kit-avatar.kit-avatar--warning .avatar__fallback { background: var(--theme-warning); color: var(--theme-warning-foreground); }
+.kit-avatar.kit-avatar--muted .avatar__fallback { background: var(--theme-muted); color: var(--theme-background); }
+.kit-avatar { border-radius: 9999px; }
+
+/* Shortcut hints (ui/Kbd.tsx): small text on a well-colored key cap. */
+.kit-kbd { font-size: var(--text-small); }
+
+/* Close buttons (ui/CloseButton.tsx): a larger target than HeroUI's 1.5rem. */
+.kit-close-button.kit-close-button { width: 1.75rem; height: 1.75rem; }
+
+/* Search fields (ui/SearchField.tsx): the kit control height and body-size text. */
+.kit-search-field .search-field__group { height: var(--kit-control-height); }
+.kit-search-field .search-field__input { font-size: var(--text-body); }
+
+/* List boxes (ui/ListBox.tsx): dense rows at the kit control height, the chosen row on the muted surface. */
+.kit-list-box { overflow-y: auto; }
+.kit-list-box > * + * { margin-top: 0; }
+.kit-list-box .list-box-item { min-height: var(--kit-control-height-sm); gap: 0.5rem; border-radius: 0.375rem; font-size: var(--text-body); }
+.kit-list-box .list-box-item[aria-selected='true'] { background: var(--theme-surface-muted); font-weight: 500; }
+
+/* Menu sections (ui/Menu.tsx): a rule between groups, none above the first; the caption is small muted text. */
+.kit-menu-section { display: flex; flex-direction: column; }
+.kit-menu-section:not(:first-child) { margin-top: 0.25rem; padding-top: 0.25rem; border-top: 1px solid var(--kit-edge); }
+.kit-menu-section__title { padding: 0.25rem 0.625rem 0.375rem; font-size: var(--text-small); line-height: var(--text-small--line-height); font-weight: 500; color: var(--theme-muted); }
+

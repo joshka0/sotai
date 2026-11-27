@@ -1,0 +1,20 @@
+{
+  "auth": {
+    "userMenu": {
+      "general": "通用"
+    }
+  },
+  "admin": {
+    "general": {
+      "title": "通用",
+      "language": "未选择语言的人员的默认语言",
+      "languageNone": "浏览器语言",
+      "saveFailed": "无法保存默认语言"
+    }
+  },
+  "settings": {
+    "language": {
+      "loadFailed": "语言加载失败。请检查您的网络连接后重试。"
+    }
+  }
+}

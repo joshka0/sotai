@@ -1,0 +1,10 @@
+{
+  "auth": {
+    "retirementFailed": "登出无法安全完成。",
+    "retirementReload": "旧会话无法关闭。请重新加载以继续。",
+    "retirementVolatile": "登出无法安全完成。未同步的更改仅存在于本标签页中。",
+    "retirementUncertain": "服务器可能已收到这些更改。未同步的更改可能仅存在于本标签页中。请重试以完成登出。",
+    "retirementDiscard": "放弃并登出",
+    "retirementDiscardConfirm_other": "{{count}} 个页面上未同步的更改仅存在于本标签页中。放弃它们并登出？"
+  }
+}

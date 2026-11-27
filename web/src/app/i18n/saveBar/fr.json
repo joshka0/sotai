@@ -1,0 +1,18 @@
+{
+  "spaceSettings": {
+    "bar": {
+      "unsaved_one": "{{count}} modification non enregistrée",
+      "unsaved_many": "{{count}} modifications non enregistrées",
+      "unsaved_other": "{{count}} modifications non enregistrées",
+      "saving_one": "Enregistrement de {{count}} modification…",
+      "saving_many": "Enregistrement de {{count}} modifications…",
+      "saving_other": "Enregistrement de {{count}} modifications…",
+      "notSaved": "Non enregistré. Vos modifications sont conservées. {{reason}}",
+      "savedAt": "Enregistré à {{time}}",
+      "clean": "Aucune modification non enregistrée",
+      "discard": "Annuler",
+      "savingButton": "Enregistrement…",
+      "tryAgain": "Réessayer"
+    }
+  }
+}

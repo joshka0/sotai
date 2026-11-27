@@ -1,0 +1,11 @@
+{
+  "admin": {
+    "removeUser": {
+      "action": "Eliminar usuario",
+      "title": "¿Eliminar a {{name}}?",
+      "warning": "Eliminar a un usuario no se puede deshacer.",
+      "consequence": "Esto elimina permanentemente los datos personales y el acceso. El contenido y el historial del equipo permanecen bajo Miembro anterior.",
+      "self": "Estás eliminando tu propia cuenta. Se cerrará tu sesión."
+    }
+  }
+}

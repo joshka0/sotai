@@ -1,0 +1,13 @@
+{
+  "integrationHealth": {
+    "title": "Integrationskontroller",
+    "state": {
+      "ok": "Okej",
+      "failing": "Misslyckas",
+      "unknown": "Okänt"
+    },
+    "checkedAt": "kontrollerad {{when}}",
+    "fix": "Åtgärd:",
+    "emailSharingHint": "Delning via e-post är inte tillgänglig: domänkontrollen i Microsoft Graph misslyckas. Åtgärden finns under Integrationskontroller på administratörssidan Åtkomst."
+  }
+}

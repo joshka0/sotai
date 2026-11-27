@@ -1,0 +1,23 @@
+{
+  "assistant": {
+    "runtime": {
+      "legend": "Tiempo de ejecución del asistente",
+      "off": "Apagado",
+      "cursor": "Cursor",
+      "bedrock": "Amazon Bedrock",
+      "model": "Modelo",
+      "save": "Guardar",
+      "saved": "Tiempo de ejecución del asistente guardado.",
+      "saveFailed": "No se pudo guardar el tiempo de ejecución del asistente.",
+      "shutdownIncomplete": "El tiempo de ejecución está guardado, pero algunas respuestas en curso no se detuvieron a tiempo.",
+      "loadFailed": "No se pudo cargar el tiempo de ejecución del asistente.",
+      "isOff": "El asistente está apagado en esta instancia.",
+      "credentials": "Acceso a AWS",
+      "readiness": {
+        "unchecked": "Aún no verificado",
+        "ready": "Listo",
+        "unavailable": "No disponible"
+      }
+    }
+  }
+}

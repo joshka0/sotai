@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "resolveJsonModule": true,
+    "paths": { "@shared/*": ["./shared/*"] },
+    "types": ["node"]
+  },
+  "include": ["server", "shared", "db", "scripts/translate-i18n.ts", "scripts/i18nChecks.pure.ts", "scripts/i18nChecks.pure.test.ts"]
+}

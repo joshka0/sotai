@@ -1,0 +1,9 @@
+{
+  "invites": {
+    "accept": {
+      "alreadyLoggedIn": "{{name}}として既にサインインしています。",
+      "submit": "承諾してサインイン",
+      "newAccountOnly": "この招待は新しいアカウント用です。承諾するにはサインアウトしてください。"
+    }
+  }
+}

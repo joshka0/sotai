@@ -1,0 +1,128 @@
+.sotai-editor,
+.cm-sotai-completions,
+.cm-sotai-paste-chooser,
+.cm-sotai-preview,
+.cm-sotai-format,
+.sotai-emoji-pop,
+.sotai-status-pop,
+.sotai-emoji-picker,
+.sotai-tablemenu,
+.sotai-modal {
+  --sotai-ed-sans: var(--theme-font);
+  --sotai-ed-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --sotai-ed-measure: 72ch;
+  --sotai-ed-popmax: calc(100vw - 16px);
+
+  --sotai-ed-bg: var(--theme-background);
+  --sotai-ed-fg: var(--theme-foreground);
+  --sotai-ed-muted: var(--theme-muted);
+  --sotai-ed-faint: var(--theme-muted);
+  --sotai-ed-marker: var(--theme-muted);
+  --sotai-ed-border: var(--theme-border);
+  --sotai-ed-panel: var(--theme-surface);
+  --sotai-ed-surface: var(--theme-surface-muted);
+  --sotai-ed-accent: var(--theme-accent);
+  --sotai-ed-accent-fg: var(--theme-accent-foreground);
+  --sotai-ed-code: var(--theme-warning);
+  --sotai-ed-danger: var(--theme-danger);
+  --sotai-ed-caret: var(--theme-foreground);
+  --sotai-ed-selection: var(--theme-selection);
+  --sotai-ed-selection-match: var(--theme-selection);
+  --sotai-ed-ok: var(--theme-success);
+  --sotai-ed-warn: var(--theme-warning);
+  --sotai-ed-shadow: 0 12px 32px var(--theme-overlay), 0 2px 6px var(--theme-overlay);
+
+  --sotai-ed-syn-keyword: var(--theme-accent);
+  --sotai-ed-syn-string: var(--theme-success);
+  --sotai-ed-syn-number: var(--theme-warning);
+  --sotai-ed-syn-comment: var(--theme-muted);
+  --sotai-ed-syn-func: var(--theme-accent);
+  --sotai-ed-syn-type: var(--theme-accent);
+  --sotai-ed-syn-prop: var(--theme-danger);
+}
+html[data-width='wide'] .sotai-editor {
+  --sotai-ed-measure: calc(100% - 4rem);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light'])
+    :is(
+      .sotai-editor,
+      .cm-sotai-completions,
+      .cm-sotai-paste-chooser,
+      .cm-sotai-preview,
+      .cm-sotai-format,
+      .sotai-emoji-pop,
+      .sotai-status-pop,
+      .sotai-emoji-picker,
+      .sotai-tablemenu,
+      .sotai-modal
+    ) {
+    --sotai-ed-bg: var(--theme-background);
+    --sotai-ed-fg: var(--theme-foreground);
+    --sotai-ed-muted: var(--theme-muted);
+    --sotai-ed-faint: var(--theme-muted);
+    --sotai-ed-marker: var(--theme-muted);
+    --sotai-ed-border: var(--theme-border);
+    --sotai-ed-panel: var(--theme-surface);
+    --sotai-ed-surface: var(--theme-surface-muted);
+    --sotai-ed-accent: var(--theme-accent);
+    --sotai-ed-accent-fg: var(--theme-accent-foreground);
+    --sotai-ed-code: var(--theme-warning);
+    --sotai-ed-danger: var(--theme-danger);
+    --sotai-ed-caret: var(--theme-foreground);
+    --sotai-ed-selection: var(--theme-selection);
+    --sotai-ed-selection-match: var(--theme-selection);
+    --sotai-ed-ok: var(--theme-success);
+    --sotai-ed-warn: var(--theme-warning);
+    --sotai-ed-shadow: 0 12px 32px var(--theme-overlay), 0 2px 6px var(--theme-overlay);
+
+    --sotai-ed-syn-keyword: var(--theme-accent);
+    --sotai-ed-syn-string: var(--theme-success);
+    --sotai-ed-syn-number: var(--theme-warning);
+    --sotai-ed-syn-comment: var(--theme-muted);
+    --sotai-ed-syn-func: var(--theme-accent);
+    --sotai-ed-syn-type: var(--theme-accent);
+    --sotai-ed-syn-prop: var(--theme-danger);
+  }
+}
+
+:root[data-theme='dark']
+  :is(
+    .sotai-editor,
+    .cm-sotai-completions,
+    .cm-sotai-paste-chooser,
+    .cm-sotai-preview,
+    .cm-sotai-format,
+    .sotai-emoji-pop,
+    .sotai-status-pop,
+    .sotai-emoji-picker,
+    .sotai-tablemenu,
+    .sotai-modal
+  ) {
+    --sotai-ed-bg: var(--theme-background);
+    --sotai-ed-fg: var(--theme-foreground);
+    --sotai-ed-muted: var(--theme-muted);
+    --sotai-ed-faint: var(--theme-muted);
+    --sotai-ed-marker: var(--theme-muted);
+    --sotai-ed-border: var(--theme-border);
+    --sotai-ed-panel: var(--theme-surface);
+    --sotai-ed-surface: var(--theme-surface-muted);
+    --sotai-ed-accent: var(--theme-accent);
+    --sotai-ed-accent-fg: var(--theme-accent-foreground);
+    --sotai-ed-code: var(--theme-warning);
+    --sotai-ed-danger: var(--theme-danger);
+    --sotai-ed-caret: var(--theme-foreground);
+    --sotai-ed-selection: var(--theme-selection);
+    --sotai-ed-selection-match: var(--theme-selection);
+    --sotai-ed-ok: var(--theme-success);
+    --sotai-ed-warn: var(--theme-warning);
+    --sotai-ed-shadow: 0 12px 32px var(--theme-overlay), 0 2px 6px var(--theme-overlay);
+
+    --sotai-ed-syn-keyword: var(--theme-accent);
+    --sotai-ed-syn-string: var(--theme-success);
+    --sotai-ed-syn-number: var(--theme-warning);
+    --sotai-ed-syn-comment: var(--theme-muted);
+    --sotai-ed-syn-func: var(--theme-accent);
+    --sotai-ed-syn-type: var(--theme-accent);
+    --sotai-ed-syn-prop: var(--theme-danger);
+}

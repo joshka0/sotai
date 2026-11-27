@@ -1,0 +1,13 @@
+{
+  "integrationHealth": {
+    "title": "Controlli delle integrazioni",
+    "state": {
+      "ok": "Corretto",
+      "failing": "Non riuscito",
+      "unknown": "Sconosciuto"
+    },
+    "checkedAt": "controllato {{when}}",
+    "fix": "Correzione:",
+    "emailSharingHint": "La condivisione via email non è disponibile: il controllo dei domini di Microsoft Graph non riesce. La correzione è in Controlli delle integrazioni, nella pagina di amministrazione Accesso."
+  }
+}

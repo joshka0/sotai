@@ -1,0 +1,115 @@
+{
+  "newVersion": {
+    "message": "Saadaval on {{productName}} uus versioon."
+  },
+  "auth": {
+    "connectionError": "{{productName}} serveriga ei õnnestunud ühendust luua.",
+    "login": {
+      "title": "Logi sisse {{productName}}",
+      "firstAccountHint": "Kas seadistad seda {{productName}}?",
+      "ssoError": {
+        "tenant": "Teie organisatsioonil pole lubatud sellesse {{productName}} sisse logida. Kasutage lubatud organisatsiooni Microsofti kontot või küsige administraatorilt."
+      }
+    },
+    "setup": {
+      "subtitle": "Siin saab registreeruda ainult selle {{productName}} esimeseks administraatoriks määratud aadress. Sellest kontost saab eksemplari administraator."
+    }
+  },
+  "errors": {
+    "requiresInstanceAdmin": "Vajab {{productName}} administraatori õigusi.",
+    "lastInstanceAdmin": "See on viimane aktiivne {{productName}} administraator – määrake enne uus."
+  },
+  "admin": {
+    "spaces": {
+      "system": "{{productName}}"
+    }
+  },
+  "routes": {
+    "root": {
+      "connectionError": "{{productName}} serveriga ei õnnestunud ühendust luua. Veenduge, et server töötab, ja laadige leht uuesti.",
+      "welcome": "Tere tulemast {{productName}}"
+    }
+  },
+  "members": {
+    "visibility": {
+      "confirmInstanceBody": "Iga aktiivne {{productName}} kasutaja saab seda ruumi lugeda ilma kutseta. Muutmine jääb ainult selgesõnalistele liikmetele."
+    }
+  },
+  "sidebar": {
+    "scanSettings": {
+      "ignoreHint": "Tipptaseme failid ja kaustad, mida {{productName}} vahele jätab, üks nimi rea kohta. \"*\" vastab mis tahes märkidele; lõpus \"/\" tähendab ainult kaustu. Kettal olevaid faile ei muudeta kunagi.",
+      "lightHint": "Mõjutab ainult seda, mida {{productName}} edaspidi kirjutab; failidel juba olevad id-d jäävad alles."
+    },
+    "spaceMenu": {
+      "assistantKey": "{{productName}} AI võti"
+    },
+    "createSpace": {
+      "vaultDetected": "Obsidiani varamu tuvastatud: {{productName}} hoiab id-d teie failidest eemal ja ignoreerib .obsidian/ ja .trash/",
+      "lightFootprintHint": "{{productName}} ei lisa kunagi teie failidele id-d – lehe id-d elavad selle enda andmebaasis. Obsidiani varamu või toote hoidla docs-kausta jaoks."
+    }
+  },
+  "tokens": {
+    "connected": {
+      "empty": "Ühtegi rakendust pole veel ühendatud. Lisage {{productName}} ühendajana Claude'is või ChatGPT-s ja see kuvatakse siin.",
+      "confirmBody": "\"{{name}}\" kaotab kohe juurdepääsu {{productName}}. Saate selle hiljem uuesti ühendada."
+    }
+  },
+  "feedback": {
+    "privacy": "Saadetakse {{productName}} meeskonnale koos lehe aadressiga (ilma päringuta), lehe tüübi, rakenduse versiooni ja teie brauseriga. Lehe teksti ei lisata."
+  },
+  "oauth": {
+    "consent": {
+      "heading": "{{app}} soovib kasutada teie {{productName}}"
+    }
+  },
+  "access": {
+    "addPerson": {
+      "inviteHint": "{{productName}} loob sellele aadressile kutselingi. Isik valib selle vastuvõtmisel nime ja parooli."
+    }
+  },
+  "assistant": {
+    "menu": {
+      "label": "{{productName}} AI"
+    },
+    "settings": {
+      "title": "{{productName}} AI (Cursor)",
+      "personalDisabled": "See eksemplar kasutab jagatud {{productName}} AI võtit, mida haldab administraator."
+    },
+    "sharedKey": {
+      "titleInstance": "Jagatud {{productName}} AI võti",
+      "titleSpace": "Selle ruumi {{productName}} AI võti"
+    },
+    "chat": {
+      "title": "{{productName}} AI",
+      "placeholder": "Küsi {{productName}} kohta…"
+    }
+  },
+  "publicSite": {
+    "poweredBy": "Toetab {{productName}}",
+    "formReadOnly": "Seda vormi saab täita ainult {{productName}} sees – logige sisse, et see esitada.",
+    "notPublic": {
+      "hint": "Sait võib olla avaldamata või aadress on vale. Kui teil on konto, logige sisse, et see {{productName}} avada."
+    },
+    "ask": {
+      "notConfigured": "{{productName}} AI pole selle saidi jaoks veel seadistatud.",
+      "poweredBy": "Toetab {{productName}} AI"
+    }
+  },
+  "publish": {
+    "primaryHostAuto": "Automaatne",
+    "primaryHostPath": "Aadress selles {{productName}}",
+    "visibility": {
+      "instanceHint": "Iga selle {{productName}} eksemplari sisselogitud kasutaja saab seda lugeda."
+    },
+    "site": {
+      "pathUrl": "Aadress selles {{productName}}",
+      "domainHint": "Suunake CNAME aadressile {{mainHost}} ja marsruutige host {{productName}} oma pöördproksis",
+      "allowAssistant": "Luba külastajatel küsida {{productName}} AI-lt selle ruumi kohta (kasutab ruumi või eksemplari jagatud võtit)"
+    }
+  },
+  "spaceSettings": {
+    "appearance": {
+      "hooksHint": "Need konksud jäävad {{productName}} versioonide vahel samaks; teised klassi nimed võivad muutuda."
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "pagetree": {
+    "loading": "Läser in sidträd…",
+    "empty": "Inga undersidor",
+    "fallback": "sidträd"
+  },
+  "base": {
+    "unavailable": "En basvy visas endast för inloggade läsare i {{productName}}"
+  },
+  "form": {
+    "loading": "Läser in form…",
+    "notFound": "Formuläret hittades inte",
+    "fallback": "form",
+    "publicUnavailable": "Ett formulär kan endast fyllas i inuti {{productName}}"
+  },
+  "alerts": {
+    "note": "Notering",
+    "tip": "Tips",
+    "important": "Viktigt",
+    "warning": "Varning",
+    "caution": "Försiktighet",
+    "info": "Info",
+    "todo": "Att göra",
+    "abstract": "Sammanfattning",
+    "success": "Klart",
+    "question": "Fråga",
+    "failure": "Misslyckande",
+    "danger": "Fara",
+    "bug": "Bugg",
+    "example": "Exempel",
+    "quote": "Citat"
+  },
+  "table": {
+    "switchToScroll": "Visa ursprungliga kolumnbredder (rulla)",
+    "switchToFit": "Anpassa tabell till behållarens bredd"
+  },
+  "backlinks": {
+    "title": "Bakåtlänkar"
+  },
+  "collapsible": {
+    "toggleLabel": "Dölj avsnitt",
+    "hiddenBlocks_one": "{{count}} dolt block",
+    "hiddenBlocks_other": "{{count}} dolda block"
+  },
+  "link": {
+    "shareUnavailable": "Den här sidan är inte tillgänglig via denna länk",
+    "notFound": "Sidan hittades inte: {{path}}"
+  },
+  "image": {
+    "viewer": "Bildvisare",
+    "zoomOut": "Zooma ut",
+    "zoomIn": "Zooma in",
+    "resetZoom": "Återställ zoom",
+    "close": "Stäng"
+  },
+  "embed": {
+    "loading": "Läser in ”{{title}}”…",
+    "cycle": "”{{title}}” visas redan ovan, så den bäddas inte in igen",
+    "depth": "Inbäddade anteckningar visas upp till {{max}} nivåer djupt",
+    "missing": "”{{title}}” hittades inte",
+    "fragment": "Det inbäddade avsnittet av ”{{title}}” hittades inte",
+    "forbidden": "Du har inte åtkomst till ”{{title}}”",
+    "unsupported": "”{{title}}” kan inte bäddas in här",
+    "failed": "Kunde inte läsa in ”{{title}}”",
+    "open": "Öppna ”{{title}}”"
+  },
+  "wikilink": {
+    "notFound": "Sidan ”{{name}}” finns inte",
+    "create": "Skapa sidan ”{{name}}”",
+    "creating": "Skapar…",
+    "createFailed": "Kunde inte skapa sidan"
+  }
+}

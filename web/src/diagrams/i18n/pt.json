@@ -1,0 +1,82 @@
+{
+  "mermaid": {
+    "rendering": "Renderizando diagrama…",
+    "errorTitle": "Falha ao renderizar o diagrama",
+    "staleVersion": "Uma nova versão do {{productName}} está disponível — recarregue a página (⌘R)",
+    "copySource": "Copiar fonte do diagrama",
+    "copied": "Copiado"
+  },
+  "board": {
+    "loading": "Carregando quadro…",
+    "loadingEditor": "Carregando editor do quadro…",
+    "unavailableOffline": "Este quadro não está disponível offline: ele ainda não foi aberto neste dispositivo. Ele carregará automaticamente assim que a conexão voltar.",
+    "editorUnavailableOffline": "O editor do quadro ainda não foi baixado para este dispositivo e não há conexão para buscá-lo. O quadro em si está salvo aqui e abrirá assim que a conexão voltar.",
+    "editorFailed": "Não foi possível carregar o editor do quadro.",
+    "retry": "Tentar novamente",
+    "mode": {
+      "view": "Visualizar",
+      "edit": "Editar",
+      "aria": "Modo do quadro"
+    },
+    "menu": {
+      "aria": "Menu do quadro"
+    },
+    "newBoardHint": "Novo quadro — comece a desenhar",
+    "fitToScreen": "Ajustar à tela",
+    "stickyNotes": {
+      "aria": "Notas adesivas",
+      "colors": {
+        "yellow": "Nota adesiva amarela",
+        "pink": "Nota adesiva rosa",
+        "blue": "Nota adesiva azul",
+        "green": "Nota adesiva verde",
+        "violet": "Nota adesiva violeta",
+        "orange": "Nota adesiva laranja"
+      }
+    },
+    "heading": {
+      "make": "Criar título"
+    },
+    "reactions": {
+      "add": "Adicionar reação",
+      "pick": "Escolha uma reação",
+      "you": "Você",
+      "labels": {
+        "yes": "Sim",
+        "no": "Não",
+        "inProgress": "Em andamento",
+        "thumbsUp": "Curtir",
+        "heart": "Amar",
+        "laugh": "Engraçado",
+        "party": "Comemorar",
+        "thinking": "Pensando",
+        "eyes": "Observando",
+        "fire": "Quente",
+        "clap": "Aplausos"
+      }
+    },
+    "reload": "Tentar novamente",
+    "loadFailed": "Não foi possível carregar o quadro — o salvamento está desativado",
+    "sessionExpired": "Sessão expirada — faça login novamente",
+    "invalidLink": "Este link não é mais válido",
+    "save": {
+      "saving": "Salvando…",
+      "saved": "Salvo",
+      "savedAt": "Salvo {{time}}",
+      "failed": "Falha ao salvar",
+      "retry": "Tentar novamente",
+      "connecting": "Conectando…",
+      "connected": "Ao vivo",
+      "offline": "Sem conexão"
+    },
+    "export": {
+      "button": "Exportar",
+      "aria": "Menu de exportação",
+      "png": "PNG",
+      "svg": "SVG",
+      "copyToClipboard": "Copiar para a área de transferência",
+      "copied": "Copiado",
+      "failed": "Falha na exportação"
+    }
+  }
+}

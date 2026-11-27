@@ -1,0 +1,10 @@
+{
+  "help": {
+    "shortcuts": {
+      "taskBoard": {
+        "trigger": "Uppgiftstavlor",
+        "desc": "Ny sida → Uppgiftstavla. Klicka på Lägg till uppgift i en kolumn. Dra ett kort till en annan kolumn."
+      }
+    }
+  }
+}

@@ -1,0 +1,84 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Running breadth-first search Model-Checking with fp 19 and seed -4557232844522555086 with 2 workers on 16 cores with 14564MB heap and 64MB offheap memory [pid: 71506] (Mac OS X 26.5.2 aarch64, Eclipse Adoptium 25.0.2 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file <repo>/tla/assistant-runtime/.run/AssistantRuntime.tla
+Parsing file <tlc-standard-modules>/Naturals.tla
+Parsing file <tlc-standard-modules>/Sequences.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module AssistantRuntime
+Starting... (2026-10-27 15:30:15)
+Implied-temporal checking--satisfiability problem has 2 branches.
+Computing initial states...
+Computed 2 initial states...
+Finished computing initial states: 4 distinct states generated at 2026-10-27 15:30:15.
+Error: Invariant NoStepAfterOffOrAbort is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ changes = 0
+/\ shutdown = "none"
+/\ lateStep = FALSE
+/\ selected = "off"
+/\ aborted = FALSE
+/\ switched = FALSE
+/\ steps = 0
+/\ policy = "cursor"
+/\ phase = "idle"
+/\ terminal = <<>>
+/\ deadline = FALSE
+
+State 2: <ReadAdmission line 40, col 5 to line 43, col 49 of module AssistantRuntime>
+/\ changes = 0
+/\ shutdown = "none"
+/\ lateStep = FALSE
+/\ selected = "cursor"
+/\ aborted = FALSE
+/\ switched = FALSE
+/\ steps = 0
+/\ policy = "cursor"
+/\ phase = "admitting"
+/\ terminal = <<>>
+/\ deadline = FALSE
+
+State 3: <Register line 46, col 5 to line 50, col 49 of module AssistantRuntime>
+/\ changes = 0
+/\ shutdown = "none"
+/\ lateStep = FALSE
+/\ selected = "cursor"
+/\ aborted = FALSE
+/\ switched = FALSE
+/\ steps = 0
+/\ policy = "cursor"
+/\ phase = "setup"
+/\ terminal = <<>>
+/\ deadline = FALSE
+
+State 4: <ChangePolicy line 55, col 5 to line 62, col 83 of module AssistantRuntime>
+/\ changes = 1
+/\ shutdown = "waiting"
+/\ lateStep = FALSE
+/\ selected = "cursor"
+/\ aborted = TRUE
+/\ switched = FALSE
+/\ steps = 0
+/\ policy = "off"
+/\ phase = "setup"
+/\ terminal = <<>>
+/\ deadline = FALSE
+
+State 5: <ModelStep line 78, col 5 to line 83, col 85 of module AssistantRuntime>
+/\ changes = 1
+/\ shutdown = "waiting"
+/\ lateStep = TRUE
+/\ selected = "cursor"
+/\ aborted = TRUE
+/\ switched = FALSE
+/\ steps = 1
+/\ policy = "off"
+/\ phase = "model"
+/\ terminal = <<>>
+/\ deadline = FALSE
+
+178 states generated, 104 distinct states found, 63 states left on queue.
+The depth of the complete state graph search is 5.
+The average outdegree of the complete state graph is 2 (minimum is 0, the maximum 7 and the 95th percentile is 7).
+Finished in 00s at (2026-10-27 15:30:15)

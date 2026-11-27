@@ -1,0 +1,20 @@
+{
+  "spaceSettings": {
+    "bar": {
+      "unsaved_one": "{{count}} несохранённое изменение",
+      "unsaved_few": "{{count}} несохранённых изменения",
+      "unsaved_many": "{{count}} несохранённых изменений",
+      "unsaved_other": "{{count}} несохранённых изменений",
+      "saving_one": "Сохранение {{count}} изменения…",
+      "saving_few": "Сохранение {{count}} изменений…",
+      "saving_many": "Сохранение {{count}} изменений…",
+      "saving_other": "Сохранение {{count}} изменений…",
+      "notSaved": "Не сохранено. Ваши изменения сохранены. {{reason}}",
+      "savedAt": "Сохранено в {{time}}",
+      "clean": "Нет несохранённых изменений",
+      "discard": "Отменить",
+      "savingButton": "Сохранение…",
+      "tryAgain": "Повторить"
+    }
+  }
+}

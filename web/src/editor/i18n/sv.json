@@ -1,0 +1,435 @@
+{
+  "mode": {
+    "source": "Källa",
+    "live": "Live-redigering",
+    "reading": "Läsning",
+    "sourceTitle": "Redigera rå Markdown",
+    "liveTitle": "Redigera med live-formatering",
+    "readingTitle": "Visa den renderade sidan",
+    "aria": "Redigeringsläge",
+    "pick": "Läge: {{mode}}. Ändra"
+  },
+  "status": {
+    "connected": "ansluten",
+    "connecting": "ansluter",
+    "offline": "offline",
+    "title": "Samarbete: {{state}}",
+    "peers": "· {{count}} till",
+    "unsaved": "ändringar inte sparade",
+    "unsavedShort": "Inte sparad",
+    "chipLive": "Live",
+    "chipSaved": "Sparad",
+    "chipViewing": "{{count}} visar",
+    "chipConnecting": "Återansluter…",
+    "chipOffline": "Offline · ändringar behålls på denna enhet",
+    "unsavedHint": "Servern har inte bekräftat dina senaste ändringar. De behålls i denna webbläsare — stäng inte fliken. Om detta inte löser sig kanske du inte har behörighet att redigera denna sida."
+  },
+  "readonly": "Skrivskyddad",
+  "commentMark": {
+    "replies": "Svar: {{count}}"
+  },
+  "loadingPage": "Läser in sida…",
+  "unavailableOffline": "Denna sida är inte tillgänglig offline: den har inte öppnats på denna enhet än. Den laddas automatiskt så snart anslutningen är tillbaka.",
+  "connecting": "Ansluter…",
+  "placeholder": "Skriv markdown — ”/” infogar ett block, ⌘F söker på sidan.",
+  "pagesHeader": "Sök sidor — börja skriva",
+  "emptyHint": {
+    "insert": " — infoga ett block (tabell, diagram, bild…)",
+    "links": " — länka till en sida      (( — emoji      :namn — emoji efter namn",
+    "search": " — sökning och navigering"
+  },
+  "table": {
+    "addRow": "Rad",
+    "addRowTitle": "Lägg till rad",
+    "addColumn": "Kolumn",
+    "addColumnTitle": "Lägg till kolumn",
+    "source": "Källa",
+    "sourceTitle": "Visa markdown-källa",
+    "deleteColumn": "Ta bort kolumn",
+    "deleteRow": "Ta bort rad",
+    "headerPlaceholder": "Kolumn {{n}}",
+    "errorMoved": "Tabellen ändrades — redigering inte tillämpad",
+    "errorParse": "Kunde inte tolka tabellen — redigering inte tillämpad",
+    "columnMenu": "Kolumn {{n}}: meny",
+    "rowMenu": "Rad {{n}}: meny",
+    "cellMenu": "Cell: meny",
+    "insertColumnHere": "Infoga en kolumn här",
+    "insertRowHere": "Infoga en rad här",
+    "insertColumnBefore": "Infoga kolumn till vänster",
+    "insertColumnAfter": "Infoga kolumn till höger",
+    "insertRowAbove": "Infoga rad ovanför",
+    "insertRowBelow": "Infoga rad nedanför",
+    "alignLeft": "Vänsterjustera",
+    "alignCenter": "Centrera",
+    "alignRight": "Högerjustera",
+    "alignNone": "Ingen justering",
+    "merge": "Sammanfoga celler",
+    "unmerge": "Dela upp celler",
+    "background": "Bakgrund",
+    "emoji": "Emoji…",
+    "resetWidth": "Automatiska kolumnbredder",
+    "columnWidth": "Kolumn {{n}} bredd — dra",
+    "tableWidth": "Tabellbredd — dra ytterkanten",
+    "widthGroup": "Tabellbredd",
+    "widthNarrow": "Smal tabell",
+    "widthMedium": "Medium tabell",
+    "widthFull": "Fullbredd tabell",
+    "bg": {
+      "yellow": "Gul",
+      "green": "Grön",
+      "teal": "Teal",
+      "blue": "Blå",
+      "purple": "Lila",
+      "red": "Rosa",
+      "orange": "Orange",
+      "gray": "Grå",
+      "none": "Ingen bakgrund"
+    }
+  },
+  "cellSlash": {
+    "aria": "Infoga innehåll i cellen",
+    "bullet": "Punktlista",
+    "task": "Checklista",
+    "ordered": "Numrerad lista",
+    "heading1": "Rubrik 1",
+    "heading2": "Rubrik 2",
+    "heading3": "Rubrik 3",
+    "link": "Länk",
+    "linkPlaceholder": "text"
+  },
+  "format": {
+    "aria": "Textformatering",
+    "bold": "Fet",
+    "italic": "Kursiv",
+    "underline": "Understruken",
+    "strike": "Genomstruken",
+    "code": "Kod",
+    "highlight": "Markera",
+    "highlightColor": "Markeringsfärg",
+    "highlightNone": "Ingen markering",
+    "quote": "Citat",
+    "link": "Länk",
+    "status": "Status",
+    "comment": "Kommentar"
+  },
+  "toolbar": {
+    "aria": "Kommandoverktygsfält",
+    "more": "Fler kommandon",
+    "moreShort": "Mer",
+    "unpin": "Dölj verktygsfältet ({{key}})",
+    "show": "Visa kommandoverktygsfältet ({{key}})",
+    "hint": "Verktygsfältet dolt. Ta tillbaka det med knappen bredvid lägesväxeln, eller {{key}}; «/» infogar ett block.",
+    "indent": "Öka indrag för listobjekt",
+    "dedent": "Minska indrag för listobjekt"
+  },
+  "html": {
+    "title": "HTML-block — redigera i källkoden"
+  },
+  "details": {
+    "toggle": "Expandera eller minimera",
+    "untitled": "Detaljer",
+    "empty": "Inget innehåll ännu",
+    "editHint": "Hopfällbart block — redigera i källkoden"
+  },
+  "preview": {
+    "loading": "Läser in…",
+    "missing": "Sidan hittades inte"
+  },
+  "image": {
+    "clickToEdit": "Klicka för att öppna markdown-källan",
+    "edit": "Redigera bild",
+    "description": "Beskrivning",
+    "descriptionPlaceholder": "Beskriv bilden",
+    "size": "Storlek",
+    "sizeAuto": "Automatisk",
+    "cancel": "Avbryt",
+    "save": "Spara",
+    "notFound": "Bild hittades inte: {{src}}"
+  },
+  "task": {
+    "done": "Uppgift klar",
+    "notDone": "Uppgift inte klar"
+  },
+  "upload": {
+    "failed": "Kunde inte ladda upp {{name}}",
+    "onlyImages": "Endast bilder kan infogas",
+    "listLabel": "Filer som bifogas",
+    "uploading": "Laddar upp",
+    "offline": "Anslut för att ladda upp filer",
+    "cancel": "Avbryt",
+    "retry": "Försök igen",
+    "remove": "Ta bort",
+    "announce": "{{name}}: {{state}}",
+    "reason": {
+      "session": "Logga in igen för att ladda upp",
+      "access": "Du kan inte bifoga filer till denna sida",
+      "size": "Filen är större än 50 MiB",
+      "rate": "För många uppladdningar. Försök igen senare",
+      "storage": "Lagring är inte tillgänglig. Försök igen",
+      "timeout": "Uppladdningen tog för lång tid",
+      "connection": "Anslutningen misslyckades",
+      "unsaved": "Vänta tills sidan är sparad och försök sedan igen"
+    },
+    "reading": {
+      "edit": "Redigera för att bifoga filer",
+      "denied": "Du behöver redigeringsåtkomst för att bifoga filer",
+      "ready": "Filer redo att bifogas: {{count}}. Efter en omladdning, välj dem igen.",
+      "discard": "Kasta"
+    }
+  },
+  "pasteChooser": {
+    "title": "Klistrade in ett markdown-dokument",
+    "lines": "Klistrade in ett markdown-dokument ({{count}} rader)",
+    "body": "Infoga i brödtexten",
+    "link": "Skapa en undersida och infoga en länk",
+    "cancel": "Avbryt",
+    "failed": "Kunde inte skapa sidan",
+    "untitled": "Inklistrat dokument"
+  },
+  "emoji": {
+    "searchPlaceholder": "Sök emoji…"
+  },
+  "mermaid": {
+    "edit": "Redigera diagram",
+    "notFound": "Kunde inte hitta diagramblocket",
+    "doubleClickToEdit": "Dra för att flytta, Ctrl/⌘ + hjul för att zooma, dubbelklicka för att redigera",
+    "zoomIn": "Zooma in",
+    "zoomOut": "Zooma ut",
+    "zoomReset": "Anpassa diagrammet",
+    "modalAria": "Diagramredigerare",
+    "modalTitle": "Mermaid-diagram",
+    "fullscreen": "Öppna i helskärm",
+    "restore": "Avsluta helskärm",
+    "close": "Stäng",
+    "templates": "Mallar",
+    "replaceConfirm": "Ersätt den aktuella koden med denna mall?",
+    "hint": "⌘/Ctrl + Enter — spara · Esc — avbryt",
+    "cancel": "Avbryt",
+    "save": "Spara",
+    "deleted": "Diagramblocket togs bort — ändringar sparades inte",
+    "changed": "Diagramblocket ändrades — ändringar sparades inte",
+    "visualLoading": "Läser in den visuella redigeraren…",
+    "visualFailed": "Den visuella redigeraren kunde inte hantera detta diagram — redigera koden till vänster, förhandsgranska till höger",
+    "connect": "Anslut",
+    "connectTitle": "Anslutningsläge: dra från en nod till en annan",
+    "addHint": "(+) lägger till ett anslutet element, handtaget bredvid drar en länk; (+) på en länk infogar i den",
+    "linkTitle": "Dra härifrån till ett annat element för att ansluta dem",
+    "addTitle": "Lägg till {{thing}} på tavlan",
+    "addHintFlat": "(+) på ett element lägger till en till",
+    "addHintSequence": "(+) på en livlina infogar en händelse; dra den till en annan deltagare för att ansluta dem",
+    "plus": {
+      "grow": "Lägg till {{thing}} och anslut den",
+      "split": "Infoga {{thing}} i denna anslutning",
+      "child": "Lägg till {{thing}} inuti",
+      "append": "Lägg till {{thing}}"
+    },
+    "label": {
+      "node": "Nod",
+      "state": "Tillstånd",
+      "class": "Klass",
+      "entity": "Entitet",
+      "participant": "Deltagare",
+      "task": "Uppgift",
+      "slice": "Segment",
+      "period": "Period",
+      "idea": "Idé",
+      "item": "Objekt"
+    },
+    "thing": {
+      "node": "en nod",
+      "state": "ett tillstånd",
+      "class": "en klass",
+      "entity": "en entitet",
+      "participant": "en deltagare",
+      "task": "en uppgift",
+      "slice": "ett segment",
+      "period": "en period",
+      "idea": "en idé",
+      "item": "ett objekt"
+    },
+    "new": {
+      "node": "Ny nod",
+      "state": "Nytt tillstånd",
+      "class": "NyKlass",
+      "entity": "NY_ENTITET",
+      "participant": "Ny deltagare",
+      "task": "Ny uppgift",
+      "slice": "Nytt segment",
+      "period": "Ny period : Ny händelse",
+      "idea": "Ny idé",
+      "item": "Nytt objekt"
+    }
+  },
+  "template": {
+    "flowchart": "Flödesschema",
+    "sequence": "Sekvens",
+    "class": "Klasser",
+    "state": "Tillstånd",
+    "er": "ER-diagram",
+    "gantt": "Gantt",
+    "timeline": "Tidslinje",
+    "pie": "Cirkel",
+    "mindmap": "Tankekarta"
+  },
+  "fence": {
+    "mermaid": "Ett diagram istället för kod"
+  },
+  "templateCode": {
+    "flowchart": "flowchart TD\n  A[Start] --> B{Villkor?}\n  B -- ja --> C[Åtgärd]\n  B -- nej --> D[Annat]\n  C --> E[Slut]\n  D --> E",
+    "sequence": "sequenceDiagram\n  participant A as Klient\n  participant S as Server\n  A->>S: Förfrågan\n  S-->>A: Svar\n  Note over A,S: utbyte klart",
+    "class": "classDiagram\n  class Sida {\n    +string id\n    +string titel\n    +rendera()\n  }\n  class Arbetsyta\n  Arbetsyta \"1\" --> \"*\" Sida",
+    "state": "stateDiagram-v2\n  [*] --> Utkast\n  Utkast --> Publicerad: publicera\n  Publicerad --> Arkiverad: arkivera\n  Arkiverad --> [*]",
+    "er": "erDiagram\n  ARBETSYTA ||--o{ SIDA : innehåller\n  SIDA ||--o{ TILLGÅNG : bäddar in\n  SIDA {\n    string id\n    string titel\n  }",
+    "gantt": "gantt\n  title Arbetsplan\n  dateFormat YYYY-MM-DD\n  section Steg 1\n  Analys :a1, 2026-01-05, 7d\n  Utveckling :after a1, 14d",
+    "timeline": "timeline\n  title Projekthistorik\n  2024 : Idé\n  2025 : Prototyp : Första användare\n  2026 : Lansering",
+    "pie": "pie showData\n  title Tidsfördelning\n  \"Utveckling\" : 45\n  \"Granskning\" : 25\n  \"Möten\" : 30",
+    "mindmap": "mindmap\n  root(({{productName}}))\n    Sidor\n      Markdown\n      Diagram\n    Samarbete\n      CRDT\n      Markörer"
+  },
+  "slash": {
+    "heading1": {
+      "name": "Rubrik 1",
+      "description": "Stor avsnittsrubrik"
+    },
+    "heading2": {
+      "name": "Rubrik 2",
+      "description": "Underrubrik"
+    },
+    "heading3": {
+      "name": "Rubrik 3",
+      "description": "Tredje nivåns rubrik"
+    },
+    "text": {
+      "name": "Vanlig text",
+      "description": "Ett stycke utan formatering"
+    },
+    "list": {
+      "name": "Punktlista",
+      "description": "Objekt med punkter"
+    },
+    "ordered": {
+      "name": "Numrerad lista",
+      "description": "Objekt i ordning"
+    },
+    "task": {
+      "name": "Checklista",
+      "description": "Uppgifter med kryssrutor"
+    },
+    "table": {
+      "name": "Tabell",
+      "description": "Ett rutnät du redigerar direkt på sidan"
+    },
+    "columns2": {
+      "name": "2 kolumner",
+      "description": "Kantlös sidlayout med två kolumner"
+    },
+    "columns3": {
+      "name": "3 kolumner",
+      "description": "Kantlös sidlayout med tre kolumner"
+    },
+    "columns4": {
+      "name": "4 kolumner",
+      "description": "Kantlös sidlayout med fyra kolumner"
+    },
+    "columns5": {
+      "name": "5 kolumner",
+      "description": "Kantlös sidlayout med fem kolumner"
+    },
+    "code": {
+      "name": "Kodblock",
+      "description": "Monospacerat block med syntaxmarkering"
+    },
+    "mermaid": {
+      "name": "Mermaid-diagram",
+      "description": "Ett diagram från text, ritas automatiskt",
+      "code": "flowchart TD\nA[Start] --> B[Slut]"
+    },
+    "image": {
+      "name": "Bild",
+      "description": "Ladda upp en fil från din dator"
+    },
+    "link": {
+      "name": "Länk",
+      "description": "Omslut markeringen med en länk"
+    },
+    "imageLink": {
+      "name": "Bild via URL",
+      "description": "Infoga markeringen med en sökväg manuellt"
+    },
+    "quote": {
+      "name": "Citat",
+      "description": "Ett indraget citat"
+    },
+    "note": {
+      "name": "Notering",
+      "description": "En utrop med neutral information"
+    },
+    "tip": {
+      "name": "Tips",
+      "description": "En utrop med ett tips"
+    },
+    "important": {
+      "name": "Viktigt",
+      "description": "En utrop med huvudpoängen"
+    },
+    "warning": {
+      "name": "Varning",
+      "description": "En utrop om en risk"
+    },
+    "expand": {
+      "name": "Expandera",
+      "description": "Ett block som döljer detaljerna",
+      "summary": "Titel"
+    },
+    "emoji": {
+      "name": "Emoji",
+      "description": "Välj en symbol från paletten"
+    },
+    "divider": {
+      "name": "Avskiljare",
+      "description": "En horisontell linje mellan block"
+    },
+    "taskPage": {
+      "name": "Uppgiftssida",
+      "description": "Ny sida i Uppgifter med status Att göra",
+      "prompt": "Uppgiftstitel",
+      "modalAria": "Ny uppgiftssida",
+      "modalTitle": "Ny uppgift",
+      "hint": "Enter skapar, Esc avbryter",
+      "cancel": "Avbryt",
+      "create": "Skapa",
+      "close": "Stäng",
+      "createFailed": "Kunde inte skapa uppgiftssidan: {{message}}"
+    },
+    "pagetree": {
+      "name": "Sidträd",
+      "description": "Denna sidas undersidor som en lista"
+    },
+    "status": {
+      "name": "Status",
+      "description": "En färgad statusbricka, som en Confluence-pastill"
+    }
+  },
+  "base": {
+    "editHint": "Basvy — redigera dess YAML i källkoden",
+    "badge": "BAS"
+  },
+  "pagetree": {
+    "placeholder": "Sidträd (djup {{depth}})",
+    "badge": "TRÄD",
+    "editHint": "Sidträd — redigera det i källan"
+  },
+  "statusTag": {
+    "edit": "Redigera status",
+    "text": "Statustext",
+    "color": "Statusfärg",
+    "defaultText": "Status",
+    "colors": {
+      "grey": "Grå",
+      "blue": "Blå",
+      "green": "Grön",
+      "yellow": "Gul",
+      "red": "Röd",
+      "purple": "Lila"
+    }
+  }
+}

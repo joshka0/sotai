@@ -1,0 +1,31 @@
+{
+  "auth": {
+    "login": {
+      "subtitle": "Logga in för att fortsätta.",
+      "failed": "Kunde inte logga in",
+      "signingIn": "Loggar in…",
+      "submit": "Logga in",
+      "microsoft": "Logga in med Microsoft",
+      "emailToggle": "Logga in med e-post och lösenord",
+      "continuing": "Fortsätter…",
+      "firstAccount": "Skapa det första kontot",
+      "ssoError": {
+        "generic": "Kunde inte logga in med Microsoft. Försök igen.",
+        "code": "Felkod: {{code}}",
+        "cancelled": "Microsoft-inloggningen avbröts, eller så godkände du inte begäran. Försök igen och godkänn den.",
+        "consent": "Microsoft behöver godkännande innan du kan logga in. Be en administratör i din organisation att godkänna {{productName}} i Microsoft och försök sedan igen.",
+        "interaction": "Microsoft bad dig logga in igen innan det kunde fortsätta. Försök igen.",
+        "unavailable": "Microsoft är inte tillgängligt just nu. Vänta en minut och försök sedan igen.",
+        "setup": "Microsoft-inloggning är inte korrekt konfigurerad för denna {{productName}}. Be en administratör att kontrollera det.",
+        "expired": "Microsoft-inloggningen slutfördes inte, eller så tog den för lång tid. Börja om från denna sida.",
+        "profile": "Microsoft returnerade inte din profil. Försök igen. Om det fortsätter att misslyckas, kontakta en administratör.",
+        "noEmail": "Microsoft gav ingen verifierad e-postadress för ditt konto. Be en administratör i din organisation att lägga till eller verifiera en.",
+        "accountExists": "Ett konto med denna e-post finns redan och är inte länkat till Microsoft. Logga in med din e-post och ditt lösenord istället.",
+        "noAccount": "Det finns inget konto för denna Microsoft-inloggning. Konton skapas endast via inbjudan: be en administratör om en inbjudan.",
+        "disabled": "Detta konto är inaktiverat. Be en administratör att aktivera det.",
+        "systemAccount": "Detta är ett systemkonto. Det kan inte logga in.",
+        "failure": "{{productName}} kunde inte slutföra inloggningen. Försök igen. Om det fortsätter att misslyckas, ge en administratör denna kod: {{code}}"
+      }
+    }
+  }
+}

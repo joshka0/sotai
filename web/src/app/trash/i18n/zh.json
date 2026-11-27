@@ -1,0 +1,19 @@
+{
+  "trash": {
+    "emptyOutcomeUnknown": "无法确认回收站是否已清空。请先检查列表，再重试。",
+    "filters": {
+      "from": "从",
+      "to": "至"
+    },
+    "pagination": {
+      "range": "{{from}}–{{to}} / {{total}}",
+      "prev": "上一页",
+      "next": "下一页"
+    },
+    "confirmName": {
+      "label": "输入名称以确认",
+      "hint": "名称匹配后，永久删除将启用。",
+      "matches": "名称匹配。永久删除已启用。"
+    }
+  }
+}

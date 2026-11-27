@@ -1,0 +1,59 @@
+/*
+ * HeroUI reads its own variables (--background, --surface, --accent, ...).
+ * Each one points at the app's --theme-* variable, so the instance theme
+ * (server/theme/css.ts) and the light/dark switch stay the only source of
+ * color. Unlayered rules beat HeroUI's `@layer theme` defaults, whatever
+ * data-theme or class the page carries.
+ */
+:root {
+  --background: var(--theme-background);
+  --foreground: var(--theme-foreground);
+  --surface: var(--kit-panel);
+  --surface-foreground: var(--theme-foreground);
+  --surface-secondary: var(--theme-surface-muted);
+  --surface-secondary-foreground: var(--theme-foreground);
+  --surface-tertiary: var(--theme-surface-muted);
+  --surface-tertiary-foreground: var(--theme-foreground);
+  /* HeroUI's --overlay is the popover/modal panel; the app's scrim is --color-scrim. */
+  --overlay: var(--kit-dialog);
+  --overlay-foreground: var(--theme-foreground);
+  --backdrop: var(--theme-overlay);
+  --muted: var(--theme-muted);
+  --default: var(--theme-surface-muted);
+  --default-foreground: var(--theme-foreground);
+  --field-background: var(--kit-well);
+  --field-foreground: var(--theme-foreground);
+  --field-placeholder: var(--theme-muted);
+  --field-border: var(--theme-border);
+  --field-border-width: 1px;
+  --field-shadow: var(--kit-shadow-well);
+  --field-radius: 0.5rem;
+  --field-hover: var(--kit-well);
+  --field-border-hover: var(--theme-muted);
+  --field-border-focus: var(--theme-focus);
+  --default-hover: var(--kit-secondary-hover);
+  --default-soft-foreground: var(--theme-foreground);
+  --accent-soft-foreground: var(--theme-accent);
+  --success-soft-foreground: var(--theme-success);
+  --warning-soft-foreground: var(--theme-warning);
+  --danger-soft-foreground: var(--theme-danger);
+  --overlay-shadow: var(--kit-shadow-dialog);
+  --surface-shadow: var(--kit-shadow-panel);
+  --accent: var(--theme-accent);
+  --accent-foreground: var(--theme-accent-foreground);
+  --success: var(--theme-success);
+  --success-foreground: var(--theme-success-foreground);
+  --warning: var(--theme-warning);
+  --warning-foreground: var(--theme-warning-foreground);
+  --danger: var(--theme-danger);
+  --danger-foreground: var(--theme-danger-foreground);
+  --segment: var(--theme-surface);
+  --segment-foreground: var(--theme-foreground);
+  --border: var(--theme-border);
+  --separator: var(--theme-border);
+  --focus: var(--theme-focus);
+  --link: var(--theme-accent);
+}
+
+/* HeroUI's text field has the kit control height (its own min-height is 2.25rem, but its padding made it 2.375rem). */
+.input:not(textarea) { padding-block: 0.4375rem; }

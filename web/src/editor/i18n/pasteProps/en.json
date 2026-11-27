@@ -1,0 +1,9 @@
+{
+  "pasteProps": {
+    "offer": "The pasted text has properties: {{keys}}.",
+    "add": "Add to page",
+    "added": "Properties added to the page.",
+    "failed": "Could not add the properties: {{message}}",
+    "noRights": "You cannot edit this page's properties."
+  }
+}

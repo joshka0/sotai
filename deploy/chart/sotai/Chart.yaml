@@ -1,0 +1,7 @@
+apiVersion: v2
+name: sotai
+description: Sotai (collaborative wiki) with bundled or external PostgreSQL and Redis, one replica
+type: application
+version: 0.4.0
+# The Sotai release of the pinned image (image.digest). Update both together.
+appVersion: "0.4.0"

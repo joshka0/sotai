@@ -1,0 +1,11 @@
+{
+  "admin": {
+    "removeUser": {
+      "action": "Ta bort användare",
+      "title": "Ta bort {{name}}?",
+      "warning": "Att ta bort en användare kan inte ångras.",
+      "consequence": "Detta raderar permanent personuppgifter och åtkomst. Teamets innehåll och historik finns kvar under Före detta medlem.",
+      "self": "Du tar bort ditt eget konto. Du kommer att loggas ut."
+    }
+  }
+}

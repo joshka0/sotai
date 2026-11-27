@@ -1,0 +1,9 @@
+{
+  "pasteProps": {
+    "offer": "Den inklistrade texten har egenskaper: {{keys}}.",
+    "add": "Lägg till på sidan",
+    "added": "Egenskaper tillagda på sidan.",
+    "failed": "Kunde inte lägga till egenskaperna: {{message}}",
+    "noRights": "Du kan inte redigera denna sidas egenskaper."
+  }
+}

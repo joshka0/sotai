@@ -1,0 +1,3506 @@
+{
+  "source": "c361895335c022567869a651bd5593b52a2ccefc",
+  "origin": "Real baseline Cursor adapter with local SDK fixture; context, discovery and MCP remain real.",
+  "ask": [
+    {
+      "name": "sotai_table_list",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "description": "Restrict to one space slug; omit to list across every visible space",
+            "type": "string"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_table_query",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Table page id"
+          },
+          "filter": {
+            "description": "{ op: \"and\"|\"or\", rules: [{ column, operator, value? }] } — column is a column id from sotai_table_schema, operator one of the documented set (is, contains, is_any_of, is_empty, gt, between, is_me, today, ...)",
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "and",
+                  "or"
+                ],
+                "description": "Match all rules (and) or any rule (or)"
+              },
+              "rules": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "column": {
+                      "type": "string"
+                    },
+                    "operator": {
+                      "type": "string",
+                      "enum": [
+                        "is",
+                        "is_not",
+                        "contains",
+                        "not_contains",
+                        "starts_with",
+                        "is_empty",
+                        "is_not_empty",
+                        "gt",
+                        "lt",
+                        "gte",
+                        "lte",
+                        "between",
+                        "is_any_of",
+                        "is_none_of",
+                        "has_all",
+                        "has_any",
+                        "is_checked",
+                        "is_unchecked",
+                        "is_me",
+                        "today",
+                        "this_week",
+                        "last_n_days"
+                      ]
+                    },
+                    "value": {}
+                  },
+                  "required": [
+                    "column",
+                    "operator"
+                  ]
+                },
+                "description": "Conditions: { column, operator, value? }"
+              }
+            },
+            "required": [
+              "op",
+              "rules"
+            ]
+          },
+          "sort": {
+            "description": "[{ column, dir: \"asc\"|\"desc\" }]",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "column": {
+                  "type": "string",
+                  "description": "Column id"
+                },
+                "dir": {
+                  "type": "string",
+                  "enum": [
+                    "asc",
+                    "desc"
+                  ],
+                  "description": "Sort direction"
+                }
+              },
+              "required": [
+                "column",
+                "dir"
+              ]
+            }
+          },
+          "q": {
+            "description": "Free-text search across every column",
+            "type": "string"
+          },
+          "view": {
+            "description": "Apply an existing view id's filter/sort instead of specifying them directly",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Maximum rows to return (1-500)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          },
+          "offset": {
+            "description": "Rows to skip before the first returned row, for paging",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "format": {
+            "default": "json",
+            "description": "\"markdown\" for a compact GFM table (easiest to skim); \"json\" for the typed row objects",
+            "type": "string",
+            "enum": [
+              "markdown",
+              "json"
+            ]
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_table_schema",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Table page id"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_get_backlinks",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Page id"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_get_graph",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "type": "string",
+            "description": "Space slug"
+          },
+          "page": {
+            "description": "Page id: return only its neighbourhood",
+            "type": "string"
+          },
+          "depth": {
+            "description": "Link hops from page, 1-3 (default 1)",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "direction": {
+            "description": "With page: follow links out of it, into it, or both (default)",
+            "type": "string",
+            "enum": [
+              "both",
+              "in",
+              "out"
+            ]
+          },
+          "tags": {
+            "description": "Include tags as nodes (default false)",
+            "type": "boolean"
+          },
+          "files": {
+            "description": "Include linked space files as nodes (default false)",
+            "type": "boolean"
+          },
+          "unresolved": {
+            "description": "Include link targets that do not exist (default false)",
+            "type": "boolean"
+          },
+          "orphans": {
+            "description": "Keep pages without links (default true)",
+            "type": "boolean"
+          },
+          "limit": {
+            "description": "Maximum number of pages (1-2000, default 300)",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "space"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_get_page_metadata",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Page id"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_list_orphans",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "type": "string",
+            "description": "Space slug"
+          }
+        },
+        "required": [
+          "space"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_list_properties",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "type": "string",
+            "description": "Space slug"
+          }
+        },
+        "required": [
+          "space"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_list_spaces",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "sotai_list_tags",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "type": "string",
+            "description": "Space slug"
+          },
+          "prefix": {
+            "description": "Only tags starting with this text, e.g. \"project/\" (case-insensitive, a leading # is ignored)",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Maximum number of tags to return, 1-1000 (default 200)",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "space"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_list_tree",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "type": "string",
+            "description": "Space slug"
+          }
+        },
+        "required": [
+          "space"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_list_unresolved_links",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "type": "string",
+            "description": "Space slug"
+          },
+          "limit": {
+            "description": "Maximum number of links to return (1-500, default 100)",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "offset": {
+            "description": "Number of links to skip, for paging (default 0)",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "space"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_query_base",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Page id of the base (kind \"base\")"
+          },
+          "view": {
+            "description": "View name; the first view when omitted",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Rows to return, 1-500 (default 100)",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "offset": {
+            "description": "Rows to skip (paging)",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_read_page",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Page id"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "read_skill",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": [
+              "sotai-bases",
+              "sotai-boards",
+              "sotai-content",
+              "sotai-forms",
+              "sotai-mcp",
+              "sotai-tables"
+            ],
+            "description": "Skill name."
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "report_unanswered_question",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "description": "The user's question, restated so that it reads on its own."
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "no_answer",
+              "low_confidence"
+            ],
+            "description": "no_answer: the pages do not contain the answer. low_confidence: you answered but are not sure."
+          },
+          "missing": {
+            "type": "string",
+            "description": "What is missing or unclear in the documentation, in one or two short sentences. It is rendered as Markdown for the documentation owners: link each Sotai page you actually opened in this run that is related to the gap, as [<title>](/s/<space>/p/<id>) (the same relative links as in your answers; take space and id from the tool results). Never invent a link and never link a page you did not read in this run."
+          }
+        },
+        "required": [
+          "question",
+          "reason"
+        ]
+      }
+    },
+    {
+      "name": "sotai_resolve_url",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Full Sotai URL or an app path starting with /s/"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_search_pages",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search query: words, \"exact phrase\", -excluded, tag:name, kind:doc, status:draft, in:folder/, prop:key=value"
+          },
+          "space": {
+            "description": "Restrict to one space slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    }
+  ],
+  "agent": [
+    {
+      "name": "sotai_board_ops",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Board page id"
+          },
+          "ops": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "const": "align"
+                    },
+                    "ids": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "edge": {
+                      "type": "string",
+                      "enum": [
+                        "left",
+                        "centerX",
+                        "right",
+                        "top",
+                        "centerY",
+                        "bottom"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "ids",
+                    "edge"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "const": "distribute"
+                    },
+                    "ids": {
+                      "minItems": 2,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "axis": {
+                      "type": "string",
+                      "enum": [
+                        "x",
+                        "y"
+                      ]
+                    },
+                    "gap": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "ids",
+                    "axis"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "const": "move"
+                    },
+                    "ids": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "dx": {
+                      "type": "number"
+                    },
+                    "dy": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "ids",
+                    "dx",
+                    "dy"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "const": "resize"
+                    },
+                    "ids": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "w": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "h": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "ids"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "const": "snap"
+                    },
+                    "ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "grid": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    }
+                  },
+                  "required": [
+                    "op"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "const": "auto_layout"
+                    },
+                    "direction": {
+                      "type": "string",
+                      "enum": [
+                        "LR",
+                        "TB"
+                      ]
+                    },
+                    "colGap": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "rowGap": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  },
+                  "required": [
+                    "op"
+                  ]
+                }
+              ]
+            },
+            "description": "Operations to apply in order — see the tool description for each op's shape."
+          }
+        },
+        "required": [
+          "id",
+          "ops"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_create_board",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "type": "string",
+            "description": "Space slug"
+          },
+          "parentPath": {
+            "type": "string",
+            "description": "Parent directory path relative to the space root; \"\" for the space root"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Board title"
+          },
+          "sketch": {
+            "description": "Preferred. {background?, nodes: [{id,type,label?,x,y,w?,h?,color?,background?,fontSize?,frame?,link?,align?,valign?,overflow?}], edges: [{id?,from,to,label?,elbowed?,start?,end?,color?,fromSide?,toSide?}]}",
+            "type": "object",
+            "properties": {
+              "background": {
+                "type": "string"
+              },
+              "nodes": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "rectangle",
+                        "ellipse",
+                        "diamond",
+                        "text",
+                        "frame"
+                      ]
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    },
+                    "w": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "h": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "color": {
+                      "type": "string"
+                    },
+                    "background": {
+                      "type": "string"
+                    },
+                    "fontSize": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "const": 16
+                        },
+                        {
+                          "type": "number",
+                          "const": 20
+                        },
+                        {
+                          "type": "number",
+                          "const": 28
+                        }
+                      ]
+                    },
+                    "frame": {
+                      "type": "string"
+                    },
+                    "link": {
+                      "type": "string"
+                    },
+                    "align": {
+                      "type": "string",
+                      "enum": [
+                        "left",
+                        "center"
+                      ]
+                    },
+                    "valign": {
+                      "type": "string",
+                      "enum": [
+                        "top",
+                        "middle"
+                      ]
+                    },
+                    "overflow": {
+                      "type": "string",
+                      "enum": [
+                        "grow",
+                        "clip"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "x",
+                    "y"
+                  ]
+                }
+              },
+              "edges": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "from": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "to": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "elbowed": {
+                      "type": "boolean"
+                    },
+                    "start": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "arrow"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "end": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "arrow"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "color": {
+                      "type": "string"
+                    },
+                    "fromSide": {
+                      "type": "string",
+                      "enum": [
+                        "left",
+                        "right",
+                        "top",
+                        "bottom"
+                      ]
+                    },
+                    "toSide": {
+                      "type": "string",
+                      "enum": [
+                        "left",
+                        "right",
+                        "top",
+                        "bottom"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "to"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "nodes"
+            ]
+          },
+          "scene": {
+            "description": "Full raw Excalidraw scene {elements, appState?, files?} for manual control.",
+            "type": "object",
+            "properties": {
+              "elements": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
+                }
+              },
+              "appState": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "files": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              }
+            },
+            "required": [
+              "elements"
+            ]
+          }
+        },
+        "required": [
+          "space",
+          "parentPath",
+          "title"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_create_form",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "type": "string",
+            "description": "Space slug"
+          },
+          "parentPath": {
+            "description": "Parent directory path relative to the space root; \"\" (default) for the space root. Ignored with `table`",
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Form title"
+          },
+          "table": {
+            "description": "Page id of an existing data table to collect the answers in; omit to create a new table with the form",
+            "type": "string"
+          },
+          "fields": {
+            "description": "The questions, in order. Without `table` each becomes a new column of the new table",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "columnId": {
+                  "description": "Column of the paired table this field fills (from sotai_read_page form.fields or sotai_table_schema). Omit to add a new column for the field",
+                  "type": "string"
+                },
+                "label": {
+                  "description": "The question shown on the form; also the name of a new column. Required for a new field; for an existing column left out = keep the current label",
+                  "type": "string",
+                  "minLength": 1
+                },
+                "type": {
+                  "description": "New field: text (default), longtext, number, date, checkbox, select, status, user or link. Leave out for an existing column",
+                  "type": "string",
+                  "enum": [
+                    "text",
+                    "longtext",
+                    "number",
+                    "date",
+                    "checkbox",
+                    "select",
+                    "status",
+                    "user",
+                    "link"
+                  ]
+                },
+                "required": {
+                  "description": "The form cannot be sent without it (default false; for an existing column left out = keep)",
+                  "type": "boolean"
+                },
+                "help": {
+                  "description": "Hint under the question (for an existing column left out = keep, \"\" removes it)",
+                  "type": "string"
+                },
+                "options": {
+                  "description": "New select/status field: the choices, as labels or { value, color?, description? }. A status field without them gets the status preset",
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "value": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "color": {
+                            "default": "gray",
+                            "type": "string",
+                            "enum": [
+                              "gray",
+                              "red",
+                              "orange",
+                              "yellow",
+                              "green",
+                              "teal",
+                              "blue",
+                              "purple",
+                              "pink",
+                              "none",
+                              "slate",
+                              "stone",
+                              "rose",
+                              "fuchsia",
+                              "violet",
+                              "indigo",
+                              "sky",
+                              "cyan",
+                              "emerald",
+                              "lime",
+                              "amber"
+                            ]
+                          },
+                          "description": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "value"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "multiple": {
+                  "description": "New select/user field: allow several values in one answer",
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "description": {
+            "description": "Text shown above the questions",
+            "type": "string"
+          },
+          "submitButton": {
+            "description": "Label of the submit button (default \"Submit\" in the reader's language)",
+            "type": "string"
+          },
+          "public": {
+            "description": "Stored form display flag; does not grant submission rights",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "space",
+          "title"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_create_page",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "type": "string",
+            "description": "Space slug"
+          },
+          "parentPath": {
+            "type": "string",
+            "description": "Parent directory path relative to the space root; \"\" for the space root"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Page title"
+          },
+          "kind": {
+            "description": "\"doc\" (default) or \"table\" (round 26 data table). markdown is ignored for \"table\".",
+            "type": "string",
+            "enum": [
+              "doc",
+              "table"
+            ]
+          },
+          "markdown": {
+            "description": "Initial body markdown (doc only); omit for a blank starter page (just the title as an H1). A page's title is the first \"# Heading\" of its body: if your markdown does not open with one, \"# <title>\" is added above it, so you can send body text only. If it does open with an H1, that heading is kept as is and becomes the page title (the `title` argument then only names the file) — the reply shows the resulting title. A leading front matter block with icon/cover is applied as page metadata. Underline is `++text++` (no `<ins>`/`<u>` tags). Ignored for \"table\".",
+            "type": "string"
+          },
+          "columns": {
+            "description": "Table only: starter column schema. Column `id` is auto-derived from `name` when omitted.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Column title"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "text",
+                    "longtext",
+                    "number",
+                    "date",
+                    "checkbox",
+                    "select",
+                    "status",
+                    "user",
+                    "link"
+                  ],
+                  "description": "Column type"
+                },
+                "description": {
+                  "description": "Hint shown in the column header",
+                  "type": "string"
+                },
+                "width": {
+                  "description": "Column width in pixels (60-1200)",
+                  "type": "integer",
+                  "minimum": 60,
+                  "maximum": 1200
+                },
+                "align": {
+                  "description": "Cell text alignment",
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "center",
+                    "right"
+                  ]
+                },
+                "multiple": {
+                  "description": "select or user columns: allow several values per cell",
+                  "type": "boolean"
+                },
+                "allowCreate": {
+                  "description": "select columns: allow a value that is not among the options",
+                  "type": "boolean"
+                },
+                "precision": {
+                  "description": "number columns: digits after the decimal point (0-6)",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 6
+                },
+                "time": {
+                  "description": "date columns: also store the time of day",
+                  "type": "boolean"
+                },
+                "default": {
+                  "description": "Value a new row gets when it omits this column"
+                },
+                "options": {
+                  "description": "select and status columns: the allowed values, each { value, color?, description? }",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "color": {
+                        "default": "gray",
+                        "type": "string",
+                        "enum": [
+                          "gray",
+                          "red",
+                          "orange",
+                          "yellow",
+                          "green",
+                          "teal",
+                          "blue",
+                          "purple",
+                          "pink",
+                          "none",
+                          "slate",
+                          "stone",
+                          "rose",
+                          "fuchsia",
+                          "violet",
+                          "indigo",
+                          "sky",
+                          "cyan",
+                          "emerald",
+                          "lime",
+                          "amber"
+                        ]
+                      },
+                      "description": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "value"
+                    ]
+                  }
+                },
+                "id": {
+                  "description": "Column id ([a-z0-9_]{1,32}); derived from `name` when omitted",
+                  "type": "string",
+                  "pattern": "^[a-z0-9_]{1,32}$"
+                }
+              },
+              "required": [
+                "name",
+                "type"
+              ]
+            }
+          }
+        },
+        "required": [
+          "space",
+          "parentPath",
+          "title"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_table_add_column",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Table page id"
+          },
+          "columnId": {
+            "description": "Explicit column id ([a-z0-9_]{1,32}); auto-derived from `name` when omitted",
+            "type": "string",
+            "pattern": "^[a-z0-9_]{1,32}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Column title"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "longtext",
+              "number",
+              "date",
+              "checkbox",
+              "select",
+              "status",
+              "user",
+              "link"
+            ],
+            "description": "Column type"
+          },
+          "description": {
+            "description": "Hint shown in the column header",
+            "type": "string"
+          },
+          "width": {
+            "description": "Column width in pixels (60-1200)",
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 1200
+          },
+          "align": {
+            "description": "Cell text alignment",
+            "type": "string",
+            "enum": [
+              "left",
+              "center",
+              "right"
+            ]
+          },
+          "multiple": {
+            "description": "select or user columns: allow several values per cell",
+            "type": "boolean"
+          },
+          "allowCreate": {
+            "description": "select columns: allow a value that is not among the options",
+            "type": "boolean"
+          },
+          "precision": {
+            "description": "number columns: digits after the decimal point (0-6)",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "time": {
+            "description": "date columns: also store the time of day",
+            "type": "boolean"
+          },
+          "default": {
+            "description": "Value a new row gets when it omits this column"
+          },
+          "options": {
+            "description": "select and status columns: the allowed values, each { value, color?, description? }",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "color": {
+                  "default": "gray",
+                  "type": "string",
+                  "enum": [
+                    "gray",
+                    "red",
+                    "orange",
+                    "yellow",
+                    "green",
+                    "teal",
+                    "blue",
+                    "purple",
+                    "pink",
+                    "none",
+                    "slate",
+                    "stone",
+                    "rose",
+                    "fuchsia",
+                    "violet",
+                    "indigo",
+                    "sky",
+                    "cyan",
+                    "emerald",
+                    "lime",
+                    "amber"
+                  ]
+                },
+                "description": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "value"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_table_create",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "type": "string",
+            "description": "Space slug"
+          },
+          "parentPath": {
+            "type": "string",
+            "description": "Parent directory path relative to the space root; \"\" for the space root"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Table title"
+          },
+          "columns": {
+            "description": "Column schema; omit for an empty starter table. Column `id` is auto-derived from `name` when omitted.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Column title"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "text",
+                    "longtext",
+                    "number",
+                    "date",
+                    "checkbox",
+                    "select",
+                    "status",
+                    "user",
+                    "link"
+                  ],
+                  "description": "Column type"
+                },
+                "description": {
+                  "description": "Hint shown in the column header",
+                  "type": "string"
+                },
+                "width": {
+                  "description": "Column width in pixels (60-1200)",
+                  "type": "integer",
+                  "minimum": 60,
+                  "maximum": 1200
+                },
+                "align": {
+                  "description": "Cell text alignment",
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "center",
+                    "right"
+                  ]
+                },
+                "multiple": {
+                  "description": "select or user columns: allow several values per cell",
+                  "type": "boolean"
+                },
+                "allowCreate": {
+                  "description": "select columns: allow a value that is not among the options",
+                  "type": "boolean"
+                },
+                "precision": {
+                  "description": "number columns: digits after the decimal point (0-6)",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 6
+                },
+                "time": {
+                  "description": "date columns: also store the time of day",
+                  "type": "boolean"
+                },
+                "default": {
+                  "description": "Value a new row gets when it omits this column"
+                },
+                "options": {
+                  "description": "select and status columns: the allowed values, each { value, color?, description? }",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "color": {
+                        "default": "gray",
+                        "type": "string",
+                        "enum": [
+                          "gray",
+                          "red",
+                          "orange",
+                          "yellow",
+                          "green",
+                          "teal",
+                          "blue",
+                          "purple",
+                          "pink",
+                          "none",
+                          "slate",
+                          "stone",
+                          "rose",
+                          "fuchsia",
+                          "violet",
+                          "indigo",
+                          "sky",
+                          "cyan",
+                          "emerald",
+                          "lime",
+                          "amber"
+                        ]
+                      },
+                      "description": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "value"
+                    ]
+                  }
+                },
+                "id": {
+                  "description": "Column id ([a-z0-9_]{1,32}); derived from `name` when omitted",
+                  "type": "string",
+                  "pattern": "^[a-z0-9_]{1,32}$"
+                }
+              },
+              "required": [
+                "name",
+                "type"
+              ]
+            }
+          }
+        },
+        "required": [
+          "space",
+          "parentPath",
+          "title"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_table_delete",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Table page id"
+          },
+          "rowIds": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Row ids to delete"
+          }
+        },
+        "required": [
+          "id",
+          "rowIds"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_table_delete_column",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Table page id"
+          },
+          "columnId": {
+            "type": "string",
+            "description": "Id of the column to delete (from sotai_table_schema)"
+          }
+        },
+        "required": [
+          "id",
+          "columnId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_table_delete_view",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Table page id"
+          },
+          "viewId": {
+            "type": "string",
+            "description": "Id of the view to delete (from sotai_table_schema)"
+          }
+        },
+        "required": [
+          "id",
+          "viewId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_table_insert",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Table page id"
+          },
+          "rows": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "description": "One object per row: { columnId: value, ... }. Omitted columns get their column's default."
+          }
+        },
+        "required": [
+          "id",
+          "rows"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_table_list",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "description": "Restrict to one space slug; omit to list across every visible space",
+            "type": "string"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_table_query",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Table page id"
+          },
+          "filter": {
+            "description": "{ op: \"and\"|\"or\", rules: [{ column, operator, value? }] } — column is a column id from sotai_table_schema, operator one of the documented set (is, contains, is_any_of, is_empty, gt, between, is_me, today, ...)",
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "and",
+                  "or"
+                ],
+                "description": "Match all rules (and) or any rule (or)"
+              },
+              "rules": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "column": {
+                      "type": "string"
+                    },
+                    "operator": {
+                      "type": "string",
+                      "enum": [
+                        "is",
+                        "is_not",
+                        "contains",
+                        "not_contains",
+                        "starts_with",
+                        "is_empty",
+                        "is_not_empty",
+                        "gt",
+                        "lt",
+                        "gte",
+                        "lte",
+                        "between",
+                        "is_any_of",
+                        "is_none_of",
+                        "has_all",
+                        "has_any",
+                        "is_checked",
+                        "is_unchecked",
+                        "is_me",
+                        "today",
+                        "this_week",
+                        "last_n_days"
+                      ]
+                    },
+                    "value": {}
+                  },
+                  "required": [
+                    "column",
+                    "operator"
+                  ]
+                },
+                "description": "Conditions: { column, operator, value? }"
+              }
+            },
+            "required": [
+              "op",
+              "rules"
+            ]
+          },
+          "sort": {
+            "description": "[{ column, dir: \"asc\"|\"desc\" }]",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "column": {
+                  "type": "string",
+                  "description": "Column id"
+                },
+                "dir": {
+                  "type": "string",
+                  "enum": [
+                    "asc",
+                    "desc"
+                  ],
+                  "description": "Sort direction"
+                }
+              },
+              "required": [
+                "column",
+                "dir"
+              ]
+            }
+          },
+          "q": {
+            "description": "Free-text search across every column",
+            "type": "string"
+          },
+          "view": {
+            "description": "Apply an existing view id's filter/sort instead of specifying them directly",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Maximum rows to return (1-500)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          },
+          "offset": {
+            "description": "Rows to skip before the first returned row, for paging",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "format": {
+            "default": "json",
+            "description": "\"markdown\" for a compact GFM table (easiest to skim); \"json\" for the typed row objects",
+            "type": "string",
+            "enum": [
+              "markdown",
+              "json"
+            ]
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_table_save_view",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Table page id"
+          },
+          "viewId": {
+            "description": "View to change (from sotai_table_schema); omit to create a view",
+            "type": "string"
+          },
+          "name": {
+            "description": "Tab name; required to create",
+            "type": "string",
+            "minLength": 1
+          },
+          "filter": {
+            "description": "Rows the view shows: { op: \"and\"|\"or\", rules: [{ column, operator, value? }] }",
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "and",
+                  "or"
+                ],
+                "description": "Match all rules (and) or any rule (or)"
+              },
+              "rules": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "column": {
+                      "type": "string"
+                    },
+                    "operator": {
+                      "type": "string",
+                      "enum": [
+                        "is",
+                        "is_not",
+                        "contains",
+                        "not_contains",
+                        "starts_with",
+                        "is_empty",
+                        "is_not_empty",
+                        "gt",
+                        "lt",
+                        "gte",
+                        "lte",
+                        "between",
+                        "is_any_of",
+                        "is_none_of",
+                        "has_all",
+                        "has_any",
+                        "is_checked",
+                        "is_unchecked",
+                        "is_me",
+                        "today",
+                        "this_week",
+                        "last_n_days"
+                      ]
+                    },
+                    "value": {}
+                  },
+                  "required": [
+                    "column",
+                    "operator"
+                  ]
+                },
+                "description": "Conditions: { column, operator, value? }"
+              }
+            },
+            "required": [
+              "op",
+              "rules"
+            ]
+          },
+          "sort": {
+            "description": "Sort order: [{ column, dir }]",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "column": {
+                  "type": "string",
+                  "description": "Column id"
+                },
+                "dir": {
+                  "type": "string",
+                  "enum": [
+                    "asc",
+                    "desc"
+                  ],
+                  "description": "Sort direction"
+                }
+              },
+              "required": [
+                "column",
+                "dir"
+              ]
+            }
+          },
+          "hiddenColumns": {
+            "description": "Column ids the view hides",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "columnOrder": {
+            "description": "Column ids in the order the view shows them",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "frozen": {
+            "description": "Columns frozen at the left (0-4)",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4
+          },
+          "rowHeight": {
+            "description": "Row height",
+            "type": "string",
+            "enum": [
+              "short",
+              "medium",
+              "tall"
+            ]
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_table_schema",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Table page id"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_table_update",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Table page id"
+          },
+          "rowId": {
+            "description": "Update exactly this row",
+            "type": "string"
+          },
+          "filter": {
+            "description": "Update every row matching this filter instead of one rowId — requires `limit`",
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "and",
+                  "or"
+                ],
+                "description": "Match all rules (and) or any rule (or)"
+              },
+              "rules": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "column": {
+                      "type": "string"
+                    },
+                    "operator": {
+                      "type": "string",
+                      "enum": [
+                        "is",
+                        "is_not",
+                        "contains",
+                        "not_contains",
+                        "starts_with",
+                        "is_empty",
+                        "is_not_empty",
+                        "gt",
+                        "lt",
+                        "gte",
+                        "lte",
+                        "between",
+                        "is_any_of",
+                        "is_none_of",
+                        "has_all",
+                        "has_any",
+                        "is_checked",
+                        "is_unchecked",
+                        "is_me",
+                        "today",
+                        "this_week",
+                        "last_n_days"
+                      ]
+                    },
+                    "value": {}
+                  },
+                  "required": [
+                    "column",
+                    "operator"
+                  ]
+                },
+                "description": "Conditions: { column, operator, value? }"
+              }
+            },
+            "required": [
+              "op",
+              "rules"
+            ]
+          },
+          "limit": {
+            "description": "Required together with `filter`, as a guard against an accidental unbounded bulk edit",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          },
+          "values": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": "{ columnId: newValue, ... } — only listed columns change"
+          }
+        },
+        "required": [
+          "id",
+          "values"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_table_update_column",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Table page id"
+          },
+          "columnId": {
+            "type": "string",
+            "description": "Id of the column to change (from sotai_table_schema)"
+          },
+          "name": {
+            "description": "New column title",
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "description": "New column type; existing values are converted",
+            "type": "string",
+            "enum": [
+              "text",
+              "longtext",
+              "number",
+              "date",
+              "checkbox",
+              "select",
+              "status",
+              "user",
+              "link"
+            ]
+          },
+          "description": {
+            "description": "Hint shown in the column header",
+            "type": "string"
+          },
+          "width": {
+            "description": "Column width in pixels (60-1200)",
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 1200
+          },
+          "align": {
+            "description": "Cell text alignment",
+            "type": "string",
+            "enum": [
+              "left",
+              "center",
+              "right"
+            ]
+          },
+          "multiple": {
+            "description": "select or user columns: allow several values per cell",
+            "type": "boolean"
+          },
+          "allowCreate": {
+            "description": "select columns: allow a value that is not among the options",
+            "type": "boolean"
+          },
+          "precision": {
+            "description": "number columns: digits after the decimal point (0-6)",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "time": {
+            "description": "date columns: also store the time of day",
+            "type": "boolean"
+          },
+          "default": {
+            "description": "Value a new row gets when it omits this column"
+          },
+          "options": {
+            "description": "select and status columns: the whole new list of allowed values, as labels or { value, color?, description? }",
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "color": {
+                      "default": "gray",
+                      "type": "string",
+                      "enum": [
+                        "gray",
+                        "red",
+                        "orange",
+                        "yellow",
+                        "green",
+                        "teal",
+                        "blue",
+                        "purple",
+                        "pink",
+                        "none",
+                        "slate",
+                        "stone",
+                        "rose",
+                        "fuchsia",
+                        "violet",
+                        "indigo",
+                        "sky",
+                        "cyan",
+                        "emerald",
+                        "lime",
+                        "amber"
+                      ]
+                    },
+                    "description": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "value"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "columnId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_get_backlinks",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Page id"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_get_graph",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "type": "string",
+            "description": "Space slug"
+          },
+          "page": {
+            "description": "Page id: return only its neighbourhood",
+            "type": "string"
+          },
+          "depth": {
+            "description": "Link hops from page, 1-3 (default 1)",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "direction": {
+            "description": "With page: follow links out of it, into it, or both (default)",
+            "type": "string",
+            "enum": [
+              "both",
+              "in",
+              "out"
+            ]
+          },
+          "tags": {
+            "description": "Include tags as nodes (default false)",
+            "type": "boolean"
+          },
+          "files": {
+            "description": "Include linked space files as nodes (default false)",
+            "type": "boolean"
+          },
+          "unresolved": {
+            "description": "Include link targets that do not exist (default false)",
+            "type": "boolean"
+          },
+          "orphans": {
+            "description": "Keep pages without links (default true)",
+            "type": "boolean"
+          },
+          "limit": {
+            "description": "Maximum number of pages (1-2000, default 300)",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "space"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_get_page_metadata",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Page id"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_list_orphans",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "type": "string",
+            "description": "Space slug"
+          }
+        },
+        "required": [
+          "space"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_list_properties",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "type": "string",
+            "description": "Space slug"
+          }
+        },
+        "required": [
+          "space"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_list_spaces",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "sotai_list_tags",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "type": "string",
+            "description": "Space slug"
+          },
+          "prefix": {
+            "description": "Only tags starting with this text, e.g. \"project/\" (case-insensitive, a leading # is ignored)",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Maximum number of tags to return, 1-1000 (default 200)",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "space"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_list_tree",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "type": "string",
+            "description": "Space slug"
+          }
+        },
+        "required": [
+          "space"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_list_unresolved_links",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "type": "string",
+            "description": "Space slug"
+          },
+          "limit": {
+            "description": "Maximum number of links to return (1-500, default 100)",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "offset": {
+            "description": "Number of links to skip, for paging (default 0)",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "space"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_query_base",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Page id of the base (kind \"base\")"
+          },
+          "view": {
+            "description": "View name; the first view when omitted",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Rows to return, 1-500 (default 100)",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "offset": {
+            "description": "Rows to skip (paging)",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_read_page",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Page id"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "read_skill",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": [
+              "sotai-bases",
+              "sotai-boards",
+              "sotai-content",
+              "sotai-forms",
+              "sotai-mcp",
+              "sotai-tables"
+            ],
+            "description": "Skill name."
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "sotai_rename_tag",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "type": "string",
+            "description": "Space slug"
+          },
+          "from": {
+            "type": "string",
+            "description": "Tag to rename, e.g. \"project/alpha\" (a leading # is ignored); its children are renamed too"
+          },
+          "to": {
+            "type": "string",
+            "description": "New name, e.g. \"project/beta\"; must contain a letter and must not look like a colour (#fff)"
+          }
+        },
+        "required": [
+          "space",
+          "from",
+          "to"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "report_unanswered_question",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "description": "The user's question, restated so that it reads on its own."
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "no_answer",
+              "low_confidence"
+            ],
+            "description": "no_answer: the pages do not contain the answer. low_confidence: you answered but are not sure."
+          },
+          "missing": {
+            "type": "string",
+            "description": "What is missing or unclear in the documentation, in one or two short sentences. It is rendered as Markdown for the documentation owners: link each Sotai page you actually opened in this run that is related to the gap, as [<title>](/s/<space>/p/<id>) (the same relative links as in your answers; take space and id from the tool results). Never invent a link and never link a page you did not read in this run."
+          }
+        },
+        "required": [
+          "question",
+          "reason"
+        ]
+      }
+    },
+    {
+      "name": "sotai_resolve_url",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Full Sotai URL or an app path starting with /s/"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_save_base",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "type": "string",
+            "description": "Space slug"
+          },
+          "yaml": {
+            "type": "string",
+            "description": "The whole .base file as YAML text"
+          },
+          "path": {
+            "description": "Create: path relative to the space root, ending in .base, e.g. \"views/tasks.base\" (folders are created); exactly one of path and id",
+            "type": "string"
+          },
+          "id": {
+            "description": "Update: page id of the base to replace; exactly one of path and id",
+            "type": "string"
+          },
+          "etag": {
+            "description": "Update only: the etag the file had when you read it (from this tool); a mismatch refuses the write. Without it the write goes through",
+            "type": "string"
+          }
+        },
+        "required": [
+          "space",
+          "yaml"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_search_pages",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search query: words, \"exact phrase\", -excluded, tag:name, kind:doc, status:draft, in:folder/, prop:key=value"
+          },
+          "space": {
+            "description": "Restrict to one space slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_set_page_properties",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Page id"
+          },
+          "properties": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "additionalProperties": {},
+            "description": "Property name -> value (string, number, boolean, null, or a list/map of them). Dates as \"2026-10-16\". The whole map, or only the keys to change with merge: true"
+          },
+          "etag": {
+            "description": "Etag of the properties you based the change on; a mismatch refuses the write (null: the page had no front matter)",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "merge": {
+            "description": "true: change only the given keys (null removes a key); false/omitted: `properties` is the whole map",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "properties"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_update_board",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Board page id"
+          },
+          "sketch": {
+            "description": "Preferred — see sotai_create_board.",
+            "type": "object",
+            "properties": {
+              "background": {
+                "type": "string"
+              },
+              "nodes": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "rectangle",
+                        "ellipse",
+                        "diamond",
+                        "text",
+                        "frame"
+                      ]
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    },
+                    "w": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "h": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "color": {
+                      "type": "string"
+                    },
+                    "background": {
+                      "type": "string"
+                    },
+                    "fontSize": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "const": 16
+                        },
+                        {
+                          "type": "number",
+                          "const": 20
+                        },
+                        {
+                          "type": "number",
+                          "const": 28
+                        }
+                      ]
+                    },
+                    "frame": {
+                      "type": "string"
+                    },
+                    "link": {
+                      "type": "string"
+                    },
+                    "align": {
+                      "type": "string",
+                      "enum": [
+                        "left",
+                        "center"
+                      ]
+                    },
+                    "valign": {
+                      "type": "string",
+                      "enum": [
+                        "top",
+                        "middle"
+                      ]
+                    },
+                    "overflow": {
+                      "type": "string",
+                      "enum": [
+                        "grow",
+                        "clip"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "x",
+                    "y"
+                  ]
+                }
+              },
+              "edges": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "from": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "to": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "elbowed": {
+                      "type": "boolean"
+                    },
+                    "start": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "arrow"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "end": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "const": "arrow"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "color": {
+                      "type": "string"
+                    },
+                    "fromSide": {
+                      "type": "string",
+                      "enum": [
+                        "left",
+                        "right",
+                        "top",
+                        "bottom"
+                      ]
+                    },
+                    "toSide": {
+                      "type": "string",
+                      "enum": [
+                        "left",
+                        "right",
+                        "top",
+                        "bottom"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "to"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "nodes"
+            ]
+          },
+          "scene": {
+            "description": "Full raw Excalidraw scene {elements, appState?, files?} for manual control.",
+            "type": "object",
+            "properties": {
+              "elements": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
+                }
+              },
+              "appState": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "files": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              }
+            },
+            "required": [
+              "elements"
+            ]
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_update_form",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Form page id"
+          },
+          "etag": {
+            "description": "The etag sotai_read_page (or a previous sotai_create_form/sotai_update_form) returned; a mismatch refuses the write",
+            "type": "string"
+          },
+          "title": {
+            "description": "New title",
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "description": "Text above the questions; null removes it",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "submitButton": {
+            "description": "Label of the submit button; null restores the default",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "public": {
+            "description": "Stored form display flag; does not grant submission rights",
+            "type": "boolean"
+          },
+          "fields": {
+            "description": "The WHOLE new list of questions, in order; omit to keep the fields as they are",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "columnId": {
+                  "description": "Column of the paired table this field fills (from sotai_read_page form.fields or sotai_table_schema). Omit to add a new column for the field",
+                  "type": "string"
+                },
+                "label": {
+                  "description": "The question shown on the form; also the name of a new column. Required for a new field; for an existing column left out = keep the current label",
+                  "type": "string",
+                  "minLength": 1
+                },
+                "type": {
+                  "description": "New field: text (default), longtext, number, date, checkbox, select, status, user or link. Leave out for an existing column",
+                  "type": "string",
+                  "enum": [
+                    "text",
+                    "longtext",
+                    "number",
+                    "date",
+                    "checkbox",
+                    "select",
+                    "status",
+                    "user",
+                    "link"
+                  ]
+                },
+                "required": {
+                  "description": "The form cannot be sent without it (default false; for an existing column left out = keep)",
+                  "type": "boolean"
+                },
+                "help": {
+                  "description": "Hint under the question (for an existing column left out = keep, \"\" removes it)",
+                  "type": "string"
+                },
+                "options": {
+                  "description": "New select/status field: the choices, as labels or { value, color?, description? }. A status field without them gets the status preset",
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "value": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "color": {
+                            "default": "gray",
+                            "type": "string",
+                            "enum": [
+                              "gray",
+                              "red",
+                              "orange",
+                              "yellow",
+                              "green",
+                              "teal",
+                              "blue",
+                              "purple",
+                              "pink",
+                              "none",
+                              "slate",
+                              "stone",
+                              "rose",
+                              "fuchsia",
+                              "violet",
+                              "indigo",
+                              "sky",
+                              "cyan",
+                              "emerald",
+                              "lime",
+                              "amber"
+                            ]
+                          },
+                          "description": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "value"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "multiple": {
+                  "description": "New select/user field: allow several values in one answer",
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_update_page",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Page id"
+          },
+          "markdown": {
+            "type": "string",
+            "description": "New body markdown"
+          }
+        },
+        "required": [
+          "id",
+          "markdown"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    }
+  ],
+  "public": [
+    {
+      "name": "sotai_table_list",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "description": "Restrict to one space slug; omit to list across every visible space",
+            "type": "string"
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_table_query",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Table page id"
+          },
+          "filter": {
+            "description": "{ op: \"and\"|\"or\", rules: [{ column, operator, value? }] } — column is a column id from sotai_table_schema, operator one of the documented set (is, contains, is_any_of, is_empty, gt, between, is_me, today, ...)",
+            "type": "object",
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "and",
+                  "or"
+                ],
+                "description": "Match all rules (and) or any rule (or)"
+              },
+              "rules": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "column": {
+                      "type": "string"
+                    },
+                    "operator": {
+                      "type": "string",
+                      "enum": [
+                        "is",
+                        "is_not",
+                        "contains",
+                        "not_contains",
+                        "starts_with",
+                        "is_empty",
+                        "is_not_empty",
+                        "gt",
+                        "lt",
+                        "gte",
+                        "lte",
+                        "between",
+                        "is_any_of",
+                        "is_none_of",
+                        "has_all",
+                        "has_any",
+                        "is_checked",
+                        "is_unchecked",
+                        "is_me",
+                        "today",
+                        "this_week",
+                        "last_n_days"
+                      ]
+                    },
+                    "value": {}
+                  },
+                  "required": [
+                    "column",
+                    "operator"
+                  ]
+                },
+                "description": "Conditions: { column, operator, value? }"
+              }
+            },
+            "required": [
+              "op",
+              "rules"
+            ]
+          },
+          "sort": {
+            "description": "[{ column, dir: \"asc\"|\"desc\" }]",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "column": {
+                  "type": "string",
+                  "description": "Column id"
+                },
+                "dir": {
+                  "type": "string",
+                  "enum": [
+                    "asc",
+                    "desc"
+                  ],
+                  "description": "Sort direction"
+                }
+              },
+              "required": [
+                "column",
+                "dir"
+              ]
+            }
+          },
+          "q": {
+            "description": "Free-text search across every column",
+            "type": "string"
+          },
+          "view": {
+            "description": "Apply an existing view id's filter/sort instead of specifying them directly",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Maximum rows to return (1-500)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          },
+          "offset": {
+            "description": "Rows to skip before the first returned row, for paging",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "format": {
+            "default": "json",
+            "description": "\"markdown\" for a compact GFM table (easiest to skim); \"json\" for the typed row objects",
+            "type": "string",
+            "enum": [
+              "markdown",
+              "json"
+            ]
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_table_schema",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Table page id"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_get_backlinks",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Page id"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_get_graph",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "type": "string",
+            "description": "Space slug"
+          },
+          "page": {
+            "description": "Page id: return only its neighbourhood",
+            "type": "string"
+          },
+          "depth": {
+            "description": "Link hops from page, 1-3 (default 1)",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "direction": {
+            "description": "With page: follow links out of it, into it, or both (default)",
+            "type": "string",
+            "enum": [
+              "both",
+              "in",
+              "out"
+            ]
+          },
+          "tags": {
+            "description": "Include tags as nodes (default false)",
+            "type": "boolean"
+          },
+          "files": {
+            "description": "Include linked space files as nodes (default false)",
+            "type": "boolean"
+          },
+          "unresolved": {
+            "description": "Include link targets that do not exist (default false)",
+            "type": "boolean"
+          },
+          "orphans": {
+            "description": "Keep pages without links (default true)",
+            "type": "boolean"
+          },
+          "limit": {
+            "description": "Maximum number of pages (1-2000, default 300)",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "space"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_get_page_metadata",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Page id"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_list_orphans",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "type": "string",
+            "description": "Space slug"
+          }
+        },
+        "required": [
+          "space"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_list_spaces",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "sotai_list_tags",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "type": "string",
+            "description": "Space slug"
+          },
+          "prefix": {
+            "description": "Only tags starting with this text, e.g. \"project/\" (case-insensitive, a leading # is ignored)",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Maximum number of tags to return, 1-1000 (default 200)",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "space"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_list_tree",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "type": "string",
+            "description": "Space slug"
+          }
+        },
+        "required": [
+          "space"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_list_unresolved_links",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "type": "string",
+            "description": "Space slug"
+          },
+          "limit": {
+            "description": "Maximum number of links to return (1-500, default 100)",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "offset": {
+            "description": "Number of links to skip, for paging (default 0)",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "space"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_query_base",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Page id of the base (kind \"base\")"
+          },
+          "view": {
+            "description": "View name; the first view when omitted",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Rows to return, 1-500 (default 100)",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "offset": {
+            "description": "Rows to skip (paging)",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_read_page",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Page id"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "read_skill",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": [
+              "sotai-bases",
+              "sotai-boards",
+              "sotai-content",
+              "sotai-forms",
+              "sotai-mcp",
+              "sotai-tables"
+            ],
+            "description": "Skill name."
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "report_unanswered_question",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "description": "The user's question, restated so that it reads on its own."
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "no_answer",
+              "low_confidence"
+            ],
+            "description": "no_answer: the pages do not contain the answer. low_confidence: you answered but are not sure."
+          },
+          "missing": {
+            "type": "string",
+            "description": "What is missing or unclear in the documentation, in one or two short sentences. It is rendered as Markdown for the documentation owners: link each Sotai page you actually opened in this run that is related to the gap, as [<title>](/s/<space>/p/<id>) (the same relative links as in your answers; take space and id from the tool results). Never invent a link and never link a page you did not read in this run."
+          }
+        },
+        "required": [
+          "question",
+          "reason"
+        ]
+      }
+    },
+    {
+      "name": "sotai_resolve_url",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Full Sotai URL or an app path starting with /s/"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "sotai_search_pages",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search query: words, \"exact phrase\", -excluded, tag:name, kind:doc, status:draft, in:folder/, prop:key=value"
+          },
+          "space": {
+            "description": "Restrict to one space slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    }
+  ]
+}

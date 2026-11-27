@@ -1,0 +1,9 @@
+{
+  "question": "Welcome to Acme Handbook. Where are things?",
+  "steps": [
+    { "tool": "sidebar.RowToggled", "args": { "id": "{{Guides}}" }, "say": "Open Guides. A folder holds pages." },
+    { "tool": "sidebar.RowClicked", "args": { "id": "{{GuidesPage}}" }, "say": "Open Guides introduction to read it." },
+    { "tool": "sidebar.RowToggled", "args": { "id": "{{Reference}}" }, "say": "Reference holds more pages. Open it too." },
+    { "tool": "sidebar.HomeClicked", "say": "Home takes you back to the start of the space." }
+  ]
+}

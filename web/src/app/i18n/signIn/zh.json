@@ -1,0 +1,31 @@
+{
+  "auth": {
+    "login": {
+      "subtitle": "登录以继续。",
+      "failed": "无法登录",
+      "signingIn": "正在登录…",
+      "submit": "登录",
+      "microsoft": "使用 Microsoft 登录",
+      "emailToggle": "使用电子邮件和密码登录",
+      "continuing": "正在继续…",
+      "firstAccount": "创建第一个账户",
+      "ssoError": {
+        "generic": "无法使用 Microsoft 登录。请重试。",
+        "code": "错误代码：{{code}}",
+        "cancelled": "Microsoft 登录已取消，或您未批准该请求。请重试并批准。",
+        "consent": "Microsoft 需要批准才能登录。请让您组织的管理员在 Microsoft 中批准 {{productName}}，然后重试。",
+        "interaction": "Microsoft 要求您重新登录才能继续。请重试。",
+        "unavailable": "Microsoft 当前不可用。请稍等片刻，然后重试。",
+        "setup": "此 {{productName}} 的 Microsoft 登录设置不正确。请让管理员检查。",
+        "expired": "Microsoft 登录未完成，或耗时过长。请从此页面重新开始。",
+        "profile": "Microsoft 未返回您的个人资料。请重试。如果持续失败，请告知管理员。",
+        "noEmail": "Microsoft 未为您的账户提供已验证的电子邮件地址。请让您组织的管理员添加或验证一个。",
+        "accountExists": "已存在使用此电子邮件的账户，且该账户未关联 Microsoft。请改用电子邮件和密码登录。",
+        "noAccount": "此 Microsoft 登录没有对应的账户。账户仅通过邀请创建：请向管理员索取邀请。",
+        "disabled": "此账户已禁用。请让管理员启用。",
+        "systemAccount": "这是系统账户，无法登录。",
+        "failure": "{{productName}} 无法完成登录。请重试。如果持续失败，请向管理员提供此代码：{{code}}"
+      }
+    }
+  }
+}

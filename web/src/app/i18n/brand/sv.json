@@ -1,0 +1,115 @@
+{
+  "newVersion": {
+    "message": "En ny version av {{productName}} är tillgänglig."
+  },
+  "auth": {
+    "connectionError": "Kunde inte nå servern för {{productName}}.",
+    "login": {
+      "title": "Logga in på {{productName}}",
+      "firstAccountHint": "Konfigurerar du denna {{productName}}?",
+      "ssoError": {
+        "tenant": "Din organisation har inte behörighet att logga in på denna {{productName}}. Använd ett Microsoft-konto från en organisation som har behörighet, eller fråga en administratör."
+      }
+    },
+    "setup": {
+      "subtitle": "Endast adressen som är inställd som första administratör för denna {{productName}} kan registrera sig här. Kontot blir en instansadministratör."
+    }
+  },
+  "errors": {
+    "requiresInstanceAdmin": "Kräver administratörsrättigheter för {{productName}}.",
+    "lastInstanceAdmin": "Det är den sista aktiva administratören för {{productName}} — utse en annan först."
+  },
+  "admin": {
+    "spaces": {
+      "system": "{{productName}}"
+    }
+  },
+  "routes": {
+    "root": {
+      "connectionError": "Kunde inte nå servern för {{productName}}. Kontrollera att servern körs och ladda sedan om sidan.",
+      "welcome": "Välkommen till {{productName}}"
+    }
+  },
+  "members": {
+    "visibility": {
+      "confirmInstanceBody": "Varje aktiv användare av {{productName}} kommer att kunna läsa detta utrymme utan inbjudan. Redigering är fortfarande endast för explicita medlemmar."
+    }
+  },
+  "sidebar": {
+    "scanSettings": {
+      "ignoreHint": "Toppnivåfiler och mappar som {{productName}} hoppar över, ett namn per rad. \"*\" matchar alla tecken; ett avslutande \"/\" betyder endast mappar. Filer på disken ändras aldrig.",
+      "lightHint": "Påverkar endast vad {{productName}} skriver från och med nu; id:n som filer redan har kvarstår."
+    },
+    "spaceMenu": {
+      "assistantKey": "{{productName}} AI-nyckel"
+    },
+    "createSpace": {
+      "vaultDetected": "Obsidian-valv upptäckt: {{productName}} håller id:n borta från dina filer och ignorerar .obsidian/ och .trash/",
+      "lightFootprintHint": "{{productName}} lägger aldrig till ett id till dina filer — sid-id:n finns i dess egen databas. För ett Obsidian-valv eller en dokumentmapp inuti ett produktarkiv."
+    }
+  },
+  "tokens": {
+    "connected": {
+      "empty": "Inga appar anslutna ännu. Lägg till {{productName}} som en anslutning i Claude eller ChatGPT så visas den här.",
+      "confirmBody": "\"{{name}}\" kommer att förlora åtkomst till {{productName}} omedelbart. Du kan ansluta den igen senare."
+    }
+  },
+  "feedback": {
+    "privacy": "Skickas till teamet för {{productName}} med sidadressen (utan dess fråga), sidtypen, appversionen och din webbläsare. Sidtext inkluderas inte."
+  },
+  "oauth": {
+    "consent": {
+      "heading": "{{app}} vill använda din {{productName}}"
+    }
+  },
+  "access": {
+    "addPerson": {
+      "inviteHint": "{{productName}} skapar en inbjudningslänk för denna adress. Personen väljer ett namn och lösenord när de accepterar den."
+    }
+  },
+  "assistant": {
+    "menu": {
+      "label": "{{productName}} AI"
+    },
+    "settings": {
+      "title": "{{productName}} AI (Cursor)",
+      "personalDisabled": "Denna instans använder en delad {{productName}} AI-nyckel som hanteras av en administratör."
+    },
+    "sharedKey": {
+      "titleInstance": "Delad {{productName}} AI-nyckel",
+      "titleSpace": "{{productName}} AI-nyckel för detta utrymme"
+    },
+    "chat": {
+      "title": "{{productName}} AI",
+      "placeholder": "Fråga om {{productName}}…"
+    }
+  },
+  "publicSite": {
+    "poweredBy": "Drivs av {{productName}}",
+    "formReadOnly": "Detta formulär kan endast fyllas i inuti {{productName}} — logga in för att skicka det.",
+    "notPublic": {
+      "hint": "Webbplatsen kan ha avpublicerats, eller så är adressen fel. Om du har ett konto, logga in för att öppna den i {{productName}}."
+    },
+    "ask": {
+      "notConfigured": "{{productName}} AI är inte konfigurerad för denna webbplats ännu.",
+      "poweredBy": "Drivs av {{productName}} AI"
+    }
+  },
+  "publish": {
+    "primaryHostAuto": "Automatisk",
+    "primaryHostPath": "Adress på denna {{productName}}",
+    "visibility": {
+      "instanceHint": "Varje inloggad användare av denna {{productName}}-instans kan läsa den."
+    },
+    "site": {
+      "pathUrl": "Adress på denna {{productName}}",
+      "domainHint": "Peka en CNAME till {{mainHost}} och dirigera värden till {{productName}} i din omvända proxy",
+      "allowAssistant": "Tillåt besökare att fråga {{productName}} AI om detta utrymme (använder utrymmets eller instansens delade nyckel)"
+    }
+  },
+  "spaceSettings": {
+    "appearance": {
+      "hooksHint": "Dessa hooks förblir desamma mellan {{productName}}-versioner; andra klassnamn kan ändras."
+    }
+  }
+}

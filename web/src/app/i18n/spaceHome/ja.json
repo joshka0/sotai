@@ -1,0 +1,42 @@
+{
+  "routes": {
+    "spaceHome": {
+      "panel": {
+        "label": "このスペースについて",
+        "pages_other": "{{count}} ページ",
+        "updated": "最終更新日: {{when}}",
+        "getStarted": "はじめに",
+        "stepsLabel": "このスペースの設定手順",
+        "stepDone": "完了",
+        "stepTodo": "未完了",
+        "steps": {
+          "editHome": {
+            "title": "ホームページを編集する",
+            "description": "このスペースの目的を説明します。上のページを開いて入力を始めてください。"
+          },
+          "addPage": {
+            "title": "ページを追加する",
+            "description": "「新しいページ」で最初のページを作成します。"
+          },
+          "invite": {
+            "title": "誰かを招待する",
+            "description": "スペースを共有して同僚を追加します。"
+          },
+          "askAi": {
+            "title": "AIに質問する",
+            "description": "このスペースについてアシスタントに質問します。"
+          },
+          "planBoard": {
+            "title": "ボードで作業を計画する",
+            "description": "タスクボードを作成し、タスクを追加して列間でドラッグします。"
+          }
+        },
+        "sections": "セクション",
+        "sectionsLabel": "このスペースのセクション",
+        "sectionsEmpty": "このスペースに追加したページやフォルダーがここに表示されます。",
+        "recent": "最近更新されたもの",
+        "recentEmpty": "まだ他のページはありません。"
+      }
+    }
+  }
+}

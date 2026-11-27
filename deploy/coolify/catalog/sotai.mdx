@@ -1,0 +1,27 @@
+---
+title: "Sotai"
+description: "Collaborative wiki with real-time editing."
+og:
+  description: "Deploy Sotai on Coolify: a team wiki whose page content is in Postgres, with real-time editing, access rights, history and an MCP server for AI agents."
+category: "Productivity"
+icon: "/docs/images/services/sotai-logo.svg"
+---
+
+# What is Sotai?
+
+Sotai is an open-source wiki that replaces Confluence and Notion for a team.
+Page text and versions live in Postgres; binaries use local or S3 storage. People edit them
+in the browser together, in real time; AI agents read and write the same pages
+over MCP.
+
+## Links
+
+- [GitHub](https://github.com/joshka0/sotai?utm_source=coolify.io)
+- [Website](https://github.com/joshka0/sotai)
+- [Installation guide](https://github.com/joshka0/sotai/blob/main/docs/INSTALL.md?utm_source=coolify.io)
+
+## Notes
+
+Set `SOTAI_BOOTSTRAP_ADMIN_EMAIL` and use that address to create the administrator. Set the domain on the
+`sotai` service before the first deploy; the app builds invitation and share
+links from it.

@@ -1,0 +1,21 @@
+{
+  "settings": {
+    "microsoft": {
+      "label": "Microsofti konto",
+      "loading": "Kontrollimine…",
+      "link": "Seo Microsofti konto",
+      "starting": "Microsofti avamine…",
+      "linked": "Sinu Microsofti konto on seotud",
+      "error": {
+        "emailMismatch": "Sellel Microsofti kontol on teine e-posti aadress. Logi Microsofti sisse sama aadressiga, mis on sellel kontol.",
+        "tenant": "Sinu organisatsiooni Microsofti kontosid ei saa siin siduda.",
+        "linkedElsewhere": "See Microsofti konto on juba seotud teise kasutajaga.",
+        "alreadyLinked": "Selle kontoga on juba seotud teine Microsofti konto.",
+        "notAllowed": "See konto ei saa Microsofti kontot siduda.",
+        "cancelled": "Sidumine tühistati.",
+        "expired": "Sidumise katse aegus. Proovi uuesti.",
+        "failed": "Microsofti kontot ei õnnestunud siduda (kood: {{code}})."
+      }
+    }
+  }
+}

@@ -1,0 +1,442 @@
+import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { FocusEvent, Ref } from 'react';
+import { createPortal } from 'react-dom';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { ChevronRight, Plus, SlidersHorizontal, TriangleAlert } from 'lucide-react';
+import { api } from '../api';
+import { useApiErrorText } from '../errorText';
+import { useLocalStorage, useOutsideClick } from '../hooks';
+import { PropertiesSlotContext } from '../header/propertiesSlot';
+import { useToast } from '../ui/Toast';
+import { AddPropertyForm } from './AddPropertyForm';
+import type { NewProperty } from './AddPropertyForm';
+import { PropertyRow } from './PropertyRow';
+import { countProperties, effectiveType, emptyValueFor } from './propertyValues';
+import { usePageProperties } from './usePageProperties';
+import '../i18n/register';
+
+export interface PropertiesPanelProps {
+  pageId: string;
+  space: string;
+  /** The caller may edit this page (space role capped by the page's own role). The server's own `canEdit` must agree. */
+  canEdit: boolean;
+  /** Space admin: may keep a new key's type in the space (`.sotai/properties.json`). */
+  canManageTypes: boolean;
+}
+
+/** `labels:` is Obsidian's synonym of `tags:`; Sotai reads it and never writes it. */
+const SYNONYM_KEYS = ['labels'];
+
+/**
+ * The front matter of a document, above its body: collapsed to one line ("Properties (3)")
+ * by default, the open state remembered per space. Rows are typed editors (text, number,
+ * checkbox, date, list / tags / aliases as chips); a value Sotai would not write itself shows
+ * read-only with a "foreign value" badge, `id` is read-only, nested values are shown as JSON.
+ *
+ * Saving is optimistic and whole-map: every committed field (Enter or leaving it; Esc puts
+ * the old value back) sends ONE PUT carrying all the editable properties (usePageProperties).
+ * A 409 — the front matter changed under the editor — stops editing and offers a reload.
+ */
+/** The open state of the panel, remembered per space; the toggle and the body share it. */
+export function usePropertiesOpen(space: string) {
+  return useLocalStorage<boolean>(`sotai:properties-open:${space}`, false);
+}
+
+/** What both halves need: the loaded front matter, the count, and whether there is anything to show at all. */
+function useView(pageId: string, space: string, canEdit: boolean) {
+  const state = usePageProperties(pageId, space);
+  const data = state.data;
+  const readOnlyKeys = useMemo(() => data?.readOnly ?? ['id'], [data]);
+
+  if (!data) return { state, data, readOnlyKeys, count: 0, visible: false };
+  const count = countProperties(state.properties, readOnlyKeys);
+  // A viewer of a page without properties has nothing to look at, and nothing to add.
+  const visible = canEdit || count > 0 || readOnlyKeys.some((key) => key in state.properties);
+
+  return { state, data, readOnlyKeys, count, visible };
+}
+
+export interface PropertiesHalfProps extends PropertiesPanelProps {
+  open: boolean;
+  /**
+   * 'column' (default): centred like the editor's text column (a document). 'popover': fills the popover it sits
+   * in (PagePropertiesPopover — tables, forms, boards, files).
+   */
+  layout?: 'column' | 'popover';
+}
+
+export function propertiesBodyId(pageId: string): string {
+  return `properties-${pageId}`;
+}
+
+export interface PropertiesToggleProps extends Omit<PropertiesHalfProps, 'canManageTypes' | 'layout'> {
+  onToggle: () => void;
+  /**
+   * 'chrome' (default): the editor's chrome row, text-xs. 'header': the shell's top bar, after the breadcrumbs — the
+   * label is the header's own muted text size and shrinks to an icon with the count on a narrow screen, so it never
+   * wraps the header or pushes the action icons.
+   */
+  variant?: 'chrome' | 'header';
+  buttonRef?: Ref<HTMLButtonElement>;
+}
+
+/** The "Properties (3)" toggle: small enough to ride in the editor's chrome row, or in the page header. */
+export function PropertiesToggle({ pageId, space, canEdit, open, onToggle, variant = 'chrome', buttonRef }: PropertiesToggleProps) {
+  const { t } = useTranslation('app');
+  const { count, visible } = useView(pageId, space, canEdit);
+
+  if (!visible) return null;
+  // Nothing to show yet but the user may add: the toggle says what clicking it does (owner, 16.10).
+  const empty = count === 0 && canEdit;
+  const label = empty ? t('properties.add') : t('properties.title', { n: count });
+
+  if (variant === 'header') {
+    return (
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-expanded={open}
+        aria-controls={propertiesBodyId(pageId)}
+        aria-haspopup="dialog"
+        aria-label={label}
+        title={label}
+        onClick={onToggle}
+        className="ph-mask kit-bar-button min-w-0 max-md:min-h-10 max-md:min-w-10 max-md:justify-center"
+      >
+        <ChevronRight size={13} className={`shrink-0 transition-transform max-md:hidden ${open ? 'rotate-90' : ''}`} aria-hidden="true" />
+        {empty ? (
+          <Plus size={14} className="shrink-0 md:hidden" aria-hidden="true" />
+        ) : (
+          <SlidersHorizontal size={14} className="shrink-0 md:hidden" aria-hidden="true" />
+        )}
+        <span className="hidden truncate md:inline">{label}</span>
+        {!empty && (
+          <span className="text-xs md:hidden" aria-hidden="true">
+            {count}
+          </span>
+        )}
+      </button>
+    );
+  }
+
+  return (
+    <button
+      ref={buttonRef}
+      type="button"
+      aria-expanded={open}
+      aria-controls={propertiesBodyId(pageId)}
+      onClick={onToggle}
+      className="ph-mask kit-bar-button min-w-0 max-w-full"
+    >
+      <ChevronRight size={13} className={`shrink-0 transition-transform ${open ? 'rotate-90' : ''}`} aria-hidden="true" />
+      <span className="truncate">{label}</span>
+    </button>
+  );
+}
+
+/** The editors, shown under the chrome row while the toggle is open. */
+export function PropertiesBody({ pageId, space, canEdit, canManageTypes, open, layout = 'column' }: PropertiesHalfProps) {
+  const { t } = useTranslation('app');
+  const errorText = useApiErrorText();
+  const showToast = useToast();
+  const queryClient = useQueryClient();
+  const { state, data, visible } = useView(pageId, space, canEdit);
+  const [draft, setDraft] = useState<NewProperty | null>(null);
+  const [adding, setAdding] = useState(false);
+  // The row whose field has focus, and the last value/type each row showed: a property another user removes while it
+  // is being edited here stays on screen (saying so) instead of vanishing under the caret (propertiesLive.ts).
+  const [editingKey, setEditingKey] = useState<string | null>(null);
+  const lastSeen = useRef(new Map<string, { value: unknown; type: ReturnType<typeof effectiveType> }>());
+
+  const editable = canEdit && data?.canEdit !== false && !state.conflict;
+
+  const saveTypes = useMutation({
+    mutationFn: async (property: NewProperty) => {
+      // The PUT replaces the whole file: send the merged view (Obsidian's defaults included) plus the new key.
+      const current = await api.getSpacePropertyTypes(space);
+
+      return api.updateSpacePropertyTypes(space, { types: { ...current.types, [property.key]: property.type } });
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['property-types', space] });
+      showToast(t('properties.typeSaved'), 'info');
+    },
+    onError: (err) => showToast(errorText(err, 'properties.typeSaveFailed')),
+  });
+
+  if (!data || !visible || !open) return null;
+
+  const readOnlyKeys = data.readOnly;
+  const keys = Object.keys(state.properties);
+  const visibleKeys = keys.filter((key) => !readOnlyKeys.includes(key));
+  const lockedKeys = keys.filter((key) => readOnlyKeys.includes(key));
+
+  const removedKey =
+    editingKey !== null && !(editingKey in state.properties) && lastSeen.current.has(editingKey) && !(draft && draft.key === editingKey) ? editingKey : null;
+
+  const listedKeys = removedKey !== null ? [...visibleKeys, removedKey] : visibleKeys;
+  const rowKeys = draft && !(draft.key in state.properties) ? [...listedKeys, draft.key] : listedKeys;
+
+  for (const key of visibleKeys) lastSeen.current.set(key, { value: state.properties[key], type: effectiveType(key, state.properties[key], data.types) });
+  const sotaiStatus = data.sotaiKeys?.includes('status') ?? true;
+
+  function trackFocus(event: FocusEvent<HTMLElement>, focused: boolean) {
+    const key = (event.target as HTMLElement).closest('[data-property]')?.getAttribute('data-property') ?? null;
+
+    if (focused) setEditingKey(key);
+    else setEditingKey((current) => (current === key ? null : current));
+  }
+
+  async function handleCommit(key: string, value: unknown) {
+    const next = { ...state.properties, [key]: value };
+    const pending = draft && draft.key === key ? draft : null;
+
+    if (pending?.saveType) {
+      // The type first: the server decides who is notified (a person key) from the declared types at the moment of the
+      // value save. If it cannot be declared, nothing is saved and the row stays open to try again.
+      try {
+        await saveTypes.mutateAsync(pending);
+      } catch {
+        return; // saveTypes.onError has told the user
+      }
+    }
+
+    if (pending) setDraft(null);
+    await state.commit(next);
+  }
+
+  function handleRemove(key: string) {
+    // Removed HERE: not a row to keep alive as "removed by someone else".
+    lastSeen.current.delete(key);
+    setEditingKey(null);
+    const next = { ...state.properties };
+    delete next[key];
+    void state.commit(next);
+  }
+
+  function handleAdd(property: NewProperty) {
+    setAdding(false);
+    setDraft(property);
+  }
+
+  return (
+    <section aria-label={t('properties.label')} className="ph-mask shrink-0" onFocus={(e) => trackFocus(e, true)} onBlur={(e) => trackFocus(e, false)}>
+      <div className={layout === 'popover' ? '' : 'sotai-props-body'}>
+        <div id={propertiesBodyId(pageId)} className={layout === 'popover' ? 'max-h-[min(60vh,32rem)] overflow-y-auto' : 'max-h-[45vh] overflow-y-auto pb-2'}>
+            {state.conflict && (
+              <div role="alert" className="mb-2 flex flex-wrap items-center gap-2 rounded-md bg-warning-muted px-3 py-2 text-sm text-warning dark:bg-warning-muted dark:text-warning">
+                <TriangleAlert size={14} className="shrink-0" aria-hidden="true" />
+                <span className="min-w-0 flex-1">{t('properties.conflict')}</span>
+                <button
+                  type="button"
+                  onClick={() => void state.reload()}
+                  className="rounded-md bg-warning-muted px-2.5 py-1 text-sm font-medium hover:bg-warning-muted dark:bg-warning-muted dark:hover:bg-warning-muted"
+                >
+                  {t('properties.reload')}
+                </button>
+              </div>
+            )}
+
+            {/* One keyed list for stored rows and the row being added: the new row keeps its place (and the caret) once its first value is saved. */}
+            {rowKeys.map((key) => (
+              <PropertyRow
+                key={key}
+                name={key}
+                value={
+                  key in state.properties ? state.properties[key] : key === removedKey ? lastSeen.current.get(key)!.value : emptyValueFor(draft?.type ?? 'text')
+                }
+                type={
+                  key in state.properties
+                    ? effectiveType(key, state.properties[key], data.types)
+                    : key === removedKey
+                      ? lastSeen.current.get(key)!.type
+                      : (draft?.type ?? 'text')
+                }
+                space={space}
+                foreign={data.foreign.includes(key)}
+                locked={SYNONYM_KEYS.includes(key)}
+                canEdit={editable}
+                draft={!(key in state.properties) && key !== removedKey}
+                sotaiStatus={sotaiStatus}
+                removedRemotely={key === removedKey}
+                onCommit={(k, v) => void handleCommit(k, v)}
+                onRemove={handleRemove}
+                onCancelDraft={() => setDraft(null)}
+              />
+            ))}
+
+            {visibleKeys.length === 0 && !draft && <p className="px-1.5 py-1 text-sm text-muted">{t('properties.empty')}</p>}
+
+            {lockedKeys.map((key) => (
+              <PropertyRow
+                key={key}
+                name={key}
+                value={state.properties[key]}
+                type={effectiveType(key, state.properties[key], data.types)}
+                locked
+                canEdit={false}
+                onCommit={() => undefined}
+                onRemove={() => undefined}
+                onCancelDraft={() => undefined}
+              />
+            ))}
+
+            {editable &&
+              (adding ? (
+                <AddPropertyForm
+                  space={space}
+                  existingKeys={keys}
+                  canManageTypes={canManageTypes}
+                  onAdd={handleAdd}
+                  onClose={() => setAdding(false)}
+                />
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setAdding(true)}
+                  className="mt-1 flex items-center gap-1.5 rounded px-1.5 py-1 text-sm text-muted hover:bg-surface-muted hover:text-foreground dark:text-muted dark:hover:bg-surface-muted dark:hover:text-foreground"
+                >
+                  <Plus size={13} aria-hidden="true" />
+                  {t('properties.add')}
+                </button>
+              ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** The popover's width cap, px (a phone gets the viewport minus its margins). */
+const POPOVER_WIDTH = 420;
+
+const POPOVER_MARGIN = 8;
+
+/**
+ * The properties of a page without the document editor's chrome row — a data table, a form, a board, a PDF or
+ * an Office file — as a toggle in the page HEADER, right after the breadcrumbs (owner, 15.10.2026: a strip above the
+ * board "takes a lot of space"), and the editors in a popover under it that overlays the page instead of pushing it down.
+ * The toggle is portaled into the header's slot (PropertiesSlotContext); with no header around (a test) it renders where
+ * it stands. Closed by default and not remembered: it is a look-and-edit, not a mode. Escape, a click outside or the
+ * toggle again closes it; Escape hands focus back to the toggle. A viewer of a page without properties sees nothing.
+ *
+ * Who may edit (owner's rule: reading is reading): these pages have no reading / editing modes of their own —
+ * the table, the board and the file viewer are the same surface for every role — so the properties are editable
+ * exactly for the people who may edit the page (`canEdit`, the page role, as for the page itself), read-only
+ * for everyone else. A form's "Edit form" dialog changes the definition, not the page's metadata, so it is not
+ * a mode either.
+ */
+export function PagePropertiesPopover(props: PropertiesPanelProps) {
+  const { t } = useTranslation('app');
+  const slot = useContext(PropertiesSlotContext);
+  const { visible } = useView(props.pageId, props.space, props.canEdit);
+  const [open, setOpen] = useState(false);
+  const [coords, setCoords] = useState<{ left: number; top: number; width: number } | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+  const shown = open && visible;
+
+  useOutsideClick([rootRef], close);
+
+  // The panel hangs under the toggle (absolute inside the slot, so Tab reaches it naturally), clamped to the viewport.
+  useLayoutEffect(() => {
+    if (!shown) {
+      setCoords(null);
+
+      return;
+    }
+
+    function place() {
+      const trigger = triggerRef.current;
+      const root = rootRef.current;
+
+      if (!trigger || !root) return;
+      const triggerRect = trigger.getBoundingClientRect();
+      const rootRect = root.getBoundingClientRect();
+      const viewport = document.documentElement.clientWidth;
+      const width = Math.min(POPOVER_WIDTH, viewport - 2 * POPOVER_MARGIN);
+      const left = Math.max(POPOVER_MARGIN, Math.min(triggerRect.left, viewport - width - POPOVER_MARGIN));
+      setCoords({ left: left - rootRect.left, top: triggerRect.bottom + 4 - rootRect.top, width });
+    }
+
+    place();
+    window.addEventListener('resize', place);
+
+    return () => window.removeEventListener('resize', place);
+  }, [shown]);
+
+  // Focus moves into the panel once it is placed; Escape closes it and returns focus to the toggle.
+  useEffect(() => {
+    if (shown && coords && !panelRef.current?.contains(document.activeElement)) panelRef.current?.focus({ preventScroll: true });
+    // Only when the panel first appears, not on every re-place.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shown, coords === null]);
+
+  useEffect(() => {
+    if (!shown) return;
+
+    function onKey(event: KeyboardEvent) {
+      // A field inside the panel handles its own Escape (cancel the edit) and stops it before it gets here.
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      setOpen(false);
+      triggerRef.current?.focus();
+    }
+
+    // A click into an iframe (the PDF viewer) never reaches this document's pointerdown; the window loses focus to the frame instead.
+    function onBlur() {
+      if (document.activeElement instanceof HTMLIFrameElement) setOpen(false);
+    }
+
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('blur', onBlur);
+
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      window.removeEventListener('blur', onBlur);
+    };
+  }, [shown]);
+
+  const content = (
+    <div ref={rootRef} className="relative ml-1 shrink-0" data-page-properties="">
+      <PropertiesToggle
+        pageId={props.pageId}
+        space={props.space}
+        canEdit={props.canEdit}
+        open={shown}
+        onToggle={() => setOpen((v) => !v)}
+        variant="header"
+        buttonRef={triggerRef}
+      />
+      {shown && (
+        <div
+          ref={panelRef}
+          role="dialog"
+          aria-label={t('properties.label')}
+          tabIndex={-1}
+          style={{ left: coords?.left ?? 0, top: coords?.top ?? 0, width: coords?.width ?? POPOVER_WIDTH, visibility: coords ? 'visible' : 'hidden' }}
+          className="absolute z-50 max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-lg border border-border bg-surface p-3 shadow-lg outline-none dark:border-border dark:bg-surface"
+        >
+          <PropertiesBody {...props} open layout="popover" />
+        </div>
+      )}
+    </div>
+  );
+
+  if (slot === undefined) return content;
+
+  return slot ? createPortal(content, slot) : null;
+}
+
+/** Toggle and body together (the standalone layout; PageContent splits them across the editor's chrome). */
+export function PropertiesPanel(props: PropertiesPanelProps) {
+  const [open, setOpen] = usePropertiesOpen(props.space);
+
+  return (
+    <>
+      <PropertiesToggle pageId={props.pageId} space={props.space} canEdit={props.canEdit} open={open} onToggle={() => setOpen((v) => !v)} />
+      <PropertiesBody {...props} open={open} />
+    </>
+  );
+}

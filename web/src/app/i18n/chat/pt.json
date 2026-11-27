@@ -1,0 +1,28 @@
+{
+  "assistant": {
+    "chat": {
+      "copy": "Copiar resposta",
+      "copyFailed": "Não foi possível copiar a resposta.",
+      "scrollToBottom": "Rolar para a mensagem mais recente",
+      "currentConversation": "Conversa atual",
+      "steps": {
+        "input": "Entrada",
+        "result": "Resultado",
+        "error": "Erro",
+        "truncated": "Cortado para caber: o valor completo era mais longo.",
+        "reasoning": "Raciocínio",
+        "reasoningRunning": "Raciocinando…"
+      },
+      "interactive": {
+        "label": "Resposta interativa · isolada, não pode ler a sua sessão",
+        "stop": "Parar",
+        "stopped": "A resposta interativa foi parada.",
+        "building": "A criar uma resposta interativa…",
+        "linkConfirm": "Abrir este endereço num novo separador?",
+        "linkRefused": "Recusado: só abrem ligações http e https.",
+        "linkOpen": "Abrir",
+        "linkCancel": "Cancelar"
+      }
+    }
+  }
+}

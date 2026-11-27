@@ -1,0 +1,17 @@
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "sotai-token",
+      "description": "Sotai personal access token",
+      "password": true
+    }
+  ],
+  "servers": {
+    "sotai": {
+      "type": "http",
+      "url": "https://your-sotai.example.com/mcp",
+      "headers": { "Authorization": "Bearer ${input:sotai-token}" }
+    }
+  }
+}

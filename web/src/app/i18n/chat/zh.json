@@ -1,0 +1,28 @@
+{
+  "assistant": {
+    "chat": {
+      "copy": "复制回答",
+      "copyFailed": "无法复制回答。",
+      "scrollToBottom": "滚动到最新消息",
+      "currentConversation": "当前对话",
+      "steps": {
+        "input": "输入",
+        "result": "结果",
+        "error": "错误",
+        "truncated": "已截断：完整值更长。",
+        "reasoning": "推理过程",
+        "reasoningRunning": "推理中…"
+      },
+      "interactive": {
+        "label": "交互式回答 · 在沙盒中运行，无法读取你的会话",
+        "stop": "停止",
+        "stopped": "交互式回答已停止。",
+        "building": "正在生成交互式回答…",
+        "linkConfirm": "在新标签页中打开此地址？",
+        "linkRefused": "已拒绝：只能打开 http 和 https 链接。",
+        "linkOpen": "打开",
+        "linkCancel": "取消"
+      }
+    }
+  }
+}

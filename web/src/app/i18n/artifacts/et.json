@@ -1,0 +1,21 @@
+{
+  "artifacts": {
+    "sandboxed": "Sandboxed content",
+    "editor": "Last editor",
+    "unknownEditor": "Unknown",
+    "stop": "Stop",
+    "download": "Download HTML",
+    "openLink": "Open link",
+    "cancel": "Cancel"
+  },
+  "trash": {
+    "kinds": {
+      "artifact": "HTML artifact"
+    }
+  },
+  "graph": {
+    "kinds": {
+      "artifact": "HTML artifacts"
+    }
+  }
+}

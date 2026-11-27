@@ -1,0 +1,10 @@
+{
+  "help": {
+    "shortcuts": {
+      "taskBoard": {
+        "trigger": "Tableros de tareas",
+        "desc": "Nueva página → Tablero de tareas. Haz clic en Agregar tarea en una columna. Arrastra una tarjeta a otra columna."
+      }
+    }
+  }
+}

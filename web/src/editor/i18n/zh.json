@@ -1,0 +1,435 @@
+{
+  "mode": {
+    "source": "源代码",
+    "live": "实时编辑",
+    "reading": "阅读",
+    "sourceTitle": "编辑原始 Markdown",
+    "liveTitle": "使用实时格式编辑",
+    "readingTitle": "查看渲染后的页面",
+    "aria": "编辑器模式",
+    "pick": "模式：{{mode}}。更改"
+  },
+  "status": {
+    "connected": "已连接",
+    "connecting": "正在连接",
+    "offline": "离线",
+    "title": "协作：{{state}}",
+    "peers": "· 还有 {{count}} 人",
+    "unsaved": "更改未保存",
+    "unsavedShort": "未保存",
+    "chipLive": "实时",
+    "chipSaved": "已保存",
+    "chipViewing": "{{count}} 人正在查看",
+    "chipConnecting": "正在重新连接…",
+    "chipOffline": "离线 · 更改已保留在此设备上",
+    "unsavedHint": "服务器尚未确认您的最新更改。它们已保留在此浏览器中——请勿关闭标签页。如果此问题未自行解决，您可能无权编辑此页面。"
+  },
+  "readonly": "只读",
+  "commentMark": {
+    "replies": "回复：{{count}} 条"
+  },
+  "loadingPage": "正在加载页面…",
+  "unavailableOffline": "此页面离线不可用：尚未在此设备上打开过。连接恢复后它将自动加载。",
+  "connecting": "正在连接…",
+  "placeholder": "编写 markdown——“/”插入块，⌘F 搜索页面。",
+  "pagesHeader": "搜索页面——开始输入",
+  "emptyHint": {
+    "insert": "——插入块（表格、图表、图像…）",
+    "links": "——链接到页面      ((——表情符号      :名称——按名称查找表情符号",
+    "search": "——搜索和导航"
+  },
+  "table": {
+    "addRow": "行",
+    "addRowTitle": "添加行",
+    "addColumn": "列",
+    "addColumnTitle": "添加列",
+    "source": "源代码",
+    "sourceTitle": "显示 markdown 源代码",
+    "deleteColumn": "删除列",
+    "deleteRow": "删除行",
+    "headerPlaceholder": "列 {{n}}",
+    "errorMoved": "表格已更改——编辑未应用",
+    "errorParse": "无法解析表格——编辑未应用",
+    "columnMenu": "列 {{n}}：菜单",
+    "rowMenu": "行 {{n}}：菜单",
+    "cellMenu": "单元格：菜单",
+    "insertColumnHere": "在此处插入列",
+    "insertRowHere": "在此处插入行",
+    "insertColumnBefore": "在左侧插入列",
+    "insertColumnAfter": "在右侧插入列",
+    "insertRowAbove": "在上方插入行",
+    "insertRowBelow": "在下方插入行",
+    "alignLeft": "左对齐",
+    "alignCenter": "居中对齐",
+    "alignRight": "右对齐",
+    "alignNone": "无对齐",
+    "merge": "合并单元格",
+    "unmerge": "取消合并单元格",
+    "background": "背景",
+    "emoji": "表情符号…",
+    "resetWidth": "自动列宽",
+    "columnWidth": "列 {{n}} 宽度——拖动",
+    "tableWidth": "表格宽度 — 拖动外边缘",
+    "widthGroup": "表格宽度",
+    "widthNarrow": "窄表格",
+    "widthMedium": "中等表格",
+    "widthFull": "全宽表格",
+    "bg": {
+      "yellow": "黄色",
+      "green": "绿色",
+      "teal": "青色",
+      "blue": "蓝色",
+      "purple": "紫色",
+      "red": "粉色",
+      "orange": "橙色",
+      "gray": "灰色",
+      "none": "无背景"
+    }
+  },
+  "cellSlash": {
+    "aria": "在单元格中插入内容",
+    "bullet": "无序列表",
+    "task": "清单",
+    "ordered": "有序列表",
+    "heading1": "标题 1",
+    "heading2": "标题 2",
+    "heading3": "标题 3",
+    "link": "链接",
+    "linkPlaceholder": "文本"
+  },
+  "format": {
+    "aria": "文本格式",
+    "bold": "粗体",
+    "italic": "斜体",
+    "underline": "下划线",
+    "strike": "删除线",
+    "code": "代码",
+    "highlight": "高亮",
+    "highlightColor": "高亮颜色",
+    "highlightNone": "无高亮",
+    "quote": "引用",
+    "link": "链接",
+    "status": "状态",
+    "comment": "评论"
+  },
+  "toolbar": {
+    "aria": "命令工具栏",
+    "more": "更多命令",
+    "moreShort": "更多",
+    "unpin": "隐藏工具栏 ({{key}})",
+    "show": "显示命令工具栏 ({{key}})",
+    "hint": "工具栏已隐藏。使用模式切换旁的按钮或 {{key}} 重新显示；«/» 插入块。",
+    "indent": "嵌套列表项",
+    "dedent": "取消嵌套列表项"
+  },
+  "html": {
+    "title": "HTML 块 — 在源代码中编辑"
+  },
+  "details": {
+    "toggle": "展开或折叠",
+    "untitled": "详情",
+    "empty": "内部尚无内容",
+    "editHint": "可折叠块 — 在源代码中编辑"
+  },
+  "preview": {
+    "loading": "加载中…",
+    "missing": "页面未找到"
+  },
+  "image": {
+    "clickToEdit": "点击打开 markdown 源代码",
+    "edit": "编辑图片",
+    "description": "描述",
+    "descriptionPlaceholder": "描述图片",
+    "size": "大小",
+    "sizeAuto": "自动",
+    "cancel": "取消",
+    "save": "保存",
+    "notFound": "未找到图片：{{src}}"
+  },
+  "task": {
+    "done": "任务已完成",
+    "notDone": "任务未完成"
+  },
+  "upload": {
+    "failed": "无法上传 {{name}}",
+    "onlyImages": "只能插入图片",
+    "listLabel": "正在附加的文件",
+    "uploading": "上传中",
+    "offline": "连接网络以上传文件",
+    "cancel": "取消",
+    "retry": "重试",
+    "remove": "移除",
+    "announce": "{{name}}：{{state}}",
+    "reason": {
+      "session": "请重新登录以上传",
+      "access": "你无法将文件附加到此页面",
+      "size": "文件大小超过 50 MiB",
+      "rate": "上传次数过多，请稍后重试",
+      "storage": "存储不可用，请重试",
+      "timeout": "上传超时",
+      "connection": "连接失败",
+      "unsaved": "请等待页面保存后再试"
+    },
+    "reading": {
+      "edit": "编辑以附加文件",
+      "denied": "你需要编辑权限才能附加文件",
+      "ready": "待附加的文件：{{count}} 个。重新加载后需重新选择。",
+      "discard": "丢弃"
+    }
+  },
+  "pasteChooser": {
+    "title": "已粘贴 Markdown 文档",
+    "lines": "已粘贴 Markdown 文档（{{count}} 行）",
+    "body": "插入到正文中",
+    "link": "创建子页面并插入链接",
+    "cancel": "取消",
+    "failed": "无法创建页面",
+    "untitled": "已粘贴的文档"
+  },
+  "emoji": {
+    "searchPlaceholder": "搜索表情符号…"
+  },
+  "mermaid": {
+    "edit": "编辑图表",
+    "notFound": "找不到图表块",
+    "doubleClickToEdit": "拖动以移动，Ctrl/⌘ + 滚轮缩放，双击编辑",
+    "zoomIn": "放大",
+    "zoomOut": "缩小",
+    "zoomReset": "适应图表",
+    "modalAria": "图表编辑器",
+    "modalTitle": "Mermaid 图表",
+    "fullscreen": "打开全屏",
+    "restore": "退出全屏",
+    "close": "关闭",
+    "templates": "模板",
+    "replaceConfirm": "用此模板替换当前代码？",
+    "hint": "⌘/trl + Enter — 保存 · Esc — 取消",
+    "cancel": "取消",
+    "save": "保存",
+    "deleted": "图表块已删除 — 更改未保存",
+    "changed": "图表块已更改 — 更改未保存",
+    "visualLoading": "正在加载可视化编辑器…",
+    "visualFailed": "可视化编辑器无法处理此图表 — 在左侧编辑代码，右侧预览",
+    "connect": "连接",
+    "connectTitle": "连接模式：从一个节点拖动到另一个节点",
+    "addHint": "(+) 添加一个连接元素，旁边的把手拖动链接；(+) 在链接上插入其中",
+    "linkTitle": "从此处拖动到另一个元素以连接它们",
+    "addTitle": "将 {{thing}} 添加到画布",
+    "addHintFlat": "元素上的 (+) 添加一个更多",
+    "addHintSequence": "生命线上的 (+) 插入一个事件；将其拖动到另一个参与者以连接它们",
+    "plus": {
+      "grow": "添加 {{thing}} 并连接它",
+      "split": "将 {{thing}} 插入到此连接中",
+      "child": "在内部添加{{thing}}",
+      "append": "添加{{thing}}"
+    },
+    "label": {
+      "node": "节点",
+      "state": "状态",
+      "class": "类",
+      "entity": "实体",
+      "participant": "参与者",
+      "task": "任务",
+      "slice": "切片",
+      "period": "时间段",
+      "idea": "想法",
+      "item": "项目"
+    },
+    "thing": {
+      "node": "一个节点",
+      "state": "一个状态",
+      "class": "一个类",
+      "entity": "一个实体",
+      "participant": "一个参与者",
+      "task": "一个任务",
+      "slice": "一个切片",
+      "period": "一个时间段",
+      "idea": "一个想法",
+      "item": "一个项目"
+    },
+    "new": {
+      "node": "新建节点",
+      "state": "新建状态",
+      "class": "新建类",
+      "entity": "新建实体",
+      "participant": "新建参与者",
+      "task": "新建任务",
+      "slice": "新建切片",
+      "period": "新建时间段 : 新建事件",
+      "idea": "新建想法",
+      "item": "新建项目"
+    }
+  },
+  "template": {
+    "flowchart": "流程图",
+    "sequence": "序列图",
+    "class": "类图",
+    "state": "状态图",
+    "er": "ER 图",
+    "gantt": "甘特图",
+    "timeline": "时间线",
+    "pie": "饼图",
+    "mindmap": "思维导图"
+  },
+  "fence": {
+    "mermaid": "图表而非代码"
+  },
+  "templateCode": {
+    "flowchart": "flowchart TD\n  A[开始] --> B{条件？}\n  B -- 是 --> C[操作]\n  B -- 否 --> D[其他]\n  C --> E[结束]\n  D --> E",
+    "sequence": "sequenceDiagram\n  participant A as 客户端\n  participant S as 服务器\n  A->>S: 请求\n  S-->>A: 响应\n  Note over A,S: 交换完成",
+    "class": "classDiagram\n  class Page {\n    +string id\n    +string title\n    +render()\n  }\n  class Space\n  Space \"1\" --> \"*\" Page",
+    "state": "stateDiagram-v2\n  [*] --> 草稿\n  草稿 --> 已发布: 发布\n  已发布 --> 已归档: 归档\n  已归档 --> [*]",
+    "er": "erDiagram\n  SPACE ||--o{ PAGE : 包含\n  PAGE ||--o{ ASSET : 嵌入\n  PAGE {\n    string id\n    string title\n  }",
+    "gantt": "gantt\n  title 工作计划\n  dateFormat YYYY-MM-DD\n  section 阶段 1\n  分析 :a1, 2026-01-05, 7d\n  开发 :after a1, 14d",
+    "timeline": "timeline\n  title 项目历史\n  2024 : 想法\n  2025 : 原型 : 首批用户\n  2026 : 发布",
+    "pie": "pie showData\n  title 时间分配\n  \"开发\" : 45\n  \"审查\" : 25\n  \"会议\" : 30",
+    "mindmap": "mindmap\n  root(({{productName}}))\n    页面\n      标记语言\n      图表\n    协作\n      CRDT\n      光标"
+  },
+  "slash": {
+    "heading1": {
+      "name": "标题 1",
+      "description": "大章节标题"
+    },
+    "heading2": {
+      "name": "标题 2",
+      "description": "副标题"
+    },
+    "heading3": {
+      "name": "标题 3",
+      "description": "三级标题"
+    },
+    "text": {
+      "name": "纯文本",
+      "description": "无格式的段落"
+    },
+    "list": {
+      "name": "项目符号列表",
+      "description": "带项目符号的列表"
+    },
+    "ordered": {
+      "name": "编号列表",
+      "description": "按顺序排列的项目"
+    },
+    "task": {
+      "name": "检查清单",
+      "description": "带复选框的任务"
+    },
+    "table": {
+      "name": "表格",
+      "description": "可直接在页面上编辑的网格"
+    },
+    "columns2": {
+      "name": "2 列",
+      "description": "无边框的两列页面布局"
+    },
+    "columns3": {
+      "name": "3 列",
+      "description": "无边框的三列页面布局"
+    },
+    "columns4": {
+      "name": "4 列",
+      "description": "无边框的四列页面布局"
+    },
+    "columns5": {
+      "name": "5 列",
+      "description": "无边框的五列页面布局"
+    },
+    "code": {
+      "name": "代码块",
+      "description": "带高亮显示的等宽字体块"
+    },
+    "mermaid": {
+      "name": "Mermaid 图表",
+      "description": "从文本自动生成的图表",
+      "code": "flowchart TD\nA[Start] --> B[End]"
+    },
+    "image": {
+      "name": "图片",
+      "description": "从电脑上传文件"
+    },
+    "link": {
+      "name": "链接",
+      "description": "将所选内容包裹在链接中"
+    },
+    "imageLink": {
+      "name": "通过 URL 插入图片",
+      "description": "手动插入带路径的标记"
+    },
+    "quote": {
+      "name": "引用",
+      "description": "一段引文"
+    },
+    "note": {
+      "name": "笔记",
+      "description": "带有中性信息的标注"
+    },
+    "tip": {
+      "name": "提示",
+      "description": "带有提示的标注"
+    },
+    "important": {
+      "name": "重要",
+      "description": "带有关键点的标注"
+    },
+    "warning": {
+      "name": "警告",
+      "description": "关于风险的标注"
+    },
+    "expand": {
+      "name": "展开",
+      "description": "隐藏详细信息的块",
+      "summary": "标题"
+    },
+    "emoji": {
+      "name": "表情符号",
+      "description": "从调色板中选择符号"
+    },
+    "divider": {
+      "name": "分隔线",
+      "description": "块之间的水平线"
+    },
+    "taskPage": {
+      "name": "任务页面",
+      "description": "在任务中创建状态为“待办”的新页面",
+      "prompt": "任务标题",
+      "modalAria": "新建任务页面",
+      "modalTitle": "新建任务",
+      "hint": "按 Enter 创建，按 Esc 取消",
+      "cancel": "取消",
+      "create": "创建",
+      "close": "关闭",
+      "createFailed": "无法创建任务页面：{{message}}"
+    },
+    "pagetree": {
+      "name": "页面树",
+      "description": "此页面的子页面列表"
+    },
+    "status": {
+      "name": "状态",
+      "description": "彩色状态徽章，类似 Confluence 菱形标记"
+    }
+  },
+  "base": {
+    "editHint": "基础视图 — 在源代码中编辑其 YAML",
+    "badge": "基础"
+  },
+  "pagetree": {
+    "placeholder": "页面树（深度 {{depth}}）",
+    "badge": "页面树",
+    "editHint": "页面树 — 在源代码中编辑"
+  },
+  "statusTag": {
+    "edit": "编辑状态",
+    "text": "状态文本",
+    "color": "状态颜色",
+    "defaultText": "状态",
+    "colors": {
+      "grey": "灰色",
+      "blue": "蓝色",
+      "green": "绿色",
+      "yellow": "黄色",
+      "red": "红色",
+      "purple": "紫色"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "settings": {
+    "microsoft": {
+      "label": "Conta Microsoft",
+      "loading": "Verificando…",
+      "link": "Vincular conta Microsoft",
+      "starting": "Abrindo a Microsoft…",
+      "linked": "Sua conta Microsoft está vinculada",
+      "error": {
+        "emailMismatch": "Essa conta Microsoft tem outro endereço de e-mail. Entre na Microsoft com o mesmo endereço desta conta.",
+        "tenant": "As contas Microsoft da sua organização não podem ser vinculadas aqui.",
+        "linkedElsewhere": "Essa conta Microsoft já está vinculada a outro usuário.",
+        "alreadyLinked": "Outra conta Microsoft já está vinculada a esta conta.",
+        "notAllowed": "Esta conta não pode vincular uma conta Microsoft.",
+        "cancelled": "A vinculação foi cancelada.",
+        "expired": "A tentativa de vinculação expirou. Tente novamente.",
+        "failed": "Não foi possível vincular a conta Microsoft (código: {{code}})."
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "trash": {
+    "emptyOutcomeUnknown": "Impossibile confermare se il cestino sia stato svuotato. Controlla l'elenco prima di riprovare.",
+    "filters": {
+      "from": "Da",
+      "to": "A"
+    },
+    "pagination": {
+      "range": "{{from}}–{{to}} di {{total}}",
+      "prev": "Indietro",
+      "next": "Avanti"
+    },
+    "confirmName": {
+      "label": "Digita il nome per confermare",
+      "hint": "Elimina definitivamente si attiva quando il nome corrisponde.",
+      "matches": "Il nome corrisponde. Elimina definitivamente è attivo."
+    }
+  }
+}

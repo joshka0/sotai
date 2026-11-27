@@ -1,0 +1,51 @@
+{
+  "ingest": {
+    "markdown": {
+      "menu": "Markdown importieren",
+      "title": "Markdown importieren",
+      "destination": "Ziel-Space",
+      "destinationFolder": "Ziel-Ordner",
+      "spaceRoot": "Space-Stammverzeichnis",
+      "chooseFolder": "Ordner auswählen",
+      "chooseZip": "Zip-Datei auswählen",
+      "dropHint": "Einen Ordner oder eine Zip-Datei hier ablegen oder auswählen",
+      "dropInvalid": "Einen Ordner oder eine Zip-Datei ablegen.",
+      "selected": "{{name}}, {{size}}",
+      "noInput": "Einen Ordner oder eine Zip-Datei mit Markdown-Notizen auswählen.",
+      "import": "Importieren",
+      "cancel": "Abbrechen",
+      "importing": "Wird gestartet…",
+      "policy": "Jeder mit dem Link zu einem importierten Anhang kann ihn lesen. Anhänge werden unbegrenzt aufbewahrt und ihre Links funktionieren weiter, nachdem eine Seite eingeschränkt oder gelöscht wurde.",
+      "mapping": "Der Import erstellt einen neuen Ordner, benannt nach Ihrem Ordner oder Ihrer Zip-Datei, im Ziel-Ordner. Dateien behalten ihre relativen Pfade. index.md und README.md bleiben gewöhnliche Seiten; plan.md und ein Ordner plan/ werden zu einer Seite mit Unterseiten. Versteckte Dateien, Vorlagen, leere Ordner, Tabellen, Formulare, Bases, Canvases und Dateien, auf die keine Seite verlinkt, werden übersprungen und im Bericht aufgelistet.",
+      "limitsTitle": "Grenzwerte",
+      "limits": [
+        "Zip-Datei: 50 MiB",
+        "Alle Dateien zusammen: 250 MiB",
+        "Einträge, einschließlich Ordner: 5.000",
+        "Markdown-Seiten: 2.000",
+        "Eine Markdown-Datei: 1 MiB",
+        "Ein Anhang: 50 MiB",
+        "Ein Pfad: 1.024 Bytes und 32 Ebenen",
+        "Zip-Expansion: 100:1"
+      ],
+      "errors": {
+        "invalid_path": "Ein Pfad in der Eingabe ist absolut, verlässt den ausgewählten Ordner oder enthält ein unsicheres Zeichen.",
+        "path_collision": "Zwei Dateien in der Eingabe haben denselben Namen, wenn Groß-/Kleinschreibung und Unicode-Form ignoriert werden, oder eine Datei und ein Ordner teilen einen Namen.",
+        "invalid_archive": "Die Zip-Datei ist beschädigt, verschlüsselt, aufgeteilt, verwendet ein nicht unterstütztes Format oder enthält einen Link.",
+        "limit_exceeded": "Die Eingabe ist größer als die Import-Grenzwerte.",
+        "invalid_manifest": "Der Upload war unvollständig. Wählen Sie die Eingabe erneut aus.",
+        "reserved_destination": "Sie können nicht in diesen Ordner importieren.",
+        "busy": "Ein anderer Markdown-Import läuft. Versuchen Sie es erneut, wenn er abgeschlossen ist.",
+        "other": "Der Import konnte nicht gestartet werden.",
+        "invalid_destination": "Wählen Sie das Space-Stammverzeichnis oder einen Ordner, in dem Sie Seiten erstellen können.",
+        "destination_missing": "Der Ziel-Ordner wurde gelöscht oder in einen anderen Space verschoben."
+      }
+    }
+  },
+  "importReport": {
+    "skipped": "Übersprungene Dateien",
+    "failed": "Fehlgeschlagene Seiten",
+    "warnings": "Warnungen",
+    "error": "Der Import wurde gestoppt: {{error}}"
+  }
+}

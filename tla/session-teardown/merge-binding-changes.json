@@ -1,0 +1,19 @@
+{
+  "previous_product": "8392cc75c3997ff635d422235e7a8c74d1e11dfd",
+  "reviewed_product": "30f0b8ac182c1cfdb39e9c34845811971af91546",
+  "moved_sites": [
+    [
+      "GENERATION_CAPTURE_SITE",
+      "web/src/app/api.ts:198",
+      "web/src/app/api.ts:159"
+    ]
+  ],
+  "new_sites": {
+    "REQUEST_TRANSPORT_SITE": "web/src/app/api-transport.ts:17",
+    "MARKDOWN_IMPORT_WORK_SITE": "web/src/app/import/MarkdownImportDialog.tsx:76",
+    "EDITOR_UPLOAD_WORK_SITE": "web/src/editor/CodeMirrorHost.tsx:80",
+    "ATTACHMENT_UPLOAD_ORIGIN_SITE": "web/src/editor/attachments.ts:35",
+    "ATTACHMENT_COMPLETION_GUARD_SITE": "web/src/editor/attachments.ts:169",
+    "RICH_PASTE_GUARD_SITE": "web/src/editor/uploads.ts:125"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "activity": {
+    "title": "Atividade",
+    "person": "Pessoa",
+    "action": "Ação",
+    "space": "Identificador do espaço",
+    "page": "ID da página",
+    "from": "De (UTC)",
+    "to": "Até (UTC)",
+    "allPeople": "Todas as pessoas",
+    "apply": "Aplicar",
+    "reset": "Redefinir",
+    "csv": "Exportar CSV",
+    "next": "Próxima",
+    "retry": "Tentar novamente",
+    "failed": "Não foi possível carregar a atividade.",
+    "empty": "Nenhuma atividade correspondente.",
+    "unknownPerson": "Pessoa desconhecida",
+    "noTarget": "Sem destino"
+  }
+}

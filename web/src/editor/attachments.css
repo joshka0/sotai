@@ -1,0 +1,47 @@
+/* Files being attached (attachments.ts) and the Reading-mode confirmation (ReadingAttachments.tsx). */
+.sotai-editor__attachments ul {
+  margin: 0;
+  padding: 0.35rem 0.75rem;
+  list-style: none;
+  border-top: 1px solid var(--sotai-ed-border);
+  background: var(--sotai-ed-panel);
+}
+.sotai-editor__attachment {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.2rem 0;
+  font-size: 0.85rem;
+}
+.sotai-editor__attachment-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.sotai-editor__attachment-state {
+  color: var(--sotai-ed-muted, inherit);
+}
+.sotai-editor__attachment-action,
+.sotai-editor__attach-prompt button {
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--sotai-ed-border);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.sotai-editor__attach-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 auto 0.75rem;
+  max-width: var(--sotai-ed-measure, 46rem);
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--sotai-ed-border);
+  border-radius: 8px;
+  background: var(--sotai-ed-panel);
+  font-size: 0.9rem;
+}

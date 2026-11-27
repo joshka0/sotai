@@ -1,0 +1,50 @@
+{
+  "properties": {
+    "label": "Propriétés de la page",
+    "title": "Propriétés ({{n}})",
+    "empty": "Aucune propriété pour le moment.",
+    "add": "Ajouter une propriété",
+    "addAction": "Ajouter",
+    "keyLabel": "Nom de la propriété",
+    "keyPlaceholder": "Nom",
+    "typeLabel": "Type de propriété",
+    "typeFixed": "Cette clé a déjà un type dans l'espace. Un administrateur de l'espace peut le modifier",
+    "personNeedsAdmin": "Personne (un administrateur de l'espace déclare les clés de personne)",
+    "duplicateKey": "Cette page a déjà cette propriété",
+    "knownKey": "{{type}}, pages : {{pages}}",
+    "saveType": "Enregistrer ce type pour l'espace",
+    "typeSaved": "Type de propriété enregistré pour l'espace",
+    "typeSaveFailed": "Impossible d'enregistrer le type de propriété",
+    "saveFailed": "Impossible d'enregistrer les propriétés",
+    "conflict": "Ces propriétés ont été modifiées ailleurs pendant que vous éditiez. Votre modification n'a pas été enregistrée. Rechargez pour voir les valeurs actuelles.",
+    "remoteChanged": "Quelqu'un d'autre a changé ceci en « {{value}} ». Entrée garde la vôtre, Échap prend la leur.",
+    "remoteCleared": "Quelqu'un d'autre a effacé cette valeur. Entrée garde la vôtre, Échap prend la leur.",
+    "remoteRemoved": "Quelqu'un d'autre a supprimé cette propriété. Entrée la remet avec votre valeur.",
+    "reload": "Recharger",
+    "remove": "Supprimer la propriété {{name}}",
+    "removeChip": "Supprimer {{chip}}",
+    "addTagPlaceholder": "Ajouter une étiquette…",
+    "addItemPlaceholder": "Ajouter…",
+    "addPersonPlaceholder": "Ajouter une personne…",
+    "personUnknown": "Pas un membre que vous pouvez voir",
+    "chipRejected": "Déjà présent, ou valeur non valide ici",
+    "foreign": "valeur étrangère",
+    "foreignHint": "Écrit par un autre outil ; {{productName}} le garde tel quel",
+    "types": {
+      "text": "Texte",
+      "number": "Nombre",
+      "checkbox": "Case à cocher",
+      "date": "Date",
+      "datetime": "Date et heure",
+      "list": "Liste",
+      "tags": "Étiquettes",
+      "aliases": "Alias",
+      "person": "Personne"
+    },
+    "status": {
+      "draft": "Brouillon",
+      "published": "Publié",
+      "archived": "Archivé"
+    }
+  }
+}

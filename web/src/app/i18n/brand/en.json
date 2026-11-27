@@ -1,0 +1,115 @@
+{
+  "newVersion": {
+    "message": "A new version of {{productName}} is available."
+  },
+  "auth": {
+    "connectionError": "Could not reach the {{productName}} server.",
+    "login": {
+      "title": "Sign in to {{productName}}",
+      "firstAccountHint": "Setting up this {{productName}}?",
+      "ssoError": {
+        "tenant": "Your organization is not allowed to sign in to this {{productName}}. Use a Microsoft account from an organization that is allowed, or ask an administrator."
+      }
+    },
+    "setup": {
+      "subtitle": "Only the address set as the first administrator of this {{productName}} can sign up here. The account becomes an instance admin."
+    }
+  },
+  "errors": {
+    "requiresInstanceAdmin": "Needs {{productName}} administrator rights.",
+    "lastInstanceAdmin": "That's the last active {{productName}} administrator — appoint another one first."
+  },
+  "admin": {
+    "spaces": {
+      "system": "{{productName}}"
+    }
+  },
+  "routes": {
+    "root": {
+      "connectionError": "Could not reach the {{productName}} server. Make sure the server is running, then reload the page.",
+      "welcome": "Welcome to {{productName}}"
+    }
+  },
+  "members": {
+    "visibility": {
+      "confirmInstanceBody": "Every active {{productName}} user will be able to read this space without an invitation. Editing stays with explicit members only."
+    }
+  },
+  "sidebar": {
+    "scanSettings": {
+      "ignoreHint": "Top-level files and folders {{productName}} skips, one name per line. \"*\" matches any characters; a trailing \"/\" means folders only. Files on disk are never changed.",
+      "lightHint": "Only affects what {{productName}} writes from now on; ids that files already carry stay."
+    },
+    "spaceMenu": {
+      "assistantKey": "{{productName}} AI key"
+    },
+    "createSpace": {
+      "vaultDetected": "Obsidian vault detected: {{productName}} keeps ids out of your files and ignores .obsidian/ and .trash/",
+      "lightFootprintHint": "{{productName}} never adds an id to your files — page ids live in its own database. For an Obsidian vault or a docs folder inside a product repository."
+    }
+  },
+  "tokens": {
+    "connected": {
+      "empty": "No apps connected yet. Add {{productName}} as a connector in Claude or ChatGPT and it will appear here.",
+      "confirmBody": "\"{{name}}\" will lose access to {{productName}} immediately. You can connect it again later."
+    }
+  },
+  "feedback": {
+    "privacy": "Sent to the {{productName}} team with the page address (without its query), the page type, the app version and your browser. Page text is not included."
+  },
+  "oauth": {
+    "consent": {
+      "heading": "{{app}} wants to use your {{productName}}"
+    }
+  },
+  "access": {
+    "addPerson": {
+      "inviteHint": "{{productName}} creates an invite link for this address. The person chooses a name and password when they accept it."
+    }
+  },
+  "assistant": {
+    "menu": {
+      "label": "{{productName}} AI"
+    },
+    "settings": {
+      "title": "{{productName}} AI (Cursor)",
+      "personalDisabled": "This instance uses a shared {{productName}} AI key managed by an administrator."
+    },
+    "sharedKey": {
+      "titleInstance": "Shared {{productName}} AI key",
+      "titleSpace": "{{productName}} AI key of this space"
+    },
+    "chat": {
+      "title": "{{productName}} AI",
+      "placeholder": "Ask about {{productName}}…"
+    }
+  },
+  "publicSite": {
+    "poweredBy": "Powered by {{productName}}",
+    "formReadOnly": "This form can only be filled in inside {{productName}} — sign in to submit it.",
+    "notPublic": {
+      "hint": "The site may have been unpublished, or the address is wrong. If you have an account, sign in to open it in {{productName}}."
+    },
+    "ask": {
+      "notConfigured": "{{productName}} AI is not set up for this site yet.",
+      "poweredBy": "Powered by {{productName}} AI"
+    }
+  },
+  "publish": {
+    "primaryHostAuto": "Automatic",
+    "primaryHostPath": "Address on this {{productName}}",
+    "visibility": {
+      "instanceHint": "Every signed-in user of this {{productName}} instance can read it."
+    },
+    "site": {
+      "pathUrl": "Address on this {{productName}}",
+      "domainHint": "Point a CNAME to {{mainHost}} and route the host to {{productName}} in your reverse proxy",
+      "allowAssistant": "Allow visitors to ask {{productName}} AI about this space (uses the space or instance shared key)"
+    }
+  },
+  "spaceSettings": {
+    "appearance": {
+      "hooksHint": "These hooks stay the same between {{productName}} versions; other class names may change."
+    }
+  }
+}

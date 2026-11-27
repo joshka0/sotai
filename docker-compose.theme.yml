@@ -1,0 +1,10 @@
+# docker compose -f docker-compose.yml -f docker-compose.theme.yml up -d
+services:
+  app:
+    environment:
+      THEME_FILE: /app/instance-theme/${THEME_FILENAME:-theme.json}
+    volumes:
+      - type: bind
+        source: ${THEME_DIRECTORY:?Set THEME_DIRECTORY to the theme directory}
+        target: /app/instance-theme
+        read_only: true

@@ -1,0 +1,22 @@
+<!doctype html>
+<!-- Spike page for the Foldkit kit proof: the ported Trash view with fixture data. Dev only. Remove with kit-proof.html. -->
+<html lang="en">
+  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Trash proof</title></head>
+  <body>
+    <script type="module">
+      import '/src/styles.css';
+      import { initI18n } from '/src/i18n';
+      import { makeTrashListFixture, startTrashPage } from '/src/app/trash/page/acceptance.steps';
+      await initI18n();
+      const json = value => new Response(JSON.stringify(value), { headers: { 'content-type': 'application/json' } });
+      const original = window.fetch;
+      window.fetch = (input, init) => {
+        const url = String(input);
+        if (url.startsWith('/api/trash/settings')) return Promise.resolve(json({ retentionDays: 30 }));
+        if (url.startsWith('/api/trash')) return Promise.resolve(json(makeTrashListFixture()));
+        return original(input, init);
+      };
+      startTrashPage({ isAdmin: true });
+    </script>
+  </body>
+</html>

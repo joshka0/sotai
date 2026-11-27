@@ -1,0 +1,39 @@
+{
+  "name": "sotai",
+  "displayName": "Sotai Wiki",
+  "version": "0.2.0",
+  "description": "Connect Claude Code to a Sotai wiki over MCP: search, read and update pages, tables and whiteboards, with a skill that explains how.",
+  "author": {
+    "name": "Sotai contributors",
+    "url": "https://github.com/joshka0"
+  },
+  "homepage": "https://github.com/joshka0/sotai/tree/main/integrations/claude-code",
+  "repository": "https://github.com/joshka0/sotai",
+  "icon": "./assets/icon.png",
+  "documentationUrl": "https://github.com/joshka0/sotai/tree/main/integrations/claude-code",
+  "supportUrl": "https://github.com/joshka0/sotai/blob/main/SUPPORT.md",
+  "license": "MIT",
+  "keywords": [
+    "sotai",
+    "sotai",
+    "wiki",
+    "mcp",
+    "knowledge-base",
+    "docs"
+  ],
+  "userConfig": {
+    "sotai_mcp_url": {
+      "type": "string",
+      "title": "Sotai MCP address",
+      "description": "The full address of your Sotai's MCP endpoint, for example https://your-sotai.example.com/mcp",
+      "required": true
+    },
+    "sotai_token": {
+      "type": "string",
+      "title": "Sotai personal access token",
+      "description": "Create it in Sotai: user menu, API tokens. Scope read for questions, write to let the agent edit. Stored in your system's secure storage.",
+      "sensitive": true,
+      "required": true
+    }
+  }
+}

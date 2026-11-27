@@ -1,0 +1,54 @@
+/* Status tag: `:status[Selected]{color=green}` (shared/status.ts).
+   One stylesheet for every surface that draws the badge: reading mode
+   (`<span class="sotai-status sotai-status--green">`), the live editor's
+   widget (`.cm-md-status` carries the same two classes) and the colour
+   swatches of its popover. Colours are Confluence's lozenge palette; the dark
+   values follow the same scheme as the table-cell backgrounds (markdown.css):
+   a deep tint behind a light text of the same hue.
+   The text is stored as typed — the upper case below is presentation only,
+   so search, copy and export keep the original characters. */
+
+.sotai-status {
+  --sotai-status-bg: #dfe1e6;
+  --sotai-status-fg: #42526e;
+  display: inline-block;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 0 0.4em;
+  margin: 0 0.1em;
+  border-radius: 3px;
+  background-color: var(--sotai-status-bg);
+  color: var(--sotai-status-fg);
+  font-size: 0.75em;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  vertical-align: 0.06em;
+  /* A list item's hanging indent (negative text-indent, inherited) would push the label out of this box and clip it. */
+  text-indent: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sotai-status--grey { --sotai-status-bg: #dfe1e6; --sotai-status-fg: #42526e; }
+.sotai-status--blue { --sotai-status-bg: #deebff; --sotai-status-fg: #0747a6; }
+.sotai-status--green { --sotai-status-bg: #e3fcef; --sotai-status-fg: #006644; }
+.sotai-status--yellow { --sotai-status-bg: #fff0b3; --sotai-status-fg: #5e4500; }
+.sotai-status--red { --sotai-status-bg: #ffebe6; --sotai-status-fg: #bf2600; }
+.sotai-status--purple { --sotai-status-bg: #eae6ff; --sotai-status-fg: #403294; }
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme='light']) .sotai-status--grey { --sotai-status-bg: #3a3835; --sotai-status-fg: #d6d3d1; }
+  html:not([data-theme='light']) .sotai-status--blue { --sotai-status-bg: #16324f; --sotai-status-fg: #8ec5ff; }
+  html:not([data-theme='light']) .sotai-status--green { --sotai-status-bg: #1e3d24; --sotai-status-fg: #86e29a; }
+  html:not([data-theme='light']) .sotai-status--yellow { --sotai-status-bg: #4a3f1a; --sotai-status-fg: #f2d466; }
+  html:not([data-theme='light']) .sotai-status--red { --sotai-status-bg: #4a2131; --sotai-status-fg: #ff9fa8; }
+  html:not([data-theme='light']) .sotai-status--purple { --sotai-status-bg: #2e2551; --sotai-status-fg: #c6b8ff; }
+}
+html[data-theme='dark'] .sotai-status--grey { --sotai-status-bg: #3a3835; --sotai-status-fg: #d6d3d1; }
+html[data-theme='dark'] .sotai-status--blue { --sotai-status-bg: #16324f; --sotai-status-fg: #8ec5ff; }
+html[data-theme='dark'] .sotai-status--green { --sotai-status-bg: #1e3d24; --sotai-status-fg: #86e29a; }
+html[data-theme='dark'] .sotai-status--yellow { --sotai-status-bg: #4a3f1a; --sotai-status-fg: #f2d466; }
+html[data-theme='dark'] .sotai-status--red { --sotai-status-bg: #4a2131; --sotai-status-fg: #ff9fa8; }
+html[data-theme='dark'] .sotai-status--purple { --sotai-status-bg: #2e2551; --sotai-status-fg: #c6b8ff; }

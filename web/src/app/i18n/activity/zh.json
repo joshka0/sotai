@@ -1,0 +1,21 @@
+{
+  "activity": {
+    "title": "活动",
+    "person": "用户",
+    "action": "操作",
+    "space": "空间标识",
+    "page": "页面 ID",
+    "from": "开始日期 (UTC)",
+    "to": "结束日期 (UTC)",
+    "allPeople": "所有用户",
+    "apply": "应用",
+    "reset": "重置",
+    "csv": "导出 CSV",
+    "next": "下一页",
+    "retry": "重试",
+    "failed": "无法加载活动。",
+    "empty": "没有匹配的活动。",
+    "unknownPerson": "未知用户",
+    "noTarget": "无目标"
+  }
+}

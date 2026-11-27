@@ -1,0 +1,50 @@
+{
+  "properties": {
+    "label": "ページプロパティ",
+    "title": "プロパティ ({{n}})",
+    "empty": "プロパティはまだありません。",
+    "add": "プロパティを追加",
+    "addAction": "追加",
+    "keyLabel": "プロパティ名",
+    "keyPlaceholder": "名前",
+    "typeLabel": "プロパティタイプ",
+    "typeFixed": "このキーにはスペースで既にタイプが設定されています。スペース管理者のみ変更できます",
+    "personNeedsAdmin": "人物 (スペース管理者が人物キーを宣言します)",
+    "duplicateKey": "このページには既にそのプロパティがあります",
+    "knownKey": "{{type}}、ページ: {{pages}}",
+    "saveType": "このタイプをスペースに保存",
+    "typeSaved": "プロパティタイプをスペースに保存しました",
+    "typeSaveFailed": "プロパティタイプを保存できませんでした",
+    "saveFailed": "プロパティを保存できませんでした",
+    "conflict": "編集中にこれらのプロパティが他の場所で変更されました。変更は保存されませんでした。現在の値を確認するには再読み込みしてください。",
+    "remoteChanged": "他の人がこれを「{{value}}」に変更しました。Enterで自分の値を保持し、Escで相手の値を採用します。",
+    "remoteCleared": "他の人がこの値をクリアしました。Enterで自分の値を保持し、Escで相手の値を採用します。",
+    "remoteRemoved": "他の人がこのプロパティを削除しました。Enterで自分の値とともに元に戻します。",
+    "reload": "再読み込み",
+    "remove": "プロパティ {{name}} を削除",
+    "removeChip": "{{chip}} を削除",
+    "addTagPlaceholder": "タグを追加…",
+    "addItemPlaceholder": "追加…",
+    "addPersonPlaceholder": "人物を追加…",
+    "personUnknown": "表示できるメンバーではありません",
+    "chipRejected": "既に存在するか、ここでは有効な値ではありません",
+    "foreign": "外部の値",
+    "foreignHint": "別のツールによって書き込まれました。{{productName}}はそのまま保持します",
+    "types": {
+      "text": "テキスト",
+      "number": "数値",
+      "checkbox": "チェックボックス",
+      "date": "日付",
+      "datetime": "日時",
+      "list": "リスト",
+      "tags": "タグ",
+      "aliases": "エイリアス",
+      "person": "人物"
+    },
+    "status": {
+      "draft": "下書き",
+      "published": "公開済み",
+      "archived": "アーカイブ済み"
+    }
+  }
+}

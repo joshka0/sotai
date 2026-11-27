@@ -1,0 +1,10 @@
+{
+  "help": {
+    "shortcuts": {
+      "taskBoard": {
+        "trigger": "Ülesannete tahvlid",
+        "desc": "Uus leht → Ülesannete tahvel. Klõpsa veerus Lisa ülesanne. Lohista kaart teise veergu."
+      }
+    }
+  }
+}

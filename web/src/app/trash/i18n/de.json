@@ -1,0 +1,19 @@
+{
+  "trash": {
+    "emptyOutcomeUnknown": "Konnte nicht bestätigen, ob der Papierkorb geleert wurde. Überprüfen Sie die Liste, bevor Sie es erneut versuchen.",
+    "filters": {
+      "from": "Von",
+      "to": "Bis"
+    },
+    "pagination": {
+      "range": "{{from}}–{{to}} von {{total}}",
+      "prev": "Zurück",
+      "next": "Weiter"
+    },
+    "confirmName": {
+      "label": "Namen zur Bestätigung eingeben",
+      "hint": "Endgültig löschen wird aktiviert, wenn der Name übereinstimmt.",
+      "matches": "Name stimmt überein. Endgültig löschen ist aktiviert."
+    }
+  }
+}

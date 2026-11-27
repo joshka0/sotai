@@ -1,0 +1,21 @@
+{
+  "settings": {
+    "microsoft": {
+      "label": "Microsoft アカウント",
+      "loading": "確認しています…",
+      "link": "Microsoft アカウントをリンク",
+      "starting": "Microsoft を開いています…",
+      "linked": "Microsoft アカウントはリンクされています",
+      "error": {
+        "emailMismatch": "その Microsoft アカウントのメールアドレスが異なります。このアカウントと同じメールアドレスで Microsoft にサインインしてください。",
+        "tenant": "あなたの組織の Microsoft アカウントはここではリンクできません。",
+        "linkedElsewhere": "その Microsoft アカウントは既に別のユーザーにリンクされています。",
+        "alreadyLinked": "このアカウントには既に別の Microsoft アカウントがリンクされています。",
+        "notAllowed": "このアカウントでは Microsoft アカウントをリンクできません。",
+        "cancelled": "リンクはキャンセルされました。",
+        "expired": "リンクの試行が期限切れになりました。もう一度お試しください。",
+        "failed": "Microsoft アカウントをリンクできませんでした（コード: {{code}}）。"
+      }
+    }
+  }
+}

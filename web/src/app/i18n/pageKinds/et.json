@@ -1,0 +1,18 @@
+{
+  "sidebar": {
+    "newBoard": "Uus tahvel"
+  },
+  "switcher": {
+    "createBoard": "Loo tahvel"
+  },
+  "trash": {
+    "kinds": {
+      "board": "Tahvel"
+    }
+  },
+  "graph": {
+    "kinds": {
+      "board": "Tahvlid"
+    }
+  }
+}

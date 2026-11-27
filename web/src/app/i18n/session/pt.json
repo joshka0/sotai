@@ -1,0 +1,12 @@
+{
+  "auth": {
+    "retirementFailed": "A saída não pôde ser concluída com segurança.",
+    "retirementReload": "A sessão antiga não pôde ser fechada. Recarregue para continuar.",
+    "retirementVolatile": "A saída não pôde ser concluída com segurança. Alterações não sincronizadas estão apenas nesta aba.",
+    "retirementUncertain": "O servidor pode ter recebido estas alterações. Alterações não sincronizadas podem estar apenas nesta aba. Tente novamente para concluir a saída.",
+    "retirementDiscard": "Descartar e sair",
+    "retirementDiscardConfirm_one": "Alterações não sincronizadas em {{count}} página estão apenas nesta aba. Descartá-las e sair?",
+    "retirementDiscardConfirm_many": "Alterações não sincronizadas em {{count}} páginas estão apenas nesta aba. Descartá-las e sair?",
+    "retirementDiscardConfirm_other": "Alterações não sincronizadas em {{count}} páginas estão apenas nesta aba. Descartá-las e sair?"
+  }
+}

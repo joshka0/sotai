@@ -1,0 +1,9 @@
+{
+  "invites": {
+    "accept": {
+      "alreadyLoggedIn": "Ya has iniciado sesión como {{name}}.",
+      "submit": "Aceptar e iniciar sesión",
+      "newAccountOnly": "Esta invitación es para una cuenta nueva. Cierra sesión para aceptarla."
+    }
+  }
+}

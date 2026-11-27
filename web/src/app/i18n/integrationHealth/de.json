@@ -1,0 +1,13 @@
+{
+  "integrationHealth": {
+    "title": "Integrationsprüfungen",
+    "state": {
+      "ok": "In Ordnung",
+      "failing": "Fehlerhaft",
+      "unknown": "Unbekannt"
+    },
+    "checkedAt": "geprüft {{when}}",
+    "fix": "Behebung:",
+    "emailSharingHint": "Freigeben per E-Mail ist nicht verfügbar: Die Domänenprüfung von Microsoft Graph schlägt fehl. Die Behebung steht unter Integrationsprüfungen auf der Admin-Seite Zugriff."
+  }
+}

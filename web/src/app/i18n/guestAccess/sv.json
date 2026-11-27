@@ -1,0 +1,17 @@
+{
+  "guestAccess": {
+    "notice": {
+      "title": "Delat med dig",
+      "body": "Du har åtkomst till några mappar och sidor i det här utrymmet som har delats med dig.",
+      "entries": "Det här kan du öppna"
+    },
+    "role": {
+      "viewer": "Visa",
+      "commenter": "Kommentera",
+      "editor": "Redigera",
+      "manager": "Hantera"
+    },
+    "roleLabel": "Din åtkomst: {{role}}",
+    "newPageIn": "Ny sida i ”{{folder}}”"
+  }
+}

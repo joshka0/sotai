@@ -1,0 +1,21 @@
+{
+  "activity": {
+    "title": "アクティビティ",
+    "person": "ユーザー",
+    "action": "操作",
+    "space": "スペース識別子",
+    "page": "ページ ID",
+    "from": "開始日 (UTC)",
+    "to": "終了日 (UTC)",
+    "allPeople": "すべてのユーザー",
+    "apply": "適用",
+    "reset": "リセット",
+    "csv": "CSV をエクスポート",
+    "next": "次へ",
+    "retry": "再試行",
+    "failed": "アクティビティを読み込めませんでした。",
+    "empty": "一致するアクティビティはありません。",
+    "unknownPerson": "不明なユーザー",
+    "noTarget": "対象なし"
+  }
+}

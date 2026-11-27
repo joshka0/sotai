@@ -1,0 +1,54 @@
+name: Sotai
+description: >-
+  Sotai is a collaborative wiki. Page content is in Postgres, edited together in real time, with access rights,
+  history, sharing and an MCP server for AI agents.
+instructions: >-
+  Set SOTAI_BOOTSTRAP_ADMIN_EMAIL in the app environment, then use that address
+  to create the administrator account.
+  Sotai builds invitation and share links from the domain of the app, so set
+  the domain before you invite anyone. It needs about 2 GB of RAM on the server.
+changeLog:
+  - date: 2026-10-05
+    description: Template draft
+links:
+  - label: Website
+    url: https://github.com/joshka0/sotai
+  - label: Documentation
+    url: https://github.com/joshka0/sotai/blob/main/docs/INSTALL.md
+  - label: Github
+    url: https://github.com/joshka0/sotai
+contributors:
+  - name: Sotai contributors
+    url: https://github.com/joshka0
+schema:
+  type: object
+  required:
+    - appServiceName
+    - appServiceImage
+  properties:
+    appServiceName:
+      type: string
+      title: App Service Name
+      default: sotai
+    appServiceImage:
+      type: string
+      title: App Service Image
+      default: ghcr.io/joshka0/sotai:latest
+benefits:
+  - title: Your content is yours
+    description: Text and versions live in your Postgres database. Binaries use local or S3 storage.
+  - title: Real-time collaboration
+    description: Several people edit the same page at once, with access rights, history and sharing.
+  - title: Built for AI agents
+    description: A full MCP server and a built-in assistant read and write the same pages people do.
+features:
+  - title: Documents, tables, whiteboards and diagrams
+    description: One page tree for text, data tables, boards, Mermaid diagrams and files.
+  - title: Works offline
+    description: Open pages stay available and edits sync when the connection returns.
+  - title: Sign in with Microsoft
+    description: Optional single sign-on for the Microsoft Entra tenants you list.
+tags:
+  - Wiki
+  - Documentation
+  - Self-Hosted

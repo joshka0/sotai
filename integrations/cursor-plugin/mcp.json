@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "sotai": {
+      "type": "http",
+      "url": "${env:SOTAI_URL}/mcp",
+      "headers": { "Authorization": "Bearer ${env:SOTAI_TOKEN}" }
+    }
+  }
+}

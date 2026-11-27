@@ -1,0 +1,50 @@
+{
+  "properties": {
+    "label": "Sidegenskaper",
+    "title": "Egenskaper ({{n}})",
+    "empty": "Inga egenskaper än.",
+    "add": "Lägg till egenskap",
+    "addAction": "Lägg till",
+    "keyLabel": "Egenskapsnamn",
+    "keyPlaceholder": "Namn",
+    "typeLabel": "Egenskaptyp",
+    "typeFixed": "Denna nyckel har redan en typ i utrymmet. En utrymmesadministratör kan ändra den",
+    "personNeedsAdmin": "Person (en utrymmesadministratör deklarerar personnycklar)",
+    "duplicateKey": "Denna sida har redan den egenskapen",
+    "knownKey": "{{type}}, sidor: {{pages}}",
+    "saveType": "Spara denna typ för utrymmet",
+    "typeSaved": "Egenskaptyp sparad för utrymmet",
+    "typeSaveFailed": "Kunde inte spara egenskaptypen",
+    "saveFailed": "Kunde inte spara egenskaperna",
+    "conflict": "Dessa egenskaper ändrades någon annanstans medan du redigerade. Din ändring sparades inte. Läs in igen för att se de aktuella värdena.",
+    "remoteChanged": "Någon annan ändrade detta till \"{{value}}\". Enter behåller din, Esc tar deras.",
+    "remoteCleared": "Någon annan rensade detta värde. Enter behåller din, Esc tar deras.",
+    "remoteRemoved": "Någon annan tog bort denna egenskap. Enter lägger tillbaka den med ditt värde.",
+    "reload": "Läs in igen",
+    "remove": "Ta bort egenskapen {{name}}",
+    "removeChip": "Ta bort {{chip}}",
+    "addTagPlaceholder": "Lägg till en tagg…",
+    "addItemPlaceholder": "Lägg till…",
+    "addPersonPlaceholder": "Lägg till en person…",
+    "personUnknown": "Inte en medlem du kan se",
+    "chipRejected": "Redan där, eller inte ett giltigt värde här",
+    "foreign": "främmande värde",
+    "foreignHint": "Skrivet av ett annat verktyg; {{productName}} behåller det som det är",
+    "types": {
+      "text": "Text",
+      "number": "Nummer",
+      "checkbox": "Kryssruta",
+      "date": "Datum",
+      "datetime": "Datum och tid",
+      "list": "Lista",
+      "tags": "Taggar",
+      "aliases": "Alias",
+      "person": "Person"
+    },
+    "status": {
+      "draft": "Utkast",
+      "published": "Publicerad",
+      "archived": "Arkiverad"
+    }
+  }
+}

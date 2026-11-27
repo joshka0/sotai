@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>interactive answers harness</title>
+<style>
+  /* The embedder as the app sets it (web/src/styles.css): the used colour scheme follows
+     data-theme, else the OS preference. Chromium paints a frame whose scheme differs on an
+     opaque canvas, so G17 needs this to see what the app shows. */
+  :root { color-scheme: light dark; }
+  :root[data-theme='light'] { color-scheme: light; }
+  :root[data-theme='dark'] { color-scheme: dark; }
+  /* The app canvas for each theme (G17): data-theme wins, else the OS preference. */
+  body { background: #ffffff; color: #1a1a1a; }
+  @media (prefers-color-scheme: dark) { html:not([data-theme="light"]) body { background: #16181d; color: #e8e8e8; } }
+  html[data-theme="dark"] body { background: #16181d; color: #e8e8e8; }
+</style>
+<body>
+  <button id="ping" type="button">Ping</button>
+  <output id="pings">0</output>
+  <section id="react-host"></section>
+  <section id="module-host"></section>
+  <script type="module" src="./main.tsx"></script>
+</body>

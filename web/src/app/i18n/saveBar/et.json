@@ -1,0 +1,16 @@
+{
+  "spaceSettings": {
+    "bar": {
+      "unsaved_one": "{{count}} salvestamata muudatus",
+      "unsaved_other": "{{count}} salvestamata muudatust",
+      "saving_one": "{{count}} muudatuse salvestamine…",
+      "saving_other": "{{count}} muudatuse salvestamine…",
+      "notSaved": "Salvestamata. Sinu muudatused on alles. {{reason}}",
+      "savedAt": "Salvestatud {{time}}",
+      "clean": "Salvestamata muudatusi pole",
+      "discard": "Loobu",
+      "savingButton": "Salvestamine…",
+      "tryAgain": "Proovi uuesti"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "sidebar": {
+    "newBoard": "Ny tavla"
+  },
+  "switcher": {
+    "createBoard": "Skapa en tavla"
+  },
+  "trash": {
+    "kinds": {
+      "board": "Tavla"
+    }
+  },
+  "graph": {
+    "kinds": {
+      "board": "Tavlor"
+    }
+  }
+}

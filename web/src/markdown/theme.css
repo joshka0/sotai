@@ -1,0 +1,24 @@
+.sotai-markdown {
+  --md-fg: var(--theme-foreground);
+  --md-fg-muted: var(--theme-muted);
+  --md-bg-subtle: var(--theme-surface-muted);
+  --md-border: var(--theme-border);
+  --md-link: var(--theme-accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme='light']) .sotai-markdown {
+    --md-fg: var(--theme-foreground);
+    --md-fg-muted: var(--theme-muted);
+    --md-bg-subtle: var(--theme-surface-muted);
+    --md-border: var(--theme-border);
+    --md-link: var(--theme-accent);
+  }
+}
+html[data-theme='dark'] .sotai-markdown {
+  --md-fg: var(--theme-foreground);
+  --md-fg-muted: var(--theme-muted);
+  --md-bg-subtle: var(--theme-surface-muted);
+  --md-border: var(--theme-border);
+  --md-link: var(--theme-accent);
+}

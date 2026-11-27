@@ -1,0 +1,435 @@
+{
+  "mode": {
+    "source": "Fuente",
+    "live": "Edición en vivo",
+    "reading": "Lectura",
+    "sourceTitle": "Editar Markdown sin formato",
+    "liveTitle": "Editar con formato en vivo",
+    "readingTitle": "Ver la página renderizada",
+    "aria": "Modo del editor",
+    "pick": "Modo: {{mode}}. Cambiar"
+  },
+  "status": {
+    "connected": "conectado",
+    "connecting": "conectando",
+    "offline": "sin conexión",
+    "title": "Colaboración: {{state}}",
+    "peers": "· {{count}} más",
+    "unsaved": "cambios no guardados",
+    "unsavedShort": "No guardado",
+    "chipLive": "En vivo",
+    "chipSaved": "Guardado",
+    "chipViewing": "{{count}} visualizando",
+    "chipConnecting": "Reconectando…",
+    "chipOffline": "Sin conexión · cambios guardados en este dispositivo",
+    "unsavedHint": "El servidor no ha confirmado tus últimos cambios. Se conservan en este navegador — no cierres la pestaña. Si esto no se resuelve, es posible que no tengas permiso para editar esta página."
+  },
+  "readonly": "Solo lectura",
+  "commentMark": {
+    "replies": "Respuestas: {{count}}"
+  },
+  "loadingPage": "Cargando página…",
+  "unavailableOffline": "Esta página no está disponible sin conexión: aún no se ha abierto en este dispositivo. Se cargará automáticamente cuando se restablezca la conexión.",
+  "connecting": "Conectando…",
+  "placeholder": "Escribe markdown — “/” inserta un bloque, ⌘F busca en la página.",
+  "pagesHeader": "Buscar páginas — empieza a escribir",
+  "emptyHint": {
+    "insert": " — insertar un bloque (tabla, diagrama, imagen…)",
+    "links": " — enlazar a una página      (( — emoji      :nombre — emoji por nombre",
+    "search": " — búsqueda y navegación"
+  },
+  "table": {
+    "addRow": "Fila",
+    "addRowTitle": "Agregar fila",
+    "addColumn": "Columna",
+    "addColumnTitle": "Agregar columna",
+    "source": "Fuente",
+    "sourceTitle": "Mostrar fuente markdown",
+    "deleteColumn": "Eliminar columna",
+    "deleteRow": "Eliminar fila",
+    "headerPlaceholder": "Columna {{n}}",
+    "errorMoved": "La tabla cambió — edición no aplicada",
+    "errorParse": "No se pudo analizar la tabla — edición no aplicada",
+    "columnMenu": "Columna {{n}}: menú",
+    "rowMenu": "Fila {{n}}: menú",
+    "cellMenu": "Celda: menú",
+    "insertColumnHere": "Insertar una columna aquí",
+    "insertRowHere": "Insertar una fila aquí",
+    "insertColumnBefore": "Insertar columna a la izquierda",
+    "insertColumnAfter": "Insertar columna a la derecha",
+    "insertRowAbove": "Insertar fila arriba",
+    "insertRowBelow": "Insertar fila abajo",
+    "alignLeft": "Alinear a la izquierda",
+    "alignCenter": "Alinear al centro",
+    "alignRight": "Alinear a la derecha",
+    "alignNone": "Sin alineación",
+    "merge": "Combinar celdas",
+    "unmerge": "Separar celdas",
+    "background": "Fondo",
+    "emoji": "Emoji…",
+    "resetWidth": "Ancho automático de columnas",
+    "columnWidth": "Columna {{n}} ancho — arrastrar",
+    "tableWidth": "Ancho de tabla — arrastra el borde exterior",
+    "widthGroup": "Ancho de tabla",
+    "widthNarrow": "Tabla estrecha",
+    "widthMedium": "Tabla mediana",
+    "widthFull": "Tabla de ancho completo",
+    "bg": {
+      "yellow": "Amarillo",
+      "green": "Verde",
+      "teal": "Turquesa",
+      "blue": "Azul",
+      "purple": "Púrpura",
+      "red": "Rosa",
+      "orange": "Naranja",
+      "gray": "Gris",
+      "none": "Sin fondo"
+    }
+  },
+  "cellSlash": {
+    "aria": "Insertar contenido en la celda",
+    "bullet": "Lista con viñetas",
+    "task": "Lista de verificación",
+    "ordered": "Lista numerada",
+    "heading1": "Encabezado 1",
+    "heading2": "Encabezado 2",
+    "heading3": "Encabezado 3",
+    "link": "Enlace",
+    "linkPlaceholder": "texto"
+  },
+  "format": {
+    "aria": "Formato de texto",
+    "bold": "Negrita",
+    "italic": "Cursiva",
+    "underline": "Subrayado",
+    "strike": "Tachado",
+    "code": "Código",
+    "highlight": "Resaltar",
+    "highlightColor": "Color de resaltado",
+    "highlightNone": "Sin resaltado",
+    "quote": "Cita",
+    "link": "Enlace",
+    "status": "Estado",
+    "comment": "Comentario"
+  },
+  "toolbar": {
+    "aria": "Barra de comandos",
+    "more": "Más comandos",
+    "moreShort": "Más",
+    "unpin": "Ocultar la barra de herramientas ({{key}})",
+    "show": "Mostrar la barra de comandos ({{key}})",
+    "hint": "Barra de herramientas oculta. Recupérala con el botón junto al selector de modo, o {{key}}; «/» inserta un bloque.",
+    "indent": "Anidar elemento de lista",
+    "dedent": "Desanidar elemento de lista"
+  },
+  "html": {
+    "title": "Bloque HTML — edítalo en la fuente"
+  },
+  "details": {
+    "toggle": "Expandir o colapsar",
+    "untitled": "Detalles",
+    "empty": "Nada dentro aún",
+    "editHint": "Bloque colapsable — edítalo en la fuente"
+  },
+  "preview": {
+    "loading": "Cargando…",
+    "missing": "Página no encontrada"
+  },
+  "image": {
+    "clickToEdit": "Haz clic para abrir la fuente markdown",
+    "edit": "Editar imagen",
+    "description": "Descripción",
+    "descriptionPlaceholder": "Describe la imagen",
+    "size": "Tamaño",
+    "sizeAuto": "Automático",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "notFound": "Imagen no encontrada: {{src}}"
+  },
+  "task": {
+    "done": "Tarea completada",
+    "notDone": "Tarea no completada"
+  },
+  "upload": {
+    "failed": "No se pudo subir {{name}}",
+    "onlyImages": "Solo se pueden insertar imágenes",
+    "listLabel": "Archivos adjuntándose",
+    "uploading": "Subiendo",
+    "offline": "Conéctate para subir archivos",
+    "cancel": "Cancelar",
+    "retry": "Reintentar",
+    "remove": "Eliminar",
+    "announce": "{{name}}: {{state}}",
+    "reason": {
+      "session": "Inicia sesión de nuevo para subir",
+      "access": "No puedes adjuntar archivos a esta página",
+      "size": "El archivo es más grande que 50 MiB",
+      "rate": "Demasiadas subidas. Inténtalo más tarde",
+      "storage": "El almacenamiento no está disponible. Inténtalo de nuevo",
+      "timeout": "La subida expiró",
+      "connection": "La conexión falló",
+      "unsaved": "Espera a que se guarde la página, luego inténtalo de nuevo"
+    },
+    "reading": {
+      "edit": "Edita para adjuntar archivos",
+      "denied": "Necesitas acceso de editor para adjuntar archivos",
+      "ready": "Archivos listos para adjuntar: {{count}}. Después de recargar, elígelos de nuevo.",
+      "discard": "Descartar"
+    }
+  },
+  "pasteChooser": {
+    "title": "Se pegó un documento markdown",
+    "lines": "Se pegó un documento markdown ({{count}} líneas)",
+    "body": "Insertar en el cuerpo",
+    "link": "Crear una página hija e insertar un enlace",
+    "cancel": "Cancelar",
+    "failed": "No se pudo crear la página",
+    "untitled": "Documento pegado"
+  },
+  "emoji": {
+    "searchPlaceholder": "Buscar emoji…"
+  },
+  "mermaid": {
+    "edit": "Editar diagrama",
+    "notFound": "No se pudo encontrar el bloque de diagrama",
+    "doubleClickToEdit": "Arrastra para mover, Ctrl/⌘ + rueda para acercar, doble clic para editar",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "zoomReset": "Ajustar el diagrama",
+    "modalAria": "Editor de diagramas",
+    "modalTitle": "Diagrama Mermaid",
+    "fullscreen": "Abrir pantalla completa",
+    "restore": "Salir de pantalla completa",
+    "close": "Cerrar",
+    "templates": "Plantillas",
+    "replaceConfirm": "¿Reemplazar el código actual con esta plantilla?",
+    "hint": "⌘/Ctrl + Enter — guardar · Esc — cancelar",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "deleted": "El bloque de diagrama fue eliminado — cambios no guardados",
+    "changed": "El bloque de diagrama cambió — cambios no guardados",
+    "visualLoading": "Cargando el editor visual…",
+    "visualFailed": "El editor visual no pudo manejar este diagrama — edita el código a la izquierda, previsualiza a la derecha",
+    "connect": "Conectar",
+    "connectTitle": "Modo conectar: arrastra de un nodo a otro",
+    "addHint": "(+) agrega un elemento conectado, el tirador junto a él arrastra un enlace; (+) en un enlace inserta dentro de él",
+    "linkTitle": "Arrastra desde aquí a otro elemento para conectarlos",
+    "addTitle": "Agregar {{thing}} al lienzo",
+    "addHintFlat": "(+) en un elemento agrega uno más",
+    "addHintSequence": "(+) en una línea de vida inserta un evento; arrástralo a otro participante para conectarlos",
+    "plus": {
+      "grow": "Agregar {{thing}} y conectarlo",
+      "split": "Insertar {{thing}} en esta conexión",
+      "child": "Agregar {{thing}} dentro",
+      "append": "Agregar {{thing}}"
+    },
+    "label": {
+      "node": "Nodo",
+      "state": "Estado",
+      "class": "Clase",
+      "entity": "Entidad",
+      "participant": "Participante",
+      "task": "Tarea",
+      "slice": "Segmento",
+      "period": "Período",
+      "idea": "Idea",
+      "item": "Elemento"
+    },
+    "thing": {
+      "node": "un nodo",
+      "state": "un estado",
+      "class": "una clase",
+      "entity": "una entidad",
+      "participant": "un participante",
+      "task": "una tarea",
+      "slice": "un segmento",
+      "period": "un período",
+      "idea": "una idea",
+      "item": "un elemento"
+    },
+    "new": {
+      "node": "Nuevo nodo",
+      "state": "Nuevo estado",
+      "class": "NuevaClase",
+      "entity": "NUEVA_ENTIDAD",
+      "participant": "Nuevo participante",
+      "task": "Nueva tarea",
+      "slice": "Nuevo segmento",
+      "period": "Nuevo período : Nuevo evento",
+      "idea": "Nueva idea",
+      "item": "Nuevo elemento"
+    }
+  },
+  "template": {
+    "flowchart": "Diagrama de flujo",
+    "sequence": "Secuencia",
+    "class": "Clases",
+    "state": "Estados",
+    "er": "Diagrama ER",
+    "gantt": "Gantt",
+    "timeline": "Línea de tiempo",
+    "pie": "Pastel",
+    "mindmap": "Mapa mental"
+  },
+  "fence": {
+    "mermaid": "Un diagrama en lugar de código"
+  },
+  "templateCode": {
+    "flowchart": "flowchart TD\n  A[Inicio] --> B{Condición?}\n  B -- sí --> C[Acción]\n  B -- no --> D[Otra]\n  C --> E[Fin]\n  D --> E",
+    "sequence": "sequenceDiagram\n  participant A as Cliente\n  participant S as Servidor\n  A->>S: Solicitud\n  S-->>A: Respuesta\n  Note over A,S: intercambio completo",
+    "class": "classDiagram\n  class Page {\n    +string id\n    +string title\n    +render()\n  }\n  class Space\n  Space \"1\" --> \"*\" Page",
+    "state": "stateDiagram-v2\n  [*] --> Borrador\n  Borrador --> Publicado: publicar\n  Publicado --> Archivado: archivar\n  Archivado --> [*]",
+    "er": "erDiagram\n  SPACE ||--o{ PAGE : contiene\n  PAGE ||--o{ ASSET : incrusta\n  PAGE {\n    string id\n    string title\n  }",
+    "gantt": "gantt\n  title Plan de trabajo\n  dateFormat YYYY-MM-DD\n  section Etapa 1\n  Análisis :a1, 2026-01-05, 7d\n  Desarrollo :after a1, 14d",
+    "timeline": "timeline\n  title Historial del proyecto\n  2024 : Idea\n  2025 : Prototipo : Primeros usuarios\n  2026 : Lanzamiento",
+    "pie": "pie showData\n  title División del tiempo\n  \"Desarrollo\" : 45\n  \"Revisión\" : 25\n  \"Reuniones\" : 30",
+    "mindmap": "mindmap\n  root(({{productName}}))\n    Páginas\n      Markdown\n      Diagramas\n    Colaboración\n      CRDT\n      Cursores"
+  },
+  "slash": {
+    "heading1": {
+      "name": "Encabezado 1",
+      "description": "Encabezado de sección grande"
+    },
+    "heading2": {
+      "name": "Encabezado 2",
+      "description": "Subtítulo"
+    },
+    "heading3": {
+      "name": "Encabezado 3",
+      "description": "Encabezado de tercer nivel"
+    },
+    "text": {
+      "name": "Texto plano",
+      "description": "Un párrafo sin formato"
+    },
+    "list": {
+      "name": "Lista con viñetas",
+      "description": "Elementos con viñetas"
+    },
+    "ordered": {
+      "name": "Lista numerada",
+      "description": "Elementos en orden"
+    },
+    "task": {
+      "name": "Lista de verificación",
+      "description": "Tareas con casillas de verificación"
+    },
+    "table": {
+      "name": "Tabla",
+      "description": "Una cuadrícula que editas directamente en la página"
+    },
+    "columns2": {
+      "name": "2 columnas",
+      "description": "Diseño de página de dos columnas sin bordes"
+    },
+    "columns3": {
+      "name": "3 columnas",
+      "description": "Diseño de página de tres columnas sin bordes"
+    },
+    "columns4": {
+      "name": "4 columnas",
+      "description": "Diseño de página de cuatro columnas sin bordes"
+    },
+    "columns5": {
+      "name": "5 columnas",
+      "description": "Diseño de página de cinco columnas sin bordes"
+    },
+    "code": {
+      "name": "Bloque de código",
+      "description": "Bloque monoespaciado con resaltado"
+    },
+    "mermaid": {
+      "name": "Diagrama Mermaid",
+      "description": "Un diagrama a partir de texto, dibujado automáticamente",
+      "code": "flowchart TD\nA[Inicio] --> B[Fin]"
+    },
+    "image": {
+      "name": "Imagen",
+      "description": "Subir un archivo desde tu computadora"
+    },
+    "link": {
+      "name": "Enlace",
+      "description": "Envolver la selección en un enlace"
+    },
+    "imageLink": {
+      "name": "Imagen por URL",
+      "description": "Insertar el marcado con una ruta manualmente"
+    },
+    "quote": {
+      "name": "Cita",
+      "description": "Una cita destacada"
+    },
+    "note": {
+      "name": "Nota",
+      "description": "Un aviso con información neutral"
+    },
+    "tip": {
+      "name": "Consejo",
+      "description": "Un aviso con una pista"
+    },
+    "important": {
+      "name": "Importante",
+      "description": "Un aviso con el punto clave"
+    },
+    "warning": {
+      "name": "Advertencia",
+      "description": "Un aviso sobre un riesgo"
+    },
+    "expand": {
+      "name": "Expandir",
+      "description": "Un bloque que oculta los detalles",
+      "summary": "Título"
+    },
+    "emoji": {
+      "name": "Emoji",
+      "description": "Elegir un símbolo del paleta"
+    },
+    "divider": {
+      "name": "Divisor",
+      "description": "Una regla horizontal entre bloques"
+    },
+    "taskPage": {
+      "name": "Página de tarea",
+      "description": "Nueva página en Tareas con estado Por hacer",
+      "prompt": "Título de la tarea",
+      "modalAria": "Nueva página de tarea",
+      "modalTitle": "Nueva tarea",
+      "hint": "Enter crea, Esc cancela",
+      "cancel": "Cancelar",
+      "create": "Crear",
+      "close": "Cerrar",
+      "createFailed": "No se pudo crear la página de tarea: {{message}}"
+    },
+    "pagetree": {
+      "name": "Árbol de páginas",
+      "description": "Páginas hijas de esta página como una lista"
+    },
+    "status": {
+      "name": "Estado",
+      "description": "Una insignia de estado coloreada, como una pastilla de Confluence"
+    }
+  },
+  "base": {
+    "editHint": "Vista base — edita su YAML en el fuente",
+    "badge": "BASE"
+  },
+  "pagetree": {
+    "placeholder": "Árbol de páginas (profundidad {{depth}})",
+    "badge": "ÁRBOL",
+    "editHint": "Árbol de páginas — edítelo en la fuente"
+  },
+  "statusTag": {
+    "edit": "Editar estado",
+    "text": "Texto del estado",
+    "color": "Color del estado",
+    "defaultText": "Estado",
+    "colors": {
+      "grey": "Gris",
+      "blue": "Azul",
+      "green": "Verde",
+      "yellow": "Amarillo",
+      "red": "Rojo",
+      "purple": "Púrpura"
+    }
+  }
+}

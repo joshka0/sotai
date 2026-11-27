@@ -1,0 +1,10 @@
+{
+  "search": {
+    "saved": {
+      "onlySpace": "Ainult {{space}}"
+    }
+  },
+  "switcher": {
+    "createTaskBoard": "Uus ülesannete tahvel"
+  }
+}

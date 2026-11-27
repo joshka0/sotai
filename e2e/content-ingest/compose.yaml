@@ -1,0 +1,43 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: gate
+      POSTGRES_PASSWORD: ${INGEST_PASSWORD:?private fixture password}
+      POSTGRES_DB: ingest
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U gate -d ingest]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+  redis:
+    image: redis:7-alpine
+    command: [redis-server, --save, '', --appendonly, 'no']
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+  app:
+    image: ${INGEST_IMAGE:?gate-built image}
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    environment:
+      NODE_ENV: production
+      PORT: '4870'
+      PUBLIC_URL: ${INGEST_ORIGIN:?loopback origin}
+      DATABASE_URL: postgresql://gate:${INGEST_PASSWORD}@postgres:5432/ingest
+      REDIS_URL: redis://redis:6379
+      SOTAI_SECRET: ${INGEST_PASSWORD}
+      SOTAI_BOOTSTRAP_ADMIN_EMAIL: admin@example.com
+      ASSET_BACKEND: local
+      SENTRY_DSN: ''
+      POSTHOG_API_KEY: ''
+    ports: ['127.0.0.1:${INGEST_PORT:?private port}:4870']
+    volumes: [scratch:/app/data]
+    mem_limit: 1g
+    cpus: 1
+volumes:
+  scratch:

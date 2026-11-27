@@ -1,0 +1,34 @@
+{
+  "name": "sotai",
+  "displayName": "Sotai Wiki",
+  "version": "0.2.0",
+  "description": "Read and update your team's Sotai wiki from Cursor: the Sotai MCP server, a rule that sends the agent to the wiki for conventions, and skills that explain how to work with pages, tables and boards.",
+  "author": {
+    "name": "Sotai contributors"
+  },
+  "publisher": "Sotai contributors",
+  "homepage": "https://github.com/joshka0/sotai/tree/main/integrations/cursor",
+  "repository": "https://github.com/joshka0/sotai",
+  "license": "MIT",
+  "logo": "assets/logo.png",
+  "keywords": [
+    "sotai",
+    "sotai",
+    "wiki",
+    "mcp",
+    "knowledge-base",
+    "docs",
+    "conventions"
+  ],
+  "category": "integrations",
+  "tags": [
+    "wiki",
+    "docs",
+    "mcp",
+    "knowledge",
+    "git"
+  ],
+  "rules": "./rules/",
+  "skills": "./skills/",
+  "mcpServers": "./mcp.json"
+}

@@ -1,0 +1,863 @@
+TLC trace excerpt. Tool preamble and search statistics omitted.
+
+Error: Invariant NoLinkedSkippedWitness is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ heldLog = <<>>
+/\ val = [a |-> 0, b |-> 0]
+/\ authLock = "none"
+/\ rs = [ r1 |->
+      [ g |-> 0,
+        pc |-> "idle",
+        out |-> "none",
+        hold |-> FALSE,
+        conf |-> FALSE,
+        manual |-> FALSE,
+        hash |-> {},
+        seen |-> <<>>,
+        full |-> {},
+        rem |-> 0,
+        synced |-> 0,
+        raced |-> FALSE,
+        stale |-> FALSE,
+        miss |-> FALSE,
+        quiet |-> TRUE,
+        cpend |-> 0,
+        cfail |-> FALSE,
+        snap |-> [a |-> "out", b |-> "out"],
+        gsnap |-> [g |-> {}],
+        sdone |-> {},
+        who |-> "nou",
+        sval |-> [a |-> 0, b |-> 0],
+        todo |-> {},
+        item |-> <<"kind", "nou", 0>>,
+        stage |-> "none" ] ]
+/\ last = [out |-> "none", full |-> {}, d |-> {}]
+/\ ss = [ s1 |->
+      [ pc |-> "idle",
+        out |-> "none",
+        stale |-> FALSE,
+        oid |-> "none",
+        who |-> "nou",
+        stage |-> "none",
+        mg |-> 0,
+        rgen |-> 0,
+        tried |-> FALSE,
+        groups |-> {},
+        added |-> FALSE ] ]
+/\ st = [ accts |-> {},
+  synced |-> {},
+  ldis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE],
+  users |-> [ua |-> "none", ub |-> "live", x1 |-> "none", x2 |-> "none"],
+  mem |-> [g |-> {}],
+  mail |-> [a |-> "nou", b |-> "ub"],
+  prof |-> [ua |-> 0, ub |-> 0, x1 |-> 0, x2 |-> 0],
+  sdis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE] ]
+/\ gm = [g |-> {"a", "b"}]
+/\ dir = [a |-> "on", b |-> "on"]
+/\ runLock = "none"
+/\ adm = <<>>
+/\ gen = 0
+/\ cache = [ accts |-> {},
+  synced |-> {},
+  ldis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE],
+  users |-> [ua |-> "none", ub |-> "live", x1 |-> "none", x2 |-> "none"],
+  mem |-> [g |-> {}],
+  mail |-> [a |-> "nou", b |-> "ub"],
+  prof |-> [ua |-> 0, ub |-> 0, x1 |-> 0, x2 |-> 0],
+  sdis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE] ]
+/\ budget = [admin |-> 0, graph |-> 1]
+
+State 2: <StartRun line 138, col 5 to line 143, col 100 of module EntraSync>
+/\ heldLog = <<>>
+/\ val = [a |-> 0, b |-> 0]
+/\ authLock = "none"
+/\ rs = [ r1 |->
+      [ g |-> 0,
+        pc |-> "lock",
+        out |-> "none",
+        hold |-> FALSE,
+        conf |-> FALSE,
+        manual |-> FALSE,
+        hash |-> {},
+        seen |-> <<>>,
+        full |-> {},
+        rem |-> 0,
+        synced |-> 0,
+        raced |-> FALSE,
+        stale |-> FALSE,
+        miss |-> FALSE,
+        quiet |-> TRUE,
+        cpend |-> 0,
+        cfail |-> FALSE,
+        snap |-> [a |-> "out", b |-> "out"],
+        gsnap |-> [g |-> {}],
+        sdone |-> {},
+        who |-> "nou",
+        sval |-> [a |-> 0, b |-> 0],
+        todo |-> {},
+        item |-> <<"kind", "nou", 0>>,
+        stage |-> "none" ] ]
+/\ last = [out |-> "none", full |-> {}, d |-> {}]
+/\ ss = [ s1 |->
+      [ pc |-> "idle",
+        out |-> "none",
+        stale |-> FALSE,
+        oid |-> "none",
+        who |-> "nou",
+        stage |-> "none",
+        mg |-> 0,
+        rgen |-> 0,
+        tried |-> FALSE,
+        groups |-> {},
+        added |-> FALSE ] ]
+/\ st = [ accts |-> {},
+  synced |-> {},
+  ldis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE],
+  users |-> [ua |-> "none", ub |-> "live", x1 |-> "none", x2 |-> "none"],
+  mem |-> [g |-> {}],
+  mail |-> [a |-> "nou", b |-> "ub"],
+  prof |-> [ua |-> 0, ub |-> 0, x1 |-> 0, x2 |-> 0],
+  sdis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE] ]
+/\ gm = [g |-> {"a", "b"}]
+/\ dir = [a |-> "on", b |-> "on"]
+/\ runLock = "none"
+/\ adm = <<>>
+/\ gen = 0
+/\ cache = [ accts |-> {},
+  synced |-> {},
+  ldis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE],
+  users |-> [ua |-> "none", ub |-> "live", x1 |-> "none", x2 |-> "none"],
+  mem |-> [g |-> {}],
+  mail |-> [a |-> "nou", b |-> "ub"],
+  prof |-> [ua |-> 0, ub |-> 0, x1 |-> 0, x2 |-> 0],
+  sdis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE] ]
+/\ budget = [admin |-> 0, graph |-> 1]
+
+State 3: <TryLock line 147, col 5 to line 153, col 91 of module EntraSync>
+/\ heldLog = <<>>
+/\ val = [a |-> 0, b |-> 0]
+/\ authLock = "none"
+/\ rs = [ r1 |->
+      [ g |-> 0,
+        pc |-> "gen",
+        out |-> "none",
+        hold |-> FALSE,
+        conf |-> FALSE,
+        manual |-> FALSE,
+        hash |-> {},
+        seen |-> <<>>,
+        full |-> {},
+        rem |-> 0,
+        synced |-> 0,
+        raced |-> FALSE,
+        stale |-> FALSE,
+        miss |-> FALSE,
+        quiet |-> TRUE,
+        cpend |-> 0,
+        cfail |-> FALSE,
+        snap |-> [a |-> "out", b |-> "out"],
+        gsnap |-> [g |-> {}],
+        sdone |-> {},
+        who |-> "nou",
+        sval |-> [a |-> 0, b |-> 0],
+        todo |-> {},
+        item |-> <<"kind", "nou", 0>>,
+        stage |-> "none" ] ]
+/\ last = [out |-> "none", full |-> {}, d |-> {}]
+/\ ss = [ s1 |->
+      [ pc |-> "idle",
+        out |-> "none",
+        stale |-> FALSE,
+        oid |-> "none",
+        who |-> "nou",
+        stage |-> "none",
+        mg |-> 0,
+        rgen |-> 0,
+        tried |-> FALSE,
+        groups |-> {},
+        added |-> FALSE ] ]
+/\ st = [ accts |-> {},
+  synced |-> {},
+  ldis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE],
+  users |-> [ua |-> "none", ub |-> "live", x1 |-> "none", x2 |-> "none"],
+  mem |-> [g |-> {}],
+  mail |-> [a |-> "nou", b |-> "ub"],
+  prof |-> [ua |-> 0, ub |-> 0, x1 |-> 0, x2 |-> 0],
+  sdis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE] ]
+/\ gm = [g |-> {"a", "b"}]
+/\ dir = [a |-> "on", b |-> "on"]
+/\ runLock = "r1"
+/\ adm = <<>>
+/\ gen = 0
+/\ cache = [ accts |-> {},
+  synced |-> {},
+  ldis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE],
+  users |-> [ua |-> "none", ub |-> "live", x1 |-> "none", x2 |-> "none"],
+  mem |-> [g |-> {}],
+  mail |-> [a |-> "nou", b |-> "ub"],
+  prof |-> [ua |-> 0, ub |-> 0, x1 |-> 0, x2 |-> 0],
+  sdis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE] ]
+/\ budget = [admin |-> 0, graph |-> 1]
+
+State 4: <StartGen line 165, col 5 to line 168, col 95 of module EntraSync>
+/\ heldLog = <<>>
+/\ val = [a |-> 0, b |-> 0]
+/\ authLock = "none"
+/\ rs = [ r1 |->
+      [ g |-> 1,
+        pc |-> "read",
+        out |-> "none",
+        hold |-> FALSE,
+        conf |-> FALSE,
+        manual |-> FALSE,
+        hash |-> {},
+        seen |-> <<>>,
+        full |-> {},
+        rem |-> 0,
+        synced |-> 0,
+        raced |-> FALSE,
+        stale |-> FALSE,
+        miss |-> FALSE,
+        quiet |-> TRUE,
+        cpend |-> 0,
+        cfail |-> FALSE,
+        snap |-> [a |-> "out", b |-> "out"],
+        gsnap |-> [g |-> {}],
+        sdone |-> {},
+        who |-> "nou",
+        sval |-> [a |-> 0, b |-> 0],
+        todo |-> {},
+        item |-> <<"kind", "nou", 0>>,
+        stage |-> "none" ] ]
+/\ last = [out |-> "none", full |-> {}, d |-> {}]
+/\ ss = [ s1 |->
+      [ pc |-> "idle",
+        out |-> "none",
+        stale |-> FALSE,
+        oid |-> "none",
+        who |-> "nou",
+        stage |-> "none",
+        mg |-> 0,
+        rgen |-> 0,
+        tried |-> FALSE,
+        groups |-> {},
+        added |-> FALSE ] ]
+/\ st = [ accts |-> {},
+  synced |-> {},
+  ldis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE],
+  users |-> [ua |-> "none", ub |-> "live", x1 |-> "none", x2 |-> "none"],
+  mem |-> [g |-> {}],
+  mail |-> [a |-> "nou", b |-> "ub"],
+  prof |-> [ua |-> 0, ub |-> 0, x1 |-> 0, x2 |-> 0],
+  sdis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE] ]
+/\ gm = [g |-> {"a", "b"}]
+/\ dir = [a |-> "on", b |-> "on"]
+/\ runLock = "r1"
+/\ adm = <<>>
+/\ gen = 1
+/\ cache = [ accts |-> {},
+  synced |-> {},
+  ldis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE],
+  users |-> [ua |-> "none", ub |-> "live", x1 |-> "none", x2 |-> "none"],
+  mem |-> [g |-> {}],
+  mail |-> [a |-> "nou", b |-> "ub"],
+  prof |-> [ua |-> 0, ub |-> 0, x1 |-> 0, x2 |-> 0],
+  sdis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE] ]
+/\ budget = [admin |-> 0, graph |-> 1]
+
+State 5: <SigninStart line 304, col 5 to line 313, col 90 of module EntraSync>
+/\ heldLog = <<>>
+/\ val = [a |-> 0, b |-> 0]
+/\ authLock = "s1"
+/\ rs = [ r1 |->
+      [ g |-> 1,
+        pc |-> "read",
+        out |-> "none",
+        hold |-> FALSE,
+        conf |-> FALSE,
+        manual |-> FALSE,
+        hash |-> {},
+        seen |-> <<>>,
+        full |-> {},
+        rem |-> 0,
+        synced |-> 0,
+        raced |-> FALSE,
+        stale |-> FALSE,
+        miss |-> FALSE,
+        quiet |-> TRUE,
+        cpend |-> 0,
+        cfail |-> FALSE,
+        snap |-> [a |-> "out", b |-> "out"],
+        gsnap |-> [g |-> {}],
+        sdone |-> {},
+        who |-> "nou",
+        sval |-> [a |-> 0, b |-> 0],
+        todo |-> {},
+        item |-> <<"kind", "nou", 0>>,
+        stage |-> "none" ] ]
+/\ last = [out |-> "none", full |-> {}, d |-> {}]
+/\ ss = [ s1 |->
+      [ pc |-> "tx",
+        out |-> "none",
+        stale |-> FALSE,
+        oid |-> "b",
+        who |-> "ub",
+        stage |-> "link",
+        mg |-> 0,
+        rgen |-> 0,
+        tried |-> FALSE,
+        groups |-> {},
+        added |-> FALSE ] ]
+/\ st = [ accts |-> {},
+  synced |-> {},
+  ldis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE],
+  users |-> [ua |-> "none", ub |-> "live", x1 |-> "none", x2 |-> "none"],
+  mem |-> [g |-> {}],
+  mail |-> [a |-> "nou", b |-> "ub"],
+  prof |-> [ua |-> 0, ub |-> 0, x1 |-> 0, x2 |-> 0],
+  sdis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE] ]
+/\ gm = [g |-> {"a", "b"}]
+/\ dir = [a |-> "on", b |-> "on"]
+/\ runLock = "r1"
+/\ adm = <<>>
+/\ gen = 1
+/\ cache = [ accts |-> {},
+  synced |-> {},
+  ldis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE],
+  users |-> [ua |-> "none", ub |-> "live", x1 |-> "none", x2 |-> "none"],
+  mem |-> [g |-> {}],
+  mail |-> [a |-> "nou", b |-> "ub"],
+  prof |-> [ua |-> 0, ub |-> 0, x1 |-> 0, x2 |-> 0],
+  sdis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE] ]
+/\ budget = [admin |-> 0, graph |-> 1]
+
+State 6: <ReadGraph line 172, col 5 to line 175, col 100 of module EntraSync>
+/\ heldLog = <<>>
+/\ val = [a |-> 0, b |-> 0]
+/\ authLock = "s1"
+/\ rs = [ r1 |->
+      [ g |-> 1,
+        pc |-> "plan",
+        out |-> "none",
+        hold |-> FALSE,
+        conf |-> FALSE,
+        manual |-> FALSE,
+        hash |-> {},
+        seen |-> <<>>,
+        full |-> {},
+        rem |-> 0,
+        synced |-> 0,
+        raced |-> FALSE,
+        stale |-> FALSE,
+        miss |-> FALSE,
+        quiet |-> TRUE,
+        cpend |-> 0,
+        cfail |-> FALSE,
+        snap |-> [a |-> "on", b |-> "on"],
+        gsnap |-> [g |-> {"a", "b"}],
+        sdone |-> {},
+        who |-> "nou",
+        sval |-> [a |-> 0, b |-> 0],
+        todo |-> {},
+        item |-> <<"kind", "nou", 0>>,
+        stage |-> "none" ] ]
+/\ last = [out |-> "none", full |-> {}, d |-> {}]
+/\ ss = [ s1 |->
+      [ pc |-> "tx",
+        out |-> "none",
+        stale |-> FALSE,
+        oid |-> "b",
+        who |-> "ub",
+        stage |-> "link",
+        mg |-> 0,
+        rgen |-> 0,
+        tried |-> FALSE,
+        groups |-> {},
+        added |-> FALSE ] ]
+/\ st = [ accts |-> {},
+  synced |-> {},
+  ldis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE],
+  users |-> [ua |-> "none", ub |-> "live", x1 |-> "none", x2 |-> "none"],
+  mem |-> [g |-> {}],
+  mail |-> [a |-> "nou", b |-> "ub"],
+  prof |-> [ua |-> 0, ub |-> 0, x1 |-> 0, x2 |-> 0],
+  sdis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE] ]
+/\ gm = [g |-> {"a", "b"}]
+/\ dir = [a |-> "on", b |-> "on"]
+/\ runLock = "r1"
+/\ adm = <<>>
+/\ gen = 1
+/\ cache = [ accts |-> {},
+  synced |-> {},
+  ldis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE],
+  users |-> [ua |-> "none", ub |-> "live", x1 |-> "none", x2 |-> "none"],
+  mem |-> [g |-> {}],
+  mail |-> [a |-> "nou", b |-> "ub"],
+  prof |-> [ua |-> 0, ub |-> 0, x1 |-> 0, x2 |-> 0],
+  sdis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE] ]
+/\ budget = [admin |-> 0, graph |-> 1]
+
+State 7: <SigninEnd line 320, col 5 to line 346, col 86 of module EntraSync>
+/\ heldLog = <<>>
+/\ val = [a |-> 0, b |-> 0]
+/\ authLock = "none"
+/\ rs = [ r1 |->
+      [ g |-> 1,
+        pc |-> "plan",
+        out |-> "none",
+        hold |-> FALSE,
+        conf |-> FALSE,
+        manual |-> FALSE,
+        hash |-> {},
+        seen |-> <<>>,
+        full |-> {},
+        rem |-> 0,
+        synced |-> 0,
+        raced |-> FALSE,
+        stale |-> FALSE,
+        miss |-> FALSE,
+        quiet |-> TRUE,
+        cpend |-> 0,
+        cfail |-> FALSE,
+        snap |-> [a |-> "on", b |-> "on"],
+        gsnap |-> [g |-> {"a", "b"}],
+        sdone |-> {},
+        who |-> "nou",
+        sval |-> [a |-> 0, b |-> 0],
+        todo |-> {},
+        item |-> <<"kind", "nou", 0>>,
+        stage |-> "none" ] ]
+/\ last = [out |-> "none", full |-> {}, d |-> {}]
+/\ ss = [ s1 |->
+      [ pc |-> "done",
+        out |-> "linked",
+        stale |-> FALSE,
+        oid |-> "b",
+        who |-> "ub",
+        stage |-> "link",
+        mg |-> 0,
+        rgen |-> 0,
+        tried |-> FALSE,
+        groups |-> {},
+        added |-> FALSE ] ]
+/\ st = [ accts |-> {<<"b", "ub">>},
+  synced |-> {},
+  ldis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE],
+  users |-> [ua |-> "none", ub |-> "live", x1 |-> "none", x2 |-> "none"],
+  mem |-> [g |-> {}],
+  mail |-> [a |-> "nou", b |-> "ub"],
+  prof |-> [ua |-> 0, ub |-> 0, x1 |-> 0, x2 |-> 0],
+  sdis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE] ]
+/\ gm = [g |-> {"a", "b"}]
+/\ dir = [a |-> "on", b |-> "on"]
+/\ runLock = "r1"
+/\ adm = <<>>
+/\ gen = 1
+/\ cache = [ accts |-> {},
+  synced |-> {},
+  ldis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE],
+  users |-> [ua |-> "none", ub |-> "live", x1 |-> "none", x2 |-> "none"],
+  mem |-> [g |-> {}],
+  mail |-> [a |-> "nou", b |-> "ub"],
+  prof |-> [ua |-> 0, ub |-> 0, x1 |-> 0, x2 |-> 0],
+  sdis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE] ]
+/\ budget = [admin |-> 0, graph |-> 1]
+
+State 8: <PlanRun line 181, col 5 to line 200, col 100 of module EntraSync>
+/\ heldLog = <<>>
+/\ val = [a |-> 0, b |-> 0]
+/\ authLock = "none"
+/\ rs = [ r1 |->
+      [ g |-> 1,
+        pc |-> "apply",
+        out |-> "ok",
+        hold |-> FALSE,
+        conf |-> FALSE,
+        manual |-> FALSE,
+        hash |-> {<<"provision", "a", 0>>, <<"setMembers", "g", {"a"}>>},
+        seen |-> <<>>,
+        full |-> {<<"provision", "a", 0>>, <<"setMembers", "g", {"a"}>>},
+        rem |-> 0,
+        synced |-> 0,
+        raced |-> FALSE,
+        stale |-> FALSE,
+        miss |-> FALSE,
+        quiet |-> TRUE,
+        cpend |-> 0,
+        cfail |-> FALSE,
+        snap |-> [a |-> "on", b |-> "on"],
+        gsnap |-> [g |-> {"a", "b"}],
+        sdone |-> {"s1"},
+        who |-> "nou",
+        sval |-> [a |-> 0, b |-> 0],
+        todo |-> {<<"provision", "a", 0>>, <<"setMembers", "g", {"a"}>>},
+        item |-> <<"kind", "nou", 0>>,
+        stage |-> "none" ] ]
+/\ last = [out |-> "none", full |-> {}, d |-> {}]
+/\ ss = [ s1 |->
+      [ pc |-> "done",
+        out |-> "linked",
+        stale |-> FALSE,
+        oid |-> "b",
+        who |-> "ub",
+        stage |-> "link",
+        mg |-> 0,
+        rgen |-> 0,
+        tried |-> FALSE,
+        groups |-> {},
+        added |-> FALSE ] ]
+/\ st = [ accts |-> {<<"b", "ub">>},
+  synced |-> {},
+  ldis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE],
+  users |-> [ua |-> "none", ub |-> "live", x1 |-> "none", x2 |-> "none"],
+  mem |-> [g |-> {}],
+  mail |-> [a |-> "nou", b |-> "ub"],
+  prof |-> [ua |-> 0, ub |-> 0, x1 |-> 0, x2 |-> 0],
+  sdis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE] ]
+/\ gm = [g |-> {"a", "b"}]
+/\ dir = [a |-> "on", b |-> "on"]
+/\ runLock = "r1"
+/\ adm = <<>>
+/\ gen = 1
+/\ cache = [ accts |-> {},
+  synced |-> {},
+  ldis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE],
+  users |-> [ua |-> "none", ub |-> "live", x1 |-> "none", x2 |-> "none"],
+  mem |-> [g |-> {}],
+  mail |-> [a |-> "nou", b |-> "ub"],
+  prof |-> [ua |-> 0, ub |-> 0, x1 |-> 0, x2 |-> 0],
+  sdis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE] ]
+/\ budget = [admin |-> 0, graph |-> 1]
+
+State 9: <JoinA line 211, col 5 to line 220, col 90 of module EntraSync>
+/\ heldLog = <<>>
+/\ val = [a |-> 0, b |-> 0]
+/\ authLock = "r1"
+/\ rs = [ r1 |->
+      [ g |-> 1,
+        pc |-> "tx",
+        out |-> "ok",
+        hold |-> FALSE,
+        conf |-> FALSE,
+        manual |-> FALSE,
+        hash |-> {<<"provision", "a", 0>>, <<"setMembers", "g", {"a"}>>},
+        seen |-> <<>>,
+        full |-> {<<"provision", "a", 0>>, <<"setMembers", "g", {"a"}>>},
+        rem |-> 0,
+        synced |-> 0,
+        raced |-> FALSE,
+        stale |-> FALSE,
+        miss |-> FALSE,
+        quiet |-> TRUE,
+        cpend |-> 0,
+        cfail |-> FALSE,
+        snap |-> [a |-> "on", b |-> "on"],
+        gsnap |-> [g |-> {"a", "b"}],
+        sdone |-> {"s1"},
+        who |-> "nou",
+        sval |-> [a |-> 0, b |-> 0],
+        todo |-> {<<"setMembers", "g", {"a"}>>},
+        item |-> <<"provision", "a", 0>>,
+        stage |-> "provision" ] ]
+/\ last = [out |-> "none", full |-> {}, d |-> {}]
+/\ ss = [ s1 |->
+      [ pc |-> "done",
+        out |-> "linked",
+        stale |-> FALSE,
+        oid |-> "b",
+        who |-> "ub",
+        stage |-> "link",
+        mg |-> 0,
+        rgen |-> 0,
+        tried |-> FALSE,
+        groups |-> {},
+        added |-> FALSE ] ]
+/\ st = [ accts |-> {<<"b", "ub">>},
+  synced |-> {},
+  ldis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE],
+  users |-> [ua |-> "none", ub |-> "live", x1 |-> "none", x2 |-> "none"],
+  mem |-> [g |-> {}],
+  mail |-> [a |-> "nou", b |-> "ub"],
+  prof |-> [ua |-> 0, ub |-> 0, x1 |-> 0, x2 |-> 0],
+  sdis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE] ]
+/\ gm = [g |-> {"a", "b"}]
+/\ dir = [a |-> "on", b |-> "on"]
+/\ runLock = "r1"
+/\ adm = <<>>
+/\ gen = 1
+/\ cache = [ accts |-> {},
+  synced |-> {},
+  ldis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE],
+  users |-> [ua |-> "none", ub |-> "live", x1 |-> "none", x2 |-> "none"],
+  mem |-> [g |-> {}],
+  mail |-> [a |-> "nou", b |-> "ub"],
+  prof |-> [ua |-> 0, ub |-> 0, x1 |-> 0, x2 |-> 0],
+  sdis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE] ]
+/\ budget = [admin |-> 0, graph |-> 1]
+
+State 10: <JoinB line 223, col 5 to line 248, col 86 of module EntraSync>
+/\ heldLog = <<>>
+/\ val = [a |-> 0, b |-> 0]
+/\ authLock = "none"
+/\ rs = [ r1 |->
+      [ g |-> 1,
+        pc |-> "apply",
+        out |-> "ok",
+        hold |-> FALSE,
+        conf |-> FALSE,
+        manual |-> FALSE,
+        hash |-> {<<"provision", "a", 0>>, <<"setMembers", "g", {"a"}>>},
+        seen |-> <<>>,
+        full |-> {<<"provision", "a", 0>>, <<"setMembers", "g", {"a"}>>},
+        rem |-> 0,
+        synced |-> 0,
+        raced |-> FALSE,
+        stale |-> FALSE,
+        miss |-> FALSE,
+        quiet |-> TRUE,
+        cpend |-> 0,
+        cfail |-> FALSE,
+        snap |-> [a |-> "on", b |-> "on"],
+        gsnap |-> [g |-> {"a", "b"}],
+        sdone |-> {"s1"},
+        who |-> "nou",
+        sval |-> [a |-> 0, b |-> 0],
+        todo |-> {<<"setMembers", "g", {"a"}>>},
+        item |-> <<"provision", "a", 0>>,
+        stage |-> "provision" ] ]
+/\ last = [out |-> "none", full |-> {}, d |-> {}]
+/\ ss = [ s1 |->
+      [ pc |-> "done",
+        out |-> "linked",
+        stale |-> FALSE,
+        oid |-> "b",
+        who |-> "ub",
+        stage |-> "link",
+        mg |-> 0,
+        rgen |-> 0,
+        tried |-> FALSE,
+        groups |-> {},
+        added |-> FALSE ] ]
+/\ st = [ accts |-> {<<"a", "ua">>, <<"b", "ub">>},
+  synced |-> {"ua"},
+  ldis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE],
+  users |-> [ua |-> "live", ub |-> "live", x1 |-> "none", x2 |-> "none"],
+  mem |-> [g |-> {}],
+  mail |-> [a |-> "ua", b |-> "ub"],
+  prof |-> [ua |-> 0, ub |-> 0, x1 |-> 0, x2 |-> 0],
+  sdis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE] ]
+/\ gm = [g |-> {"a", "b"}]
+/\ dir = [a |-> "on", b |-> "on"]
+/\ runLock = "r1"
+/\ adm = <<>>
+/\ gen = 1
+/\ cache = [ accts |-> {},
+  synced |-> {},
+  ldis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE],
+  users |-> [ua |-> "none", ub |-> "live", x1 |-> "none", x2 |-> "none"],
+  mem |-> [g |-> {}],
+  mail |-> [a |-> "nou", b |-> "ub"],
+  prof |-> [ua |-> 0, ub |-> 0, x1 |-> 0, x2 |-> 0],
+  sdis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE] ]
+/\ budget = [admin |-> 0, graph |-> 1]
+
+State 11: <OtherItem line 253, col 5 to line 264, col 96 of module EntraSync>
+/\ heldLog = <<>>
+/\ val = [a |-> 0, b |-> 0]
+/\ authLock = "none"
+/\ rs = [ r1 |->
+      [ g |-> 1,
+        pc |-> "apply",
+        out |-> "ok",
+        hold |-> FALSE,
+        conf |-> FALSE,
+        manual |-> FALSE,
+        hash |-> {<<"provision", "a", 0>>, <<"setMembers", "g", {"a"}>>},
+        seen |-> <<>>,
+        full |-> {<<"provision", "a", 0>>, <<"setMembers", "g", {"a"}>>},
+        rem |-> 0,
+        synced |-> 0,
+        raced |-> FALSE,
+        stale |-> FALSE,
+        miss |-> FALSE,
+        quiet |-> TRUE,
+        cpend |-> 0,
+        cfail |-> FALSE,
+        snap |-> [a |-> "on", b |-> "on"],
+        gsnap |-> [g |-> {"a", "b"}],
+        sdone |-> {"s1"},
+        who |-> "nou",
+        sval |-> [a |-> 0, b |-> 0],
+        todo |-> {},
+        item |-> <<"provision", "a", 0>>,
+        stage |-> "provision" ] ]
+/\ last = [out |-> "none", full |-> {}, d |-> {}]
+/\ ss = [ s1 |->
+      [ pc |-> "done",
+        out |-> "linked",
+        stale |-> FALSE,
+        oid |-> "b",
+        who |-> "ub",
+        stage |-> "link",
+        mg |-> 0,
+        rgen |-> 0,
+        tried |-> FALSE,
+        groups |-> {},
+        added |-> FALSE ] ]
+/\ st = [ accts |-> {<<"a", "ua">>, <<"b", "ub">>},
+  synced |-> {"ua"},
+  ldis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE],
+  users |-> [ua |-> "live", ub |-> "live", x1 |-> "none", x2 |-> "none"],
+  mem |-> [g |-> {"ua"}],
+  mail |-> [a |-> "ua", b |-> "ub"],
+  prof |-> [ua |-> 0, ub |-> 0, x1 |-> 0, x2 |-> 0],
+  sdis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE] ]
+/\ gm = [g |-> {"a", "b"}]
+/\ dir = [a |-> "on", b |-> "on"]
+/\ runLock = "r1"
+/\ adm = <<>>
+/\ gen = 1
+/\ cache = [ accts |-> {},
+  synced |-> {},
+  ldis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE],
+  users |-> [ua |-> "none", ub |-> "live", x1 |-> "none", x2 |-> "none"],
+  mem |-> [g |-> {}],
+  mail |-> [a |-> "nou", b |-> "ub"],
+  prof |-> [ua |-> 0, ub |-> 0, x1 |-> 0, x2 |-> 0],
+  sdis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE] ]
+/\ budget = [admin |-> 0, graph |-> 1]
+
+State 12: <EndApply line 284, col 5 to line 286, col 100 of module EntraSync>
+/\ heldLog = <<>>
+/\ val = [a |-> 0, b |-> 0]
+/\ authLock = "none"
+/\ rs = [ r1 |->
+      [ g |-> 1,
+        pc |-> "save",
+        out |-> "ok",
+        hold |-> FALSE,
+        conf |-> FALSE,
+        manual |-> FALSE,
+        hash |-> {<<"provision", "a", 0>>, <<"setMembers", "g", {"a"}>>},
+        seen |-> <<>>,
+        full |-> {<<"provision", "a", 0>>, <<"setMembers", "g", {"a"}>>},
+        rem |-> 0,
+        synced |-> 0,
+        raced |-> FALSE,
+        stale |-> FALSE,
+        miss |-> FALSE,
+        quiet |-> TRUE,
+        cpend |-> 0,
+        cfail |-> FALSE,
+        snap |-> [a |-> "on", b |-> "on"],
+        gsnap |-> [g |-> {"a", "b"}],
+        sdone |-> {"s1"},
+        who |-> "nou",
+        sval |-> [a |-> 0, b |-> 0],
+        todo |-> {},
+        item |-> <<"provision", "a", 0>>,
+        stage |-> "provision" ] ]
+/\ last = [out |-> "none", full |-> {}, d |-> {}]
+/\ ss = [ s1 |->
+      [ pc |-> "done",
+        out |-> "linked",
+        stale |-> FALSE,
+        oid |-> "b",
+        who |-> "ub",
+        stage |-> "link",
+        mg |-> 0,
+        rgen |-> 0,
+        tried |-> FALSE,
+        groups |-> {},
+        added |-> FALSE ] ]
+/\ st = [ accts |-> {<<"a", "ua">>, <<"b", "ub">>},
+  synced |-> {"ua"},
+  ldis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE],
+  users |-> [ua |-> "live", ub |-> "live", x1 |-> "none", x2 |-> "none"],
+  mem |-> [g |-> {"ua"}],
+  mail |-> [a |-> "ua", b |-> "ub"],
+  prof |-> [ua |-> 0, ub |-> 0, x1 |-> 0, x2 |-> 0],
+  sdis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE] ]
+/\ gm = [g |-> {"a", "b"}]
+/\ dir = [a |-> "on", b |-> "on"]
+/\ runLock = "r1"
+/\ adm = <<>>
+/\ gen = 1
+/\ cache = [ accts |-> {},
+  synced |-> {},
+  ldis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE],
+  users |-> [ua |-> "none", ub |-> "live", x1 |-> "none", x2 |-> "none"],
+  mem |-> [g |-> {}],
+  mail |-> [a |-> "nou", b |-> "ub"],
+  prof |-> [ua |-> 0, ub |-> 0, x1 |-> 0, x2 |-> 0],
+  sdis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE] ]
+/\ budget = [admin |-> 0, graph |-> 1]
+
+State 13: <SaveRun line 290, col 5 to line 295, col 76 of module EntraSync>
+/\ heldLog = <<>>
+/\ val = [a |-> 0, b |-> 0]
+/\ authLock = "none"
+/\ rs = [ r1 |->
+      [ g |-> 1,
+        pc |-> "done",
+        out |-> "ok",
+        hold |-> FALSE,
+        conf |-> FALSE,
+        manual |-> FALSE,
+        hash |-> {<<"provision", "a", 0>>, <<"setMembers", "g", {"a"}>>},
+        seen |-> <<>>,
+        full |-> {<<"provision", "a", 0>>, <<"setMembers", "g", {"a"}>>},
+        rem |-> 0,
+        synced |-> 0,
+        raced |-> FALSE,
+        stale |-> FALSE,
+        miss |-> FALSE,
+        quiet |-> TRUE,
+        cpend |-> 0,
+        cfail |-> FALSE,
+        snap |-> [a |-> "on", b |-> "on"],
+        gsnap |-> [g |-> {"a", "b"}],
+        sdone |-> {"s1"},
+        who |-> "nou",
+        sval |-> [a |-> 0, b |-> 0],
+        todo |-> {},
+        item |-> <<"provision", "a", 0>>,
+        stage |-> "provision" ] ]
+/\ last = [ out |-> "ok",
+  full |-> {<<"provision", "a", 0>>, <<"setMembers", "g", {"a"}>>},
+  d |-> {<<"provision", "a", 0>>, <<"setMembers", "g", {"a"}>>} ]
+/\ ss = [ s1 |->
+      [ pc |-> "done",
+        out |-> "linked",
+        stale |-> FALSE,
+        oid |-> "b",
+        who |-> "ub",
+        stage |-> "link",
+        mg |-> 0,
+        rgen |-> 0,
+        tried |-> FALSE,
+        groups |-> {},
+        added |-> FALSE ] ]
+/\ st = [ accts |-> {<<"a", "ua">>, <<"b", "ub">>},
+  synced |-> {"ua"},
+  ldis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE],
+  users |-> [ua |-> "live", ub |-> "live", x1 |-> "none", x2 |-> "none"],
+  mem |-> [g |-> {"ua"}],
+  mail |-> [a |-> "ua", b |-> "ub"],
+  prof |-> [ua |-> 0, ub |-> 0, x1 |-> 0, x2 |-> 0],
+  sdis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE] ]
+/\ gm = [g |-> {"a", "b"}]
+/\ dir = [a |-> "on", b |-> "on"]
+/\ runLock = "none"
+/\ adm = <<>>
+/\ gen = 1
+/\ cache = [ accts |-> {},
+  synced |-> {},
+  ldis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE],
+  users |-> [ua |-> "none", ub |-> "live", x1 |-> "none", x2 |-> "none"],
+  mem |-> [g |-> {}],
+  mail |-> [a |-> "nou", b |-> "ub"],
+  prof |-> [ua |-> 0, ub |-> 0, x1 |-> 0, x2 |-> 0],
+  sdis |-> [ua |-> FALSE, ub |-> FALSE, x1 |-> FALSE, x2 |-> FALSE] ]
+/\ budget = [admin |-> 0, graph |-> 1]

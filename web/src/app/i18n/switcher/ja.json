@@ -1,0 +1,10 @@
+{
+  "search": {
+    "saved": {
+      "onlySpace": "{{space}}のみ"
+    }
+  },
+  "switcher": {
+    "createTaskBoard": "新しいタスクボード"
+  }
+}

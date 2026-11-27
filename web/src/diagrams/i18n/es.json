@@ -1,0 +1,82 @@
+{
+  "mermaid": {
+    "rendering": "Renderizando diagrama…",
+    "errorTitle": "El diagrama no se pudo renderizar",
+    "staleVersion": "Hay una nueva versión de {{productName}} disponible — recarga la página (⌘R)",
+    "copySource": "Copiar fuente del diagrama",
+    "copied": "Copiado"
+  },
+  "board": {
+    "loading": "Cargando pizarrón…",
+    "loadingEditor": "Cargando editor del pizarrón…",
+    "unavailableOffline": "Este pizarrón no está disponible sin conexión: aún no se ha abierto en este dispositivo. Se cargará solo en cuanto se restablezca la conexión.",
+    "editorUnavailableOffline": "El editor del pizarrón no se ha descargado en este dispositivo y no hay conexión para obtenerlo. El pizarrón está guardado aquí y se abrirá en cuanto se restablezca la conexión.",
+    "editorFailed": "No se pudo cargar el editor del pizarrón.",
+    "retry": "Intentar de nuevo",
+    "mode": {
+      "view": "Ver",
+      "edit": "Editar",
+      "aria": "Modo del pizarrón"
+    },
+    "menu": {
+      "aria": "Menú del pizarrón"
+    },
+    "newBoardHint": "Nuevo pizarrón — empieza a dibujar",
+    "fitToScreen": "Ajustar a la pantalla",
+    "stickyNotes": {
+      "aria": "Notas adhesivas",
+      "colors": {
+        "yellow": "Nota adhesiva amarilla",
+        "pink": "Nota adhesiva rosa",
+        "blue": "Nota adhesiva azul",
+        "green": "Nota adhesiva verde",
+        "violet": "Nota adhesiva violeta",
+        "orange": "Nota adhesiva naranja"
+      }
+    },
+    "heading": {
+      "make": "Convertir en encabezado"
+    },
+    "reactions": {
+      "add": "Añadir reacción",
+      "pick": "Elige una reacción",
+      "you": "Tú",
+      "labels": {
+        "yes": "Sí",
+        "no": "No",
+        "inProgress": "En curso",
+        "thumbsUp": "Me gusta",
+        "heart": "Me encanta",
+        "laugh": "Divertido",
+        "party": "Celebrar",
+        "thinking": "Pensando",
+        "eyes": "Mirando",
+        "fire": "Genial",
+        "clap": "Aplauso"
+      }
+    },
+    "reload": "Reintentar",
+    "loadFailed": "No se pudo cargar el pizarrón — el guardado está deshabilitado",
+    "sessionExpired": "Sesión expirada — inicia sesión de nuevo",
+    "invalidLink": "Este enlace ya no es válido",
+    "save": {
+      "saving": "Guardando…",
+      "saved": "Guardado",
+      "savedAt": "Guardado {{time}}",
+      "failed": "Error al guardar",
+      "retry": "Reintentar",
+      "connecting": "Conectando…",
+      "connected": "En vivo",
+      "offline": "Sin conexión"
+    },
+    "export": {
+      "button": "Exportar",
+      "aria": "Menú de exportación",
+      "png": "PNG",
+      "svg": "SVG",
+      "copyToClipboard": "Copiar al portapapeles",
+      "copied": "Copiado",
+      "failed": "Error en la exportación"
+    }
+  }
+}

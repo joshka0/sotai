@@ -1,0 +1,43 @@
+{
+  "routes": {
+    "spaceHome": {
+      "panel": {
+        "label": "Om detta utrymme",
+        "pages_one": "{{count}} sida",
+        "pages_other": "{{count}} sidor",
+        "updated": "Senast uppdaterad {{when}}",
+        "getStarted": "Kom igång",
+        "stepsLabel": "Steg för att konfigurera detta utrymme",
+        "stepDone": "klar",
+        "stepTodo": "att göra",
+        "steps": {
+          "editHome": {
+            "title": "Redigera startsidan",
+            "description": "Beskriv vad detta utrymme är till för. Öppna sidan ovan och börja skriva."
+          },
+          "addPage": {
+            "title": "Lägg till en sida",
+            "description": "Skapa den första sidan med Ny sida."
+          },
+          "invite": {
+            "title": "Bjud in någon",
+            "description": "Dela utrymmet och lägg till en kollega."
+          },
+          "askAi": {
+            "title": "Fråga AI",
+            "description": "Ställ en fråga till assistenten om detta utrymme."
+          },
+          "planBoard": {
+            "title": "Planera arbete på en tavla",
+            "description": "Skapa en uppgiftstavla, lägg till uppgifter och dra dem mellan kolumner."
+          }
+        },
+        "sections": "Avsnitt",
+        "sectionsLabel": "Avsnitt i detta utrymme",
+        "sectionsEmpty": "Sidor och mappar du lägger till i detta utrymme visas här.",
+        "recent": "Senast uppdaterade",
+        "recentEmpty": "Inga andra sidor ännu."
+      }
+    }
+  }
+}

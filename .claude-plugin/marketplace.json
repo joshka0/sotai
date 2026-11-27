@@ -1,0 +1,15 @@
+{
+  "name": "sotai",
+  "description": "Plugins that connect AI coding agents to a Sotai wiki over MCP.",
+  "owner": {
+    "name": "Sotai contributors",
+    "url": "https://github.com/joshka0"
+  },
+  "plugins": [
+    {
+      "name": "sotai",
+      "source": "./integrations/claude-code",
+      "description": "Read and update your team's Sotai wiki from Claude Code: the Sotai MCP server and a skill that tells the agent how to work with pages, tables and boards."
+    }
+  ]
+}

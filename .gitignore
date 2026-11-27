@@ -1,0 +1,27 @@
+node_modules
+__pycache__/
+bun.lock
+web/dist/
+data/
+.env
+.env.*
+!.env.example
+!.env.dev.example
+*.log
+/artifacts/
+e2e/authz/artifacts/
+e2e/formula-order/artifacts/
+e2e/authz-http/artifacts/
+e2e/offline-ids/artifacts/test-results/
+e2e/offline-open-blocked/artifacts/test-results/
+e2e/offline-open-blocked/artifacts/server.log
+e2e/offline-open-blocked/artifacts/results.json
+e2e/sharing/share-node/artifacts/vitest-report.json
+e2e/sharing/share-node/artifacts/contract-digest-*.json
+e2e/sharing/share-node/artifacts/verified-email-digest-*.json
+
+# Compiled email-trust differential receipts.
+e2e/email-trust/artifacts/
+
+# Local gate evidence (screenshots, traces, logs)
+.evidence/

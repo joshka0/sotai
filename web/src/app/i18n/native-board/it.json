@@ -1,0 +1,121 @@
+{
+  "routes": {
+    "nativeBoard": {
+      "preview": "Anteprima lavagna",
+      "newBoardHint": "Nuova lavagna — inizia a disegnare",
+      "loading": "Caricamento lavagna…",
+      "fontsLoading": "Caricamento font lavagna…",
+      "failed": "Impossibile aprire questa anteprima della lavagna.",
+      "retry": "Riprova",
+      "openEditor": "Apri editor lavagna",
+      "canvas": "Anteprima lavagna",
+      "canvasKeys": "Premi Invio per creare la forma, linea, freccia, cornice o testo selezionato al centro. Usa i tasti freccia per spostare l'elemento selezionato.",
+      "view": "Visualizza",
+      "edit": "Modifica",
+      "tools": "Strumenti lavagna",
+      "help": {
+        "title": "Aiuto lavagna",
+        "shortcuts": "Scorciatoie da tastiera",
+        "documentation": "Documentazione",
+        "pan": "Panoramica",
+        "panKeys": "Spazio + trascina",
+        "move": "Sposta elemento selezionato",
+        "create": "Crea forma, linea, freccia, cornice o testo",
+        "cancel": "Annulla disegno",
+        "finishText": "Termina modifica testo",
+        "open": "Apri aiuto lavagna"
+      },
+      "sticky": {
+        "label": "Note adesive",
+        "yellow": "Nota adesiva gialla",
+        "pink": "Nota adesiva rosa",
+        "blue": "Nota adesiva blu",
+        "green": "Nota adesiva verde",
+        "violet": "Nota adesiva viola",
+        "orange": "Nota adesiva arancione"
+      },
+      "elements": {
+        "label": "Elementi",
+        "empty": "Questa lavagna non ha elementi.",
+        "locked": "bloccato",
+        "openLink": "Apri link per {{name}}",
+        "connect": "Connetti",
+        "connectTo": "Connetti a {{name}}",
+        "cancelConnection": "Annulla connessione",
+        "kinds": {
+          "rectangle": "Rettangolo",
+          "diamond": "Rombo",
+          "ellipse": "Ellisse",
+          "line": "Linea",
+          "arrow": "Freccia",
+          "freedraw": "Disegno",
+          "text": "Testo",
+          "image": "Immagine",
+          "frame": "Cornice",
+          "magicframe": "Cornice",
+          "iframe": "Incorpora",
+          "embeddable": "Incorpora",
+          "other": "Elemento"
+        }
+      },
+      "select": "Seleziona",
+      "laser": "Laser",
+      "hand": "Mano",
+      "eraser": "Gomma",
+      "rectangle": "Rettangolo",
+      "diamond": "Rombo",
+      "ellipse": "Ellisse",
+      "delete": "Elimina",
+      "duplicate": "Duplica",
+      "undo": "Annulla",
+      "redo": "Ripristina",
+      "permissionUnavailable": "Modifica non disponibile finché i permessi della pagina non possono essere verificati.",
+      "connection": {
+        "connecting": "Connessione in corso…",
+        "connected": "In tempo reale",
+        "offline": "Nessuna connessione"
+      },
+      "export": {
+        "svg": "Scarica SVG",
+        "excalidraw": "Scarica Excalidraw",
+        "png": "Scarica PNG",
+        "pending": "Esportazione lavagna in corso…"
+      },
+      "notice": {
+        "retiredConflict": "Impossibile applicare una modifica alla lavagna perché è stata modificata.",
+        "exportFailed": "Impossibile esportare la lavagna.",
+        "missingGlyphs": "Esportato con caratteri mancanti: {{characters}}.",
+        "conflict": "Alcuni elementi non sono stati ripristinati perché modificati da altri.",
+        "unsupported": "Impossibile applicare questa modifica all'elemento.",
+        "linkNotFound": "Elemento collegato della lavagna non trovato.",
+        "failed": "Impossibile applicare la modifica alla lavagna.",
+        "imageFailed": "Impossibile aggiungere le immagini.",
+        "imageTooLarge": "L'immagine supera i 4 MiB.",
+        "imageBusy": "Attendi il completamento dell'importazione immagine corrente."
+      },
+      "image": {
+        "pending": "Aggiunta immagini in corso…",
+        "pick": "Aggiungi immagini"
+      },
+      "line": "Linea",
+      "arrow": "Freccia",
+      "freedraw": "Disegna",
+      "frame": "Cornice",
+      "text": "Testo",
+      "textEditor": {
+        "label": "Testo lavagna",
+        "done": "Fatto",
+        "retry": "Riprova",
+        "failed": "Impossibile salvare il testo. Riprova.",
+        "composition": "Completa la composizione del testo, poi riprova."
+      },
+      "camera": {
+        "label": "Zoom lavagna",
+        "zoomOut": "Riduci zoom",
+        "zoomIn": "Aumenta zoom",
+        "resetZoom": "Reimposta zoom",
+        "fit": "Adatta allo schermo"
+      }
+    }
+  }
+}

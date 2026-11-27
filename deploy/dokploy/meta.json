@@ -1,0 +1,13 @@
+{
+  "id": "sotai",
+  "name": "Sotai",
+  "version": "latest",
+  "description": "Sotai is a collaborative wiki: page content is in Postgres, edited together in real time, with access rights, history and an MCP server for AI agents.",
+  "logo": "sotai.svg",
+  "links": {
+    "github": "https://github.com/joshka0/sotai",
+    "website": "https://github.com/joshka0/sotai",
+    "docs": "https://github.com/joshka0/sotai/blob/main/docs/INSTALL.md"
+  },
+  "tags": ["documentation", "wiki", "knowledge-base", "self-hosted"]
+}

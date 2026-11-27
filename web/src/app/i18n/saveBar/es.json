@@ -1,0 +1,18 @@
+{
+  "spaceSettings": {
+    "bar": {
+      "unsaved_one": "{{count}} cambio sin guardar",
+      "unsaved_many": "{{count}} cambios sin guardar",
+      "unsaved_other": "{{count}} cambios sin guardar",
+      "saving_one": "Guardando {{count}} cambio…",
+      "saving_many": "Guardando {{count}} cambios…",
+      "saving_other": "Guardando {{count}} cambios…",
+      "notSaved": "No guardado. Tus cambios se conservan. {{reason}}",
+      "savedAt": "Guardado a las {{time}}",
+      "clean": "Sin cambios sin guardar",
+      "discard": "Descartar",
+      "savingButton": "Guardando…",
+      "tryAgain": "Intentar de nuevo"
+    }
+  }
+}

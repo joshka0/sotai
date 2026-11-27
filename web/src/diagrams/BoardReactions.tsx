@@ -1,0 +1,292 @@
+import { useCallback, useEffect, useReducer, useRef, useState, type RefObject } from 'react';
+import { useTranslation } from 'react-i18next';
+import type * as Y from 'yjs';
+import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
+import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types';
+import { SmilePlus } from 'lucide-react';
+import {
+  REACTION_EMOJIS,
+  elementSceneBounds,
+  elementVisualOutset,
+  indexReactions,
+  isReactable,
+  reactionChipsTop,
+  reactionLabelKey,
+  reactionTarget,
+  sceneToContainerPoint,
+  toggleReaction,
+} from './reactionsModel';
+import { BOARD_LOCAL_ORIGIN } from './boardYdoc';
+import './i18n/register';
+
+/**
+ * The button centre sits this far outside the bottom-right corner of the element's bounds
+ * (on both axes), which puts it clear of Excalidraw's corner resize handle.
+ */
+const BUTTON_OFFSET_PX = 26;
+
+/** Excalidraw's selection colour, so the button reads as part of the selected shape's frame. */
+const SELECTION_COLOR = 'var(--theme-focus)';
+
+export interface BoardReactionsProps {
+  api: ExcalidrawImperativeAPI | null;
+  containerRef: RefObject<HTMLElement | null>;
+  /** The board room's Y.Doc and its `reactions` map (reactionsModel.ts); null until the session opens. */
+  doc: Y.Doc | null;
+  reactions: Y.Map<unknown> | null;
+  /** May this tab add/remove reactions right now (write permission AND the Edit mode)? Otherwise chips are shown but inert. */
+  canReact: boolean;
+  /** Stable id stored in `customData.reactions` for this viewer. */
+  userId: string;
+  /** Display names known on this client (self + online peers), by user id — used for chip tooltips. */
+  names: Readonly<Record<string, string>>;
+}
+
+/**
+ * "Add reaction" button (next to the selected shape), picker popup and reaction
+ * chips, drawn as an HTML layer over the Excalidraw canvas. Positions are
+ * recomputed from `appState` (scroll/zoom/offset) on every Excalidraw change,
+ * so everything follows pan, zoom, resize and element moves. The button shows
+ * only for exactly one selected element in the editor (see `reactionTarget`);
+ * chips are always visible but clickable only when `canReact`.
+ */
+export function BoardReactions({ api, containerRef, doc, reactions, canReact, userId, names }: BoardReactionsProps) {
+  const { t } = useTranslation('diagrams');
+  const [, rerender] = useReducer((n: number) => n + 1, 0);
+  const [pickerFor, setPickerFor] = useState<string | null>(null);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const frameRef = useRef<number | null>(null);
+
+  // Live updates: any change to the shared reactions map (local or from a peer) re-renders the chips.
+  useEffect(() => {
+    if (!reactions) return;
+    const onChange = () => rerender();
+    reactions.observe(onChange);
+
+    return () => reactions.unobserve(onChange);
+  }, [reactions]);
+
+  // Re-render (coalesced to one per frame) on any scene/appState change.
+  useEffect(() => {
+    if (!api || typeof api.onChange !== 'function') return;
+
+    const schedule = () => {
+      if (frameRef.current !== null) return;
+      frameRef.current = requestAnimationFrame(() => {
+        frameRef.current = null;
+        rerender();
+      });
+    };
+
+    const unsubscribe = api.onChange(schedule);
+    schedule();
+
+    return () => {
+      unsubscribe();
+
+      if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
+      frameRef.current = null;
+    };
+  }, [api]);
+
+  // The popup belongs to the selected element: close it as soon as the selection moves elsewhere or goes away.
+  // No deps on purpose: it re-checks on every render, and renders follow every Excalidraw change.
+  useEffect(() => {
+    if (!pickerFor || !api || typeof api.getAppState !== 'function') return;
+
+    if (reactionTarget(api.getSceneElements(), api.getAppState())?.id !== pickerFor) setPickerFor(null);
+  });
+
+  // Popup: close on outside press or Escape.
+  useEffect(() => {
+    if (!pickerFor) return;
+
+    const onDown = (event: PointerEvent) => {
+      if (!(event.target as Element | null)?.closest('[data-board-reactions-popup]')) setPickerFor(null);
+    };
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setPickerFor(null);
+    };
+
+    document.addEventListener('pointerdown', onDown, true);
+    document.addEventListener('keydown', onKey);
+
+    return () => {
+      document.removeEventListener('pointerdown', onDown, true);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [pickerFor]);
+
+  const toggle = useCallback(
+    (elementId: string, emoji: string) => {
+      if (!doc || !reactions || !canReact) return;
+      toggleReaction(doc, reactions, elementId, emoji, userId, BOARD_LOCAL_ORIGIN);
+    },
+    [doc, reactions, canReact, userId],
+  );
+
+  if (!api || typeof api.onChange !== 'function' || typeof api.getAppState !== 'function') return null;
+  const container = containerRef.current;
+
+  if (!container) return null;
+
+  const appState = api.getAppState();
+  const origin = container.getBoundingClientRect();
+  const zoom = appState.zoom.value || 1;
+  const elements = api.getSceneElements();
+
+  const index = reactions ? indexReactions(reactions) : null;
+  const withChips = index ? elements.filter((el) => isReactable(el) && index.has(el.id)) : [];
+  const target = canReact ? reactionTarget(elements, appState) : null;
+  const picker = target && pickerFor === target.id ? target : undefined;
+
+  const anchorOf = (el: ExcalidrawElement) => {
+    const b = elementSceneBounds(el);
+    const bottomLeft = sceneToContainerPoint({ x: b.left, y: b.bottom }, appState, origin);
+    const bottomRight = sceneToContainerPoint({ x: b.right, y: b.bottom }, appState, origin);
+
+    return { bottomLeft, bottomRight };
+  };
+
+  /** Tooltip / accessible name of an emoji: its palette label ("Yes", "In progress", ...) or '' for one outside the palette. */
+  const labelOf = (emoji: string): string => {
+    const key = reactionLabelKey(emoji);
+
+    return key ? t(`board.reactions.labels.${key}`) : '';
+  };
+
+  const inView = (x: number, y: number) =>
+    x > -200 && y > -100 && x < appState.width + 200 && y < appState.height + 100 && zoom > 0;
+
+  const nameList = (ids: string[]): string => {
+    const known = ids.map((id) => (id === userId ? t('board.reactions.you') : names[id])).filter((n): n is string => !!n);
+    const unknown = ids.length - known.length;
+
+    return unknown > 0 ? `${known.join(', ')}${known.length ? ' ' : ''}+${unknown}` : known.join(', ');
+  };
+
+  return (
+    <div ref={rootRef} className="pointer-events-none absolute inset-0 z-[3] overflow-hidden" data-board-reactions-layer>
+      {withChips.map((el) => {
+        const { bottomLeft, bottomRight } = anchorOf(el);
+
+        if (!inView(bottomLeft.x, bottomLeft.y)) return null;
+        const selected = !!appState.selectedElementIds[el.id];
+        // While the add button is shown next to this shape, the chips wrap inside the shape's own width
+        // so a long row never runs under the button (which sits just right of the bottom-right corner).
+        const maxWidth = target?.id === el.id ? Math.max(bottomRight.x - bottomLeft.x + 8, 64) : undefined;
+        const byEmoji = index?.get(el.id) ?? new Map<string, string[]>();
+
+        return (
+          <div
+            key={el.id}
+            data-board-reactions
+            className="pointer-events-auto absolute flex max-w-[60vw] flex-wrap gap-1"
+            style={{ left: bottomLeft.x, top: reactionChipsTop(bottomLeft.y, elementVisualOutset(el), zoom, selected), maxWidth }}
+          >
+            {[...byEmoji.entries()].map(([emoji, ids]) => {
+              const mine = ids.includes(userId);
+              const emojiLabel = labelOf(emoji);
+              const label = `${emoji} ${emojiLabel ? `${emojiLabel} ` : ''}${ids.length}`;
+              const tip = [emojiLabel, nameList(ids)].filter(Boolean).join(' — ');
+
+              const cls = `inline-flex select-none items-center gap-1 rounded-full border px-1.5 py-0.5 text-xs leading-none shadow-sm ${
+                mine
+                  ? 'border-accent bg-accent-muted text-accent dark:border-accent dark:bg-accent-muted dark:text-accent'
+                  : 'border-border bg-surface text-foreground dark:border-border dark:bg-surface dark:text-foreground'
+              }`;
+
+              const body = (
+                <>
+                  <span>{emoji}</span>
+                  <span className="tabular-nums">{ids.length}</span>
+                </>
+              );
+
+              return canReact ? (
+                <button
+                  key={emoji}
+                  type="button"
+                  title={tip}
+                  aria-label={label}
+                  aria-pressed={mine}
+                  data-reaction-chip={emoji}
+                  onClick={() => toggle(el.id, emoji)}
+                  className={`${cls} cursor-pointer hover:brightness-95`}
+                >
+                  {body}
+                </button>
+              ) : (
+                <span key={emoji} title={tip} aria-label={label} data-reaction-chip={emoji} className={cls}>
+                  {body}
+                </span>
+              );
+            })}
+          </div>
+        );
+      })}
+
+      {target && (() => {
+        const { bottomRight } = anchorOf(target);
+
+        if (!inView(bottomRight.x, bottomRight.y)) return null;
+
+        return (
+          <button
+            type="button"
+            data-board-reactions
+            data-reaction-add
+            aria-label={t('board.reactions.add')}
+            title={t('board.reactions.add')}
+            onClick={() => setPickerFor((prev) => (prev === target.id ? null : target.id))}
+            className="pointer-events-auto absolute flex h-[22px] w-[22px] items-center justify-center rounded-full border bg-surface text-muted shadow-sm hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus dark:bg-surface dark:text-muted dark:hover:text-foreground"
+            style={{
+              left: bottomRight.x + BUTTON_OFFSET_PX - 11,
+              top: bottomRight.y + BUTTON_OFFSET_PX - 11,
+              borderColor: SELECTION_COLOR,
+            }}
+          >
+            <SmilePlus size={14} />
+          </button>
+        );
+      })()}
+
+      {picker && (() => {
+        const { bottomRight } = anchorOf(picker);
+        const mineSet = new Set([...(index?.get(picker.id) ?? [])].filter(([, ids]) => ids.includes(userId)).map(([e]) => e));
+
+        return (
+          <div
+            role="menu"
+            aria-label={t('board.reactions.pick')}
+            data-board-reactions
+            data-board-reactions-popup
+            className="pointer-events-auto absolute grid grid-cols-6 gap-0.5 rounded-lg border border-border bg-surface p-1 shadow-lg dark:border-border dark:bg-surface"
+            style={{ left: bottomRight.x + BUTTON_OFFSET_PX - 11, top: bottomRight.y + BUTTON_OFFSET_PX + 14 }}
+          >
+            {REACTION_EMOJIS.map((emoji) => (
+              <button
+                key={emoji}
+                type="button"
+                role="menuitem"
+                aria-label={`${emoji} ${labelOf(emoji)}`}
+                title={labelOf(emoji)}
+                data-reaction-pick={emoji}
+                onClick={() => {
+                  toggle(picker.id, emoji);
+                  setPickerFor(null);
+                }}
+                className={`flex h-7 w-7 items-center justify-center rounded text-base hover:bg-surface-muted dark:hover:bg-surface-muted ${
+                  mineSet.has(emoji) ? 'bg-accent-muted dark:bg-accent-muted' : ''
+                }`}
+              >
+                {emoji}
+              </button>
+            ))}
+          </div>
+        );
+      })()}
+    </div>
+  );
+}

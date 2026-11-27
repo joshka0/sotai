@@ -1,0 +1,23 @@
+{
+  "assistant": {
+    "runtime": {
+      "legend": "Assistant-Laufzeit",
+      "off": "Aus",
+      "cursor": "Cursor",
+      "bedrock": "Amazon Bedrock",
+      "model": "Modell",
+      "save": "Speichern",
+      "saved": "Assistant-Laufzeit gespeichert.",
+      "saveFailed": "Assistant-Laufzeit konnte nicht gespeichert werden.",
+      "shutdownIncomplete": "Die Laufzeit ist gespeichert, aber einige laufende Antworten wurden nicht rechtzeitig gestoppt.",
+      "loadFailed": "Assistant-Laufzeit konnte nicht geladen werden.",
+      "isOff": "Der Assistant ist auf dieser Instanz ausgeschaltet.",
+      "credentials": "AWS-Zugriff",
+      "readiness": {
+        "unchecked": "Noch nicht geprüft",
+        "ready": "Bereit",
+        "unavailable": "Nicht verfügbar"
+      }
+    }
+  }
+}

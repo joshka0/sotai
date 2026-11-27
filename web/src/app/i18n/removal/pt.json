@@ -1,0 +1,11 @@
+{
+  "admin": {
+    "removeUser": {
+      "action": "Remover usuário",
+      "title": "Remover {{name}}?",
+      "warning": "A remoção de um usuário não pode ser desfeita.",
+      "consequence": "Isso exclui permanentemente dados pessoais e acesso. O conteúdo e o histórico da equipe permanecem sob Membro anterior.",
+      "self": "Você está removendo sua própria conta. Você será desconectado."
+    }
+  }
+}

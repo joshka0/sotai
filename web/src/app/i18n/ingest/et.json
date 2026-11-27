@@ -1,0 +1,51 @@
+{
+  "ingest": {
+    "markdown": {
+      "menu": "Impordi Markdown",
+      "title": "Impordi Markdown",
+      "destination": "Sihtruum",
+      "destinationFolder": "Sihtkaust",
+      "spaceRoot": "Ruumi juur",
+      "chooseFolder": "Vali kaust",
+      "chooseZip": "Vali zip",
+      "dropHint": "Lohista kaust või zip-fail siia või vali üks",
+      "dropInvalid": "Lohista üks kaust või üks zip-fail.",
+      "selected": "{{name}}, {{size}}",
+      "noInput": "Vali Markdown-märkmete kaust või zip-fail.",
+      "import": "Impordi",
+      "cancel": "Tühista",
+      "importing": "Käivitamine…",
+      "policy": "Igaüks, kellel on link imporditud manusele, saab seda lugeda. Manused säilitatakse tähtajatult ja nende lingid jäävad tööle ka pärast lehe piiramist või kustutamist.",
+      "mapping": "Import loob sihtkausta uue kausta, mis on nimetatud sinu kausta või zip-faili järgi. Failid säilitavad oma suhtelised teed. index.md ja README.md jäävad tavalisteks lehtedeks; plan.md ja kaust plan/ muutuvad leheks koos alamlehtedega. Peidetud failid, mallid, tühjad kaustad, tabelid, vormid, baasid, lõuendid ja failid, millele ükski leht ei viita, jäetakse vahele ja loetletakse aruandes.",
+      "limitsTitle": "Piirangud",
+      "limits": [
+        "Zip-fail: 50 MiB",
+        "Kõik failid kokku: 250 MiB",
+        "Kirjeid, kaustad kaasa arvatud: 5000",
+        "Markdown-lehti: 2000",
+        "Üks Markdown-fail: 1 MiB",
+        "Üks manus: 50 MiB",
+        "Üks tee: 1024 baiti ja 32 taset",
+        "Zip-laiendus: 100:1"
+      ],
+      "errors": {
+        "invalid_path": "Sisendis olev tee on absoluutne, väljub valitud kaustast või sisaldab ohtlikku märki.",
+        "path_collision": "Sisendis on kaks faili, millel on sama nimi, kui tõstutundlikkust ja Unicode'i vormi eiratakse, või fail ja kaust jagavad sama nime.",
+        "invalid_archive": "Zip-fail on kahjustatud, krüptitud, poolitatud, kasutab toetamata vormingut või sisaldab linki.",
+        "limit_exceeded": "Sisend on suurem kui impordi piirangud.",
+        "invalid_manifest": "Üleslaadimine oli puudulik. Vali sisend uuesti.",
+        "reserved_destination": "Sellesse kausta ei saa importida.",
+        "busy": "Teine Markdowni import on pooleli. Proovi uuesti, kui see on lõppenud.",
+        "other": "Importi ei saanud käivitada.",
+        "invalid_destination": "Vali ruumi juur või kaust, kus saad lehti luua.",
+        "destination_missing": "Sihtkaust kustutati või teisaldati teise ruumi."
+      }
+    }
+  },
+  "importReport": {
+    "skipped": "Vahelejäetud failid",
+    "failed": "Ebaõnnestunud lehed",
+    "warnings": "Hoiatused",
+    "error": "Import peatus: {{error}}"
+  }
+}

@@ -1,0 +1,30 @@
+/* The Foldkit kit (fk/kit): HeroUI classes on Foldkit markup. These rules cover what React Aria would set as state attributes. */
+.kit-field { display: flex; flex-direction: column; gap: 0.375rem; font-size: var(--text-small); font-weight: 500; color: var(--theme-muted); }
+.kit-select:has(.kit-select__control) { position: relative; display: inline-flex; width: fit-content; }
+.kit-select__control { appearance: none; cursor: pointer; }
+.kit-select__indicator { position: absolute; inset-block: 0; inset-inline-end: 0.625rem; width: 1rem; height: 1rem; margin-block: auto; color: var(--theme-muted); pointer-events: none; }
+.kit-modal { position: fixed; inset: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--theme-foreground); overflow: hidden; }
+.kit-modal::backdrop { background: transparent; }
+.kit-modal__container { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 1rem; pointer-events: none; z-index: 1; }
+.kit-modal .modal__backdrop { z-index: 0; }
+.kit-modal__container > * { pointer-events: auto; }
+.kit-menu-item--active { background: var(--kit-secondary-hover); }
+.tabs__tab:hover:not([data-selected='true'], [data-disabled='true']) { color: var(--theme-foreground); }
+
+/* The Foldkit command palette (fk/kit/command.ts). Our own rules on the kit's tokens: no HeroUI Pro CSS. */
+.kit-command__backdrop { position: fixed; inset: 0; z-index: 0; background: var(--color-scrim); }
+.kit-command__container { position: fixed; inset: 0; z-index: 1; display: flex; justify-content: center; align-items: flex-start; padding: 15vh 1rem 1rem; pointer-events: none; }
+.kit-command { pointer-events: auto; display: flex; flex-direction: column; width: 100%; max-width: 36rem; max-height: min(30rem, 76dvh); overflow: hidden; border: 1px solid var(--kit-edge); border-radius: 1rem; background: var(--kit-dialog); box-shadow: var(--kit-shadow-dialog); color: var(--theme-foreground); }
+.kit-command__box { display: flex; flex-shrink: 0; align-items: center; gap: 0.625rem; height: 2.75rem; padding-inline: 1.125rem; border-bottom: 1px solid var(--kit-edge); }
+.kit-command__icon { flex-shrink: 0; width: 1.125rem; height: 1.125rem; color: var(--theme-muted); }
+.kit-command__input { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; outline: none; color: inherit; font-size: var(--text-body); }
+.kit-command__clear { flex-shrink: 0; width: 1.75rem; height: 1.75rem; padding: 0.375rem; border-radius: 9999px; color: var(--theme-muted); cursor: pointer; }
+.kit-command__clear:hover { background: var(--kit-secondary-hover); }
+.kit-command__clear:focus-visible { outline: 2px solid var(--theme-focus); outline-offset: 2px; }
+.kit-command__list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0.375rem; }
+.kit-command__heading { padding: 0.5rem 0.625rem 0.25rem; font-size: var(--text-small); font-weight: 500; color: var(--theme-muted); }
+.kit-command__item { display: flex; align-items: center; gap: 0.625rem; min-height: 2.25rem; padding: 0.375rem 0.625rem; border-radius: 0.5rem; font-size: var(--text-body); cursor: pointer; }
+.kit-command__item--active { background: var(--theme-surface-muted); }
+.kit-command__detail { margin-inline-start: auto; flex-shrink: 0; font-size: var(--text-small); color: var(--theme-muted); }
+.kit-command__empty { padding: 1.5rem 0.75rem; text-align: center; font-size: var(--text-body); color: var(--theme-muted); }
+.kit-command__item--disabled { cursor: default; }

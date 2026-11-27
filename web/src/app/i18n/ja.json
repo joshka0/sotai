@@ -1,0 +1,1960 @@
+{
+  "_language": "日本語",
+  "newVersion": {
+    "reload": "再読み込み",
+    "dismiss": "閉じる"
+  },
+  "auth": {
+    "loading": "読み込み中…",
+    "retry": "再試行",
+    "name": "名前",
+    "password": "パスワード",
+    "demo": {
+      "heading": "公開デモ — 次のアカウントでサインイン…",
+      "hint": "ワンクリックでサインインするアカウントを選んでください。",
+      "note_other": "データは{{count}}時間ごとにリセットされます。個人情報は保存しないでください。",
+      "noteNoInterval": "データは定期的にリセットされます。個人情報は保存しないでください。",
+      "signInAs": "{{name}}としてサインイン",
+      "banner_other": "公開デモ · 共有ログイン · データは{{count}}時間ごとにリセット · 個人情報やAPIキーを入力しないでください",
+      "bannerNoInterval": "公開デモ · 共有ログイン · データは定期的にリセット · 個人情報やAPIキーを入力しないでください"
+    },
+    "setup": {
+      "title": "最初のアカウントを作成",
+      "passwordLabel": "パスワード（8文字以上）",
+      "failed": "アカウントを作成できませんでした",
+      "creating": "作成中…",
+      "submit": "作成してサインイン",
+      "back": "サインインに戻る"
+    },
+    "userMenu": {
+      "label": "ユーザーメニュー",
+      "settings": "設定",
+      "users": "ユーザー",
+      "spaces": "スペース",
+      "assistantAnalytics": "アシスタント分析",
+      "help": "ヒント",
+      "signOut": "サインアウト",
+      "reportProblem": "問題を報告",
+      "sections": {
+        "tools": "ツール",
+        "admin": "管理"
+      }
+    }
+  },
+  "settings": {
+    "title": "個人設定",
+    "name": {
+      "label": "名前",
+      "placeholder": "あなたの名前",
+      "required": "名前は必須です",
+      "saveFailed": "名前を保存できませんでした"
+    },
+    "width": {
+      "label": "幅",
+      "narrow": "狭い",
+      "wide": "広い"
+    },
+    "theme": {
+      "label": "テーマ",
+      "light": "ライト",
+      "dark": "ダーク",
+      "system": "システム"
+    },
+    "language": {
+      "label": "言語"
+    },
+    "username": {
+      "label": "ユーザー名（@…）",
+      "placeholder": "ユーザー名",
+      "taken": "そのユーザー名は既に使用されています",
+      "saveFailed": "ユーザー名を保存できませんでした",
+      "willBeSaved": "@{{username}}として保存されます"
+    }
+  },
+  "history": {
+    "justNow": "たった今",
+    "minutesAgo_other": "{{count}}分前",
+    "hoursAgo_other": "{{count}}時間前",
+    "daysAgo_other": "{{count}}日前",
+    "panel": {
+      "title": "ページ履歴",
+      "loadFailed": "履歴を読み込めませんでした。",
+      "empty": "まだ履歴はありません。",
+      "selectVersion": "左側のバージョンを選択してください。",
+      "selectVersionRight": "右側のバージョンを選択してください。",
+      "showDiff": "変更を表示",
+      "hideDiff": "変更を非表示",
+      "loadingDiff": "バージョンを比較中…",
+      "restored": "バージョンが復元されました",
+      "restoreFailed": "バージョンを復元できませんでした",
+      "versionFrom": "{{date}}のバージョン",
+      "restoreThisVersion": "このバージョンを復元",
+      "loadingVersion": "バージョンを読み込み中…",
+      "contentLoadFailed": "バージョンの内容を読み込めませんでした。",
+      "versionEmpty": "このバージョンは空です。",
+      "restoreConfirmTitle": "このバージョンを復元しますか？",
+      "restoreConfirmAction": "復元",
+      "restoreConfirmBody": "ページの現在の内容が{{date}}のバージョンに置き換えられます。これは履歴のロールバックではなく、新しい編集（ライブドキュメント経由）として扱われます。",
+      "boardVersionAlt": "ボードのバージョン",
+      "fileName": "当時のファイル名: {{name}}",
+      "fileSize": "ファイルサイズ: {{size}}",
+      "downloadVersion": "このバージョンをダウンロード",
+      "restoreConfirmBodyFile": "ページのファイルが{{date}}のバージョンに置き換えられます。これは履歴上の新しいバージョンとなり、現在のファイルも履歴に残ります。",
+      "revision": "リビジョン {{rev}}"
+    }
+  },
+  "header": {
+    "showSidebar": "サイドバーを表示",
+    "hideSidebar": "サイドバーを隠す",
+    "history": "履歴",
+    "moreActions": "その他のアクション",
+    "searchAndGo": "検索して移動…",
+    "breadcrumbs": {
+      "label": "パンくずリスト",
+      "navigateFailed": "移動できませんでした",
+      "renameFailed": "ページ名を変更できませんでした",
+      "rename": "名前を変更"
+    },
+    "presence": {
+      "you": "あなた",
+      "summary": "現在{{count}}人がここにいます: {{names}}"
+    }
+  },
+  "pageAccess": {
+    "button": "ページアクセス",
+    "title": "ページアクセス",
+    "description": "このページを閲覧・編集できるスペースメンバーを選択します。",
+    "spaceWide": "すべてのスペースメンバーが利用可能",
+    "restricted": "アクセスが制限されています",
+    "everyone": "すべてのスペースメンバー",
+    "everyoneHint": "権限はスペースから継承されます。",
+    "onlyMe": "自分のみ",
+    "onlyMeHint": "このページを見られるのはあなただけです。",
+    "custom": "選択したユーザー",
+    "customHint": "特定のユーザーに閲覧または編集アクセスを付与します。",
+    "owner": "所有者",
+    "roleFor": "{{name}}のロール",
+    "noAccess": "アクセスなし",
+    "viewer": "閲覧可能",
+    "editor": "編集可能",
+    "save": "保存",
+    "saving": "保存中…",
+    "saved": "ページアクセスが更新されました",
+    "saveFailed": "ページアクセスを更新できませんでした"
+  },
+  "star": {
+    "noun": {
+      "space": "スペース",
+      "page": "ページ"
+    },
+    "add": "この{{noun}}をスターに追加",
+    "remove": "この{{noun}}のスターを外す"
+  },
+  "roles": {
+    "viewer": "閲覧者",
+    "editor": "編集者",
+    "admin": "管理者"
+  },
+  "errors": {
+    "invalidCredentials": "メールアドレスまたはパスワードが間違っています。",
+    "authRequired": "サインインしてください — セッションが終了しました。",
+    "tooManyAttempts": "試行回数が多すぎます。1分後にもう一度お試しください。",
+    "requiresRole": "このスペースで「{{role}}」ロール以上が必要です。",
+    "requiresRolePage": "このページのスペースで「{{role}}」ロール以上が必要です。",
+    "requiresSpaceAdmin": "このスペースで管理者ロールが必要です。",
+    "tokenWriteScope": "このアクセストークンは読み取り専用です。",
+    "demoDisabled": "公開デモでは無効です。",
+    "notViaToken": "この操作はAPIトークンでは利用できません — アプリにサインインしてください。",
+    "onlyCreator": "作成者またはスペース管理者のみが変更または取り消しできます。",
+    "spaceNotFound": "スペースが見つかりません。",
+    "pageNotFound": "ページが見つかりません。",
+    "formTableNotFound": "このフォームに紐づくテーブルが見つかりませんでした（パス \"{{path}}\" を検索しました）。",
+    "userNotFound": "ユーザーが見つかりません。",
+    "shareNotFound": "共有リンクが見つかりません — 取り消された可能性があります。",
+    "inviteNotFound": "招待が見つかりません。",
+    "revisionNotFound": "そのバージョンは履歴に存在しません。",
+    "assetNotFound": "ファイルが見つかりません。",
+    "trashItemNotFound": "そのアイテムはゴミ箱にありません。",
+    "inviteInvalid": "この招待は無効です — 使用済み、取り消し、または期限切れです。",
+    "lastSpaceAdmin": "このスペースの最後の管理者です — 先に別の管理者を任命してください。",
+    "pageSlugTaken": "このアドレスのページはこのフォルダーに既に存在します。",
+    "pageExistsAtDestination": "移動先のフォルダーに同じ名前のページが既に存在します。",
+    "emailTaken": "このメールアドレスのユーザーは既に存在します。",
+    "usernameTaken": "そのユーザー名は既に使用されています。",
+    "spaceSlugTaken": "このアドレスのスペースは既に存在します。",
+    "undoUnsafe": "この操作後にページが変更されました。自動取り消しは新しい変更を消去する可能性があります。",
+    "undoUnavailable": "この変更は安全に元に戻せなくなりました。",
+    "invalidRepoUrl": "無効なリポジトリURLです。",
+    "repoUrlRequired": "リポジトリURLを入力してください。",
+    "titleRequired": "タイトルを入力してください。",
+    "spaceNameRequired": "スペース名を入力してください。",
+    "invalidSlug": "無効なアドレスです：半角英数字とハイフンのみ使用できます。",
+    "pathEscapes": "パスがスペース外を指しています。",
+    "notAPageId": "これはフォルダーであり、ページではありません — この操作は適用されません。",
+    "unavailable": "サーバーが一時的に利用できません（更新中の可能性があります）。1分後にもう一度お試しください。",
+    "status": {
+      "badRequest": "サーバーがリクエストを拒否しました：{{detail}}",
+      "unauthorized": "サインインしてください — セッションが終了しました。",
+      "forbidden": "その操作の権限がありません。",
+      "notFound": "見つかりません。",
+      "conflict": "実行できません — 現在の状態と競合します。",
+      "gone": "このリンクは無効です。",
+      "tooLarge": "ファイルが大きすぎます。",
+      "tooManyRequests": "リクエストが多すぎます。しばらく待ってから再試行してください。",
+      "server": "サーバーエラー：{{detail}}",
+      "unknown": "問題が発生しました。"
+    },
+    "gitBranchesFailed": "リポジトリのブランチを一覧表示できませんでした — URLとアクセス権を確認してください。",
+    "gitDirsFailed": "フォルダーを一覧表示できませんでした — ブランチとアクセス権を確認してください。",
+    "spaceAlreadyConnected": "このスペースは既にGitリポジトリに接続されています。",
+    "repoNotEmpty": "リポジトリが空ではありません。スペースには既に独自のコンテンツとGit履歴があり、2つの履歴は自動的にマージできません。代わりにそのリポジトリから新しいスペースを作成してください。",
+    "emptyBoardOverwrite": "空のシーンは空でないボードを置き換えられません。ボードを再読み込みしてください。",
+    "subdomainTaken": "このサブドメインは既に使用されています — 別のものを選んでください。",
+    "domainInUse": "このドメインは既に別のスペースで使用されています。",
+    "notPublicSite": "これは公開サイトではありません。",
+    "invitationRequired": "アカウントは招待制でのみ作成されます。"
+  },
+  "admin": {
+    "noAccess": "このページへのアクセス権がありません。",
+    "backHome": "ホームに戻る",
+    "role": "ロール",
+    "isAdmin": "管理者",
+    "editUser": {
+      "title": "ユーザー：{{name}}",
+      "saving": "保存中…",
+      "save": "保存",
+      "newPassword": "新しいパスワード",
+      "newPasswordPlaceholder": "変更しない場合は空白のままにしてください",
+      "disabled": "無効",
+      "failed": "変更を保存できませんでした"
+    },
+    "spaces": {
+      "notLive": "サーバーはまだ更新されていません — スペースセクションは近日公開予定です。",
+      "empty": "まだスペースがありません。",
+      "name": "名前",
+      "slug": "スラッグ",
+      "pages": "ページ",
+      "git": "Gitリポジトリ",
+      "local": "ローカルスペース",
+      "actions": "スペースの操作",
+      "exportZip": "ZIP",
+      "syncNow": "今すぐ同期",
+      "syncComplete": "Git同期が完了しました",
+      "syncFailed": "Gitと同期できませんでした",
+      "rename": "名前を変更",
+      "renameTitle": "“{{name}}”の名前を変更",
+      "renameLabel": "新しいスペース名",
+      "renamed": "スペース名を変更しました",
+      "renameFailed": "スペース名を変更できませんでした",
+      "delete": "スペースを削除",
+      "deleteTitle": "“{{name}}”を削除しますか？",
+      "deleteBody": "スペースとその{{count}}ページがゴミ箱に移動され、復元できます。",
+      "deleted": "スペースをゴミ箱に移動しました",
+      "deleteFailed": "スペースを削除できませんでした",
+      "lastSync": "{{date}} · {{name}}",
+      "neverSynced": "まだ同期されていません",
+      "members_other": "{{count}}人のメンバー"
+    }
+  },
+  "routes": {
+    "notFound": {
+      "generic": "このページは存在しません。",
+      "title": "見つかりません",
+      "pageNotFound": "ページが見つかりません。"
+    },
+    "noAccess": {
+      "title": "アクセス権限がありません",
+      "space": "スペース“{{space}}”へのアクセス権限がありません。",
+      "restrictedPage": "このページは特定のユーザーに制限されています。ページの所有者またはスペースの管理者に追加を依頼してください。",
+      "generic": "このページへのアクセス権限がありません。"
+    },
+    "root": {
+      "noSpacesYet": "まだスペースがありません。最初のスペースを作成してウィキを始めましょう — ゼロから、または既存のGitリポジトリから。",
+      "createSpace": "スペースを作成"
+    },
+    "spaceHome": {
+      "loading": "スペースを読み込み中…",
+      "notFound": "スペース\"{{space}}\"が見つかりません。",
+      "openFailed": "スペースを開けませんでした"
+    },
+    "board": {
+      "empty": "このボードは現在空です。",
+      "readOnly": "表示のみ — このボードを編集する権限がありません。"
+    },
+    "pdf": {
+      "openInNewTab": "新しいタブで開く",
+      "download": "ダウンロード"
+    },
+    "office": {
+      "loading": "ドキュメントを読み込み中…",
+      "renderFailed": "このファイルはブラウザで表示できませんでした。"
+    },
+    "table": {
+      "connecting": "テーブルに接続中…"
+    },
+    "form": {
+      "invalid": "このフォームファイルを読み取れませんでした: {{message}}",
+      "createFromTable": "フォームを作成",
+      "createFromTableFailed": "フォームを作成できませんでした: {{message}}",
+      "viewTable": "テーブルを表示",
+      "editDefinition": "フォームを編集",
+      "fieldTitle": "フォームのタイトル",
+      "fieldDescription": "説明",
+      "fieldSubmitButton": "送信ボタンのテキスト",
+      "submitButtonPlaceholder": "送信",
+      "fieldPublic": "共有リンク経由で匿名の回答を許可する",
+      "publicHint": "このページの「共有」リンクと連携します — サインインなしで回答を受け付けるには両方を有効にしてください。",
+      "fieldsHeading": "フィールド",
+      "fieldHelpPlaceholder": "ヘルプテキスト（任意）",
+      "fieldRequired": "必須フィールド",
+      "addField": "フィールドを追加",
+      "newFieldNamePlaceholder": "フィールド名",
+      "deleteField": "フィールドを削除",
+      "deleteFieldHint": "フォームからのみフィールドを削除します — テーブル内の列と既に収集された回答はそのまま残ります。",
+      "tableNotReady": "リンクされたテーブルの読み込みを待っています — しばらくしてからもう一度お試しください。",
+      "tableNotFound": "保存できませんでした: {{message}}",
+      "save": "保存",
+      "saving": "保存中…",
+      "draftBanner": "{{time}}からのこのフォームの未保存の下書きがあります。",
+      "draftStale": "この下書きが開始された後にフォームが変更されました — 復元するとそれらの変更が置き換えられます。",
+      "draftRestore": "復元",
+      "draftDiscard": "破棄",
+      "draftSaved": "このデバイスに下書きが保存されました",
+      "closeTitle": "変更を破棄しますか？",
+      "closeBody": "このフォームには未保存の変更があります。保存または破棄するまで、このデバイスに下書きとして保持されます。",
+      "closeKeepEditing": "編集を続ける",
+      "closeKeepDraft": "閉じて下書きを保持",
+      "closeDiscard": "変更を破棄"
+    },
+    "folder": {
+      "loadFailed": "フォルダーを読み込めませんでした。",
+      "notFound": "そのようなフォルダーはありません — index.md/README.md が存在し、通常のページになった可能性があります。",
+      "empty": "このスペースのページとフォルダーがここに表示されます。"
+    },
+    "page": {
+      "crashed": "このページを表示できませんでした。",
+      "chunkFailed": "アプリの一部を読み込めませんでした。ページを再読み込みしてください。",
+      "loading": "ページを読み込んでいます…",
+      "notFound": "このページは見つかりませんでした — 削除または移動された可能性があります。",
+      "loadFailed": "ページを読み込めませんでした"
+    }
+  },
+  "outline": {
+    "show": "アウトラインを表示",
+    "hide": "アウトラインを非表示",
+    "label": "アウトライン"
+  },
+  "notes": {
+    "label": "ノート",
+    "hide": "ノートを非表示",
+    "show": "ノートを表示",
+    "tasksDone": "{{total}}件中{{done}}件チェック済み"
+  },
+  "pageChrome": {
+    "saveFailed": "保存できませんでした",
+    "uploadFailed": "画像をアップロードできませんでした",
+    "change": "変更",
+    "remove": "削除",
+    "icon": "ページアイコン",
+    "favoritesFailed": "一部のお気に入り絵文字を保存できませんでした",
+    "addCover": "カバーを追加",
+    "emojiPicker": {
+      "search": "絵文字を検索…",
+      "favorites": "お気に入り",
+      "nothingFound": "見つかりませんでした",
+      "custom": "カスタムアイコン（絵文字）…",
+      "clear": "アイコンを削除",
+      "addFavorite": "{{emoji}}をお気に入りに追加",
+      "removeFavorite": "{{emoji}}をお気に入りから削除",
+      "categories": {
+        "business": "ビジネス",
+        "smileys": "スマイリーと感情",
+        "people": "人とジェスチャー",
+        "nature": "動物と自然",
+        "food": "食べ物と飲み物",
+        "activity": "アクティビティ",
+        "travel": "旅行と場所",
+        "symbols": "記号"
+      }
+    }
+  },
+  "help": {
+    "title": "エディターコマンド",
+    "shortcuts": {
+      "slash": {
+        "trigger": "/",
+        "desc": "ブロック挿入メニュー（テーブル、Mermaid図、画像、コールアウト…）"
+      },
+      "pageLink": {
+        "trigger": "[[",
+        "desc": "ページへのリンク（タイトルで検索）"
+      },
+      "emojiPicker": {
+        "trigger": "((",
+        "desc": "絵文字をすばやく挿入（お気に入りが先頭）"
+      },
+      "emojiName": {
+        "trigger": ":name",
+        "desc": "名前で絵文字を入力（例：:plus）"
+      },
+      "quickSwitcher": {
+        "trigger": "⌘K",
+        "desc": "検索してジャンプ"
+      },
+      "pageSearch": {
+        "trigger": "⌘F",
+        "desc": "ページ内を検索"
+      },
+      "sidebarToggle": {
+        "trigger": "⌘B / Ctrl+B · ⌥T / Alt+T",
+        "desc": "サイドバーの表示/非表示"
+      },
+      "dragDrop": {
+        "trigger": "ファイルをテキストにドラッグ",
+        "desc": "アップロードして挿入"
+      },
+      "diagram": {
+        "trigger": "図をクリック",
+        "desc": "ソースとプレビュー。「編集」で完全なエディターを開く"
+      },
+      "toolbar": {
+        "trigger": "⌥⇧P / Alt+Shift+P",
+        "desc": "コマンドツールバーの表示/非表示"
+      },
+      "tableMerge": {
+        "trigger": "||| と ^^",
+        "desc": "セルの結合：||| は列にまたがり、^^ は上のセルを継承（githubでは空のセルとリテラルの^^が表示されます）"
+      },
+      "tableMeta": {
+        "trigger": "[//]: # (sotai-table: …)",
+        "desc": "非表示のテーブルメタデータ：セルの背景色と列幅"
+      }
+    }
+  },
+  "switcher": {
+    "createPage": "ページを作成",
+    "createTable": "データテーブルを作成",
+    "createForm": "フォームを作成",
+    "createBase": "新しいベース",
+    "saveAsBase": "ベースとして保存…",
+    "cycleTheme": "テーマを切り替え（現在：{{theme}}）",
+    "syncSpace": "スペースを同期",
+    "label": "クイックスイッチャー",
+    "placeholder": "ページ名またはアクション…",
+    "recent": "最近",
+    "searching": "検索中…",
+    "searchResults": "検索結果",
+    "noResults": "検索に一致するページはありません。",
+    "actions": "アクション",
+    "emptyHint": "入力を開始してページまたはアクションを検索してください。"
+  },
+  "share": {
+    "button": "共有",
+    "mode": {
+      "view": "表示",
+      "edit": "編集"
+    },
+    "linkCopied": "リンクをコピーしました",
+    "linkCreatedNoCopy": "リンクが作成されました — リストからコピーしてください",
+    "createFailed": "リンクを作成できませんでした",
+    "revokeFailed": "リンクを無効化できませんでした",
+    "revokeConfirmTitle": "このリンクを無効化しますか？",
+    "revokeConfirmBody": "「{{mode}}」リンクはすぐに機能しなくなります — すでに開いているユーザーはアクセスを失います。",
+    "copyLink": "リンクをコピー",
+    "revokeLink": "リンクを無効化",
+    "creating": "作成中…",
+    "createLink": "リンクを作成",
+    "public": {
+      "pill": "リンク経由で開かれました · {{mode}}",
+      "editMode": "編集",
+      "viewMode": "表示のみ",
+      "invalid": "このリンクは無効です — 無効化されたか、存在しません。",
+      "loadFailed": "このリンクからページを読み込めませんでした。",
+      "navLabel": "ページ",
+      "navRoot": "ルートページ"
+    },
+    "mdCopied": "MDリンクをコピーしました",
+    "mdCopyFailed": "MDリンクをコピーできませんでした — 手動でコピーしてください",
+    "copyFailed": "コピーできませんでした — 手動でリンクをコピーしてください",
+    "includeChildren": "子ページを含める",
+    "includeChildrenHint": "リンクに子ページも表示され、エクスポートとMDリンクでは単一のドキュメントにまとめられます。",
+    "asMarkdown": "エージェント用Markdown",
+    "asMarkdownHint": "このページの生のMarkdownへのリンクを表示してコピーします。AIエージェントやスクリプトに1つのコマンドで渡すためのものです。"
+  },
+  "export": {
+    "button": "エクスポート",
+    "exporting": "エクスポート中…",
+    "format": {
+      "md": "Markdown (.md)",
+      "pdf": "PDF (.pdf)",
+      "docx": "Word (.docx)",
+      "yaml": "YAML (.yaml)"
+    },
+    "includeChildren": "子ページを含める",
+    "includeChildrenHint": "このページとそのすべての子孫が1つのドキュメントにまとめられます。",
+    "failed": "ページをエクスポートできませんでした",
+    "pdfUnavailable": "PDFエクスポートは利用できません：サーバーにchromiumがありません。管理者にお問い合わせください — MarkdownとDOCXは引き続き機能します。",
+    "truncated": {
+      "pages": "ドキュメントが切り詰められました：ページ制限を超えました。保存されたページ：{{pages}}。",
+      "bytes": "ドキュメントが切り詰められました：サイズ制限を超えました。保存されたページ：{{pages}}。",
+      "rows": "ドキュメントが切り詰められました：テーブルの行数が多すぎます。保存されたページ：{{pages}}。",
+      "generic": "ドキュメントが切り詰められました：組み立て制限により。保存されたページ：{{pages}}。"
+    },
+    "tableView": "テーブルビュー"
+  },
+  "members": {
+    "menuLabel": "メンバー",
+    "setRoleFailed": "ロールを変更できませんでした",
+    "removeFailed": "メンバーを削除できませんでした",
+    "title": "「{{space}}」のメンバー",
+    "loadFailed": "メンバーを読み込めませんでした。",
+    "empty": "このスペースにはまだメンバーがいません。",
+    "removeNamed": "{{name}}を削除",
+    "removeConfirmTitle": "このメンバーを削除しますか？",
+    "removeConfirmBody": "「{{name}}」は「{{space}}」へのアクセスを失います。",
+    "user": "ユーザー",
+    "noCandidates": "利用可能なユーザーがいません",
+    "selectUser": "選択…",
+    "add": "追加",
+    "instanceAdminAccess": "インスタンス管理者アクセス",
+    "accessLogLink": "アクセス変更",
+    "visibility": {
+      "label": "可視性",
+      "changed": "スペースの可視性が更新されました。",
+      "confirmInstanceTitle": "「{{space}}」をインスタンス全体に可視にしますか？",
+      "confirmPrivateTitle": "「{{space}}」をプライベートにしますか？",
+      "confirmPrivateBody": "上記の明示的なメンバーのみがスペースを見ることができます。",
+      "confirmPublicTitle": "「{{space}}」をインターネット上に公開しますか？",
+      "confirmPublicBody": "インターネット上の誰でもサインインせずにこのスペースを読むことができます。制限されたページと.agentルールは非表示のままです。"
+    }
+  },
+  "invites": {
+    "title": "共有招待",
+    "notLive": "サーバーはまだ更新されていません — 招待はまもなく利用可能です。",
+    "accept": {
+      "continue": "続行",
+      "continuing": "続行中…",
+      "continueFailed": "このアカウントの招待を承諾できませんでした",
+      "signingOut": "サインアウト中…",
+      "loadFailed": "招待を読み込めませんでした。",
+      "reasonExpired": "この招待リンクは期限切れです。",
+      "reasonRevoked": "この招待リンクは取り消されました。",
+      "reasonExhausted": "この招待リンクはすでに使用されました。",
+      "reasonNotFound": "この招待は見つかりませんでした。",
+      "title": "{{name}}があなたを招待しました",
+      "spacesIntro": "宛先：",
+      "subtitle": "招待を承諾するにはアカウントを作成してください。",
+      "emailPinnedHint": "このメールアドレスは招待に固定されています",
+      "failed": "招待を承諾できませんでした",
+      "accepting": "承諾中…"
+    },
+    "empty": "まだアクティブな招待はありません。",
+    "createLink": "リンクで招待",
+    "linkCreated": "リンクが作成され、すでにクリップボードにコピーされました。",
+    "linkCopied": "リンクをコピーしました",
+    "revokeFailed": "招待を取り消せませんでした",
+    "revokeConfirmTitle": "この招待を取り消しますか？",
+    "revokeConfirmBody": "リンクはすぐに無効になります。すでに承認したユーザーのアクセスは維持され、この操作は元に戻せません。",
+    "instanceAdmin": "インスタンス管理者",
+    "expiresAt": "{{date}}まで",
+    "presetSpace": "スペース「{{space}}」、ロール:",
+    "grantInstanceAdmin": "インスタンス管理者を付与",
+    "expiresInDays": "有効期限（日数）",
+    "createFailed": "招待を作成できませんでした",
+    "creating": "作成中…",
+    "email": "メールアドレス（このアドレスのみ招待を承認できます）",
+    "accepted": "承認済み"
+  },
+  "import": {
+    "title": "Confluenceからインポート",
+    "pageUrl": "ConfluenceページのURL",
+    "authKind": {
+      "label": "認証タイプ",
+      "pat": "オンプレミス（PAT）",
+      "basic": "クラウド（メールアドレス + トークン）"
+    },
+    "email": "メールアドレス",
+    "pat": "個人用アクセストークン",
+    "apiToken": "APIトークン",
+    "target": {
+      "label": "インポート先",
+      "new": "新しいスペース",
+      "existing": "既存のスペース"
+    },
+    "newSpaceName": "新しいスペース名",
+    "existingSpace": "スペース",
+    "targetPath": "スペース内のパス",
+    "includeChildren": "子ページを含める",
+    "start": "インポートを開始",
+    "starting": "開始中…",
+    "progress": "{{total}}中{{done}}をインポートしました",
+    "doneCount_other": "{{count}}ページをインポートしました",
+    "openSpace": "スペースを開く",
+    "runInBackground": "バックグラウンドで実行を続ける",
+    "savedCredential": {
+      "using": "保存されたトークンを使用（{{label}}）",
+      "useManual": "別のトークンを入力"
+    },
+    "saveForNextTime": "今後のインポート用に保存",
+    "errors": {
+      "requiredUrl": "Confluenceページのリンクを入力してください",
+      "required": "ページURLとアクセストークンを入力してください",
+      "spaceName": "新しいスペースの名前を入力してください",
+      "generic": "インポートに失敗しました",
+      "confluence": {
+        "unauthorized": "トークンが無効か期限切れです",
+        "forbidden": "トークンは有効ですが、このページまたはスペースへのアクセス権がありません",
+        "notFound": "ページが見つかりません — リンクを確認してください（Confluenceは存在しないページとアクセス権のないページを同じように表示します）",
+        "rateLimited": "Confluenceへのリクエストが多すぎます — 後でもう一度お試しください",
+        "unavailable": "Confluenceは現在利用できません"
+      }
+    }
+  },
+  "git": {
+    "repos": {
+      "errors": {
+        "tokenInvalid": "{{host}}の保存されたトークンが拒否されました：無効か期限切れです。新しいトークンを保存して再試行してください。",
+        "rateLimited": "{{host}}がこのトークンからのリクエストを制限しています。数分待ってから再試行してください。",
+        "ssoRequired": "一部のリポジトリの背後にある組織がSAMLシングルサインオンを要求しています。{{host}}のトークン設定でその組織に対してトークンを承認し、再試行してください。",
+        "forbidden": "{{host}}がリクエストを拒否しました。トークンにリポジトリを一覧表示する権限がない可能性があります。",
+        "unreachable": "{{host}}に接続できませんでした。アドレスとネットワークを確認して再試行してください。",
+        "failed": "{{host}}が予期しない応答を返しました。"
+      }
+    },
+    "conflictBanner": {
+      "intro": "このスペースには未解決のGit競合があります — 以下のページを開いて",
+      "outro": "マーカーをプレーンテキストとして解決してください。",
+      "affectedPages": "影響を受けるページ:"
+    },
+    "status": {
+      "local": "ローカル",
+      "synced": "同期済み",
+      "syncing": "同期中…",
+      "pendingChanges": "未プッシュ/未プルの変更があります",
+      "conflict": "競合",
+      "syncError": "同期エラー"
+    },
+    "resetToRemote": {
+      "menuLabel": "Gitのバージョンを取得",
+      "confirmTitle": "Gitからバージョンを取得しますか？",
+      "confirmBody": "まだGitに保存されていないローカルの変更は、Gitのバージョンで置き換えられます。現在の状態のバックアップはサーバーに保持されます。",
+      "confirmButton": "Gitからバージョンを取得",
+      "success": "Gitからバージョンを取得しました — 変更されたファイル: {{count}}",
+      "failed": "Gitからバージョンを取得できませんでした"
+    },
+    "pageConflictBanner": {
+      "text": "このページには未解決のGitマージ競合があります。"
+    },
+    "confluenceCredentials": {
+      "intro": "保存されたConfluenceトークンは、リンクのホストが一致する場合に自動的に入力されます。",
+      "notLive": "この機能はまだ利用できません。",
+      "empty": "保存されたConfluence認証情報はまだありません。",
+      "deleteNamed": "認証情報「{{name}}」を削除",
+      "deleteFailed": "認証情報を削除できませんでした",
+      "deleteConfirmTitle": "認証情報を削除しますか？",
+      "deleteConfirmBody": "このホストからの次回のインポートは手動で認証する必要があります。",
+      "kind": {
+        "pat": "オンプレミス (PAT)",
+        "cloud": "クラウド (メールアドレス + トークン)"
+      }
+    },
+    "credentials": {
+      "title": "Gitアクセス",
+      "intro": "保存されたトークンは、同じホスト上のリポジトリからスペースを作成する際に自動的に使用されます — 再度入力する必要はありません。",
+      "loadFailed": "保存された認証情報を読み込めませんでした。",
+      "empty": "保存された認証情報はまだありません。",
+      "deleteFailed": "認証情報を削除できませんでした",
+      "deleteNamed": "認証情報「{{name}}」を削除",
+      "saved": "認証情報が保存されました",
+      "connectPrompt": "GitLab/GitHubに接続",
+      "deleteConfirmTitle": "この認証情報を削除しますか？",
+      "deleteConfirmBody": "既に作成されたスペースは引き続き動作します — 新しいスペースではトークンを手動で入力する必要があります。",
+      "provider": "プロバイダー",
+      "host": "ホスト",
+      "token": "アクセストークン (PAT)",
+      "label": "ラベル",
+      "labelPlaceholder": "任意、例: \"個人用\"",
+      "saveFailed": "認証情報を保存できませんでした",
+      "connecting": "接続中…",
+      "connect": "接続",
+      "github": {
+        "oauthBadge": "OAuth",
+        "oauthBadgeTitle": "@{{login}}としてGitHubに接続済み"
+      },
+      "tokenHelp": {
+        "github": "GitHub: クラシックトークンにはrepoスコープが必要です。きめ細かいトークンにはContents (読み取りと書き込み) とMetadata (読み取り) が必要です。",
+        "gitlab": "GitLab: トークンにはread_apiおよびwrite_repositoryスコープが必要です。",
+        "createLink": "トークンを作成"
+      }
+    }
+  },
+  "sidebar": {
+    "graphHint": "このスペースのマップ: ページが点、それらの間のリンクが線で表示されます。点をクリックするとページが開きます。開けるページのみが表示されます。",
+    "branchField": {
+      "emptyRepo": "リポジトリが空です — メインブランチが作成されます",
+      "fetchError": "ブランチを取得できませんでした — 手動で入力してください"
+    },
+    "templates": {
+      "createFailed": "テンプレートからページを作成できませんでした"
+    },
+    "resizeHandle": {
+      "label": "サイドバーのサイズを変更",
+      "title": "ドラッグしてサイズ変更 — ダブルクリックでリセット"
+    },
+    "changes": {
+      "title": "最近の変更",
+      "undoLatest": "元に戻す",
+      "undoing": "元に戻しています…",
+      "undoThis": "この変更を元に戻す",
+      "undoNewerFirst": "新しい変更を先に元に戻してください",
+      "loading": "変更を読み込み中…",
+      "empty": "まだ元に戻せる構造上の変更はありません。",
+      "undone": "最新の変更を元に戻しました",
+      "undoFailed": "変更を元に戻せませんでした",
+      "rename": "{{before}} → {{after}}",
+      "move": "移動: {{before}} → {{after}}",
+      "slug": "アドレス: {{before}} → {{after}}",
+      "create": "ページが作成されました",
+      "copy": "ページのコピーが作成されました",
+      "delete": "\"{{title}}\"を削除しました"
+    },
+    "newTable": "新しいデータテーブル",
+    "newForm": "新規フォーム",
+    "newBase": "新規ベース",
+    "newPage": "新規ページ",
+    "uploadFile": "ファイルをアップロード",
+    "createPageFailed": "ページを作成できませんでした",
+    "uploadPdfFailed": "ファイルをアップロードできませんでした",
+    "syncFailed": "スペースを同期できませんでした",
+    "fromTemplate": "テンプレートから: \"{{title}}\"",
+    "spaceHome": "スペースホーム",
+    "scanSettings": {
+      "title": "インデックスとファイル",
+      "ignoreLabel": "インデックスしない",
+      "defaultsLabel": "常にスキップ:",
+      "ignorePlaceholder": "Templates/\ndraft-*",
+      "invalid": "無効なエントリです: {{entry}}。トップレベルのファイル名またはフォルダー名を使用し、\"..\" や \"/\" を含めないでください。",
+      "tooMany": "最大 {{max}} エントリです。",
+      "lightLabel": "ライトフットプリント（ファイル内にIDなし）",
+      "lightAlways": "リポジトリのサブフォルダーにバインドされたスペースは常にライトです。",
+      "rescanNote": "保存時にスペースが再インデックスされます。",
+      "save": "保存",
+      "saving": "保存中…",
+      "saveFailed": "設定を保存できませんでした"
+    },
+    "imageStorage": {
+      "title": "画像ストレージ",
+      "label": "ページツリーから画像をリンク",
+      "hint": "新しい画像は assets/ の下に相対パスを取得します。既存の画像リンクは変更されません。",
+      "save": "保存",
+      "saving": "保存中…",
+      "saveFailed": "設定を保存できませんでした"
+    },
+    "spaceMenu": {
+      "label": "スペースメニュー",
+      "sync": "同期",
+      "siteSettings": "サイトとPDF設定…",
+      "imageStorage": "画像ストレージ",
+      "scanSettings": "インデックスとファイル…",
+      "openRepo": "リポジトリを開く",
+      "connectGit": "Gitを接続",
+      "publish": "ウェブサイトとして公開"
+    },
+    "newPageMenu": {
+      "label": "スペースルートに新規ページ"
+    },
+    "spaceSwitcher": {
+      "label": "スペースを切り替え",
+      "searchLabel": "スペースを検索",
+      "searchPlaceholder": "スペースを検索…",
+      "noMatches": "一致するスペースはありません",
+      "noSpaces": "スペースがありません",
+      "newSpace": "新規スペース",
+      "personal": "個人"
+    },
+    "starred": {
+      "title": "お気に入り",
+      "unavailable": "利用不可",
+      "deleted": "ページが削除されました",
+      "deletedHint": "このページは存在しません。削除された場合、ゴミ箱から復元できます。",
+      "noAccess": "アクセスなし",
+      "noAccessHint": "ページは存在しますが、そのスペースへのアクセス権がありません。",
+      "remove": "お気に入りから削除"
+    },
+    "tree": {
+      "loading": "ツリーを読み込み中…",
+      "loadFailed": "ページツリーを読み込めませんでした。",
+      "empty": "このスペースにはまだ他のページがありません。",
+      "label": "ページツリー",
+      "collapse": "折りたたむ",
+      "expand": "展開",
+      "addPage": "ページを追加",
+      "conflictMarker": "このページには未解決のGitマージコンフリクトがあります",
+      "moreActions": "その他のアクション",
+      "copyLink": "リンクをコピー",
+      "linkCopied": "リンクをコピーしました",
+      "move": "移動",
+      "copyTo": "コピー先…",
+      "duplicate": "複製",
+      "duplicateTitle": "{{title}} (コピー)",
+      "duplicateFailed": "ページを複製できませんでした",
+      "moveUp": "上に移動",
+      "moveDown": "下に移動",
+      "reorderFailed": "ページの順序を変更できませんでした",
+      "deleteFailed": "ページを削除できませんでした",
+      "deleteConfirmTitle": "このページを削除しますか？",
+      "deleteConfirmBody": "\"{{title}}\" は次の場所に移動されます",
+      "deleteConfirmBodyWithChildren": "\"{{title}}\" とそのすべての子ページは次の場所に移動されます"
+    },
+    "agent": {
+      "empty": "ルールページはまだありません — «+» で最初のページを追加してください。",
+      "about": "これらのページは、このスペースでのすべてのリクエストでAIアシスタントのコンテキストに含まれます。管理者のみが表示できます。",
+      "hint": "このスペースのAIアシスタントのルール：すべてのリクエストのコンテキストに追加されます。管理者のみ。",
+      "demoNote": "共有デモ：誰でもこれらのルールを編集できます。毎日リセットされます。"
+    },
+    "move": {
+      "failed": "ページを移動できませんでした",
+      "title": "\"{{title}}\" を移動",
+      "moving": "移動中…",
+      "action": "移動",
+      "subtitle": "\"{{space}}\" 内の新しいディレクトリを選択してください。",
+      "spaceRoot": "スペースのルート",
+      "current": "現在"
+    },
+    "copy": {
+      "failed": "ページをコピーできませんでした",
+      "title": "“{{title}}” をコピー",
+      "copying": "コピー中…",
+      "action": "コピー",
+      "space": "スペース",
+      "destination": "コピー先",
+      "spaceRoot": "スペースのルート",
+      "includeChildren": "子ページもコピーする",
+      "hint": "コピーを作成する親ページを選択してください。"
+    },
+    "slug": {
+      "menuLabel": "スラッグを変更",
+      "title": "スラッグを変更 — \"{{title}}\"",
+      "current": "現在のスラッグ: {{slug}}",
+      "label": "新しいスラッグ",
+      "hint": "小文字の英字、数字、ハイフン",
+      "invalid": "小文字のラテン文字、数字、ハイフンのみ使用できます（先頭のハイフンは不可）",
+      "preview": "新しいパス: {{path}}",
+      "warning": "受信リンクは自動的に更新されます",
+      "conflict": "そのスラッグは既に使用されています",
+      "notLive": "サーバーがまだ更新されていません — スラッグの変更は近日公開予定です",
+      "failed": "スラッグを変更できませんでした",
+      "changing": "変更中…",
+      "action": "変更",
+      "renameTitle": "名前を変更 — \"{{title}}\"",
+      "currentName": "現在の名前: {{name}}",
+      "nameLabel": "新しい名前",
+      "nameHint": "任意の文字、数字、スペース。拡張子 {{ext}} は保持されます",
+      "nameInvalid": "名前は空にできず、ドットで開始または終了したり、/ \\ : * ? \" < > | を含めたりすることはできません",
+      "nameConflict": "この名前のファイルはこのフォルダーに既に存在します",
+      "nameFailed": "ファイルの名前を変更できませんでした",
+      "renameWarning": "ノートやキャンバス内のリンクは自動的に更新されます"
+    },
+    "createSpace": {
+      "title": "新しいスペース",
+      "creating": "作成中…",
+      "tabEmpty": "空のスペース",
+      "tabGit": "Gitリポジトリから",
+      "name": "名前",
+      "credential": "認証情報",
+      "repository": "リポジトリ",
+      "loadingRepos": "リポジトリを読み込み中…",
+      "reposFailed": "リストを取得できませんでした — 下にURLを手動で入力してください",
+      "selectRepo": "リポジトリを選択…",
+      "noRepos": "リポジトリが見つかりません",
+      "repoUrl": "リポジトリURL",
+      "branch": "ブランチ",
+      "rootPath": "リポジトリ内のルートパス",
+      "rootPathPlaceholder": "空 = リポジトリルート",
+      "rootPathHint": "リポジトリ全体を使用する場合は空のままにします。1つのリポジトリに複数のスペースが含まれる場合はサブフォルダーを設定します。",
+      "rootPathTreeLabel": "またはリポジトリのフォルダーツリーから選択:",
+      "rootPathTreeRoot": "リポジトリルート",
+      "rootPathTreeToggle": "フォルダーを展開 / 折りたたむ",
+      "rootPathTreeEmpty": "サブフォルダーはありません",
+      "usingSavedToken": "保存されたトークンを使用中",
+      "enterManually": "手動で入力",
+      "tokenPlaceholder": "プライベートhttpsリポジトリ用",
+      "multiSpaceHint": "複数のスペースが異なるルートで同じリポジトリを指すことができます。",
+      "lightFootprint": "軽量フットプリント（ファイルにIDなし）",
+      "failed": "スペースを作成できませんでした",
+      "progress": {
+        "preparing": "インポートを準備中…",
+        "checking": "リポジトリを確認中…",
+        "cloning": "リポジトリをダウンロード中…",
+        "scanning": "ページをインデックス中…",
+        "finalizing": "セットアップを完了中…",
+        "done": "インポート完了",
+        "error": "インポート失敗",
+        "files": "{{done}} / {{total}} ファイル",
+        "waiting": "ファイルをカウント中…"
+      }
+    },
+    "connectGit": {
+      "title": "Gitリポジトリに接続",
+      "description": "このスペースには既に独自のファイルとGit履歴があります。接続は空のリポジトリにのみ可能です — スペースの既存のコンテンツすべてが最初のコミットとしてプッシュされます。",
+      "connecting": "接続中…",
+      "action": "接続",
+      "notEmptyWarning": "このリポジトリは空ではありません — 接続すると無関係な履歴間で競合が発生します。このスペースを接続する代わりに、このリポジトリから新しいスペースを作成してください。",
+      "tokenPlaceholder": "プライベートhttpsリポジトリ用",
+      "savedTokenHint": "このホストのトークンが既に保存されている場合は、空白のままにできます。",
+      "failed": "リポジトリに接続できませんでした",
+      "probeFailed": "このリポジトリが空かどうかを確認できませんでした。とにかく接続を試みることができます — サーバーが再チェックし、独自の履歴が既にある場合は拒否します。"
+    },
+    "layout": {
+      "menu": "サイドバーをカスタマイズ",
+      "title": "サイドバーレイアウト",
+      "done": "完了",
+      "reset": "リセット",
+      "moveUp": "{{section}}を上に移動",
+      "moveDown": "{{section}}を下に移動",
+      "show": "{{section}}を表示",
+      "hide": "{{section}}を非表示",
+      "pinned": "{{section}}は常に表示されます",
+      "density": "行の間隔",
+      "comfortable": "快適",
+      "compact": "コンパクト",
+      "sections": {
+        "starred": "お気に入り",
+        "tree": "ページ",
+        "agent": ".agent",
+        "tags": "タグ",
+        "graph": "グラフ"
+      }
+    }
+  },
+  "tokens": {
+    "title": "APIトークン",
+    "notLive": "サーバーはまだ更新されていません — APIトークンセクションは近日公開予定です。",
+    "empty": "まだトークンはありません。",
+    "createToken": "トークンを作成",
+    "revealOnce": "今すぐコピーしてください — 再度表示されることはありません。",
+    "copiedDismiss": "コピーしました、非表示",
+    "createdAt": "作成日 {{date}}",
+    "lastUsedAt": "使用日 {{date}}",
+    "neverUsed": "未使用",
+    "revokeNamed": "{{name}} を無効化",
+    "revoke": "無効化",
+    "name": "名前",
+    "namePlaceholder": "例: 自分のラップトップのMCP",
+    "creating": "作成中…",
+    "createFailed": "トークンを作成できませんでした",
+    "revokeFailed": "トークンを無効化できませんでした",
+    "revokeConfirmTitle": "このトークンを無効化しますか？",
+    "revokeConfirmBody": "トークン \"{{name}}\" はすぐに機能を停止します — この操作は元に戻せません。",
+    "scope": {
+      "read": "読み取り",
+      "write": "書き込み"
+    },
+    "connected": {
+      "title": "接続済みアプリ",
+      "disconnect": "切断",
+      "disconnectNamed": "{{name}} を切断",
+      "confirmTitle": "このアプリを切断しますか？",
+      "failed": "アプリを切断できませんでした",
+      "from": "{{host}}経由",
+      "demoNote": "共有デモアカウント：他の訪問者による接続がここに表示され、毎日リセットされます。"
+    },
+    "tokenPlaceholder": "<your token>",
+    "mcp": {
+      "title": "MCPを接続",
+      "tabOther": "その他",
+      "cursorHint": "~/.cursor/mcp.jsonに貼り付けてください",
+      "replaceHint": "トークンプレースホルダーを実際のものに置き換えてください — 上で新しく作成するか、既存のものを貼り付けてください。"
+    }
+  },
+  "feedback": {
+    "title": "問題を報告",
+    "messageLabel": "何が問題でしたか？",
+    "messagePlaceholder": "行った操作と、実際に起きたことを説明してください。ここにスクリーンショットを貼り付けることもできます。",
+    "attach": "スクリーンショットを添付",
+    "removeImage": "スクリーンショットを削除",
+    "tooLarge": "画像が5MBを超えています。",
+    "send": "送信",
+    "sending": "送信中…",
+    "thanks": "ありがとうございます。報告が送信されました。",
+    "failed": "報告を送信できませんでした。しばらくしてからもう一度お試しください。",
+    "attachReplay": "最近の操作の記録を添付（テキストは非表示）",
+    "replayWhat": "何が記録されますか？",
+    "replayInfo": "このタブでの直近約1分間の操作（クリック、スクロール、開いた画面）が記録されます。すべてのテキスト、フォームフィールド、画像はプレースホルダーに置き換えられ、ボードの描画は記録されないため、入力・閲覧した内容はお使いの端末に残ります。チェックを外すと、記録なしで報告が送信されます。",
+    "forError": "この報告は、先ほど表示されたエラーに関連付けられています。",
+    "reportCrash": "問題を報告"
+  },
+  "oauth": {
+    "consent": {
+      "title": "アクセスを許可",
+      "signedInAs": "{{name}}（{{email}}）としてサインインしています。",
+      "scopesIntro": "このアプリは以下を要求しています：",
+      "scope": {
+        "read": "閲覧可能なページを読む",
+        "write": "編集可能なページを作成・変更する",
+        "offlineAccess": "切断するまで接続を維持する"
+      },
+      "revokeHint": "APIトークン → 接続済みアプリから、いつでもアプリを切断できます。",
+      "allow": "許可",
+      "deny": "拒否",
+      "failed": "回答を保存できませんでした",
+      "invalid": "この認証リンクは無効です。アプリから接続をやり直してください。"
+    }
+  },
+  "ui": {
+    "clear": "クリア",
+    "cancel": "キャンセル",
+    "confirm": "確認",
+    "pleaseWait": "お待ちください…",
+    "close": "閉じる",
+    "loading": "読み込み中…",
+    "pagination": {
+      "range": "{{from}}～{{to}} / {{total}}",
+      "prev": "前へ",
+      "next": "次へ"
+    },
+    "create": "作成",
+    "copy": "コピー",
+    "delete": "削除",
+    "back": "戻る",
+    "revoke": "取り消す",
+    "remove": "削除"
+  },
+  "access": {
+    "title": "アクセス",
+    "loadFailed": "アクセスマトリックスを読み込めませんでした。",
+    "tabs": {
+      "people": "ユーザー",
+      "matrix": "マトリックス",
+      "spaces": "スペース"
+    },
+    "addPerson": {
+      "title": "ユーザーを追加",
+      "save": "保存",
+      "failed": "ユーザーを保存できませんでした",
+      "adminWarning": "ユーザーとアクセスを管理します。スペースのコンテンツへのアクセス権は付与されません。"
+    },
+    "block": {
+      "title": "アクセス",
+      "spaceLabel": "スペース",
+      "roleLabel": "ロール",
+      "selectSpace": "スペースを選択…",
+      "addSpace": "スペースを追加",
+      "copyFrom": "アクセスをコピー",
+      "selectUser": "ユーザーを選択…",
+      "copyApply": "コピー"
+    },
+    "people": {
+      "searchPlaceholder": "名前またはメールアドレスで検索…",
+      "filterAll": "すべて",
+      "filterNoAccess": "アクセスなし",
+      "filterAdmins": "インスタンス管理者",
+      "filterDisabled": "無効",
+      "empty": "一致するユーザーはいません。",
+      "toggleNamed": "{{name}}のアクセスを切り替え",
+      "editAccount": "アカウントを編集",
+      "noMemberships": "まだ明示的なアクセスはありません。",
+      "addSpace": "追加",
+      "recentChanges": "最近の変更",
+      "changeFailed": "アクセスを変更できませんでした",
+      "person": "ユーザー",
+      "access": "アクセス",
+      "status": "ステータス",
+      "actions": "操作",
+      "active": "有効",
+      "disabled": "無効化済み",
+      "activate": "有効化",
+      "deactivate": "無効化",
+      "deactivateTitle": "{{name}}を無効化しますか？",
+      "deactivateBody": "サインアウトされ、再有効化されるまでサインインできなくなります。"
+    },
+    "matrix": {
+      "searchUsers": "ユーザーを検索…",
+      "searchSpaces": "スペースを検索…",
+      "person": "ユーザー",
+      "implicitViewer": "閲覧者 (全体)",
+      "selectedCount": "{{count}}件選択中",
+      "revoke": "— 取り消し —",
+      "applyBulk": "ロールを設定",
+      "undo": "元に戻す",
+      "undone": "元に戻しました",
+      "bulkApplied": "{{count}}人のアクセスを変更しました",
+      "bulkPartialFailure": "{{count}}件の変更に失敗しました — 行を確認してください",
+      "changeFailed": "アクセスを変更できませんでした",
+      "spaceActions": "\"{{name}}\"の操作",
+      "goToSpace": "スペースを開く",
+      "copyMembersFrom": "すべてのメンバーを追加…"
+    },
+    "spaces": {
+      "visibility": "公開範囲",
+      "visibilityPrivate": "非公開",
+      "visibilityInstance": "インスタンス全体",
+      "members": "メンバー",
+      "addMember": "メンバーを追加",
+      "oneAdminWarning": "このスペースには管理者が1人しかいません",
+      "toggleLog": "\"{{name}}\"のアクセスログ",
+      "logTitle": "アクセス変更",
+      "logEmpty": "まだアクセス変更はありません。",
+      "logFailed": "アクセスログを読み込めませんでした。",
+      "visibilityFailed": "公開範囲を変更できませんでした",
+      "makePrivate": "非公開にする",
+      "makeInstance": "インスタンス全体に公開",
+      "visibilityPublic": "公開",
+      "makePublic": "公開にする"
+    },
+    "visibility": {
+      "toInstanceTitle": "\"{{space}}\"をインスタンス全体に公開しますか？",
+      "toInstanceBody": "「{{space}}」は、このインスタンスの全{{count}}ユーザーに読み取り専用ビューアーとして表示されるようになります。",
+      "toPrivateTitle": "「{{space}}」を非公開にしますか？",
+      "toPrivateBody": "「{{space}}」は明示的なメンバーにのみ表示されます。以下のユーザーはアクセスできなくなります：",
+      "toPrivateNoneLost": "アクセスを失うユーザーはいません — このスペースを閲覧できる全員がすでに明示的なメンバーです。",
+      "toPublicTitle": "「{{space}}」をインターネット上に公開しますか？",
+      "toPublicBody": "インターネット上の誰でも、サインインせずにこのスペースを閲覧できるようになります。制限付きページと.agentルールは非表示のままです。",
+      "toInstanceFromPublicBody": "「{{space}}」の公開が停止されます。このインスタンスの全{{count}}ユーザーに読み取り専用ビューアーとして表示され続けます。"
+    },
+    "log": {
+      "access_grant": "アクセスを付与しました",
+      "access_revoke": "アクセスを取り消しました",
+      "access_self_grant": "自身にアクセスを付与しました",
+      "space_visibility": "表示設定を変更しました",
+      "space_public_settings": "公開設定を変更しました",
+      "settingOn": "オン",
+      "settingOff": "オフ",
+      "settingDownload": "ダウンロード: {{state}}",
+      "settingAssistant": "アシスタント: {{state}}",
+      "settingSubdomain": "サブドメイン: {{value}}",
+      "settingDomain": "ドメイン: {{value}}"
+    }
+  },
+  "trash": {
+    "title": "ゴミ箱",
+    "empty": "削除されたページは、復元または完全に削除するまでここに表示されます。",
+    "loadFailed": "ゴミ箱の読み込みに失敗しました。",
+    "columns": {
+      "what": "対象",
+      "kind": "種類",
+      "where": "元の場所",
+      "who": "削除者",
+      "when": "日時"
+    },
+    "kinds": {
+      "doc": "ページ",
+      "table": "テーブル",
+      "pdf": "PDF",
+      "office": "Officeファイル",
+      "form": "フォーム",
+      "canvas": "キャンバス",
+      "base": "ベース",
+      "folder": "フォルダー",
+      "space": "スペース"
+    },
+    "childrenCount": "+{{count}}ページ",
+    "unknownUser": "不明",
+    "filters": {
+      "space": "スペース",
+      "kind": "種類",
+      "dates": "日付",
+      "allSpaces": "すべてのスペース",
+      "allKinds": "すべての種類"
+    },
+    "restore": "復元",
+    "restoreFailed": "復元に失敗しました。",
+    "restored": "復元されました: {{path}}",
+    "restoredConflict": "パスが使用されていたため、次のパスに並べて復元されました: {{path}}",
+    "restoredSpace": "スペースが復元されました: {{space}}",
+    "restrictedItem": "制限付きページ",
+    "restoredRestricted": "復元されました。ページは同じユーザーに制限されたままです。",
+    "open": "開く",
+    "deleteForever": "完全に削除",
+    "deleteForeverTitle": "完全に削除しますか？",
+    "deleteForeverText": "「{{title}}」は完全に削除され、復元できなくなります。",
+    "deleteFailed": "削除に失敗しました。",
+    "emptyTrash": "ゴミ箱を空にする",
+    "emptyTrashTitle": "ゴミ箱を空にしますか？",
+    "emptyTrashText": "ゴミ箱内のすべてのアイテムが完全に削除されます。",
+    "emptyTrashTextSpace": "「{{space}}」スペースのゴミ箱内のすべてのアイテムが完全に削除されます。",
+    "emptied": "ゴミ箱を空にしました: {{count}}",
+    "retention": {
+      "label": "削除アイテムの保持期間（日）",
+      "hint": "自動削除しない場合は空欄のままにしてください。デフォルトではゴミ箱は自動的にクリーンアップされません。",
+      "save": "保存",
+      "saved": "設定を保存しました。",
+      "failed": "設定の保存に失敗しました。"
+    }
+  },
+  "assistant": {
+    "settings": {
+      "source": "キーソース",
+      "sources": {
+        "personal": "自分のキー",
+        "space": "このスペースの共有キー",
+        "instance": "このインスタンスの共有キー",
+        "environment": "サーバーキー",
+        "none": "未設定"
+      },
+      "keyName": "キー名",
+      "connected": "接続済み",
+      "personalIgnored": "保存された個人キーは無視されます。このインスタンスでは個人キーが無効になっています。",
+      "sharedInUse": "共有キーが使用中です。ここで接続したキーが優先されます。",
+      "runtimeUnavailable": "Cursor SDKにはNode.js 22.13以降が必要です。サーバーランタイムを更新してください。",
+      "encryptionUnavailable": "サーバーにSOTAI_SECRETが設定されていないため、個人キーを安全に保存できません。",
+      "keyLabel": "Cursor APIキー",
+      "keyPlaceholder": "Cursor APIキーを貼り付け",
+      "keyHint": "キーはCursorに対して確認され、暗号化されて保存されます。",
+      "save": "確認して接続",
+      "savedAs": "キーが接続されました: {{name}}",
+      "check": "保存されたキーを確認",
+      "checkOk": "Cursorがキーを確認しました: {{name}}",
+      "checkFailed": "Cursorがキーを確認できませんでした。確認するか、新しいキーを作成してください。",
+      "saveFailed": "キーの確認と保存ができませんでした。",
+      "disconnect": "自分のキーを削除",
+      "forgetConfirmBody": "キーはサーバーから削除されます。続行しますか？",
+      "forgetFailed": "キーを削除できませんでした。",
+      "model": "モデル",
+      "autoModel": "自動",
+      "modelHint": "Cursorがモデルを自動的に選択します。この設定は新しい会話に適用されます。",
+      "modelsFailed": "Cursorモデルカタログが利用できません",
+      "modelSaveFailed": "モデルを保存できませんでした。"
+    },
+    "sharedKey": {
+      "introInstance": "インスタンス全体で1つのCursorキー。メンバーが個人キーを持たず、スペースにも独自のキーがない場合に使用されます。",
+      "introSpace": "このスペース用の1つのCursorキー。ここでアシスタントとチャットするメンバーは、個人キーを接続していない限りこれを使用します。",
+      "connected": "接続済み: {{name}}",
+      "account": "Cursorアカウント: {{email}}",
+      "updatedBy": "{{name}}が{{date}}に設定",
+      "updatedAt": "{{date}}に設定",
+      "notConfigured": "共有キーはまだありません。Cursor APIキーを以下に貼り付けてアシスタントを有効にしてください。",
+      "replaceLabel": "新しいCursor APIキーに置き換え",
+      "saved": "共有キーが接続されました: {{name}}",
+      "remove": "キーを削除",
+      "removeTitle": "共有キーを削除しますか？",
+      "removeConfirmBody": "キーはサーバーから削除されます。新しいキーが設定されるまで、これに依存している全員のアシスタントが動作しなくなります。続行しますか？",
+      "removeFailed": "キーを削除できませんでした。",
+      "encryptionUnavailable": "サーバーにSOTAI_SECRETが設定されていないため、キーを安全に保存できません。",
+      "policyLabel": "メンバーが自分の個人キーを使用することを許可",
+      "policyHint": "オフの場合、共有キーが全員に使用され、個人キーは無視されます。",
+      "policyNoKey": "個人キーはオフですが、共有キーが設定されていません。追加するまでメンバーはアシスタントを使用できません。",
+      "policyFailed": "ポリシーを変更できませんでした。",
+      "loadFailed": "共有キーを読み込めませんでした。"
+    },
+    "chat": {
+      "shortTitle": "AIに質問",
+      "close": "チャットを閉じる",
+      "minimize": "最小化",
+      "expand": "展開",
+      "new": "新しい会話",
+      "history": "履歴",
+      "noHistory": "まだ会話はありません。",
+      "untitled": "無題の会話",
+      "notConfiguredTitle": "最初にCursorを接続してください",
+      "notConfiguredDescription": "エージェントにはCursor APIキーと互換性のあるサーバーランタイムが必要です。",
+      "openSettings": "設定を開く",
+      "emptyTitle": "どのようなご用件ですか？",
+      "status": {
+        "starting": "エージェントを起動中…",
+        "thinking": "エージェントがリクエストを分析中…",
+        "tool": "{{tool}}で作業中…",
+        "writing": "エージェントが返信を書いています…"
+      },
+      "stop": "停止",
+      "finished": "エージェントが完了しました",
+      "reconnecting": "再接続中…",
+      "sendFailed": "メッセージを送信できませんでした。再試行するか、設定でCursorキーを確認してください。",
+      "send": "送信",
+      "modes": {
+        "ask": "質問",
+        "agent": "エージェント"
+      },
+      "modeHints": {
+        "ask": "読み取り専用",
+        "agent": "許可された変更を実行可能"
+      },
+      "agentRules": ".agentルール ({{count}})",
+      "agentRulesHint": "このスペースのAIアシスタント用ルール — 管理者が管理します。",
+      "privacyNote": "管理者はアシスタントとの会話を確認できます。",
+      "feedback": {
+        "group": "この回答を評価",
+        "up": "役に立った回答",
+        "down": "役に立たなかった",
+        "failed": "評価を保存できませんでした。"
+      },
+      "survey": {
+        "question": "アシスタントは質問を解決しましたか？",
+        "solved": "はい",
+        "partly": "部分的に",
+        "notSolved": "いいえ",
+        "skip": "後で",
+        "commentPlaceholder": "何が不足していましたか？（任意）",
+        "send": "送信",
+        "skipComment": "コメントをスキップ",
+        "thanks": "フィードバックありがとうございます！",
+        "failed": "回答を保存できませんでした。"
+      },
+      "errors": {
+        "keyRequired": "最初に設定でCursorキーを接続してください。",
+        "busy": "お待ちください。前のリクエストがまだ実行中です。",
+        "generic": "返信を取得できませんでした。再試行してください。"
+      }
+    }
+  },
+  "assistantAdmin": {
+    "title": "アシスタント分析",
+    "loadFailed": "アシスタント分析の読み込みに失敗しました。",
+    "scopeNote": "管理しているスペースの会話が表示されます：{{spaces}}。",
+    "empty": "まだ会話はありません。",
+    "emptyUnanswered": "未回答の質問はありません。",
+    "restatedByAssistant": "アシスタントの表現",
+    "spaceDeleted": "削除済み",
+    "spaceDeletedHint": "スペース「{{slug}}」は存在しなくなりました",
+    "openConversation": "会話を開く",
+    "likes": "役に立った回答 (👍)",
+    "dislikes": "役に立たなかった回答 (👎)",
+    "tabs": {
+      "conversations": "会話",
+      "unanswered": "回答のない質問",
+      "key": "ランタイム"
+    },
+    "filters": {
+      "space": "スペース",
+      "allSpaces": "すべてのスペース",
+      "user": "ユーザー",
+      "allUsers": "すべてのユーザー",
+      "reason": "理由",
+      "allReasons": "すべての理由",
+      "dates": "日付"
+    },
+    "columns": {
+      "date": "日付",
+      "user": "ユーザー",
+      "space": "スペース",
+      "firstQuestion": "最初の質問",
+      "questions": "質問",
+      "ratings": "評価",
+      "survey": "アンケート",
+      "unanswered": "未回答",
+      "question": "質問",
+      "reason": "理由",
+      "missing": "不足している点"
+    },
+    "reasons": {
+      "no_answer": "回答なし",
+      "low_confidence": "確信度低"
+    },
+    "surveyShort": {
+      "solved": "解決済み",
+      "partly": "部分的に解決",
+      "notSolved": "未解決"
+    },
+    "surveyAnswers": {
+      "solved": "解決済み",
+      "partly": "部分的に解決",
+      "not_solved": "未解決",
+      "skipped": "スキップ"
+    },
+    "conversation": {
+      "back": "戻る",
+      "notFound": "この会話は見つかりませんでした。",
+      "started": "開始日時",
+      "updated": "最終アクティビティ",
+      "title": "タイトル",
+      "survey": "アンケート: {{answer}}",
+      "unanswered": "未回答の質問",
+      "missing": "不足している点",
+      "ratedUp": "役に立った",
+      "ratedDown": "役に立たなかった",
+      "hiddenMessages_other": "{{count}}件のメッセージがあなたのスペース外にあるため非表示です。",
+      "views": {
+        "title": "この会話を開いたユーザー",
+        "hint": "アナリティクスでは会話が開かれるたびに記録されます。",
+        "empty": "まだ開封記録はありません。",
+        "loadFailed": "開封リストを読み込めませんでした。",
+        "deletedUser": "削除されたユーザー",
+        "earlier_other": "および{{count}}件の以前の開封"
+      }
+    }
+  },
+  "timer": {
+    "button": "タイマー",
+    "buttonTitle": "タイマー — このページの全員と共有",
+    "buttonTitleSpace": "タイマー — このスペースのフォルダーを表示している全員と共有",
+    "title": "タイマー",
+    "sharedPage": "このページを開いている全員が表示および音声を確認できます。",
+    "sharedSpace": "このスペースのフォルダーを表示している全員が表示および音声を確認できます。",
+    "presets": "プリセット",
+    "minutesShort": "{{count}}分",
+    "custom": "カスタム",
+    "minutes": "分",
+    "seconds": "秒",
+    "start": "開始",
+    "invalid": "1秒から3時間の間で時間を入力してください。",
+    "pause": "一時停止",
+    "resume": "再開",
+    "addMinute": "+1分",
+    "reset": "リセット",
+    "paused": "一時停止中、残り{{time}}",
+    "finished": "時間終了",
+    "timeUp": "時間終了",
+    "startedBy": "{{name}}が開始",
+    "pill": "タイマー: {{time}}",
+    "pillPaused": "タイマー一時停止: {{time}}",
+    "pillFinished": "タイマー: 時間終了",
+    "muteLabel": "時間終了時にサウンドを再生",
+    "soundLocked": "ブラウザによって音声がブロックされています — ページ上のどこかをクリックして有効にしてください。",
+    "enableSound": "音声を有効にする",
+    "soundLockedToast": "どこかをクリックして音声を有効にしてください。",
+    "failed": "タイマーを変更できませんでした"
+  },
+  "notifications": {
+    "bell": "通知",
+    "bellUnread": "通知（{{count}} 件の未読）",
+    "empty": "まだ通知はありません。",
+    "decideFailed": "決定を保存できませんでした",
+    "request": {
+      "asks": "{{name}} が「{{space}}」へのアクセスを求めています",
+      "roleLabel": "ロール",
+      "approve": "アクセスを許可",
+      "deny": "拒否",
+      "someone": "管理者",
+      "approvedBy": "{{name}} がアクセスを許可しました — {{role}}",
+      "deniedBy": "{{name}} がリクエストを拒否しました"
+    },
+    "decision": {
+      "approved": "「{{space}}」へのアクセスが許可されました — {{role}}",
+      "denied": "「{{space}}」へのアクセスが拒否されました"
+    },
+    "requestAccess": {
+      "action": "アクセスをリクエスト",
+      "sending": "送信中…",
+      "sent": "リクエストが送信されました — スペースの管理者が確認します。",
+      "already": "すでにこのスペースへのアクセス権があります — ページを再読み込みしてみてください。",
+      "failed": "リクエストを送信できませんでした"
+    }
+  },
+  "onboarding": {
+    "title": "ワークスペースをセットアップ",
+    "choice": {
+      "import": "Confluenceからインポート",
+      "blank": "空白で始める",
+      "starter": "テンプレートを使用"
+    },
+    "continue": "続行",
+    "back": "戻る",
+    "spaceName": "スペース名",
+    "spaceNameDefault": "チームwiki",
+    "createSpace": "スペースを作成",
+    "pageUrl": "ConfluenceページのURL",
+    "token": "個人用アクセストークン",
+    "startImport": "インポートを開始",
+    "working": "処理中…",
+    "template": {
+      "home": "ホーム",
+      "work": "働き方",
+      "runbooks": "Runbooks",
+      "meeting": "会議ノート"
+    },
+    "noSpace": {
+      "title": "管理者にアクセスを依頼してください",
+      "body": "管理者がスペースへのアクセスを付与できます。"
+    },
+    "report": {
+      "title": "インポートレポート",
+      "imported": "インポート済み",
+      "skipped": "スキップ",
+      "failed": "失敗",
+      "back": "ワークスペースに戻る"
+    },
+    "dismiss": "ヒントを閉じる",
+    "hint": {
+      "ask-ai": "ページについて質問すると、ソース付きの回答が見つかります。",
+      "graph": "つながりをたどって関連ページを探索します。",
+      "table": "列を使ってレコードを整理し、ビューで探索します。"
+    }
+  },
+  "files": {
+    "replace": {
+      "action": "新しいバージョンに置き換え…",
+      "done": "ファイルが置き換えられました。",
+      "undo": "元に戻す",
+      "same": "新しいファイルは現在のものと同一のため、変更はありません。",
+      "undone": "以前のバージョンが復元されました",
+      "failed": "ファイルを置き換えられませんでした",
+      "undoFailed": "以前のバージョンを復元できませんでした",
+      "unsupportedType": "このページのファイルを置き換えられるのは .pdf、.docx、.xlsx、.pptx ファイルのみです。",
+      "dropOne": "ページのファイルを置き換えるには、単一のファイルをドロップしてください。",
+      "dropHint": "ドロップしてファイルを置き換え",
+      "dropTitle": "「{{name}}」に置き換えますか？",
+      "dropConfirm": "置き換え",
+      "dropBody": "このページのファイルは新しいバージョンに置き換えられます。ページのリンク、ツリー内の位置、アクセスは維持され、古いバージョンはページ履歴に残ります。",
+      "dropBodyExt": "ファイルタイプが {{from}} から {{to}} に変わります。ファイル名も変更され、他のページからのリンクは更新されます。"
+    }
+  },
+  "offline": {
+    "pageUnavailable": "このページはオフラインで利用できません。このデバイスでまだ開かれていません。接続が復旧次第、自動的に読み込まれます。",
+    "status": {
+      "offline": "オフライン",
+      "degraded": "接続不良",
+      "syncing": "同期中…",
+      "pending": "未同期: {{count}}"
+    },
+    "title": {
+      "offline": "サーバーに接続できません。新しいページと編集はこのデバイスに保持され、接続が復旧次第送信されます。",
+      "degraded": "接続が遅いか不安定です。保存に遅延が生じる可能性がありますが、データが失われることはありません。"
+    },
+    "panel": {
+      "heading": "同期待ち",
+      "empty": "すべて同期済みです。",
+      "unsyncedEdits": "未送信の編集があるページ: {{count}}",
+      "syncNow": "今すぐ同期",
+      "retry": "再試行",
+      "state": {
+        "pending": "接続待ち",
+        "syncing": "送信中",
+        "failed": "サーバーによって拒否されました"
+      }
+    },
+    "toast": {
+      "offline": "オフラインです。変更はこのデバイスに保持されます。",
+      "online": "接続が復旧しました。",
+      "synced": "サーバーと同期しました: {{count}}"
+    },
+    "createdLocally": "このデバイスで作成されました。接続が復旧次第サーバーに送信されます。",
+    "unsupportedKind": "オフラインで作成できるのはページとボードのみです。",
+    "tree": {
+      "localMarker": "まだサーバーと同期されていません",
+      "discard": "下書きを破棄",
+      "discardConfirmTitle": "この下書きを破棄しますか？",
+      "discardConfirmBody": "「{{title}}」はこのデバイスにのみ存在します。破棄すると復元できません。"
+    }
+  },
+  "publicSite": {
+    "loadFailed": "このページを読み込めませんでした。",
+    "treeFailed": "ページリストを読み込めませんでした。",
+    "pageNotFound": "このページはこのサイトに存在しません。",
+    "backHome": "ホームページに戻る",
+    "empty": "このサイトにはまだページがありません。",
+    "openMenu": "ページメニューを開く",
+    "closeMenu": "メニューを閉じる",
+    "breadcrumbs": "パンくずリスト",
+    "signIn": "サインイン",
+    "notPublic": {
+      "title": "このスペースは公開されていません"
+    },
+    "nav": {
+      "home": "スペースホーム"
+    },
+    "tree": {
+      "label": "ページ",
+      "expand": "「{{title}}」を展開",
+      "collapse": "「{{title}}」を折りたたむ"
+    },
+    "index": {
+      "label": "すべてのページ"
+    },
+    "search": {
+      "placeholder": "このサイトを検索…",
+      "label": "このサイトを検索",
+      "button": "検索",
+      "hint": "入力してこのサイトのページを検索します。",
+      "clear": "検索をクリア",
+      "searching": "検索中…",
+      "noResults": "「{{query}}」の検索結果はありませんでした",
+      "failed": "検索に失敗しました。再試行してください。"
+    },
+    "download": {
+      "button": "ダウンロード",
+      "disabled": "このサイトではダウンロードが無効になっています。",
+      "pdfUnavailable": "現在PDFダウンロードは利用できません。MarkdownとDOCXは引き続き利用可能です。",
+      "truncated": "ページが大きすぎるため、ファイルが切り詰められました。"
+    },
+    "ask": {
+      "button": "このスペースについてAIに質問する",
+      "buttonShort": "AIに質問",
+      "title": "AIに質問",
+      "intro": "回答は{{space}}のページのみから生成されます。",
+      "placeholder": "このサイトについて質問する…",
+      "send": "送信",
+      "stop": "停止",
+      "newConversation": "新しい会話",
+      "rateLimited": "現在質問が多すぎます。数分後にもう一度お試しください。",
+      "rateLimitedIn_other": "現在質問が多すぎます。{{count}}分後にもう一度お試しください。"
+    }
+  },
+  "publish": {
+    "indexing": "検索エンジンによるこのサイトのインデックスを許可する",
+    "indexingHint": "オフの場合、すべてのページにnoindexが設定され、robots.txtでサイトが禁止されます。",
+    "primaryHost": "プライマリアドレス",
+    "primaryHostHint": "検索エンジンが参照する正規アドレスです。",
+    "primaryHostSubdomain": "サブドメイン",
+    "primaryHostDomain": "カスタムドメイン",
+    "appearanceLink": "サイトの外観、SEO、CSS →",
+    "title": "「{{space}}」をWebサイトとして公開",
+    "save": "保存",
+    "saved": "サイト設定が保存されました。",
+    "saveFailed": "サイト設定を保存できませんでした",
+    "loadFailed": "サイト設定を読み込めませんでした",
+    "visibility": {
+      "heading": "このスペースを閲覧できる人",
+      "privateHint": "メンバーとして追加した人のみ。",
+      "publicHint": "インターネット上の誰でも、サインインせずにWebサイトとして閲覧できます。制限付きページと.agentルールは非表示のままです。"
+    },
+    "site": {
+      "heading": "Webサイト",
+      "needsPublic": "Webサイトを有効にするにはスペースを公開にしてください。",
+      "subdomain": "サブドメイン",
+      "subdomainPlaceholder": "my-docs",
+      "subdomainInvalid": "小文字の英字、数字、ハイフン（先頭または末尾は不可）。",
+      "domain": "カスタムドメイン",
+      "domainInvalid": "docs.example.comのようなホスト名を入力してください。",
+      "allowDownload": "訪問者によるページのダウンロードを許可する（Markdown、PDF、DOCX）"
+    }
+  },
+  "spaceSettings": {
+    "title": "サイトとPDFの設定",
+    "noAccess": "スペース管理者のみがサイトとPDFの設定を変更できます。",
+    "backToSpace": "スペースに戻る",
+    "loadFailed": "設定を読み込めませんでした",
+    "filesForbidden": "スペース管理者のみがサイトとPDFの設定を編集できます。",
+    "tabs": {
+      "site": "サイト",
+      "appearance": "サイトの外観",
+      "pdf": "PDF"
+    },
+    "unsaved": "未保存の変更",
+    "save": "保存",
+    "saved": "設定が保存されました",
+    "saveFailed": "設定を保存できませんでした",
+    "repoFile": {
+      "open": "リポジトリで開く",
+      "notCreated": "まだリポジトリにありません — 保存時に作成されます",
+      "legacy": "従来の場所、保存時に.sotai/に移動します"
+    },
+    "conflict": {
+      "title": "他で変更されました",
+      "body": "このページを開いた後に{{files}}が変更されました。下書きは保持されています。",
+      "reload": "再読み込み",
+      "showDiff": "差分を表示",
+      "hideDiff": "差分を非表示",
+      "keepMine": "自分のものを保持",
+      "noDiff": "保存されたバージョンはここでは利用できません。再読み込みしてください。",
+      "diffLabel": "差分",
+      "legend": "- 保存されたバージョン   + あなたの下書き",
+      "unchanged": "… {{count}} 行の変更なし …"
+    },
+    "publication": {
+      "title": "公開",
+      "change": "変更…",
+      "visibility": "可視性",
+      "addresses": "アドレス",
+      "needsPublic": "ウェブサイトを有効にするにはスペースを公開してください。"
+    },
+    "seo": {
+      "title": "検索と共有",
+      "intro": "検索結果やリンクプレビューでのサイトの表示方法。",
+      "siteTitle": "サイトタイトル",
+      "tagline": "キャッチフレーズ",
+      "description": "説明",
+      "descriptionCount": "{{count}} / {{limit}}",
+      "descriptionHint": "検索エンジンは約160文字を表示します",
+      "lang": "言語",
+      "langDefault": "インスタンスのデフォルト",
+      "langOther": "その他…",
+      "langCustom": "言語コード",
+      "langInvalid": "en、uk、en-GB のようなコードを使用してください。",
+      "ogImage": "ソーシャル画像",
+      "favicon": "ファビコン",
+      "logo": "ロゴ",
+      "noImage": "なし",
+      "missingFile": "{{name}}（アセットにありません）",
+      "upload": "アップロード…",
+      "remove": "削除",
+      "invalidJson": "保存されたサイト設定に無効なJSONが含まれています。設定を修正してページを再読み込みしてください。",
+      "invalidFields": "一部の値が無効です：{{fields}}。",
+      "previewSearch": "検索結果での表示",
+      "previewSocial": "リンクカードとして",
+      "previewNoDescription": "説明なし — 検索エンジンはページの抜粋を表示します。",
+      "previewNoImage": "画像なし",
+      "pageDescriptionHint": "ページ固有の説明：そのページのフロントマターに `description` を設定してください。"
+    },
+    "appearance": {
+      "title": "サイトスタイルシート",
+      "intro": "公開サイトのみに適用されるCSS（アプリ内では適用されません）。.sotai/site.css に保存されます。",
+      "editorLabel": "サイトスタイルシート（CSS）",
+      "warnings": "以下の部分は記述通りには適用されません：",
+      "hooks": "安定したセレクター",
+      "preview": "プレビュー",
+      "previewTitle": "公開サイトのプレビュー",
+      "previewHint": "保存せずに、入力中の下書きを表示します。保存されたスタイルシートはプレビューではオフになります。",
+      "previewNeedsPublic": "サイトをプレビューするにはスペースを公開してください。"
+    },
+    "assets": {
+      "title": "アセット",
+      "hint": ".sotai/assets/ のファイルは、スペースが公開されている間は公開されます。スタイルシート（フォント、画像）やPDFヘッダーで名前で参照してください。",
+      "empty": "まだファイルがありません。",
+      "upload": "アップロード…",
+      "uploaded": "{{name}} をアップロードしました",
+      "uploadFailed": "ファイルをアップロードできませんでした",
+      "tooBig": "ファイルが1MBを超えています。",
+      "badName": "シンプルな名前の png、jpg、webp、gif、svg、ico、woff、woff2 ファイルを使用してください。",
+      "replaceTitle": "{{name}} を置き換えますか？",
+      "replaceBody": "この名前のファイルはすでにアセットフォルダーにあります。それを使用しているページやスタイルには新しいファイルが表示されます。",
+      "replace": "置き換え",
+      "deleteLabel": "{{name}} を削除",
+      "deleteTitle": "{{name}} を削除しますか？",
+      "deleteBody": "このアセットをサイト設定から削除します。この名前への参照は機能しなくなります。",
+      "deleted": "{{name}} を削除しました",
+      "deleteFailed": "ファイルを削除できませんでした"
+    },
+    "pdf": {
+      "legacyBanner": "PDF設定は保存時に .sotai/ に移動します。",
+      "separateDocs": "ヘッダーとフッターは別のドキュメントです。インラインスタイルのみが適用され、以下のCSSはそれらに影響しません。フィールドを空にすると、ページ番号付きのデフォルトのフッターが維持されます。",
+      "header": "ヘッダー",
+      "footer": "フッター",
+      "placeholders": "{{field}}: プレースホルダー",
+      "insert": "挿入:",
+      "uploadLogo": "ロゴをアップロード…",
+      "css": "印刷用スタイルシート",
+      "cssHint": "PDFのページ本文用のCSS (export.css)。",
+      "test": "PDFをテスト",
+      "noPages": "このスペースにはまだ印刷するページがありません。"
+    }
+  },
+  "tags": {
+    "title": "タグ",
+    "search": "#{{tag}} が付けられたページを検索",
+    "menu": "#{{tag}} のアクション",
+    "expand": "#{{tag}} を展開",
+    "collapse": "#{{tag}} を折りたたむ",
+    "rename": {
+      "menu": "タグの名前を変更…",
+      "title": "#{{tag}} の名前を変更",
+      "hint": "ページテキストとフロントマター内の #{{tag}} とそのサブタグ (#{{tag}}/…) を1回のコミットで名前変更します。編集できないページはスキップされます。",
+      "label": "新しい名前",
+      "invalid": "タグには文字、数字、_、-、/ のみを使用でき、少なくとも1つの文字が必要です。",
+      "action": "名前を変更",
+      "done": "タグの名前が変更されました。変更されたページ: {{changed}}。",
+      "doneSkipped": "タグの名前が変更されました。変更されたページ: {{changed}}、スキップ（編集権限なし）: {{skipped}}。",
+      "failed": "タグの名前を変更できませんでした"
+    }
+  },
+  "search": {
+    "operators": {
+      "title": "演算子",
+      "label": "検索演算子",
+      "tag": "タグが付いたページ（サブタグを含む）: tag:project/alpha",
+      "kind": "ページの種類: doc, table, board, form, pdf, office",
+      "status": "ステータス: draft, published, archived",
+      "in": "フォルダー内: in:guides/",
+      "prop": "フロントマターのプロパティ: prop:owner=anna、または任意の値の場合は prop:owner",
+      "phrase": "完全一致フレーズ: \"release notes\"",
+      "exclude": "単語を除外: -draft"
+    },
+    "saved": {
+      "title": "保存した検索",
+      "save": "この検索を保存…",
+      "dialogTitle": "この検索を保存",
+      "nameLabel": "名前",
+      "onlyThisSpace": "スペース {{space}} 内のみ",
+      "allSpaces": "すべてのスペース",
+      "resetScope": "すべてのスペースで検索",
+      "saved": "検索が保存されました",
+      "saveAction": "保存",
+      "saveFailed": "検索を保存できませんでした",
+      "delete": "保存した検索 {{name}} を削除",
+      "deleteTitle": "保存した検索を削除しますか？",
+      "deleteBody": "「{{name}}」が保存した検索から削除されます。見つかったページには影響しません。",
+      "deleteFailed": "検索を削除できませんでした"
+    }
+  },
+  "graph": {
+    "title": "グラフ",
+    "settings": "グラフ設定",
+    "reset": "デフォルトに戻す",
+    "counts": "ページ: {{pages}} · リンク: {{links}}",
+    "truncated": "{{total}}ページ中、最近変更された{{shown}}ページを表示しています。ページのローカルグラフを開くと、その周辺を表示できます。",
+    "error": "グラフを読み込めませんでした。",
+    "empty": "表示するものがありません。フィルターに一致するページがありません。",
+    "aria": "リンクグラフ: {{nodes}}ノード、{{links}}リンク。+と-でズーム、矢印キーで移動、0で画面に合わせます。",
+    "zoomIn": "ズームイン",
+    "zoomOut": "ズームアウト",
+    "fit": "画面に合わせる",
+    "legendFilter": "{{query}}のみ表示（もう一度クリックするとすべて表示）",
+    "open": "開く",
+    "searchTag": "検索",
+    "local": {
+      "title": "ローカルグラフ",
+      "of": "グラフ: {{title}}",
+      "wholeSpace": "スペース全体",
+      "short": "近傍",
+      "depth": "深さ",
+      "depthN": "深さ {{depth}}",
+      "direction": "リンク",
+      "both": "双方向",
+      "out": "出力",
+      "in": "入力",
+      "expand": "フルサイズで開く",
+      "hide": "ローカルグラフを隠す",
+      "show": "ローカルグラフを表示",
+      "none": "ページ同士をリンクすると、ここに表示されます。",
+      "depthHint1": "1 — 直接リンク",
+      "depthHint2": "2 — 1ページ経由",
+      "depthHint3": "3 — 2ページ経由",
+      "collapse": "ローカルグラフを折りたたむ",
+      "expandSection": "ローカルグラフを展開"
+    },
+    "filters": {
+      "title": "フィルター",
+      "search": "検索: 単語、tag:、kind:、in:、status:",
+      "hint": "検索と同じ構文。ページをフィルタリングし、タグ、ファイル、未解決リンクは関連するページに従います。",
+      "tags": "タグ",
+      "files": "添付ファイル",
+      "unresolved": "未解決リンク",
+      "orphans": "孤立ページ",
+      "tree": "ツリー構造",
+      "treeHint": "ページツリーの親→子の線（破線）で、ネストされたページがリンクなしでも位置を示します。"
+    },
+    "groups": {
+      "title": "グループ",
+      "colorBy": "色分け",
+      "byKind": "ページ種別",
+      "byFolder": "トップフォルダー",
+      "byTag": "タグ",
+      "none": "なし",
+      "color": "グループ色",
+      "query": "クエリ、例: tag:project または in:docs/",
+      "remove": "グループを削除",
+      "add": "新しいグループ",
+      "rootFolder": "スペースルート",
+      "otherSpace": "他のスペース"
+    },
+    "display": {
+      "title": "表示",
+      "arrows": "矢印",
+      "sizeByDegree": "リンク数でサイズ変更",
+      "labelZoom": "テキストフェード閾値",
+      "nodeSize": "ノードサイズ",
+      "linkThickness": "リンクの太さ"
+    },
+    "forces": {
+      "title": "力",
+      "center": "中心力",
+      "repel": "反発力",
+      "link": "リンク力",
+      "distance": "リンク距離"
+    },
+    "kinds": {
+      "doc": "ドキュメント",
+      "folder": "フォルダー",
+      "table": "テーブル",
+      "pdf": "PDF",
+      "office": "Officeファイル",
+      "form": "フォーム",
+      "tag": "タグ",
+      "file": "添付ファイル",
+      "unresolved": "未解決"
+    }
+  },
+  "agentSurface": {
+    "tour": {
+      "title": "ガイドツアー",
+      "step": "ステップ {{n}} / {{total}}",
+      "type": "タイプ: {{text}}",
+      "end": "ツアーを終了",
+      "done": "これが最後のステップです。ご自身で操作されました。",
+      "away": "このステップは現在利用できません: {{reason}}",
+      "agentOnly": "ツアーは道筋を示します。クリックはすべてご自身で行います。",
+      "started": "エージェントがガイドツアーを提案しました。",
+      "stepOf": "ステップ {{at}} / {{count}}",
+      "finished": "ツアーが終了しました。"
+    },
+    "undo": {
+      "undone": "元に戻しました",
+      "sent": "元に戻す操作がサーバーに送信されました。",
+      "redone": "やり直しました",
+      "nothing": "元に戻す操作はありません",
+      "nothingRedo": "やり直す操作はありません",
+      "barrier": "そのステップはサーバーに到達したため、ここではまだ元に戻せません。その前のステップを元に戻すには、もう一度Cmd-Zを押してください。",
+      "conflict": "元に戻せませんでした: このサイドバーの部分がその後変更されました。",
+      "agentUndone_other": "エージェントの{{count}}件の変更を取り消しました。",
+      "agentUndoneKept_other": "エージェントによる{{count}}件の変更を取り消しました。エージェントの保存済みステップは保持されます：{{kept}}。",
+      "agentKeptOnly": "元に戻す操作はありません。エージェントの保存されたステップは保存されたままです：{{kept}}。",
+      "agentNothing": "エージェントはここで取り消せる変更を行っていません。",
+      "agentButton_other": "エージェントの{{count}}件の変更を取り消す"
+    },
+    "stage": {
+      "filled_other": "エージェントが{{count}}個のフィールドに入力しました。開始前に確認してください。",
+      "filledSettings_other": "AIエージェントがこのタブの{{count}}個のフィールドを変更しました。保存する前に確認してください。",
+      "keep": "保持",
+      "revert": "元に戻す",
+      "accepted": "エージェントの値を保持しました。",
+      "reverted_other": "{{count}}個のフィールドを元に戻しました。",
+      "proposed_other": "エージェントが確認用に{{count}}個のフィールドに入力しました。"
+    },
+    "cue": {
+      "chip": "エージェントがこの画面を変更できます",
+      "empty": "エージェントによる変更はまだありません",
+      "toolCount_other": "エージェントはこの画面で{{count}}件の操作を実行できます："
+    }
+  },
+  "tours": {
+    "title": "ツアー",
+    "menuLabel": "ツアー",
+    "intro": "各ツアーではSotaiの一部をご紹介します。クリックはすべてあなたが行い、ツアーはそれに合わせて進行します。",
+    "start": "開始",
+    "running": "実行中",
+    "unavailable": {
+      "noPages": "このスペースにページを含むフォルダーが必要です。",
+      "cannotEdit": "このスペースでの編集権限が必要です。",
+      "noSidebar": "このツアーを開始するにはスペースを開いてください。",
+      "step": "現在この画面では利用できません。",
+      "online": "オフライン時、または変更が同期待ちのときに表示されます。"
+    },
+    "offer": {
+      "text": "初めてですか？ このスペースの簡単なツアーをご利用ください。",
+      "start": "ツアーを開始",
+      "later": "後で"
+    },
+    "welcome": {
+      "title": "ようこそ：各要素の配置",
+      "about": "ページツリー、ページ、スペースホーム、アカウントメニューについて説明します。",
+      "openFolder": "{{title}}を開きます。フォルダーにはページが含まれます。",
+      "openPage": "{{title}}を開いて内容を確認します。",
+      "home": "スペースホームをクリックすると、スペースの先頭に戻ります。",
+      "account": "アカウントメニューには、設定、ツアー、サインアウトが含まれます。"
+    },
+    "findYourWay": {
+      "title": "目的の場所を見つける",
+      "about": "スター、タグ、リンクされたページのグラフについて説明します。",
+      "star": "{{title}}にスターを付けて、すぐにアクセスできるようにします。",
+      "tags": "タグはフォルダーをまたいでページをグループ化します。タグ一覧を開きます。",
+      "graph": "グラフはページ同士のリンク関係を示します。"
+    },
+    "makeItYours": {
+      "title": "自分好みにカスタマイズ",
+      "about": "サイドバーの配置と密度を調整します。",
+      "menu": "アカウントメニューを開きます。",
+      "layout": "レイアウトを選択してサイドバーを配置します。",
+      "compact": "コンパクトな密度を試します。",
+      "comfortable": "快適な密度を試します。",
+      "done": "レイアウトエディターを閉じます。選択内容は保持されます。"
+    },
+    "stayInTouch": {
+      "title": "最新情報を把握",
+      "about": "通知とフォーカスタイマーについて説明します。",
+      "bell": "ベルアイコンには、あなた宛てのメンション、コメント、タスクが表示されます。",
+      "bellClose": "ベルアイコンをクリックして通知を閉じます。",
+      "timer": "フォーカスタイマーは作業時間のブロックを確保します。"
+    },
+    "workOffline": {
+      "title": "オフラインで作業",
+      "about": "オンライン状態と同期待ちの内容を確認する方法を説明します。",
+      "status": "オンライン状態と同期待ちの内容が表示されます。",
+      "close": "再度閉じます。"
+    },
+    "bringContentIn": {
+      "title": "コンテンツを取り込む",
+      "about": "Confluenceからページをインポートします。",
+      "menu": "アカウントメニューを開きます。",
+      "open": "Confluenceからインポートを選択します。フォームに入力し、ご自身でインポートを開始します。"
+    }
+  }
+}

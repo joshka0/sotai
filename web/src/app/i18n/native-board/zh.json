@@ -1,0 +1,121 @@
+{
+  "routes": {
+    "nativeBoard": {
+      "preview": "白板预览",
+      "newBoardHint": "新白板 — 开始绘制",
+      "loading": "正在加载白板…",
+      "fontsLoading": "正在加载白板字体…",
+      "failed": "无法打开此白板预览。",
+      "retry": "重试",
+      "openEditor": "打开白板编辑器",
+      "canvas": "白板预览",
+      "canvasKeys": "按 Enter 在中心创建选中的形状、线条、箭头、框架或文本。使用方向键移动选中的元素。",
+      "view": "查看",
+      "edit": "编辑",
+      "tools": "白板工具",
+      "help": {
+        "title": "白板帮助",
+        "shortcuts": "键盘快捷键",
+        "documentation": "文档",
+        "pan": "平移",
+        "panKeys": "空格 + 拖动",
+        "move": "移动选中的元素",
+        "create": "创建形状、线条、箭头、框架或文本",
+        "cancel": "取消绘制",
+        "finishText": "完成编辑文本",
+        "open": "打开白板帮助"
+      },
+      "sticky": {
+        "label": "便利贴",
+        "yellow": "黄色便利贴",
+        "pink": "粉色便利贴",
+        "blue": "蓝色便利贴",
+        "green": "绿色便利贴",
+        "violet": "紫色便利贴",
+        "orange": "橙色便利贴"
+      },
+      "elements": {
+        "label": "元素",
+        "empty": "此白板没有元素。",
+        "locked": "已锁定",
+        "openLink": "打开 {{name}} 的链接",
+        "connect": "连接",
+        "connectTo": "连接到 {{name}}",
+        "cancelConnection": "取消连接",
+        "kinds": {
+          "rectangle": "矩形",
+          "diamond": "菱形",
+          "ellipse": "椭圆",
+          "line": "线条",
+          "arrow": "箭头",
+          "freedraw": "绘图",
+          "text": "文本",
+          "image": "图像",
+          "frame": "框架",
+          "magicframe": "框架",
+          "iframe": "嵌入",
+          "embeddable": "嵌入",
+          "other": "元素"
+        }
+      },
+      "select": "选择",
+      "laser": "激光笔",
+      "hand": "手形工具",
+      "eraser": "橡皮擦",
+      "rectangle": "矩形",
+      "diamond": "菱形",
+      "ellipse": "椭圆",
+      "delete": "删除",
+      "duplicate": "复制",
+      "undo": "撤销",
+      "redo": "重做",
+      "permissionUnavailable": "在检查页面权限之前，编辑功能不可用。",
+      "connection": {
+        "connecting": "正在连接…",
+        "connected": "实时",
+        "offline": "无连接"
+      },
+      "export": {
+        "svg": "下载 SVG",
+        "excalidraw": "下载 Excalidraw",
+        "png": "下载 PNG",
+        "pending": "正在导出白板…"
+      },
+      "notice": {
+        "retiredConflict": "由于白板已更改，无法应用一项白板更改。",
+        "exportFailed": "无法导出白板。",
+        "missingGlyphs": "导出时缺少字符：{{characters}}。",
+        "conflict": "由于其他人更改了某些元素，这些元素未被恢复。",
+        "unsupported": "此更改无法应用于该元素。",
+        "linkNotFound": "未找到链接的白板元素。",
+        "failed": "无法应用白板更改。",
+        "imageFailed": "无法添加图像。",
+        "imageTooLarge": "图像大小超过 4 MiB。",
+        "imageBusy": "请等待当前图像导入完成。"
+      },
+      "image": {
+        "pending": "正在添加图像…",
+        "pick": "添加图像"
+      },
+      "line": "线条",
+      "arrow": "箭头",
+      "freedraw": "绘制",
+      "frame": "框架",
+      "text": "文本",
+      "textEditor": {
+        "label": "白板文本",
+        "done": "完成",
+        "retry": "重试",
+        "failed": "无法保存文本。请重试。",
+        "composition": "请完成文本输入，然后重试。"
+      },
+      "camera": {
+        "label": "白板缩放",
+        "zoomOut": "缩小",
+        "zoomIn": "放大",
+        "resetZoom": "重置缩放",
+        "fit": "适应屏幕"
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "guestAccess": {
+    "notice": {
+      "title": "共有されたアイテム",
+      "body": "このスペースのうち、あなたと共有された一部のフォルダーとページにアクセスできます。",
+      "entries": "開けるもの"
+    },
+    "role": {
+      "viewer": "閲覧",
+      "commenter": "コメント",
+      "editor": "編集",
+      "manager": "管理"
+    },
+    "roleLabel": "あなたのアクセス権: {{role}}",
+    "newPageIn": "「{{folder}}」に新しいページ"
+  }
+}

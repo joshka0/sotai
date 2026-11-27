@@ -1,0 +1,19 @@
+{
+  "trash": {
+    "emptyOutcomeUnknown": "Ei saanud kinnitada, kas prügikast tühjendati. Enne uuesti proovimist kontrolli nimekirja.",
+    "filters": {
+      "from": "Alates",
+      "to": "Kuni"
+    },
+    "pagination": {
+      "range": "{{from}}–{{to}} / {{total}}",
+      "prev": "Tagasi",
+      "next": "Edasi"
+    },
+    "confirmName": {
+      "label": "Kinnitamiseks sisesta nimi",
+      "hint": "Jäädavalt kustutamine lülitub sisse, kui nimi ühtib.",
+      "matches": "Nimi ühtib. Jäädavalt kustutamine on sees."
+    }
+  }
+}

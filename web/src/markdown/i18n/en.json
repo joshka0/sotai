@@ -1,0 +1,73 @@
+{
+  "pagetree": {
+    "loading": "Loading page tree…",
+    "empty": "No child pages",
+    "fallback": "page tree"
+  },
+  "base": {
+    "unavailable": "A base view is shown to signed-in readers in {{productName}} only"
+  },
+  "form": {
+    "loading": "Loading form…",
+    "notFound": "Form not found",
+    "fallback": "form",
+    "publicUnavailable": "A form can be filled in inside {{productName}} only"
+  },
+  "alerts": {
+    "note": "Note",
+    "tip": "Tip",
+    "important": "Important",
+    "warning": "Warning",
+    "caution": "Caution",
+    "info": "Info",
+    "todo": "To-do",
+    "abstract": "Abstract",
+    "success": "Success",
+    "question": "Question",
+    "failure": "Failure",
+    "danger": "Danger",
+    "bug": "Bug",
+    "example": "Example",
+    "quote": "Quote"
+  },
+  "table": {
+    "switchToScroll": "Show original column widths (scroll)",
+    "switchToFit": "Fit table to container width"
+  },
+  "backlinks": {
+    "title": "Backlinks"
+  },
+  "collapsible": {
+    "toggleLabel": "Collapse section",
+    "hiddenBlocks_one": "{{count}} hidden block",
+    "hiddenBlocks_other": "{{count}} hidden blocks"
+  },
+  "link": {
+    "shareUnavailable": "This page isn't available via this link",
+    "notFound": "Page not found: {{path}}"
+  },
+  "image": {
+    "viewer": "Image viewer",
+    "zoomOut": "Zoom out",
+    "zoomIn": "Zoom in",
+    "resetZoom": "Reset zoom",
+    "close": "Close"
+  },
+  "embed": {
+    "loading": "Loading “{{title}}”…",
+    "cycle": "“{{title}}” is already shown above, so it is not embedded again",
+    "depth": "Embedded notes are shown up to {{max}} levels deep",
+    "missing": "“{{title}}” was not found",
+    "fragment": "The embedded section of “{{title}}” was not found",
+    "forbidden": "You do not have access to “{{title}}”",
+    "unsupported": "“{{title}}” cannot be embedded here",
+    "failed": "Could not load “{{title}}”",
+    "open": "Open “{{title}}”"
+  },
+  "wikilink": {
+    "notFound": "Page “{{name}}” does not exist",
+    "create": "Create page “{{name}}”",
+    "creating": "Creating…",
+    "createFailed": "Could not create the page"
+  }
+}

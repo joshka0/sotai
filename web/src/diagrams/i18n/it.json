@@ -1,0 +1,82 @@
+{
+  "mermaid": {
+    "rendering": "Rendering del diagramma…",
+    "errorTitle": "Rendering del diagramma non riuscito",
+    "staleVersion": "È disponibile una nuova versione di {{productName}} — ricarica la pagina (⌘R)",
+    "copySource": "Copia sorgente del diagramma",
+    "copied": "Copiato"
+  },
+  "board": {
+    "loading": "Caricamento lavagna…",
+    "loadingEditor": "Caricamento editor lavagna…",
+    "unavailableOffline": "Questa lavagna non è disponibile offline: non è stata ancora aperta su questo dispositivo. Si caricherà automaticamente non appena la connessione sarà ripristinata.",
+    "editorUnavailableOffline": "L'editor della lavagna non è stato ancora scaricato su questo dispositivo e non c'è connessione per recuperarlo. La lavagna stessa è salvata qui e si aprirà non appena la connessione sarà ripristinata.",
+    "editorFailed": "Impossibile caricare l'editor della lavagna.",
+    "retry": "Riprova",
+    "mode": {
+      "view": "Visualizza",
+      "edit": "Modifica",
+      "aria": "Modalità lavagna"
+    },
+    "menu": {
+      "aria": "Menu lavagna"
+    },
+    "newBoardHint": "Nuova lavagna — inizia a disegnare",
+    "fitToScreen": "Adatta allo schermo",
+    "stickyNotes": {
+      "aria": "Note adesive",
+      "colors": {
+        "yellow": "Nota adesiva gialla",
+        "pink": "Nota adesiva rosa",
+        "blue": "Nota adesiva blu",
+        "green": "Nota adesiva verde",
+        "violet": "Nota adesiva viola",
+        "orange": "Nota adesiva arancione"
+      }
+    },
+    "heading": {
+      "make": "Crea intestazione"
+    },
+    "reactions": {
+      "add": "Aggiungi reazione",
+      "pick": "Scegli una reazione",
+      "you": "Tu",
+      "labels": {
+        "yes": "Sì",
+        "no": "No",
+        "inProgress": "In corso",
+        "thumbsUp": "Mi piace",
+        "heart": "Amore",
+        "laugh": "Divertente",
+        "party": "Festeggia",
+        "thinking": "Riflessivo",
+        "eyes": "Osservo",
+        "fire": "Interessante",
+        "clap": "Applausi"
+      }
+    },
+    "reload": "Riprova",
+    "loadFailed": "Impossibile caricare la lavagna — il salvataggio è disattivato",
+    "sessionExpired": "Sessione scaduta — accedi di nuovo",
+    "invalidLink": "Questo link non è più valido",
+    "save": {
+      "saving": "Salvataggio…",
+      "saved": "Salvato",
+      "savedAt": "Salvato {{time}}",
+      "failed": "Salvataggio non riuscito",
+      "retry": "Riprova",
+      "connecting": "Connessione in corso…",
+      "connected": "In tempo reale",
+      "offline": "Nessuna connessione"
+    },
+    "export": {
+      "button": "Esporta",
+      "aria": "Menu esportazione",
+      "png": "PNG",
+      "svg": "SVG",
+      "copyToClipboard": "Copia negli appunti",
+      "copied": "Copiato",
+      "failed": "Esportazione non riuscita"
+    }
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "routes": {
+    "nativeBoard": {
+      "preview": "Board-Vorschau",
+      "newBoardHint": "Neues Board – mit dem Zeichnen beginnen",
+      "loading": "Board wird geladen…",
+      "fontsLoading": "Board-Schriftarten werden geladen…",
+      "failed": "Diese Board-Vorschau konnte nicht geöffnet werden.",
+      "retry": "Erneut versuchen",
+      "openEditor": "Board-Editor öffnen",
+      "canvas": "Board-Vorschau",
+      "canvasKeys": "Drücke Enter, um die ausgewählte Form, Linie, Pfeil, Rahmen oder Text in der Mitte zu erstellen. Verwende die Pfeiltasten, um das ausgewählte Element zu verschieben.",
+      "view": "Ansicht",
+      "edit": "Bearbeiten",
+      "tools": "Board-Werkzeuge",
+      "help": {
+        "title": "Board-Hilfe",
+        "shortcuts": "Tastenkürzel",
+        "documentation": "Dokumentation",
+        "pan": "Verschieben",
+        "panKeys": "Leertaste + Ziehen",
+        "move": "Ausgewähltes Element verschieben",
+        "create": "Form, Linie, Pfeil, Rahmen oder Text erstellen",
+        "cancel": "Zeichnen abbrechen",
+        "finishText": "Textbearbeitung abschließen",
+        "open": "Board-Hilfe öffnen"
+      },
+      "sticky": {
+        "label": "Haftnotizen",
+        "yellow": "Gelbe Haftnotiz",
+        "pink": "Rosa Haftnotiz",
+        "blue": "Blaue Haftnotiz",
+        "green": "Grüne Haftnotiz",
+        "violet": "Violette Haftnotiz",
+        "orange": "Orange Haftnotiz"
+      },
+      "elements": {
+        "label": "Elemente",
+        "empty": "Dieses Board hat keine Elemente.",
+        "locked": "gesperrt",
+        "openLink": "Link für {{name}} öffnen",
+        "connect": "Verbinden",
+        "connectTo": "Mit {{name}} verbinden",
+        "cancelConnection": "Verbindung abbrechen",
+        "kinds": {
+          "rectangle": "Rechteck",
+          "diamond": "Raute",
+          "ellipse": "Ellipse",
+          "line": "Linie",
+          "arrow": "Pfeil",
+          "freedraw": "Zeichnung",
+          "text": "Text",
+          "image": "Bild",
+          "frame": "Rahmen",
+          "magicframe": "Rahmen",
+          "iframe": "Einbettung",
+          "embeddable": "Einbettung",
+          "other": "Element"
+        }
+      },
+      "select": "Auswählen",
+      "laser": "Laser",
+      "hand": "Hand",
+      "eraser": "Radierer",
+      "rectangle": "Rechteck",
+      "diamond": "Raute",
+      "ellipse": "Ellipse",
+      "delete": "Löschen",
+      "duplicate": "Duplizieren",
+      "undo": "Rückgängig",
+      "redo": "Wiederholen",
+      "permissionUnavailable": "Bearbeitung nicht verfügbar, bis die Seitenberechtigung geprüft werden kann.",
+      "connection": {
+        "connecting": "Verbinden…",
+        "connected": "Live",
+        "offline": "Keine Verbindung"
+      },
+      "export": {
+        "svg": "SVG herunterladen",
+        "excalidraw": "Excalidraw herunterladen",
+        "png": "PNG herunterladen",
+        "pending": "Board wird exportiert…"
+      },
+      "notice": {
+        "retiredConflict": "Eine Board-Änderung konnte nicht übernommen werden, weil das Board geändert wurde.",
+        "exportFailed": "Das Board konnte nicht exportiert werden.",
+        "missingGlyphs": "Exportiert mit fehlenden Zeichen: {{characters}}.",
+        "conflict": "Einige Elemente wurden nicht wiederhergestellt, weil jemand anderes sie geändert hat.",
+        "unsupported": "Diese Änderung kann nicht auf das Element angewendet werden.",
+        "linkNotFound": "Das verlinkte Board-Element wurde nicht gefunden.",
+        "failed": "Die Board-Änderung konnte nicht übernommen werden.",
+        "imageFailed": "Bilder konnten nicht hinzugefügt werden.",
+        "imageTooLarge": "Das Bild ist größer als 4 MiB.",
+        "imageBusy": "Warten Sie, bis der aktuelle Bildimport abgeschlossen ist."
+      },
+      "image": {
+        "pending": "Bilder werden hinzugefügt…",
+        "pick": "Bilder hinzufügen"
+      },
+      "line": "Linie",
+      "arrow": "Pfeil",
+      "freedraw": "Zeichnen",
+      "frame": "Rahmen",
+      "text": "Text",
+      "textEditor": {
+        "label": "Board-Text",
+        "done": "Fertig",
+        "retry": "Erneut versuchen",
+        "failed": "Der Text konnte nicht gespeichert werden. Erneut versuchen.",
+        "composition": "Beenden Sie die Texteingabe und versuchen Sie es erneut."
+      },
+      "camera": {
+        "label": "Board-Zoom",
+        "zoomOut": "Verkleinern",
+        "zoomIn": "Vergrößern",
+        "resetZoom": "Zoom zurücksetzen",
+        "fit": "An Bildschirm anpassen"
+      }
+    }
+  }
+}

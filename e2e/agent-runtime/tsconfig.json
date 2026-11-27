@@ -1,0 +1,4 @@
+{
+  "extends": "../assistant-bedrock/tsconfig.json",
+  "include": ["./*.ts"]
+}

@@ -1,0 +1,4 @@
+artifacts/test-results/
+artifacts/server.log
+artifacts/vitest.json
+artifacts/playwright.json

@@ -1,0 +1,13 @@
+{
+  "integrationHealth": {
+    "title": "Verificações de integração",
+    "state": {
+      "ok": "Correto",
+      "failing": "Com falha",
+      "unknown": "Desconhecido"
+    },
+    "checkedAt": "verificado {{when}}",
+    "fix": "Correção:",
+    "emailSharingHint": "A partilha por e-mail não está disponível: a verificação de domínios do Microsoft Graph está a falhar. Veja a correção em Verificações de integração, na página de administração Acesso."
+  }
+}

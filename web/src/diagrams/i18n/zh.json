@@ -1,0 +1,82 @@
+{
+  "mermaid": {
+    "rendering": "正在渲染图表…",
+    "errorTitle": "图表渲染失败",
+    "staleVersion": "有新版本的 {{productName}} 可用 — 请重新加载页面 (⌘R)",
+    "copySource": "复制图表源代码",
+    "copied": "已复制"
+  },
+  "board": {
+    "loading": "正在加载白板…",
+    "loadingEditor": "正在加载白板编辑器…",
+    "unavailableOffline": "此白板离线不可用：尚未在此设备上打开过。连接恢复后会自动加载。",
+    "editorUnavailableOffline": "白板编辑器尚未下载到此设备，且无网络连接可获取。白板本身已保存在此，连接恢复后即可打开。",
+    "editorFailed": "白板编辑器加载失败。",
+    "retry": "重试",
+    "mode": {
+      "view": "查看",
+      "edit": "编辑",
+      "aria": "白板模式"
+    },
+    "menu": {
+      "aria": "白板菜单"
+    },
+    "newBoardHint": "新白板 — 开始绘制",
+    "fitToScreen": "适应屏幕",
+    "stickyNotes": {
+      "aria": "便签",
+      "colors": {
+        "yellow": "黄色便签",
+        "pink": "粉色便签",
+        "blue": "蓝色便签",
+        "green": "绿色便签",
+        "violet": "紫色便签",
+        "orange": "橙色便签"
+      }
+    },
+    "heading": {
+      "make": "设为标题"
+    },
+    "reactions": {
+      "add": "添加反应",
+      "pick": "选择一个反应",
+      "you": "你",
+      "labels": {
+        "yes": "是",
+        "no": "否",
+        "inProgress": "进行中",
+        "thumbsUp": "赞",
+        "heart": "爱",
+        "laugh": "好笑",
+        "party": "庆祝",
+        "thinking": "思考中",
+        "eyes": "关注",
+        "fire": "热门",
+        "clap": "鼓掌"
+      }
+    },
+    "reload": "重试",
+    "loadFailed": "无法加载白板 — 保存功能已禁用",
+    "sessionExpired": "会话已过期 — 请重新登录",
+    "invalidLink": "此链接已失效",
+    "save": {
+      "saving": "正在保存…",
+      "saved": "已保存",
+      "savedAt": "已保存于 {{time}}",
+      "failed": "保存失败",
+      "retry": "重试",
+      "connecting": "正在连接…",
+      "connected": "在线",
+      "offline": "无连接"
+    },
+    "export": {
+      "button": "导出",
+      "aria": "导出菜单",
+      "png": "PNG",
+      "svg": "SVG",
+      "copyToClipboard": "复制到剪贴板",
+      "copied": "已复制",
+      "failed": "导出失败"
+    }
+  }
+}

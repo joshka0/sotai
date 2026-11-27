@@ -1,0 +1,13 @@
+{
+  "integrationHealth": {
+    "title": "集成检查",
+    "state": {
+      "ok": "正常",
+      "failing": "失败",
+      "unknown": "未知"
+    },
+    "checkedAt": "检查于 {{when}}",
+    "fix": "修复：",
+    "emailSharingHint": "无法通过电子邮件共享：Microsoft Graph 域检查失败。请在管理员“访问”页面的“集成检查”中查看修复方法。"
+  }
+}

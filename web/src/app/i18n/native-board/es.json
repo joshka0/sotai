@@ -1,0 +1,121 @@
+{
+  "routes": {
+    "nativeBoard": {
+      "preview": "Vista previa del pizarrón",
+      "newBoardHint": "Nuevo pizarrón — empezar a dibujar",
+      "loading": "Cargando pizarrón…",
+      "fontsLoading": "Cargando fuentes del pizarrón…",
+      "failed": "No se pudo abrir esta vista previa del pizarrón.",
+      "retry": "Intentar de nuevo",
+      "openEditor": "Abrir editor del pizarrón",
+      "canvas": "Vista previa del pizarrón",
+      "canvasKeys": "Presiona Enter para crear la forma, línea, flecha, marco o texto seleccionado en el centro. Usa las teclas de flecha para mover el elemento seleccionado.",
+      "view": "Ver",
+      "edit": "Editar",
+      "tools": "Herramientas del pizarrón",
+      "help": {
+        "title": "Ayuda del pizarrón",
+        "shortcuts": "Atajos de teclado",
+        "documentation": "Documentación",
+        "pan": "Desplazar",
+        "panKeys": "Espacio + arrastrar",
+        "move": "Mover elemento seleccionado",
+        "create": "Crear forma, línea, flecha, marco o texto",
+        "cancel": "Cancelar dibujo",
+        "finishText": "Terminar de editar texto",
+        "open": "Abrir ayuda del pizarrón"
+      },
+      "sticky": {
+        "label": "Notas adhesivas",
+        "yellow": "Nota adhesiva amarilla",
+        "pink": "Nota adhesiva rosa",
+        "blue": "Nota adhesiva azul",
+        "green": "Nota adhesiva verde",
+        "violet": "Nota adhesiva violeta",
+        "orange": "Nota adhesiva naranja"
+      },
+      "elements": {
+        "label": "Elementos",
+        "empty": "Este pizarrón no tiene elementos.",
+        "locked": "bloqueado",
+        "openLink": "Abrir enlace para {{name}}",
+        "connect": "Conectar",
+        "connectTo": "Conectar a {{name}}",
+        "cancelConnection": "Cancelar conexión",
+        "kinds": {
+          "rectangle": "Rectángulo",
+          "diamond": "Rombo",
+          "ellipse": "Elipse",
+          "line": "Línea",
+          "arrow": "Flecha",
+          "freedraw": "Dibujo",
+          "text": "Texto",
+          "image": "Imagen",
+          "frame": "Marco",
+          "magicframe": "Marco",
+          "iframe": "Incrustado",
+          "embeddable": "Incrustado",
+          "other": "Elemento"
+        }
+      },
+      "select": "Seleccionar",
+      "laser": "Láser",
+      "hand": "Mano",
+      "eraser": "Borrador",
+      "rectangle": "Rectángulo",
+      "diamond": "Rombo",
+      "ellipse": "Elipse",
+      "delete": "Eliminar",
+      "duplicate": "Duplicar",
+      "undo": "Deshacer",
+      "redo": "Rehacer",
+      "permissionUnavailable": "La edición no está disponible hasta que se pueda verificar el permiso de la página.",
+      "connection": {
+        "connecting": "Conectando…",
+        "connected": "En vivo",
+        "offline": "Sin conexión"
+      },
+      "export": {
+        "svg": "Descargar SVG",
+        "excalidraw": "Descargar Excalidraw",
+        "png": "Descargar PNG",
+        "pending": "Exportando pizarrón…"
+      },
+      "notice": {
+        "retiredConflict": "No se pudo aplicar un cambio en el pizarrón porque el pizarrón cambió.",
+        "exportFailed": "No se pudo exportar el pizarrón.",
+        "missingGlyphs": "Exportado con caracteres faltantes: {{characters}}.",
+        "conflict": "Algunos elementos no se restauraron porque alguien más los cambió.",
+        "unsupported": "Este cambio no se puede aplicar al elemento.",
+        "linkNotFound": "No se encontró el elemento vinculado del pizarrón.",
+        "failed": "No se pudo aplicar el cambio del pizarrón.",
+        "imageFailed": "No se pudieron agregar las imágenes.",
+        "imageTooLarge": "La imagen es más grande que 4 MiB.",
+        "imageBusy": "Espera a que termine la importación de imagen actual."
+      },
+      "image": {
+        "pending": "Agregando imágenes…",
+        "pick": "Agregar imágenes"
+      },
+      "line": "Línea",
+      "arrow": "Flecha",
+      "freedraw": "Dibujar",
+      "frame": "Marco",
+      "text": "Texto",
+      "textEditor": {
+        "label": "Texto del pizarrón",
+        "done": "Hecho",
+        "retry": "Intentar de nuevo",
+        "failed": "No se pudo guardar el texto. Intenta de nuevo.",
+        "composition": "Termina de componer el texto, luego intenta de nuevo."
+      },
+      "camera": {
+        "label": "Zoom del pizarrón",
+        "zoomOut": "Alejar",
+        "zoomIn": "Acercar",
+        "resetZoom": "Restablecer zoom",
+        "fit": "Ajustar a la pantalla"
+      }
+    }
+  }
+}

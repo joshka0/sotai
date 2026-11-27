@@ -1,0 +1,18 @@
+{
+  "sidebar": {
+    "newBoard": "Nouveau tableau"
+  },
+  "switcher": {
+    "createBoard": "Créer un tableau"
+  },
+  "trash": {
+    "kinds": {
+      "board": "Tableau"
+    }
+  },
+  "graph": {
+    "kinds": {
+      "board": "Tableaux"
+    }
+  }
+}

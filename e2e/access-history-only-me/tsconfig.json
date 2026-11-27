@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.node.json",
+  "compilerOptions": { "allowImportingTsExtensions": true, "lib": ["ES2022", "DOM", "DOM.Iterable"] },
+  "include": ["./*.ts"]
+}

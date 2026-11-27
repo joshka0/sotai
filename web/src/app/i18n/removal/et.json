@@ -1,0 +1,11 @@
+{
+  "admin": {
+    "removeUser": {
+      "action": "Eemalda kasutaja",
+      "title": "Eemalda {{name}}?",
+      "warning": "Kasutaja eemaldamist ei saa tagasi võtta.",
+      "consequence": "See kustutab jäädavalt isikuandmed ja juurdepääsu. Meeskonna sisu ja ajalugu jäävad endise liikme nime alla.",
+      "self": "Eemaldate omaenda konto. Teid logitakse välja."
+    }
+  }
+}

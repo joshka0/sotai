@@ -1,0 +1,50 @@
+{
+  "properties": {
+    "label": "Seiteneigenschaften",
+    "title": "Eigenschaften ({{n}})",
+    "empty": "Noch keine Eigenschaften.",
+    "add": "Eigenschaft hinzufügen",
+    "addAction": "Hinzufügen",
+    "keyLabel": "Eigenschaftsname",
+    "keyPlaceholder": "Name",
+    "typeLabel": "Eigenschaftstyp",
+    "typeFixed": "Dieser Schlüssel hat bereits einen Typ im Space. Ein Space-Administrator kann ihn ändern",
+    "personNeedsAdmin": "Person (ein Space-Administrator deklariert Personenschlüssel)",
+    "duplicateKey": "Diese Seite hat diese Eigenschaft bereits",
+    "knownKey": "{{type}}, Seiten: {{pages}}",
+    "saveType": "Diesen Typ für den Space speichern",
+    "typeSaved": "Eigenschaftstyp für den Space gespeichert",
+    "typeSaveFailed": "Der Eigenschaftstyp konnte nicht gespeichert werden",
+    "saveFailed": "Die Eigenschaften konnten nicht gespeichert werden",
+    "conflict": "Diese Eigenschaften wurden während Ihrer Bearbeitung an anderer Stelle geändert. Ihre Änderung wurde nicht gespeichert. Laden Sie die Seite neu, um die aktuellen Werte zu sehen.",
+    "remoteChanged": "Jemand anderes hat dies in „{{value}}“ geändert. Eingabe behält Ihren Wert, Esc übernimmt den anderen.",
+    "remoteCleared": "Jemand anderes hat diesen Wert gelöscht. Eingabe behält Ihren Wert, Esc übernimmt die Löschung.",
+    "remoteRemoved": "Jemand anderes hat diese Eigenschaft entfernt. Eingabe fügt sie mit Ihrem Wert wieder hinzu.",
+    "reload": "Neu laden",
+    "remove": "Eigenschaft {{name}} entfernen",
+    "removeChip": "{{chip}} entfernen",
+    "addTagPlaceholder": "Tag hinzufügen…",
+    "addItemPlaceholder": "Hinzufügen…",
+    "addPersonPlaceholder": "Person hinzufügen…",
+    "personUnknown": "Kein für Sie sichtbares Mitglied",
+    "chipRejected": "Bereits vorhanden oder hier kein gültiger Wert",
+    "foreign": "Fremder Wert",
+    "foreignHint": "Von einem anderen Tool geschrieben; {{productName}} behält ihn unverändert bei",
+    "types": {
+      "text": "Text",
+      "number": "Zahl",
+      "checkbox": "Kontrollkästchen",
+      "date": "Datum",
+      "datetime": "Datum und Uhrzeit",
+      "list": "Liste",
+      "tags": "Tags",
+      "aliases": "Aliasse",
+      "person": "Person"
+    },
+    "status": {
+      "draft": "Entwurf",
+      "published": "Veröffentlicht",
+      "archived": "Archiviert"
+    }
+  }
+}

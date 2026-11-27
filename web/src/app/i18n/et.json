@@ -1,0 +1,1978 @@
+{
+  "_language": "Eesti",
+  "newVersion": {
+    "reload": "Laadi uuesti",
+    "dismiss": "Loobu"
+  },
+  "auth": {
+    "loading": "Laadimine…",
+    "retry": "Proovi uuesti",
+    "name": "Nimi",
+    "password": "Parool",
+    "demo": {
+      "heading": "Avalik demo — logi sisse kui…",
+      "hint": "Vali konto, et ühe klõpsuga sisse logida.",
+      "note_one": "Andmed lähtestatakse iga tund; ära salvesta midagi privaatset.",
+      "note_other": "Andmed lähtestatakse iga {{count}} tunni järel; ära salvesta midagi privaatset.",
+      "noteNoInterval": "Andmed lähtestatakse regulaarselt; ära salvesta midagi privaatset.",
+      "signInAs": "Logi sisse kui {{name}}",
+      "banner_one": "Avalik demo · jagatud sisselogimine · andmed lähtestatakse iga tund · ära sisesta isikuandmeid ega API võtmeid",
+      "banner_other": "Avalik demo · jagatud sisselogimine · andmed lähtestatakse iga {{count}} tunni järel · ära sisesta isikuandmeid ega API võtmeid",
+      "bannerNoInterval": "Avalik demo · jagatud sisselogimine · andmed lähtestatakse regulaarselt · ära sisesta isikuandmeid ega API võtmeid"
+    },
+    "setup": {
+      "title": "Loo esimene konto",
+      "passwordLabel": "Parool (vähemalt 8 tähemärki)",
+      "failed": "Kontot ei saanud luua",
+      "creating": "Loomine…",
+      "submit": "Loo ja logi sisse",
+      "back": "Tagasi sisselogimisele"
+    },
+    "userMenu": {
+      "label": "Kasutajamenüü",
+      "settings": "Seaded",
+      "users": "Kasutajad",
+      "spaces": "Ruumid",
+      "assistantAnalytics": "Assistendi analüütika",
+      "help": "Nõuanded",
+      "signOut": "Logi välja",
+      "reportProblem": "Teata probleemist",
+      "sections": {
+        "tools": "Tööriistad",
+        "admin": "Administreerimine"
+      }
+    }
+  },
+  "settings": {
+    "title": "Isiklikud seaded",
+    "name": {
+      "label": "Nimi",
+      "placeholder": "sinu nimi",
+      "required": "Nimi ei saa olla tühi",
+      "saveFailed": "Nime ei saanud salvestada"
+    },
+    "width": {
+      "label": "Laius",
+      "narrow": "Kitsas",
+      "wide": "Lai"
+    },
+    "theme": {
+      "label": "Teema",
+      "light": "Hele",
+      "dark": "Tume",
+      "system": "Süsteem"
+    },
+    "language": {
+      "label": "Keel"
+    },
+    "username": {
+      "label": "Kasutajanimi (@…)",
+      "placeholder": "kasutajanimi",
+      "taken": "See kasutajanimi on juba võetud",
+      "saveFailed": "Kasutajanime ei saanud salvestada",
+      "willBeSaved": "Salvestatakse kui @{{username}}"
+    }
+  },
+  "history": {
+    "justNow": "just nüüd",
+    "minutesAgo_one": "{{count}} minut tagasi",
+    "minutesAgo_other": "{{count}} minutit tagasi",
+    "hoursAgo_one": "{{count}} tund tagasi",
+    "hoursAgo_other": "{{count}} tundi tagasi",
+    "daysAgo_one": "{{count}} päev tagasi",
+    "daysAgo_other": "{{count}} päeva tagasi",
+    "panel": {
+      "title": "Lehe ajalugu",
+      "loadFailed": "Ajalugu ei saanud laadida.",
+      "empty": "Ajalugu veel pole.",
+      "selectVersion": "Vali versioon vasakult.",
+      "selectVersionRight": "Vali versioon paremalt.",
+      "showDiff": "Näita muudatusi",
+      "hideDiff": "Peida muudatused",
+      "loadingDiff": "Versioonide võrdlemine…",
+      "restored": "Versioon taastatud",
+      "restoreFailed": "Versiooni taastamine ebaõnnestus",
+      "versionFrom": "Versioon kuupäevast {{date}}",
+      "restoreThisVersion": "Taasta see versioon",
+      "loadingVersion": "Versiooni laadimine…",
+      "contentLoadFailed": "Versiooni sisu laadimine ebaõnnestus.",
+      "versionEmpty": "See versioon on tühi.",
+      "restoreConfirmTitle": "Kas taastada see versioon?",
+      "restoreConfirmAction": "Taasta",
+      "restoreConfirmBody": "Lehe praegune sisu asendatakse versiooniga kuupäevast {{date}}. Sellest saab uus muudatus (reaalajas dokumendi kaudu), mitte ajaloo tagasipööramine.",
+      "boardVersionAlt": "Tahvli versioon",
+      "fileName": "Faili nimi sel ajal: {{name}}",
+      "fileSize": "Faili suurus: {{size}}",
+      "downloadVersion": "Laadi see versioon alla",
+      "restoreConfirmBodyFile": "Lehe fail asendatakse versiooniga kuupäevast {{date}}. Sellest saab ajaloos uus versioon ja praegune fail jääb samuti ajalukku.",
+      "revision": "Redaktsioon {{rev}}"
+    }
+  },
+  "header": {
+    "showSidebar": "Kuva külgriba",
+    "hideSidebar": "Peida külgriba",
+    "history": "Ajalugu",
+    "moreActions": "Veel toiminguid",
+    "searchAndGo": "Otsi ja hüppa…",
+    "breadcrumbs": {
+      "label": "Jäljerida",
+      "navigateFailed": "Navigeerimine ebaõnnestus",
+      "renameFailed": "Lehe ümbernimetamine ebaõnnestus",
+      "rename": "Nimeta ümber"
+    },
+    "presence": {
+      "you": "sina",
+      "summary": "{{count}} inimest siin praegu: {{names}}"
+    }
+  },
+  "pageAccess": {
+    "button": "Lehe ligipääs",
+    "title": "Lehe ligipääs",
+    "description": "Vali, millised ruumi liikmed saavad seda lehte vaadata ja muuta.",
+    "spaceWide": "Saadaval kõigile ruumi liikmetele",
+    "restricted": "Ligipääs on piiratud",
+    "everyone": "Kõik ruumi liikmed",
+    "everyoneHint": "Load päritakse ruumist.",
+    "onlyMe": "Ainult mina",
+    "onlyMeHint": "Ainult sina näed seda lehte.",
+    "custom": "Valitud inimesed",
+    "customHint": "Anna konkreetsetele inimestele vaatamise või muutmise ligipääs.",
+    "owner": "omanik",
+    "roleFor": "Roll kasutajale {{name}}",
+    "noAccess": "Ligipääs puudub",
+    "viewer": "Saab vaadata",
+    "editor": "Saab muuta",
+    "save": "Salvesta",
+    "saving": "Salvestamine…",
+    "saved": "Lehe ligipääs uuendatud",
+    "saveFailed": "Lehe ligipääsu uuendamine ebaõnnestus"
+  },
+  "star": {
+    "noun": {
+      "space": "ruum",
+      "page": "leht"
+    },
+    "add": "Lisa see {{noun}} tähtedesse",
+    "remove": "Eemalda see {{noun}} tähtedest"
+  },
+  "roles": {
+    "viewer": "Vaataja",
+    "editor": "Toimetaja",
+    "admin": "Administraator"
+  },
+  "errors": {
+    "invalidCredentials": "Vale e-posti aadress või parool.",
+    "authRequired": "Palun logi sisse – sinu seanss on lõppenud.",
+    "tooManyAttempts": "Liiga palju katseid. Proovi uuesti minuti pärast.",
+    "requiresRole": "Vajab rolli „{{role}}” või kõrgemat selles ruumis.",
+    "requiresRolePage": "Vajab rolli „{{role}}” või kõrgemat selle lehe ruumis.",
+    "requiresSpaceAdmin": "Vajab administraatori rolli selles ruumis.",
+    "tokenWriteScope": "See juurdepääsutõend on ainult lugemiseks.",
+    "demoDisabled": "Avalikus demos keelatud.",
+    "notViaToken": "See toiming pole API-tokeniga saadaval — logi rakendusse sisse.",
+    "onlyCreator": "Ainult selle looja või ruumi administraator saab seda muuta või tühistada.",
+    "spaceNotFound": "Sellist ruumi pole.",
+    "pageNotFound": "Sellist lehte pole.",
+    "formTableNotFound": "Selle vormiga seotud tabelit ei leitud (otsiti teed \"{{path}}\").",
+    "userNotFound": "Sellist kasutajat pole.",
+    "shareNotFound": "Jagamise linki ei leitud — see võib olla tühistatud.",
+    "inviteNotFound": "Kutset ei leitud.",
+    "revisionNotFound": "Seda versiooni pole enam ajaloos.",
+    "assetNotFound": "Faili ei leitud.",
+    "trashItemNotFound": "Seda üksust pole enam prügikastis.",
+    "inviteInvalid": "See kutse pole enam kehtiv — ära kasutatud, tühistatud või aegunud.",
+    "lastSpaceAdmin": "See on selle ruumi viimane administraator — määra enne uus.",
+    "pageSlugTaken": "Selle aadressiga leht on selles kaustas juba olemas.",
+    "pageExistsAtDestination": "Sihtkaustas on juba selle nimega leht.",
+    "emailTaken": "Selle e-posti aadressiga kasutaja on juba olemas.",
+    "usernameTaken": "See kasutajanimi on juba võetud.",
+    "spaceSlugTaken": "Selle aadressiga ruum on juba olemas.",
+    "undoUnsafe": "Leht muutus pärast seda toimingut. Automaatne tagasivõtmine võib uuemad muudatused kustutada.",
+    "undoUnavailable": "Seda muudatust ei saa enam ohutult tagasi võtta.",
+    "invalidRepoUrl": "Vigane repositooriumi URL.",
+    "repoUrlRequired": "Sisesta repositooriumi URL.",
+    "titleRequired": "Sisesta pealkiri.",
+    "spaceNameRequired": "Sisesta ruumi nimi.",
+    "invalidSlug": "Vigane aadress: ainult ladina tähed, numbrid ja sidekriipsud.",
+    "pathEscapes": "Tee viib ruumist välja.",
+    "notAPageId": "See on kaust, mitte leht — see toiming ei kehti selle kohta.",
+    "unavailable": "Server on ajutiselt kättesaamatu (võib uueneda). Proovi minuti pärast uuesti.",
+    "status": {
+      "badRequest": "Server lükkas päringu tagasi: {{detail}}",
+      "unauthorized": "Palun logi sisse — sinu sessioon on lõppenud.",
+      "forbidden": "Sul pole luba seda teha.",
+      "notFound": "Ei leitud.",
+      "conflict": "Seda ei saa teha — see on vastuolus praeguse olekuga.",
+      "gone": "See link pole enam kehtiv.",
+      "tooLarge": "Fail on liiga suur.",
+      "tooManyRequests": "Liiga palju päringuid. Oota hetk ja proovi uuesti.",
+      "server": "Serveri viga: {{detail}}",
+      "unknown": "Midagi läks valesti."
+    },
+    "gitBranchesFailed": "Repositooriumi harusid ei saanud loetleda — kontrolli URL-i ja oma ligipääsu.",
+    "gitDirsFailed": "Kaustu ei saanud loetleda — kontrolli haru ja oma ligipääsu.",
+    "spaceAlreadyConnected": "See ruum on juba ühendatud git-repositooriumiga.",
+    "repoNotEmpty": "Repositoorium pole tühi. Ruumil on juba oma sisu ja git-ajalugu ning kahte ajalugu ei saa automaatselt ühendada. Loo selle asemel uus ruum sellest repositooriumist.",
+    "emptyBoardOverwrite": "Tühi stseen ei saa asendada mittetühja tahvlit. Laadi tahvel uuesti.",
+    "subdomainTaken": "See alamdomeen on juba võetud — vali teine.",
+    "domainInUse": "See domeen on juba teise ruumi poolt kasutusel.",
+    "notPublicSite": "See pole avalik sait.",
+    "invitationRequired": "Kontosid luuakse ainult kutse alusel."
+  },
+  "admin": {
+    "noAccess": "Sul pole sellele lehele ligipääsu.",
+    "backHome": "Mine avalehele",
+    "role": "Roll",
+    "isAdmin": "Administraator",
+    "editUser": {
+      "title": "Kasutaja: {{name}}",
+      "saving": "Salvestamine…",
+      "save": "Salvesta",
+      "newPassword": "Uus parool",
+      "newPasswordPlaceholder": "Jäta tühjaks, et see muutmata jätta",
+      "disabled": "Keelatud",
+      "failed": "Muudatusi ei saanud salvestada"
+    },
+    "spaces": {
+      "notLive": "Serverit pole veel uuendatud — ruumide osa on peagi tulemas.",
+      "empty": "Ruumid puuduvad.",
+      "name": "Nimi",
+      "slug": "Slug",
+      "pages": "Lehed",
+      "git": "Git repositoorium",
+      "local": "Kohalik ruum",
+      "actions": "Ruumi toimingud",
+      "exportZip": "ZIP",
+      "syncNow": "Sünkrooni kohe",
+      "syncComplete": "Git sünkroonimine lõpetatud",
+      "syncFailed": "Git-iga sünkroonimine ebaõnnestus",
+      "rename": "Nimeta ümber",
+      "renameTitle": "Nimeta ümber “{{name}}”",
+      "renameLabel": "Uus ruumi nimi",
+      "renamed": "Ruum ümber nimetatud",
+      "renameFailed": "Ruumi ümbernimetamine ebaõnnestus",
+      "delete": "Kustuta ruum",
+      "deleteTitle": "Kustuta “{{name}}”?",
+      "deleteBody": "Ruum ja selle {{count}} lehte teisaldatakse prügikasti ja neid saab taastada.",
+      "deleted": "Ruum teisaldatud prügikasti",
+      "deleteFailed": "Ruumi kustutamine ebaõnnestus",
+      "lastSync": "{{date}} · {{name}}",
+      "neverSynced": "Pole veel sünkroonitud",
+      "members_one": "{{count}} liige",
+      "members_other": "{{count}} liiget"
+    }
+  },
+  "routes": {
+    "notFound": {
+      "generic": "Seda lehte ei eksisteeri.",
+      "title": "Ei leitud",
+      "pageNotFound": "Lehte ei leitud."
+    },
+    "noAccess": {
+      "title": "Puudub ligipääs",
+      "space": "Sul puudub ligipääs ruumile “{{space}}”.",
+      "restrictedPage": "See leht on piiratud kindlatele isikutele. Palu lehe omanikul või ruumi administraatoril end lisada.",
+      "generic": "Sul puudub ligipääs sellele lehele."
+    },
+    "root": {
+      "noSpacesYet": "Ruumid puuduvad. Loo esimene, et alustada vikit — nullist või olemasolevast git repositooriumist.",
+      "createSpace": "Loo ruum"
+    },
+    "spaceHome": {
+      "loading": "Ruumi laadimine…",
+      "notFound": "Ruumi \"{{space}}\" ei leitud.",
+      "openFailed": "Ruumi avamine ebaõnnestus"
+    },
+    "board": {
+      "empty": "See tahvel on praegu tühi.",
+      "readOnly": "Ainult vaatamine — sul pole luba seda tahvlit muuta."
+    },
+    "pdf": {
+      "openInNewTab": "Ava uuel vahelehel",
+      "download": "Laadi alla"
+    },
+    "office": {
+      "loading": "Dokumendi laadimine…",
+      "renderFailed": "Seda faili ei saanud brauseris kuvada."
+    },
+    "table": {
+      "connecting": "Tabeliga ühendumine…"
+    },
+    "form": {
+      "invalid": "Seda vormifaili ei saanud lugeda: {{message}}",
+      "createFromTable": "Loo vorm",
+      "createFromTableFailed": "Vormi loomine ebaõnnestus: {{message}}",
+      "viewTable": "Vaata tabelit",
+      "editDefinition": "Muuda vormi",
+      "fieldTitle": "Vormi pealkiri",
+      "fieldDescription": "Kirjeldus",
+      "fieldSubmitButton": "Esitamisnupu tekst",
+      "submitButtonPlaceholder": "Esita",
+      "fieldPublic": "Luba anonüümsed vastused jagamislingi kaudu",
+      "publicHint": "Töötab koos selle lehe enda \"Jaga\" lingiga — luba mõlemad, et vorm võtaks vastuseid vastu ilma sisse logimata.",
+      "fieldsHeading": "Väljad",
+      "fieldHelpPlaceholder": "Abitekst (valikuline)",
+      "fieldRequired": "Kohustuslik väli",
+      "addField": "Lisa väli",
+      "newFieldNamePlaceholder": "Välja nimi",
+      "deleteField": "Kustuta väli",
+      "deleteFieldHint": "Eemaldab välja ainult vormilt — veerg ja juba kogutud vastused jäävad tabelisse.",
+      "tableNotReady": "Ootan lingitud tabeli laadimist — proovi hetke pärast uuesti.",
+      "tableNotFound": "Salvestamine ebaõnnestus: {{message}}",
+      "save": "Salvesta",
+      "saving": "Salvestamine…",
+      "draftBanner": "Sellel vormil on salvestamata mustand ajast {{time}}.",
+      "draftStale": "Vormi muudeti pärast selle mustandi alustamist — taastamine asendab need muudatused.",
+      "draftRestore": "Taasta",
+      "draftDiscard": "Loobu",
+      "draftSaved": "Mustand salvestatud selles seadmes",
+      "closeTitle": "Loobu muudatustest?",
+      "closeBody": "Sellel vormil on salvestamata muudatusi. Need hoitakse mustandina selles seadmes, kuni need salvestad või neist loobud.",
+      "closeKeepEditing": "Jätka muutmist",
+      "closeKeepDraft": "Sulge, jäta mustand",
+      "closeDiscard": "Loobu muudatustest"
+    },
+    "folder": {
+      "loadFailed": "Kausta laadimine ebaõnnestus.",
+      "notFound": "Sellist kausta pole — sellel võib nüüd olla index.md/README.md ja see on muutunud tavaliseks leheks.",
+      "empty": "Selle ruumi lehed ja kaustad kuvatakse siin."
+    },
+    "page": {
+      "crashed": "Seda lehte ei saanud kuvada.",
+      "chunkFailed": "Osa rakendusest ei saanud laadida. Laadi leht uuesti.",
+      "loading": "Lehe laadimine…",
+      "notFound": "Seda lehte ei leitud — see võib olla kustutatud või teisaldatud.",
+      "loadFailed": "Lehe laadimine ebaõnnestus"
+    }
+  },
+  "outline": {
+    "show": "Näita sisukorda",
+    "hide": "Peida sisukord",
+    "label": "Sisukord"
+  },
+  "notes": {
+    "label": "Märkmed",
+    "hide": "Peida märkmed",
+    "show": "Näita märkmeid",
+    "tasksDone": "{{done}} {{total}}-st märgitud"
+  },
+  "pageChrome": {
+    "saveFailed": "Salvestamine ebaõnnestus",
+    "uploadFailed": "Pildi üleslaadimine ebaõnnestus",
+    "change": "Muuda",
+    "remove": "Eemalda",
+    "icon": "Lehe ikoon",
+    "favoritesFailed": "Mõne lemmikemoji salvestamine ebaõnnestus",
+    "addCover": "Lisa kaanepilt",
+    "emojiPicker": {
+      "search": "Otsi emojisid…",
+      "favorites": "Lemmikud",
+      "nothingFound": "Midagi ei leitud",
+      "custom": "Kohandatud ikoon (emoji)…",
+      "clear": "Eemalda ikoon",
+      "addFavorite": "Lisa {{emoji}} lemmikutesse",
+      "removeFavorite": "Eemalda {{emoji}} lemmikutest",
+      "categories": {
+        "business": "Äri",
+        "smileys": "Naerunäod ja emotsioonid",
+        "people": "Inimesed ja žestid",
+        "nature": "Loomad ja loodus",
+        "food": "Toit ja jook",
+        "activity": "Tegevused",
+        "travel": "Reisimine ja kohad",
+        "symbols": "Sümbolid"
+      }
+    }
+  },
+  "help": {
+    "title": "Redaktori käsud",
+    "shortcuts": {
+      "slash": {
+        "trigger": "/",
+        "desc": "ploki sisestamise menüü (tabel, Mermaid diagramm, pilt, esiletõst…)"
+      },
+      "pageLink": {
+        "trigger": "[[",
+        "desc": "link lehele (otsi pealkirja järgi)"
+      },
+      "emojiPicker": {
+        "trigger": "((",
+        "desc": "kiire emotikonide sisestamine (lemmikud ees)"
+      },
+      "emojiName": {
+        "trigger": ":nimi",
+        "desc": "emotikon nime järgi (nt :pluss)"
+      },
+      "quickSwitcher": {
+        "trigger": "⌘K",
+        "desc": "otsi ja hüppa"
+      },
+      "pageSearch": {
+        "trigger": "⌘F",
+        "desc": "otsi lehelt"
+      },
+      "sidebarToggle": {
+        "trigger": "⌘B / Ctrl+B · ⌥T / Alt+T",
+        "desc": "näita või peida külgriba"
+      },
+      "dragDrop": {
+        "trigger": "Lohista fail teksti sisse",
+        "desc": "laadi üles ja sisesta"
+      },
+      "diagram": {
+        "trigger": "Klõpsa diagrammi",
+        "desc": "allikas + eelvaade; \"Muuda\" avab täisredaktori"
+      },
+      "toolbar": {
+        "trigger": "⌥⇧P / Alt+Shift+P",
+        "desc": "näita või peida käsuriba"
+      },
+      "tableMerge": {
+        "trigger": "||| ja ^^",
+        "desc": "lahtrite ühendamine: ||| hõlmab veerge, ^^ pärib ülemise lahtri (github näitab tühje lahtreid ja sõnasõnalist ^^)"
+      },
+      "tableMeta": {
+        "trigger": "[//]: # (sotai-table: …)",
+        "desc": "nähtamatu tabeli metaandmed: lahtri taustad ja veerulaiused"
+      }
+    }
+  },
+  "switcher": {
+    "createPage": "Loo leht",
+    "createTable": "Loo andmetabel",
+    "createForm": "Loo vorm",
+    "createBase": "Uus baas",
+    "saveAsBase": "Salvesta baasina…",
+    "cycleTheme": "Vaheta teemat (praegu: {{theme}})",
+    "syncSpace": "Sünkroniseeri ruum",
+    "label": "Kiirvalija",
+    "placeholder": "Lehe nimi või toiming…",
+    "recent": "Hiljutised",
+    "searching": "Otsimine…",
+    "searchResults": "Otsingutulemused",
+    "noResults": "Ükski leht ei vasta sinu otsingule.",
+    "actions": "Toimingud",
+    "emptyHint": "Alusta tippimist, et leida leht või toiming."
+  },
+  "share": {
+    "button": "Jaga",
+    "mode": {
+      "view": "Vaata",
+      "edit": "Muuda"
+    },
+    "linkCopied": "Link kopeeritud",
+    "linkCreatedNoCopy": "Link loodud — kopeeri see loendist",
+    "createFailed": "Lingi loomine ebaõnnestus",
+    "revokeFailed": "Lingi tühistamine ebaõnnestus",
+    "revokeConfirmTitle": "Kas tühistada see link?",
+    "revokeConfirmBody": "\"{{mode}}\" link lakkab kohe töötamast — kõik, kes selle juba avasid, kaotavad juurdepääsu.",
+    "copyLink": "Kopeeri link",
+    "revokeLink": "Tühista link",
+    "creating": "Loomine…",
+    "createLink": "Loo link",
+    "public": {
+      "pill": "Avatud lingi kaudu · {{mode}}",
+      "editMode": "Muuda",
+      "viewMode": "Ainult vaatamine",
+      "invalid": "See link on kehtetu — see tühistati või pole kunagi eksisteerinud.",
+      "loadFailed": "Lehe laadimine selle lingi kaudu ebaõnnestus.",
+      "navLabel": "Lehed",
+      "navRoot": "Juureleht"
+    },
+    "mdCopied": "MD link kopeeritud",
+    "mdCopyFailed": "MD lingi kopeerimine ebaõnnestus — kopeeri see käsitsi",
+    "copyFailed": "Kopeerimine ebaõnnestus — kopeeri link käsitsi",
+    "includeChildren": "Kaasa alamlehed",
+    "includeChildrenHint": "Link näitab ka alamlehti ning eksportides ja MD lingis on need koondatud üheks dokumendiks.",
+    "asMarkdown": "Markdown agendile",
+    "asMarkdownHint": "Näitab ja kopeerib selle lehe toormarkdowni lingi — et saaksid selle ühe käsuga AI-agendile või skriptile sööta."
+  },
+  "export": {
+    "button": "Ekspordi",
+    "exporting": "Eksporditakse…",
+    "format": {
+      "md": "Markdown (.md)",
+      "pdf": "PDF (.pdf)",
+      "docx": "Word (.docx)",
+      "yaml": "YAML (.yaml)"
+    },
+    "includeChildren": "Kaasa alamlehed",
+    "includeChildrenHint": "Leht ja kõik selle alamlehed koondatakse ühte dokumenti.",
+    "failed": "Lehe eksportimine ebaõnnestus",
+    "pdfUnavailable": "PDF-eksport pole saadaval: serveris pole chromiumit. Küsi administraatorilt — Markdown ja DOCX töötavad endiselt.",
+    "truncated": {
+      "pages": "Dokument kärbiti: lehtede limiit ületati. Salvestatud lehti: {{pages}}.",
+      "bytes": "Dokument kärbiti: suuruselimiit ületati. Salvestatud lehti: {{pages}}.",
+      "rows": "Dokument kärbiti: tabelis oli liiga palju ridu. Salvestatud lehti: {{pages}}.",
+      "generic": "Dokument kärbiti koostamise piirangute tõttu. Salvestatud lehti: {{pages}}."
+    },
+    "tableView": "Tabelivaade"
+  },
+  "members": {
+    "menuLabel": "Liikmed",
+    "setRoleFailed": "Rolli muutmine ebaõnnestus",
+    "removeFailed": "Liikme eemaldamine ebaõnnestus",
+    "title": "Ruumi \"{{space}}\" liikmed",
+    "loadFailed": "Liikmete laadimine ebaõnnestus.",
+    "empty": "Selles ruumis pole veel liikmeid.",
+    "removeNamed": "Eemalda {{name}}",
+    "removeConfirmTitle": "Kas eemaldada see liige?",
+    "removeConfirmBody": "\"{{name}}\" kaotab juurdepääsu ruumile \"{{space}}\".",
+    "user": "Kasutaja",
+    "noCandidates": "Saadaval kasutajaid pole",
+    "selectUser": "Vali…",
+    "add": "Lisa",
+    "instanceAdminAccess": "instantsi-administraatori juurdepääs",
+    "accessLogLink": "Juurdepääsu muudatused",
+    "visibility": {
+      "label": "Nähtavus",
+      "changed": "Ruumi nähtavus uuendatud.",
+      "confirmInstanceTitle": "Kas muuta \"{{space}}\" kogu instantsile nähtavaks?",
+      "confirmPrivateTitle": "Kas muuta \"{{space}}\" privaatseks?",
+      "confirmPrivateBody": "Ainult ülal loetletud selgesõnalised liikmed näevad ruumi.",
+      "confirmPublicTitle": "Kas avalda \"{{space}}\" internetis?",
+      "confirmPublicBody": "Kõik internetis saavad seda ruumi lugeda ilma sisse logimata. Piiratud lehed ja .agent-reeglid jäävad peidetuks."
+    }
+  },
+  "invites": {
+    "title": "Jaga kutseid",
+    "notLive": "Serverit pole veel uuendatud — kutsed on peagi tulemas.",
+    "accept": {
+      "continue": "Jätka",
+      "continuing": "Jätkatakse…",
+      "continueFailed": "Kutse vastuvõtmine sellele kontole ebaõnnestus",
+      "signingOut": "Välja logitakse…",
+      "loadFailed": "Kutse laadimine ebaõnnestus.",
+      "reasonExpired": "See kutselink on aegunud.",
+      "reasonRevoked": "See kutselink tühistati.",
+      "reasonExhausted": "See kutselink on juba kasutatud.",
+      "reasonNotFound": "Seda kutset ei leitud.",
+      "title": "{{name}} kutsus sind",
+      "spacesIntro": "ruumi(de)sse:",
+      "subtitle": "Loo konto, et kutse vastu võtta.",
+      "emailPinnedHint": "See e-post on kutsesse kinnitatud",
+      "failed": "Kutse vastuvõtmine ebaõnnestus",
+      "accepting": "Võetakse vastu…"
+    },
+    "empty": "Aktiivseid kutseid veel pole.",
+    "createLink": "Kutsu lingiga",
+    "linkCreated": "Link loodi ja kopeeriti juba lõikepuhvrisse.",
+    "linkCopied": "Link kopeeritud",
+    "revokeFailed": "Kutse tühistamine ebaõnnestus",
+    "revokeConfirmTitle": "Kas tühistada see kutse?",
+    "revokeConfirmBody": "Link lakkab kohe töötamast — kõik, kes on selle juba vastu võtnud, säilitavad oma juurdepääsu; seda ei saa tagasi võtta.",
+    "instanceAdmin": "instantsi administraator",
+    "expiresAt": "kuni {{date}}",
+    "presetSpace": "Ruum \"{{space}}\", roll:",
+    "grantInstanceAdmin": "Anna instantsi administraatori õigused",
+    "expiresInDays": "Aegub, päevades",
+    "createFailed": "Kutse loomine ebaõnnestus",
+    "creating": "Loomine…",
+    "email": "E-post (ainult see aadress saab kutse vastu võtta)",
+    "accepted": "vastu võetud"
+  },
+  "import": {
+    "title": "Impordi Confluence'ist",
+    "pageUrl": "Confluence'i lehe URL",
+    "authKind": {
+      "label": "Autoriseerimise tüüp",
+      "pat": "Kohapealne (PAT)",
+      "basic": "Pilv (e-post + token)"
+    },
+    "email": "E-post",
+    "pat": "Isiklik juurdepääsutoken",
+    "apiToken": "API token",
+    "target": {
+      "label": "Impordi sihtkoht",
+      "new": "Uus ruum",
+      "existing": "Olemasolev ruum"
+    },
+    "newSpaceName": "Uue ruumi nimi",
+    "existingSpace": "Ruum",
+    "targetPath": "Tee ruumi sees",
+    "includeChildren": "Kaasa alamlehed",
+    "start": "Alusta importi",
+    "starting": "Alustamine…",
+    "progress": "Imporditud {{done}} / {{total}}",
+    "doneCount_one": "Imporditud {{count}} leht",
+    "doneCount_other": "Imporditud {{count}} lehte",
+    "openSpace": "Ava ruum",
+    "runInBackground": "Jätka taustal töötamist",
+    "savedCredential": {
+      "using": "Kasuta salvestatud tokenit ({{label}})",
+      "useManual": "Sisesta teine"
+    },
+    "saveForNextTime": "Salvesta tulevaste importide jaoks",
+    "errors": {
+      "requiredUrl": "Sisesta Confluence'i lehe link",
+      "required": "Täida lehe URL ja juurdepääsutoken",
+      "spaceName": "Sisesta uue ruumi nimi",
+      "generic": "Import ebaõnnestus",
+      "confluence": {
+        "unauthorized": "Token on kehtetu või aegunud",
+        "forbidden": "Token on kehtiv, kuid sellel puudub juurdepääs sellele lehele või ruumile",
+        "notFound": "Lehte ei leitud — kontrolli linki (Confluence peidab puuduvat lehte ja puuduvat juurdepääsu sellele samamoodi)",
+        "rateLimited": "Liiga palju päringuid Confluence'ile — proovi hiljem uuesti",
+        "unavailable": "Confluence pole praegu saadaval"
+      }
+    }
+  },
+  "git": {
+    "repos": {
+      "errors": {
+        "tokenInvalid": "Salvestatud token hostile {{host}} lükati tagasi: see on kehtetu või aegunud. Salvesta uus token ja proovi uuesti.",
+        "rateLimited": "{{host}} piirab selle tokeni päringuid. Oota mõni minut ja proovi uuesti.",
+        "ssoRequired": "Mõne repositooriumi taga olev organisatsioon nõuab SAML-i ühekordset sisselogimist. Autoriseeri token selle organisatsiooni jaoks oma {{host}} tokeni seadetes, seejärel proovi uuesti.",
+        "forbidden": "{{host}} keeldus päringust. Tokenil võib puududa luba repositooriumide loetlemiseks.",
+        "unreachable": "Ei saanud ühendust hostiga {{host}}. Kontrolli aadressi ja oma võrku, seejärel proovi uuesti.",
+        "failed": "{{host}} tagastas ootamatu vastuse."
+      }
+    },
+    "conflictBanner": {
+      "intro": "Selles ruumis on lahendamata git-konfliktid — ava lehed koos",
+      "outro": "markeritega ja lahenda need tavalise tekstina.",
+      "affectedPages": "Mõjutatud lehed:"
+    },
+    "status": {
+      "local": "kohalik",
+      "synced": "Sünkroonitud",
+      "syncing": "Sünkroonimine…",
+      "pendingChanges": "On tõukamata/tõmbamata muudatusi",
+      "conflict": "Konflikt",
+      "syncError": "Sünkroonimisviga"
+    },
+    "resetToRemote": {
+      "menuLabel": "Võta versioon git-ist",
+      "confirmTitle": "Kas võtta versioon git'ist?",
+      "confirmBody": "Kohalikud muudatused, mis pole veel git'is, asendatakse git'i versiooniga. Praegusest olekust säilitatakse serveris varukoopia.",
+      "confirmButton": "Võta versioon git'ist",
+      "success": "Võeti versioon git'ist — muudetud faile: {{count}}",
+      "failed": "Git'ist versiooni võtmine ebaõnnestus"
+    },
+    "pageConflictBanner": {
+      "text": "Sellel lehel on lahendamata git'i ühendamise konflikt."
+    },
+    "confluenceCredentials": {
+      "intro": "Salvestatud Confluence'i märgised täidetakse automaatselt, kui lingi host ühtib.",
+      "notLive": "See funktsioon pole veel saadaval.",
+      "empty": "Salvestatud Confluence'i volitusi veel pole.",
+      "deleteNamed": "Kustuta volitus \"{{name}}\"",
+      "deleteFailed": "Volituse kustutamine ebaõnnestus",
+      "deleteConfirmTitle": "Kas kustutada volitus?",
+      "deleteConfirmBody": "Järgmine import sellelt hostilt tuleb käsitsi autoriseerida.",
+      "kind": {
+        "pat": "Kohapealne (PAT)",
+        "cloud": "Pilv (e-post + märgis)"
+      }
+    },
+    "credentials": {
+      "title": "Git'i ligipääs",
+      "intro": "Salvestatud märgiseid kasutatakse automaatselt, kui luuakse ruum samal hostil olevast repositooriumist — pole vaja neid uuesti sisestada.",
+      "loadFailed": "Salvestatud volituste laadimine ebaõnnestus.",
+      "empty": "Salvestatud volitusi veel pole.",
+      "deleteFailed": "Volituse kustutamine ebaõnnestus",
+      "deleteNamed": "Kustuta volitus \"{{name}}\"",
+      "saved": "Volitus salvestatud",
+      "connectPrompt": "Ühenda GitLab/GitHub",
+      "deleteConfirmTitle": "Kas kustutada see volitus?",
+      "deleteConfirmBody": "Sellega juba loodud ruumid jätkavad tööd — uue jaoks tuleb märgis käsitsi sisestada.",
+      "provider": "Pakkuja",
+      "host": "Host",
+      "token": "Ligipääsumärgis (PAT)",
+      "label": "Silt",
+      "labelPlaceholder": "valikuline, nt \"isiklik\"",
+      "saveFailed": "Volituse salvestamine ebaõnnestus",
+      "connecting": "Ühendamine…",
+      "connect": "Ühenda",
+      "github": {
+        "oauthBadge": "OAuth",
+        "oauthBadgeTitle": "Ühendatud GitHub'iga kui @{{login}}"
+      },
+      "tokenHelp": {
+        "github": "GitHub: klassikaline märgis vajab repo ulatust; peeneteraline märgis vajab Contents (lugemine ja kirjutamine) ja Metadata (lugemine).",
+        "gitlab": "GitLab: märgis vajab read_api ja write_repository ulatusi.",
+        "createLink": "Loo märgis"
+      }
+    }
+  },
+  "sidebar": {
+    "graphHint": "Selle ruumi kaart: lehed punktidena, nendevahelised lingid joontena. Punktile klõpsates avaneb leht. Kuvatakse ainult lehed, mida saad avada.",
+    "branchField": {
+      "emptyRepo": "repositoorium on tühi — luuakse peaharu",
+      "fetchError": "harude toomine ebaõnnestus — sisesta üks käsitsi"
+    },
+    "templates": {
+      "createFailed": "Mallist lehe loomine ebaõnnestus"
+    },
+    "resizeHandle": {
+      "label": "Muuda külgriba suurust",
+      "title": "Lohista suuruse muutmiseks — topeltklõps lähtestamiseks"
+    },
+    "changes": {
+      "title": "Minu hiljutised muudatused",
+      "undoLatest": "Võta tagasi",
+      "undoing": "Tagasivõtmine…",
+      "undoThis": "Võta see muudatus tagasi",
+      "undoNewerFirst": "Võta enne uuemad muudatused tagasi",
+      "loading": "Muudatuste laadimine…",
+      "empty": "Struktuurimuudatusi pole veel tagasi võtta.",
+      "undone": "Viimane muudatus tagasi võetud",
+      "undoFailed": "Muudatuse tagasivõtmine ebaõnnestus",
+      "rename": "{{before}} → {{after}}",
+      "move": "Teisaldatud: {{before}} → {{after}}",
+      "slug": "Aadress: {{before}} → {{after}}",
+      "create": "Leht loodud",
+      "copy": "Lehe koopia loodud",
+      "delete": "Kustutatud \"{{title}}\""
+    },
+    "newTable": "Uus andmetabel",
+    "newForm": "Uus vorm",
+    "newBase": "Uus baas",
+    "newPage": "Uus leht",
+    "uploadFile": "Laadi fail üles",
+    "createPageFailed": "Lehe loomine ebaõnnestus",
+    "uploadPdfFailed": "Faili üleslaadimine ebaõnnestus",
+    "syncFailed": "Ruumi sünkroonimine ebaõnnestus",
+    "fromTemplate": "Mallist: \"{{title}}\"",
+    "spaceHome": "Ruumi avaleht",
+    "scanSettings": {
+      "title": "Indekseerimine ja failid",
+      "ignoreLabel": "Ära indekseeri",
+      "defaultsLabel": "Alati vahele jäetud:",
+      "ignorePlaceholder": "Mallid/\nmustand-*",
+      "invalid": "Vigane kirje: {{entry}}. Kasuta tipptaseme faili või kausta nime, ilma \"..\" või \"/\" sees.",
+      "tooMany": "Maksimaalselt {{max}} kirjet.",
+      "lightLabel": "Kerge jalajälg (failides pole ID-sid)",
+      "lightAlways": "Hoidla alamkausta seotud ruum on alati kerge.",
+      "rescanNote": "Ruum indekseeritakse salvestamisel uuesti.",
+      "save": "Salvesta",
+      "saving": "Salvestamine…",
+      "saveFailed": "Seadete salvestamine ebaõnnestus"
+    },
+    "imageStorage": {
+      "title": "Pildi salvestuskoht",
+      "label": "Lingi pildid lehepuust",
+      "hint": "Uued pildid saavad suhtelise tee kausta assets/ alla. Olemasolevad pildilingid jäävad muutmata.",
+      "save": "Salvesta",
+      "saving": "Salvestamine…",
+      "saveFailed": "Seade salvestamine ebaõnnestus"
+    },
+    "spaceMenu": {
+      "label": "Ruumi menüü",
+      "sync": "Sünkrooni",
+      "siteSettings": "Saidi ja PDF-i seaded…",
+      "imageStorage": "Pildi salvestuskoht",
+      "scanSettings": "Indekseerimine ja failid…",
+      "openRepo": "Ava hoidla",
+      "connectGit": "Ühenda git",
+      "publish": "Avalda veebisaidina"
+    },
+    "newPageMenu": {
+      "label": "Uus leht ruumi juurtasandil"
+    },
+    "spaceSwitcher": {
+      "label": "Vaheta ruumi",
+      "searchLabel": "Otsi ruume",
+      "searchPlaceholder": "Otsi ruume…",
+      "noMatches": "Sobivaid ruume pole",
+      "noSpaces": "Ruumid puuduvad",
+      "newSpace": "Uus ruum",
+      "personal": "Isiklik"
+    },
+    "starred": {
+      "title": "Lemmikud",
+      "unavailable": "Pole saadaval",
+      "deleted": "Leht kustutatud",
+      "deletedHint": "See leht on kadunud. Kui see kustutati, saab selle prügikastist taastada.",
+      "noAccess": "Puudub ligipääs",
+      "noAccessHint": "Leht on olemas, kuid sul puudub ligipääs selle ruumi.",
+      "remove": "Eemalda lemmikutest"
+    },
+    "tree": {
+      "loading": "Puu laadimine…",
+      "loadFailed": "Lehepuu laadimine ebaõnnestus.",
+      "empty": "Selles ruumis pole veel teisi lehti.",
+      "label": "Lehepuu",
+      "collapse": "Ahenda",
+      "expand": "Laienda",
+      "addPage": "Lisa leht",
+      "conflictMarker": "Sellel lehel on lahendamata git-i ühendamise konflikt",
+      "moreActions": "Rohkem tegevusi",
+      "copyLink": "Kopeeri link",
+      "linkCopied": "Link kopeeritud",
+      "move": "Teisalda",
+      "copyTo": "Kopeeri…",
+      "duplicate": "Dubleeri",
+      "duplicateTitle": "{{title}} (koopia)",
+      "duplicateFailed": "Lehe dubleerimine ebaõnnestus",
+      "moveUp": "Liiguta üles",
+      "moveDown": "Liiguta alla",
+      "reorderFailed": "Lehtede ümberjärjestamine ebaõnnestus",
+      "deleteFailed": "Lehe kustutamine ebaõnnestus",
+      "deleteConfirmTitle": "Kas kustutada see leht?",
+      "deleteConfirmBody": "\"{{title}}\" teisaldatakse",
+      "deleteConfirmBodyWithChildren": "\"{{title}}\" ja kõik selle alamlehed teisaldatakse"
+    },
+    "agent": {
+      "empty": "Reeglite lehti pole veel — lisa esimene «+» abil.",
+      "about": "Need lehed lisatakse AI-assistendi konteksti igas päringus selles ruumis. Nähtav ainult administraatoritele.",
+      "hint": "Selle ruumi AI-assistendi reeglid: lisatakse iga päringu konteksti. Ainult administraatoritele.",
+      "demoNote": "Jagatud demo: igaüks saab neid reegleid muuta; need lähtestatakse iga päev."
+    },
+    "move": {
+      "failed": "Lehe teisaldamine ebaõnnestus",
+      "title": "Teisalda \"{{title}}\"",
+      "moving": "Teisaldamine…",
+      "action": "Teisalda",
+      "subtitle": "Vali uus kataloog ruumis \"{{space}}\".",
+      "spaceRoot": "Ruumi juur",
+      "current": "praegune"
+    },
+    "copy": {
+      "failed": "Lehe kopeerimine ebaõnnestus",
+      "title": "Kopeeri “{{title}}”",
+      "copying": "Kopeerimine…",
+      "action": "Kopeeri",
+      "space": "Ruum",
+      "destination": "Sihtkoht",
+      "spaceRoot": "Ruumi juur",
+      "includeChildren": "Kopeeri ka alamlehed",
+      "hint": "Vali leht, mille alla koopia luua."
+    },
+    "slug": {
+      "menuLabel": "Muuda slugi",
+      "title": "Muuda slugi — \"{{title}}\"",
+      "current": "Praegune slug: {{slug}}",
+      "label": "Uus slug",
+      "hint": "väiketähed, numbrid, sidekriips",
+      "invalid": "Lubatud on ainult ladina väiketähed, numbrid ja sidekriipsud (ei tohi alata sidekriipsuga)",
+      "preview": "Uus tee: {{path}}",
+      "warning": "Sissetulevad lingid uuendatakse automaatselt",
+      "conflict": "See slug on juba kasutusel",
+      "notLive": "Serverit pole veel uuendatud — slugi muutmine on peagi tulemas",
+      "failed": "Slugi muutmine ebaõnnestus",
+      "changing": "Muutmine…",
+      "action": "Muuda",
+      "renameTitle": "Nimeta ümber — \"{{title}}\"",
+      "currentName": "Praegune nimi: {{name}}",
+      "nameLabel": "Uus nimi",
+      "nameHint": "Mis tahes tähed, numbrid ja tühikud; laiend {{ext}} säilitatakse",
+      "nameInvalid": "Nimi ei tohi olla tühi, alata ega lõppeda punktiga ega sisaldada märke / \\ : * ? \" < > |",
+      "nameConflict": "Selle nimega fail on selles kaustas juba olemas",
+      "nameFailed": "Faili ümbernimetamine ebaõnnestus",
+      "renameWarning": "Lingid sellele märkmetes ja lõuenditel uuendatakse automaatselt"
+    },
+    "createSpace": {
+      "title": "Uus ruum",
+      "creating": "Loomine…",
+      "tabEmpty": "Tühi ruum",
+      "tabGit": "Git-hoidlast",
+      "name": "Nimi",
+      "credential": "Autentimisandmed",
+      "repository": "Hoidla",
+      "loadingRepos": "Hoidlate laadimine…",
+      "reposFailed": "Nimekirja ei õnnestunud tuua — sisesta URL käsitsi allpool",
+      "selectRepo": "Vali hoidla…",
+      "noRepos": "Hoidlaid ei leitud",
+      "repoUrl": "Hoidla URL",
+      "branch": "Haru",
+      "rootPath": "Juurkataloog hoidlas",
+      "rootPathPlaceholder": "tühi = hoidla juur",
+      "rootPathHint": "Jäta tühjaks, et kasutada kogu hoidlat. Määra alamkaust, kui üks hoidla sisaldab mitut ruumi.",
+      "rootPathTreeLabel": "Või vali hoidla kaustapuust:",
+      "rootPathTreeRoot": "Hoidla juur",
+      "rootPathTreeToggle": "Laienda / ahenda kaust",
+      "rootPathTreeEmpty": "Alamkaustu pole",
+      "usingSavedToken": "Salvestatud tokeni kasutamine",
+      "enterManually": "Sisesta käsitsi",
+      "tokenPlaceholder": "privaatsetele https hoidlatele",
+      "multiSpaceHint": "Mitu ruumi võivad viidata samale hoidlale erinevate juurtega.",
+      "lightFootprint": "Kerge jalajälg (failides pole id-sid)",
+      "failed": "Ruumi ei õnnestunud luua",
+      "progress": {
+        "preparing": "Impordi ettevalmistamine…",
+        "checking": "Hoidla kontrollimine…",
+        "cloning": "Hoidla allalaadimine…",
+        "scanning": "Lehtede indekseerimine…",
+        "finalizing": "Seadistuse lõpetamine…",
+        "done": "Import valmis",
+        "error": "Import ebaõnnestus",
+        "files": "{{done}} {{total}}-st failist",
+        "waiting": "Failide loendamine…"
+      }
+    },
+    "connectGit": {
+      "title": "Ühenda git hoidla",
+      "description": "Sellel ruumil on juba oma failid ja oma git ajalugu. Ühendamine on võimalik ainult TÜHJA hoidlaga — kogu ruumi olemasolev sisu lükatakse sinna kui esialgne commit.",
+      "connecting": "Ühendamine…",
+      "action": "Ühenda",
+      "notEmptyWarning": "See hoidla pole tühi — ühendamine tekitaks konflikti kahe sõltumatu ajaloo vahel. Loo sellest hoidlast uus ruum, selle asemel et seda ühendada.",
+      "tokenPlaceholder": "privaatsele https hoidlale",
+      "savedTokenHint": "Kui selle hosti token on juba salvestatud, võid selle tühjaks jätta.",
+      "failed": "Hoidlat ei õnnestunud ühendada",
+      "probeFailed": "Ei õnnestunud kontrollida, kas see hoidla on tühi. Võid proovida ühendada ikkagi — server kontrollib uuesti ja keeldub, kui sellel on juba oma ajalugu."
+    },
+    "layout": {
+      "menu": "Kohanda külgriba",
+      "title": "Külgriba paigutus",
+      "done": "Valmis",
+      "reset": "Lähtesta",
+      "moveUp": "Liiguta {{section}} üles",
+      "moveDown": "Liiguta {{section}} alla",
+      "show": "Kuva {{section}}",
+      "hide": "Peida {{section}}",
+      "pinned": "{{section}} on alati nähtav",
+      "density": "Reavahe",
+      "comfortable": "Mugav",
+      "compact": "Kompaktne",
+      "sections": {
+        "starred": "Lemmikud",
+        "tree": "Lehed",
+        "agent": ".agent",
+        "tags": "Sildid",
+        "graph": "Graaf"
+      }
+    }
+  },
+  "tokens": {
+    "title": "API tokenid",
+    "notLive": "Serverit pole veel uuendatud — API tokenite sektsioon on peagi tulemas.",
+    "empty": "Tokeneid pole veel.",
+    "createToken": "Loo token",
+    "revealOnce": "Kopeeri see nüüd — me ei näita seda uuesti.",
+    "copiedDismiss": "Olen kopeerinud, peida",
+    "createdAt": "loodud {{date}}",
+    "lastUsedAt": "kasutatud {{date}}",
+    "neverUsed": "pole kunagi kasutatud",
+    "revokeNamed": "Tühista {{name}}",
+    "revoke": "Tühista",
+    "name": "Nimi",
+    "namePlaceholder": "nt MCP minu sülearvutil",
+    "creating": "Loomine…",
+    "createFailed": "Tokeni ei õnnestunud luua",
+    "revokeFailed": "Tokeni ei õnnestunud tühistada",
+    "revokeConfirmTitle": "Kas tühistada see token?",
+    "revokeConfirmBody": "Token \"{{name}}\" lakkab kohe töötamast — seda ei saa tagasi võtta.",
+    "scope": {
+      "read": "Lugemine",
+      "write": "Kirjutamine"
+    },
+    "connected": {
+      "title": "Ühendatud rakendused",
+      "disconnect": "Katkesta ühendus",
+      "disconnectNamed": "Katkesta ühendus: {{name}}",
+      "confirmTitle": "Kas katkestada selle rakenduse ühendus?",
+      "failed": "Rakenduse ühendust ei saanud katkestada",
+      "from": "hosti {{host}} kaudu",
+      "demoNote": "Jagatud demokonto: teiste külastajate ühendused on siin nähtavad ja lähtestatakse iga päev."
+    },
+    "tokenPlaceholder": "<sinu token>",
+    "mcp": {
+      "title": "Ühenda MCP",
+      "tabOther": "Muu",
+      "cursorHint": "Kleebi faili ~/.cursor/mcp.json",
+      "replaceHint": "Asenda tokeni kohatäide päris tokeniga – loo ülal uus või kleebi olemasolev."
+    }
+  },
+  "feedback": {
+    "title": "Teata probleemist",
+    "messageLabel": "Mis läks valesti?",
+    "messagePlaceholder": "Kirjelda, mida tegid ja mis selle asemel juhtus. Siia saad kleepida ka kuvatõmmise.",
+    "attach": "Lisa kuvatõmmis",
+    "removeImage": "Eemalda kuvatõmmis",
+    "tooLarge": "Pilt on suurem kui 5 MB.",
+    "send": "Saada",
+    "sending": "Saatmine…",
+    "thanks": "Aitäh, raport saadeti.",
+    "failed": "Raportit ei saanud saata. Proovi hetke pärast uuesti.",
+    "attachReplay": "Lisa salvestis hiljutistest tegevustest (tekst peidetud)",
+    "replayWhat": "Mida salvestatakse?",
+    "replayInfo": "Umbes viimane minut sinu tegevustest sellel kaardil: klõpsud, kerimine ja millised ekraanid avanesid. Kogu tekst, vormiväljad ja pildid asendatakse kohatäidetega ning tahvlijooniseid ei salvestata, nii et see, mida kirjutasid ja lugesid, jääb sinu seadmesse. Raporti saatmiseks ilma selleta eemalda linnuke.",
+    "forError": "Raport on seotud veaga, mida just nägid.",
+    "reportCrash": "Teata probleemist"
+  },
+  "oauth": {
+    "consent": {
+      "title": "Luba juurdepääs",
+      "signedInAs": "Sisse logitud kui {{name}} ({{email}}).",
+      "scopesIntro": "See küsib:",
+      "scope": {
+        "read": "Lugeda lehti, mida saad lugeda",
+        "write": "Luua ja muuta lehti, mida saad muuta",
+        "offlineAccess": "Püsida ühenduses, kuni selle katkestad"
+      },
+      "revokeHint": "Rakenduse ühenduse saad igal ajal katkestada jaotises API tokenid → Ühendatud rakendused.",
+      "allow": "Luba",
+      "deny": "Keela",
+      "failed": "Sinu vastust ei saanud salvestada",
+      "invalid": "See autoriseerimislink ei ole kehtiv. Alusta ühendust rakendusest uuesti."
+    }
+  },
+  "ui": {
+    "clear": "Tühjenda",
+    "cancel": "Tühista",
+    "confirm": "Kinnita",
+    "pleaseWait": "Palun oota…",
+    "close": "Sulge",
+    "loading": "Laadimine…",
+    "pagination": {
+      "range": "{{from}}–{{to}} / {{total}}",
+      "prev": "Eelmine",
+      "next": "Järgmine"
+    },
+    "create": "Loo",
+    "copy": "Kopeeri",
+    "delete": "Kustuta",
+    "back": "Tagasi",
+    "revoke": "Tühista",
+    "remove": "Eemalda"
+  },
+  "access": {
+    "title": "Juurdepääs",
+    "loadFailed": "Juurdepääsumaatriksit ei saanud laadida.",
+    "tabs": {
+      "people": "Inimesed",
+      "matrix": "Maatriks",
+      "spaces": "Ruumid"
+    },
+    "addPerson": {
+      "title": "Lisa isik",
+      "save": "Salvesta",
+      "failed": "Isikut ei saanud salvestada",
+      "adminWarning": "Haldab kasutajaid ja juurdepääsu; ei saa juurdepääsu ühegi ruumi sisule."
+    },
+    "block": {
+      "title": "Juurdepääs",
+      "spaceLabel": "Ruum",
+      "roleLabel": "Roll",
+      "selectSpace": "Vali ruum…",
+      "addSpace": "Lisa ruum",
+      "copyFrom": "Kopeeri ligipääs asukohast",
+      "selectUser": "Vali isik…",
+      "copyApply": "Kopeeri"
+    },
+    "people": {
+      "searchPlaceholder": "Otsi nime või e-posti järgi…",
+      "filterAll": "Kõik",
+      "filterNoAccess": "Ligipääsuta",
+      "filterAdmins": "Instantsi administraatorid",
+      "filterDisabled": "Deaktiveeritud",
+      "empty": "Sobivaid isikuid pole.",
+      "toggleNamed": "Lülita {{name}} ligipääsu",
+      "editAccount": "Muuda kontot",
+      "noMemberships": "Otsest ligipääsu veel pole.",
+      "addSpace": "Lisa",
+      "recentChanges": "Hiljutised muudatused",
+      "changeFailed": "Ligipääsu ei saanud muuta",
+      "person": "Isik",
+      "access": "Ligipääs",
+      "status": "Staatus",
+      "actions": "Tegevused",
+      "active": "Aktiivne",
+      "disabled": "Deaktiveeritud",
+      "activate": "Aktiveeri",
+      "deactivate": "Deaktiveeri",
+      "deactivateTitle": "Deaktiveeri {{name}}?",
+      "deactivateBody": "Ta logitakse välja ega saa sisse logida enne, kui ta uuesti aktiveeritakse."
+    },
+    "matrix": {
+      "searchUsers": "Otsi isikuid…",
+      "searchSpaces": "Otsi ruume…",
+      "person": "Isik",
+      "implicitViewer": "vaataja (kõik)",
+      "selectedCount": "{{count}} valitud",
+      "revoke": "— tühista —",
+      "applyBulk": "Määra roll",
+      "undo": "Võta tagasi",
+      "undone": "Tagasi võetud",
+      "bulkApplied": "Muudetud ligipääs {{count}} isikule",
+      "bulkPartialFailure": "{{count}} muudatust ebaõnnestus — vaata ridu",
+      "changeFailed": "Ligipääsu ei saanud muuta",
+      "spaceActions": "Tegevused ruumile \"{{name}}\"",
+      "goToSpace": "Ava ruum",
+      "copyMembersFrom": "Lisa kõik liikmed asukohast…"
+    },
+    "spaces": {
+      "visibility": "Nähtavus",
+      "visibilityPrivate": "Privaatne",
+      "visibilityInstance": "Instantsiülene",
+      "members": "Liikmed",
+      "addMember": "Lisa liige",
+      "oneAdminWarning": "Sellel ruumil on ainult üks administraator",
+      "toggleLog": "Ligipääsulogi ruumile \"{{name}}\"",
+      "logTitle": "Ligipääsu muudatused",
+      "logEmpty": "Ligipääsu muudatusi veel pole.",
+      "logFailed": "Ligipääsulogi ei saanud laadida.",
+      "visibilityFailed": "Nähtavust ei saanud muuta",
+      "makePrivate": "Tee privaatseks",
+      "makeInstance": "Tee instantsiüleseks",
+      "visibilityPublic": "Avalik",
+      "makePublic": "Avalda"
+    },
+    "visibility": {
+      "toInstanceTitle": "Tee \"{{space}}\" instantsiüleseks?",
+      "toInstanceBody": "\"{{space}}\" muutub nähtavaks kõigile {{count}} instantsi kasutajale, ainult lugemisõigusega vaatajatena.",
+      "toPrivateTitle": "Muuda \"{{space}}\" privaatseks?",
+      "toPrivateBody": "\"{{space}}\" on nähtav ainult selle selgesõnalistele liikmetele. Need inimesed kaotavad juurdepääsu:",
+      "toPrivateNoneLost": "Keegi ei kaota juurdepääsu — kõik, kes seda ruumi näevad, on juba selgesõnalised liikmed.",
+      "toPublicTitle": "Avalda \"{{space}}\" internetis?",
+      "toPublicBody": "Igaüks internetis saab seda ruumi lugeda ilma sisse logimata. Piiratud lehed ja .agent reeglid jäävad peidetuks.",
+      "toInstanceFromPublicBody": "\"{{space}}\" ei ole enam avalik. See jääb nähtavaks kõigile {{count}} instantsi kasutajale, ainult lugemisõigusega vaatajatena."
+    },
+    "log": {
+      "access_grant": "andis juurdepääsu",
+      "access_revoke": "tühistas juurdepääsu",
+      "access_self_grant": "andis endale juurdepääsu",
+      "space_visibility": "muutis nähtavust",
+      "space_public_settings": "muutis avaldamise seadeid",
+      "settingOn": "sees",
+      "settingOff": "väljas",
+      "settingDownload": "allalaadimine: {{state}}",
+      "settingAssistant": "assistent: {{state}}",
+      "settingSubdomain": "alamdomeen: {{value}}",
+      "settingDomain": "domeen: {{value}}"
+    }
+  },
+  "trash": {
+    "title": "Prügikast",
+    "empty": "Kustutatud lehed ilmuvad siia, kuni need taastad või eemaldad.",
+    "loadFailed": "Prügikasti laadimine ebaõnnestus.",
+    "columns": {
+      "what": "Mis",
+      "kind": "Tüüp",
+      "where": "Algne asukoht",
+      "who": "Kustutas",
+      "when": "Millal"
+    },
+    "kinds": {
+      "doc": "Leht",
+      "table": "Tabel",
+      "pdf": "PDF",
+      "office": "Office'i fail",
+      "form": "Vorm",
+      "canvas": "Lõuend",
+      "base": "Baas",
+      "folder": "Kaust",
+      "space": "Ruum"
+    },
+    "childrenCount": "+{{count}} lehte",
+    "unknownUser": "tundmatu",
+    "filters": {
+      "space": "Ruum",
+      "kind": "Tüüp",
+      "dates": "Kuupäev",
+      "allSpaces": "Kõik ruumid",
+      "allKinds": "Kõik tüübid"
+    },
+    "restore": "Taasta",
+    "restoreFailed": "Taastamine ebaõnnestus.",
+    "restored": "Taastatud: {{path}}",
+    "restoredConflict": "Asukoht oli hõivatud — taastatud kõrvale kui: {{path}}",
+    "restoredSpace": "Ruum taastatud: {{space}}",
+    "restrictedItem": "Piiratud leht",
+    "restoredRestricted": "Taastatud. Leht jääb piiratuks samadele inimestele.",
+    "open": "Ava",
+    "deleteForever": "Kustuta jäädavalt",
+    "deleteForeverTitle": "Kustuta jäädavalt?",
+    "deleteForeverText": "\"{{title}}\" kustutatakse jäädavalt, ilma võimaluseta seda taastada.",
+    "deleteFailed": "Kustutamine ebaõnnestus.",
+    "emptyTrash": "Tühjenda prügikast",
+    "emptyTrashTitle": "Tühjenda prügikast?",
+    "emptyTrashText": "Kõik prügikastis olevad üksused kustutatakse jäädavalt.",
+    "emptyTrashTextSpace": "Kõik \"{{space}}\" ruumi prügikasti üksused kustutatakse jäädavalt.",
+    "emptied": "Prügikast tühjendatud: {{count}}",
+    "retention": {
+      "label": "Hoia kustutatud üksusi (päevades)",
+      "hint": "Jäta tühjaks, et automaatset tühjendamist ei toimuks: vaikimisi ei tühjendata prügikasti kunagi automaatselt.",
+      "save": "Salvesta",
+      "saved": "Seade salvestatud.",
+      "failed": "Seade salvestamine ebaõnnestus."
+    }
+  },
+  "assistant": {
+    "settings": {
+      "source": "Võtme allikas",
+      "sources": {
+        "personal": "Minu võti",
+        "space": "Selle ruumi jagatud võti",
+        "instance": "Selle instantsi jagatud võti",
+        "environment": "Serveri võti",
+        "none": "Pole seadistatud"
+      },
+      "keyName": "Võtme nimi",
+      "connected": "Ühendatud",
+      "personalIgnored": "Sinu salvestatud isiklikku võtit eiratakse: isiklikud võtmed on sellel instantsil välja lülitatud.",
+      "sharedInUse": "Kasutusel on jagatud võti. Siin ühendatud võti on selle suhtes ülimuslik.",
+      "runtimeUnavailable": "Cursor SDK vajab Node.js 22.13 või uuemat. Uuenda serveri käitusaega.",
+      "encryptionUnavailable": "Serveril pole SOTAI_SECRET seadistatud, seega ei saa isiklikku võtit turvaliselt salvestada.",
+      "keyLabel": "Cursor API võti",
+      "keyPlaceholder": "Kleebi Cursor API võti",
+      "keyHint": "Võtit kontrollitakse Cursori kaudu ja salvestatakse krüpteeritult.",
+      "save": "Kontrolli ja ühenda",
+      "savedAs": "Võti ühendatud: {{name}}",
+      "check": "Kontrolli salvestatud võtit",
+      "checkOk": "Cursor kinnitas võtit: {{name}}",
+      "checkFailed": "Cursor ei kinnitanud võtit. Kontrolli seda või loo uus.",
+      "saveFailed": "Võtit ei saanud kontrollida ja salvestada.",
+      "disconnect": "Unusta minu võti",
+      "forgetConfirmBody": "Võti eemaldatakse serverist. Jätkata?",
+      "forgetFailed": "Võtit ei saanud eemaldada.",
+      "model": "Mudel",
+      "autoModel": "Automaatne",
+      "modelHint": "Cursor valib mudeli automaatselt. See seade kehtib uutele vestlustele.",
+      "modelsFailed": "Cursori mudelikataloog pole saadaval",
+      "modelSaveFailed": "Mudelit ei saanud salvestada."
+    },
+    "sharedKey": {
+      "introInstance": "Üks Cursor võti kogu instantsile. Seda kasutatakse, kui liikmel pole isiklikku võtit ja ruumil pole oma võtit.",
+      "introSpace": "Üks Cursor võti sellele ruumile. Siin assistendiga vestlevad liikmed kasutavad seda, kui nad pole isiklikku võtit ühendanud.",
+      "connected": "Ühendatud: {{name}}",
+      "account": "Cursori konto: {{email}}",
+      "updatedBy": "Seadnud {{name}} kuupäeval {{date}}",
+      "updatedAt": "Seatud kuupäeval {{date}}",
+      "notConfigured": "Jagatud võtit pole veel. Kleebi allpool Cursor API võti, et assistent sisse lülitada.",
+      "replaceLabel": "Asenda uue Cursor API võtmega",
+      "saved": "Jagatud võti ühendatud: {{name}}",
+      "remove": "Eemalda võti",
+      "removeTitle": "Eemaldada jagatud võti?",
+      "removeConfirmBody": "Võti eemaldatakse serverist. Assistent lakkab töötamast kõigile, kes sellele tuginevad, kuni uus võti seatakse. Jätkata?",
+      "removeFailed": "Võtit ei saanud eemaldada.",
+      "encryptionUnavailable": "Serveril pole SOTAI_SECRET seadistatud, seega ei saa võtit turvaliselt salvestada.",
+      "policyLabel": "Luba liikmetel kasutada oma isiklikke võtmeid",
+      "policyHint": "Kui väljas, kasutatakse jagatud võtit kõigile ja isiklikke võtmeid eiratakse.",
+      "policyNoKey": "Isiklikud võtmed on väljas, kuid jagatud võtit pole seatud. Assistent ei tööta liikmetele enne, kui lisad ühe.",
+      "policyFailed": "Poliitikat ei saanud muuta.",
+      "loadFailed": "Jagatud võtit ei saanud laadida."
+    },
+    "chat": {
+      "shortTitle": "Küsi AI-lt",
+      "close": "Sule vestlus",
+      "minimize": "Minimeeri",
+      "expand": "Laienda",
+      "new": "Uus vestlus",
+      "history": "Ajalugu",
+      "noHistory": "Vestlusi pole veel.",
+      "untitled": "Pealkirjata vestlus",
+      "notConfiguredTitle": "Ühenda esmalt Cursor",
+      "notConfiguredDescription": "Agent vajab sinu Cursori API võtit ja ühilduvat serveri käitusaega.",
+      "openSettings": "Ava seaded",
+      "emptyTitle": "Kuidas saan aidata?",
+      "status": {
+        "starting": "Agendi käivitamine…",
+        "thinking": "Agent analüüsib päringut…",
+        "tool": "Töötab tööriistaga {{tool}}…",
+        "writing": "Agent kirjutab vastust…"
+      },
+      "stop": "Peata",
+      "finished": "Agent lõpetas",
+      "reconnecting": "Taasühendamine…",
+      "sendFailed": "Sõnumi saatmine ebaõnnestus. Proovi uuesti või kontrolli seadetes oma Cursori võtit.",
+      "send": "Saada",
+      "modes": {
+        "ask": "Küsi",
+        "agent": "Agent"
+      },
+      "modeHints": {
+        "ask": "Ainult lugemiseks",
+        "agent": "Võib teha lubatud muudatusi"
+      },
+      "agentRules": ".agendi reeglid ({{count}})",
+      "agentRulesHint": "Reeglid AI-assistendile selles ruumis — administraatorid haldavad neid.",
+      "privacyNote": "Administraatorid saavad assistendiga peetud vestlusi üle vaadata.",
+      "feedback": {
+        "group": "Hinda seda vastust",
+        "up": "Abistav vastus",
+        "down": "Mitte abistav",
+        "failed": "Sinu hinnangut ei õnnestunud salvestada."
+      },
+      "survey": {
+        "question": "Kas assistent lahendas sinu küsimuse?",
+        "solved": "Jah",
+        "partly": "Osaliselt",
+        "notSolved": "Ei",
+        "skip": "Mitte praegu",
+        "commentPlaceholder": "Mis oli puudu? (valikuline)",
+        "send": "Saada",
+        "skipComment": "Jäta kommentaar vahele",
+        "thanks": "Täname tagasiside eest!",
+        "failed": "Sinu vastust ei õnnestunud salvestada."
+      },
+      "errors": {
+        "keyRequired": "Ühenda esmalt seadetes oma Cursori võti.",
+        "busy": "Palun oota, eelmine päring on veel pooleli.",
+        "generic": "Vastust ei õnnestunud saada. Palun proovi uuesti."
+      }
+    }
+  },
+  "assistantAdmin": {
+    "title": "Assistendi analüütika",
+    "loadFailed": "Assistendi analüütika laadimine ebaõnnestus.",
+    "scopeNote": "Näed vestlusi ruumidest, mida administreerid: {{spaces}}.",
+    "empty": "Vestlused puuduvad.",
+    "emptyUnanswered": "Vastamata küsimusi pole.",
+    "restatedByAssistant": "Assistendi sõnastus",
+    "spaceDeleted": "kustutatud",
+    "spaceDeletedHint": "Ruumi \"{{slug}}\" pole enam olemas",
+    "openConversation": "Ava vestlus",
+    "likes": "Abistavad vastused (👍)",
+    "dislikes": "Mitte abistavad vastused (👎)",
+    "tabs": {
+      "conversations": "Vestlused",
+      "unanswered": "Vastuseta küsimused",
+      "key": "Käitusaeg"
+    },
+    "filters": {
+      "space": "Ruum",
+      "allSpaces": "Kõik ruumid",
+      "user": "Kasutaja",
+      "allUsers": "Kõik kasutajad",
+      "reason": "Põhjus",
+      "allReasons": "Iga põhjus",
+      "dates": "Kuupäev"
+    },
+    "columns": {
+      "date": "Kuupäev",
+      "user": "Kasutaja",
+      "space": "Ruum",
+      "firstQuestion": "Esimene küsimus",
+      "questions": "Küsimused",
+      "ratings": "Hinnangud",
+      "survey": "Küsitlus",
+      "unanswered": "Vastamata",
+      "question": "Küsimus",
+      "reason": "Põhjus",
+      "missing": "Mis on puudu"
+    },
+    "reasons": {
+      "no_answer": "Vastus puudub",
+      "low_confidence": "Pole kindel"
+    },
+    "surveyShort": {
+      "solved": "Lahendatud",
+      "partly": "Osaliselt",
+      "notSolved": "Lahendamata"
+    },
+    "surveyAnswers": {
+      "solved": "Lahendatud",
+      "partly": "Osaliselt lahendatud",
+      "not_solved": "Lahendamata",
+      "skipped": "Vahele jäetud"
+    },
+    "conversation": {
+      "back": "Tagasi",
+      "notFound": "Seda vestlust ei leitud.",
+      "started": "Alustatud",
+      "updated": "Viimane tegevus",
+      "title": "Pealkiri",
+      "survey": "Küsitlus: {{answer}}",
+      "unanswered": "Vastuseta küsimus",
+      "missing": "Puudu",
+      "ratedUp": "Abistav",
+      "ratedDown": "Mitteabistav",
+      "hiddenMessages_one": "{{count}} sõnum väljaspool sinu ruume on peidetud.",
+      "hiddenMessages_other": "{{count}} sõnumit väljaspool sinu ruume on peidetud.",
+      "views": {
+        "title": "Kes selle vestluse avas",
+        "hint": "Iga vestluse avamine salvestatakse analüütikas.",
+        "empty": "Avamisi pole veel salvestatud.",
+        "loadFailed": "Avamiste loendit ei saanud laadida.",
+        "deletedUser": "Kustutatud kasutaja",
+        "earlier_one": "ja {{count}} varasem avamine",
+        "earlier_other": "ja {{count}} varasemat avamist"
+      }
+    }
+  },
+  "timer": {
+    "button": "Taimer",
+    "buttonTitle": "Taimer — jagatud kõigile sellel lehel",
+    "buttonTitleSpace": "Taimer — jagatud kõigile, kes vaatavad selle ruumi kausta",
+    "title": "Taimer",
+    "sharedPage": "Kõik, kellel see leht on avatud, näevad ja kuulevad seda.",
+    "sharedSpace": "Kõik, kes vaatavad selle ruumi kausta, näevad ja kuulevad seda.",
+    "presets": "Eelseaded",
+    "minutesShort": "{{count}} min",
+    "custom": "Kohandatud",
+    "minutes": "Minutid",
+    "seconds": "Sekundid",
+    "start": "Käivita",
+    "invalid": "Sisesta aeg vahemikus 1 sekund kuni 3 tundi.",
+    "pause": "Peata",
+    "resume": "Jätka",
+    "addMinute": "+1 min",
+    "reset": "Lähtesta",
+    "paused": "Peatatud, jäänud {{time}}",
+    "finished": "Aeg on läbi",
+    "timeUp": "Aeg on läbi",
+    "startedBy": "Käivitanud {{name}}",
+    "pill": "Taimer: {{time}}",
+    "pillPaused": "Taimer peatatud: {{time}}",
+    "pillFinished": "Taimer: aeg on läbi",
+    "muteLabel": "Esita heli, kui aeg on läbi",
+    "soundLocked": "Heli on brauseri poolt blokeeritud — klõpsa lehel ükskõik kuhu, et see lubada.",
+    "enableSound": "Luba heli",
+    "soundLockedToast": "Klõpsa ükskõik kuhu, et heli lubada.",
+    "failed": "Taimerit ei saanud muuta"
+  },
+  "notifications": {
+    "bell": "Teavitused",
+    "bellUnread": "Teavitused ({{count}} lugemata)",
+    "empty": "Teavitusi veel pole.",
+    "decideFailed": "Otsust ei saanud salvestada",
+    "request": {
+      "asks": "{{name}} küsib juurdepääsu ruumile „{{space}}“",
+      "roleLabel": "Roll",
+      "approve": "Anna juurdepääs",
+      "deny": "Keeldu",
+      "someone": "Administraator",
+      "approvedBy": "{{name}} andis juurdepääsu — {{role}}",
+      "deniedBy": "{{name}} keeldus taotlusest"
+    },
+    "decision": {
+      "approved": "Juurdepääs ruumile „{{space}}“ antud — {{role}}",
+      "denied": "Juurdepääs ruumile „{{space}}“ keelati"
+    },
+    "requestAccess": {
+      "action": "Taotle juurdepääsu",
+      "sending": "Saatmine…",
+      "sent": "Taotlus saadetud — ruumi administraatorid näevad seda.",
+      "already": "Sul on juba sellele ruumile juurdepääs — proovi leht uuesti laadida.",
+      "failed": "Taotlust ei saanud saata"
+    }
+  },
+  "onboarding": {
+    "title": "Seadista oma tööruum",
+    "choice": {
+      "import": "Impordi Confluence'ist",
+      "blank": "Alusta tühjalt",
+      "starter": "Kasuta malli"
+    },
+    "continue": "Jätka",
+    "back": "Tagasi",
+    "spaceName": "Ruumi nimi",
+    "spaceNameDefault": "Meeskonna viki",
+    "createSpace": "Loo ruum",
+    "pageUrl": "Confluence'i lehe URL",
+    "token": "Isiklik juurdepääsutõend",
+    "startImport": "Alusta importimist",
+    "working": "Töötlen…",
+    "template": {
+      "home": "Avaleht",
+      "work": "Kuidas me töötame",
+      "runbooks": "Käsiraamatud",
+      "meeting": "Koosoleku märkmed"
+    },
+    "noSpace": {
+      "title": "Küsi administraatorilt juurdepääsu",
+      "body": "Administraator saab sulle ruumile juurdepääsu anda."
+    },
+    "report": {
+      "title": "Impordiaruanne",
+      "imported": "Imporditud",
+      "skipped": "Vahele jäetud",
+      "failed": "Ebaõnnestus",
+      "back": "Tagasi tööruumi"
+    },
+    "dismiss": "Loobu vihjest",
+    "hint": {
+      "ask-ai": "Küsi oma lehtede kohta küsimus, et leida vastuseid koos allikatega.",
+      "graph": "Järgi seost, et uurida seotud lehti.",
+      "table": "Kasuta veerge oma kirjete korraldamiseks ja vaateid nende uurimiseks."
+    }
+  },
+  "files": {
+    "replace": {
+      "action": "Asenda uue versiooniga…",
+      "done": "Fail asendatud.",
+      "undo": "Võta tagasi",
+      "same": "Uus fail on praegusega identne, midagi ei muutunud.",
+      "undone": "Eelmine versioon taastatud",
+      "failed": "Faili ei saanud asendada",
+      "undoFailed": "Eelmist versiooni ei saanud taastada",
+      "unsupportedType": "Ainult .pdf, .docx, .xlsx ja .pptx failid saavad selle lehe faili asendada.",
+      "dropOne": "Lohista üks fail, et asendada lehe fail.",
+      "dropHint": "Lohista faili asendamiseks",
+      "dropTitle": "Asenda failiga “{{name}}”?",
+      "dropConfirm": "Asenda",
+      "dropBody": "Selle lehe fail asendatakse uue versiooniga. Leht säilitab oma lingi, koha puus ja juurdepääsu; vana versioon jääb lehe ajalukku.",
+      "dropBodyExt": "Failitüüp muutub {{from}} -> {{to}}: failinimi muutub samuti ja lingid sellele teistelt lehtedelt uuendatakse."
+    }
+  },
+  "offline": {
+    "pageUnavailable": "See leht pole võrguühenduseta saadaval: seda pole selles seadmes veel avatud. See laadib ise, kui ühendus taastub.",
+    "status": {
+      "offline": "Võrguühenduseta",
+      "degraded": "Halb ühendus",
+      "syncing": "Sünkroonimine…",
+      "pending": "Sünkroonimata: {{count}}"
+    },
+    "title": {
+      "offline": "Serveriga ei saa ühendust. Uued lehed ja muudatused hoitakse selles seadmes ja saadetakse kohe, kui ühendus taastub.",
+      "degraded": "Ühendus on aeglane või ebastabiilne. Salvestamine võib viibida; midagi ei lähe kaotsi."
+    },
+    "panel": {
+      "heading": "Ootab sünkroonimist",
+      "empty": "Kõik on sünkroonitud.",
+      "unsyncedEdits": "Lehed saatmata muudatustega: {{count}}",
+      "syncNow": "Sünkrooni nüüd",
+      "retry": "Proovi uuesti",
+      "state": {
+        "pending": "ootab ühendust",
+        "syncing": "saatmine",
+        "failed": "server keeldus"
+      }
+    },
+    "toast": {
+      "offline": "Oled võrguühenduseta. Muudatused hoitakse selles seadmes.",
+      "online": "Ühendus taastatud.",
+      "synced": "Serveriga sünkroonitud: {{count}}"
+    },
+    "createdLocally": "Loodud selles seadmes. See jõuab serverisse, kui ühendus taastub.",
+    "unsupportedKind": "Ilma ühenduseta saab luua ainult lehti ja tahvleid.",
+    "tree": {
+      "localMarker": "Pole veel serveriga sünkroonitud",
+      "discard": "Loobu mustandist",
+      "discardConfirmTitle": "Kas loobuda sellest mustandist?",
+      "discardConfirmBody": "“{{title}}” on ainult selles seadmes. Kui sellest loobuda, ei saa seda taastada."
+    }
+  },
+  "publicSite": {
+    "loadFailed": "Seda lehte ei saanud laadida.",
+    "treeFailed": "Lehtede loendit ei saanud laadida.",
+    "pageNotFound": "Seda lehte pole sellel saidil.",
+    "backHome": "Tagasi avalehele",
+    "empty": "Sellel saidil pole veel lehti.",
+    "openMenu": "Ava lehe menüü",
+    "closeMenu": "Sulge menüü",
+    "breadcrumbs": "Leivapururada",
+    "signIn": "Logi sisse",
+    "notPublic": {
+      "title": "See ruum pole avalik"
+    },
+    "nav": {
+      "home": "Ruumi avaleht"
+    },
+    "tree": {
+      "label": "Lehed",
+      "expand": "Laienda “{{title}}”",
+      "collapse": "Ahenda “{{title}}”"
+    },
+    "index": {
+      "label": "Kõik lehed"
+    },
+    "search": {
+      "placeholder": "Otsi sellelt saidilt…",
+      "label": "Otsi sellelt saidilt",
+      "button": "Otsi",
+      "hint": "Kirjuta, et otsida selle saidi lehti.",
+      "clear": "Tühjenda otsing",
+      "searching": "Otsimine…",
+      "noResults": "„{{query}}“ kohta ei leitud midagi",
+      "failed": "Otsing ebaõnnestus. Proovi uuesti."
+    },
+    "download": {
+      "button": "Laadi alla",
+      "disabled": "Allalaadimised on sellel saidil välja lülitatud.",
+      "pdfUnavailable": "PDF-i allalaadimine pole praegu saadaval. Markdown ja DOCX töötavad endiselt.",
+      "truncated": "Fail kärbiti, sest leht on liiga suur."
+    },
+    "ask": {
+      "button": "Küsi AI-lt selle ruumi kohta",
+      "buttonShort": "Küsi AI-lt",
+      "title": "Küsi AI-lt",
+      "intro": "Vastused pärinevad ainult ruumi {{space}} lehtedelt.",
+      "placeholder": "Esita küsimus selle saidi kohta…",
+      "send": "Saada",
+      "stop": "Peata",
+      "newConversation": "Uus vestlus",
+      "rateLimited": "Praegu liiga palju küsimusi, proovi mõne minuti pärast uuesti.",
+      "rateLimitedIn_one": "Praegu liiga palju küsimusi, proovi {{count}} minuti pärast uuesti.",
+      "rateLimitedIn_other": "Praegu liiga palju küsimusi, proovi {{count}} minuti pärast uuesti."
+    }
+  },
+  "publish": {
+    "indexing": "Luba otsingumootoritel seda saiti indekseerida",
+    "indexingHint": "Välja lülitatuna on iga leht märgitud noindex'iga ja robots.txt keelab saidi.",
+    "primaryHost": "Peamine aadress",
+    "primaryHostHint": "Kanooniline aadress, millele otsingumootorid suunatakse.",
+    "primaryHostSubdomain": "Alamdomeen",
+    "primaryHostDomain": "Kohandatud domeen",
+    "appearanceLink": "Saidi välimus, SEO ja CSS →",
+    "title": "Avalda „{{space}}“ veebisaidina",
+    "save": "Salvesta",
+    "saved": "Saidi seaded salvestatud.",
+    "saveFailed": "Saidi seadeid ei saanud salvestada",
+    "loadFailed": "Saidi seadeid ei saanud laadida",
+    "visibility": {
+      "heading": "Kes saab seda ruumi lugeda",
+      "privateHint": "Ainult inimesed, kelle lisad liikmeteks.",
+      "publicHint": "Igaüks internetis saab seda veebisaidina lugeda, ilma sisse logimata. Piiratud lehed ja .agent reeglid jäävad peidetuks."
+    },
+    "site": {
+      "heading": "Veebisait",
+      "needsPublic": "Tee ruum avalikuks, et veebisait sisse lülitada.",
+      "subdomain": "Alamdomeen",
+      "subdomainPlaceholder": "minu-dokumendid",
+      "subdomainInvalid": "Väiketähed, numbrid ja sidekriipsud (mitte alguses ega lõpus).",
+      "domain": "Kohandatud domeen",
+      "domainInvalid": "Sisesta hostinimi, näiteks docs.example.com.",
+      "allowDownload": "Luba külastajatel lehti alla laadida (Markdown, PDF, DOCX)"
+    }
+  },
+  "spaceSettings": {
+    "title": "Saidi ja PDF-i seaded",
+    "noAccess": "Ainult ruumi administraatorid saavad saidi ja PDF-i seadeid muuta.",
+    "backToSpace": "Tagasi ruumi",
+    "loadFailed": "Seadeid ei saanud laadida",
+    "filesForbidden": "Ainult ruumi administraatorid saavad saidi ja PDF-i seadeid muuta.",
+    "tabs": {
+      "site": "Sait",
+      "appearance": "Saidi välimus",
+      "pdf": "PDF"
+    },
+    "unsaved": "Salvestamata muudatused",
+    "save": "Salvesta",
+    "saved": "Seaded salvestatud",
+    "saveFailed": "Seadeid ei saanud salvestada",
+    "repoFile": {
+      "open": "Ava repositooriumis",
+      "notCreated": "Veel pole repositooriumis — luuakse salvestamisel",
+      "legacy": "Pärandasukohas, teisaldatakse salvestamisel kausta .sotai/"
+    },
+    "conflict": {
+      "title": "Mujal muudetud",
+      "body": "{{files}} muutus pärast selle lehe avamist. Sinu mustand on alles.",
+      "reload": "Laadi uuesti",
+      "showDiff": "Näita erinevusi",
+      "hideDiff": "Peida erinevused",
+      "keepMine": "Jäta enda oma",
+      "noDiff": "Salvestatud versioon pole siin saadaval. Kasuta nuppu Laadi uuesti.",
+      "diffLabel": "Erinevused",
+      "legend": "- salvestatud versioon   + sinu mustand",
+      "unchanged": "… {{count}} muutmata rida …"
+    },
+    "publication": {
+      "title": "Avaldamine",
+      "change": "Muuda…",
+      "visibility": "Nähtavus",
+      "addresses": "Aadressid",
+      "needsPublic": "Tee ruum avalikuks, et veebisait sisse lülitada."
+    },
+    "seo": {
+      "title": "Otsing ja jagamine",
+      "intro": "Kuidas sait kuvatakse otsingutulemustes ja lingi eelvaadetes.",
+      "siteTitle": "Saidi pealkiri",
+      "tagline": "Alapealkiri",
+      "description": "Kirjeldus",
+      "descriptionCount": "{{count}} / {{limit}}",
+      "descriptionHint": "otsingumootorid kuvavad umbes 160 tähemärki",
+      "lang": "Keel",
+      "langDefault": "Instantsi vaikimisi",
+      "langOther": "Muu…",
+      "langCustom": "Keelekood",
+      "langInvalid": "Kasuta koodi nagu et, uk või et-EE.",
+      "ogImage": "Sotsiaalmeedia pilt",
+      "favicon": "Favikoon",
+      "logo": "Logo",
+      "noImage": "Puudub",
+      "missingFile": "{{name}} (pole varades)",
+      "upload": "Laadi üles…",
+      "remove": "Eemalda",
+      "invalidJson": "Salvestatud saidi seaded sisaldavad vigast JSON-i. Paranda seaded ja laadi leht uuesti.",
+      "invalidFields": "Mõned väärtused ei ole õiged: {{fields}}.",
+      "previewSearch": "Otsingutulemustes",
+      "previewSocial": "Lingikaardina",
+      "previewNoDescription": "Kirjeldus puudub — otsingumootorid kuvavad lehe väljavõtte.",
+      "previewNoImage": "Pilt puudub",
+      "pageDescriptionHint": "Lehe enda kirjeldus: määra selle lehe päises `description`."
+    },
+    "appearance": {
+      "title": "Saidi stiilileht",
+      "intro": "CSS rakendub ainult avalikule saidile (mitte kunagi rakenduse sees). Salvestatakse faili .sotai/site.css.",
+      "editorLabel": "Saidi stiilileht (CSS)",
+      "warnings": "Neid osi ei rakendata kirjutatud kujul:",
+      "hooks": "Stabiilsed valijad",
+      "preview": "Eelvaade",
+      "previewTitle": "Avaldatud saidi eelvaade",
+      "previewHint": "Kuvab sinu mustandit tippimise ajal, salvestamata. Salvestatud stiilileht on eelvaates välja lülitatud.",
+      "previewNeedsPublic": "Avalda ruum saidi eelvaate nägemiseks."
+    },
+    "assets": {
+      "title": "Varad",
+      "hint": "Failid kaustas .sotai/assets/ on avalikud, kui ruum on avalik. Viita neile nimepidi stiililehes (fondid, pildid) ja PDF-i päises.",
+      "empty": "Faile veel pole.",
+      "upload": "Laadi üles…",
+      "uploaded": "Üles laaditud {{name}}",
+      "uploadFailed": "Faili ei saanud üles laadida",
+      "tooBig": "Fail on suurem kui 1 MB.",
+      "badName": "Kasuta png, jpg, webp, gif, svg, ico, woff või woff2 faili lihtsa nimega.",
+      "replaceTitle": "Kas asendada {{name}}?",
+      "replaceBody": "Selle nimega fail on juba varade kaustas. Lehed ja stiilid, mis seda kasutavad, kuvavad uut faili.",
+      "replace": "Asenda",
+      "deleteLabel": "Kustuta {{name}}",
+      "deleteTitle": "Kas kustutada {{name}}?",
+      "deleteBody": "Eemalda see vara saidi seadetest. Viited sellele nimele lakkavad töötamast.",
+      "deleted": "Kustutatud {{name}}",
+      "deleteFailed": "Faili ei saanud kustutada"
+    },
+    "pdf": {
+      "legacyBanner": "PDF-i seaded liiguvad salvestamisel kausta .sotai/.",
+      "separateDocs": "Päis ja jalus on eraldi dokumendid: rakenduvad ainult reasiseseed stiilid, allolev CSS neid ei mõjuta. Tühi väli säilitab vaikimisi jaluse koos leheküljenumbriga.",
+      "header": "Päis",
+      "footer": "Jalus",
+      "placeholders": "{{field}}: kohahoidjad",
+      "insert": "Sisesta:",
+      "uploadLogo": "Laadi logo üles…",
+      "css": "Trükistiilileht",
+      "cssHint": "CSS PDF-i lehtede keha jaoks (export.css).",
+      "test": "Testi PDF-i",
+      "noPages": "Ruumil pole veel lehti, mida printida."
+    }
+  },
+  "tags": {
+    "title": "Sildid",
+    "search": "Otsi lehti sildiga #{{tag}}",
+    "menu": "Toimingud sildile #{{tag}}",
+    "expand": "Laienda #{{tag}}",
+    "collapse": "Ahenda #{{tag}}",
+    "rename": {
+      "menu": "Nimeta silt ümber…",
+      "title": "Nimeta #{{tag}} ümber",
+      "hint": "Nimetab #{{tag}} ja selle alamsildid (#{{tag}}/…) ümber lehe tekstis ja päises, ühe commitiga. Lehed, mida sa ei saa muuta, jäetakse vahele.",
+      "label": "Uus nimi",
+      "invalid": "Silt sisaldab ainult tähti, numbreid, _, - ja /, ning vähemalt ühte tähte.",
+      "action": "Nimeta ümber",
+      "done": "Silt ümber nimetatud. Muudetud lehti: {{changed}}.",
+      "doneSkipped": "Silt ümber nimetatud. Muudetud lehti: {{changed}}, vahele jäetud (muutmisõigus puudub): {{skipped}}.",
+      "failed": "Silti ei saanud ümber nimetada"
+    }
+  },
+  "search": {
+    "operators": {
+      "title": "Operaatorid",
+      "label": "Otsinguoperaatorid",
+      "tag": "Lehed sildiga, kaasa arvatud alamsildid: tag:project/alpha",
+      "kind": "Lehe liik: doc, table, board, form, pdf, office",
+      "status": "Olek: draft, published, archived",
+      "in": "Kausta sees: in:guides/",
+      "prop": "Päise omadus: prop:owner=anna, või prop:owner mis tahes väärtuse korral",
+      "phrase": "Täpne fraas: \"release notes\"",
+      "exclude": "Jäta sõna välja: -draft"
+    },
+    "saved": {
+      "title": "Salvestatud otsingud",
+      "save": "Salvesta see otsing…",
+      "dialogTitle": "Salvesta see otsing",
+      "nameLabel": "Nimi",
+      "onlyThisSpace": "Ainult ruumis {{space}}",
+      "allSpaces": "Kõik ruumid",
+      "resetScope": "Otsi kõigist ruumidest",
+      "saved": "Otsing salvestatud",
+      "saveAction": "Salvesta",
+      "saveFailed": "Otsingut ei saanud salvestada",
+      "delete": "Kustuta salvestatud otsing {{name}}",
+      "deleteTitle": "Kustuta salvestatud otsing?",
+      "deleteBody": "“{{name}}” eemaldatakse sinu salvestatud otsingutest. Lehed, mida see leiab, ei muutu.",
+      "deleteFailed": "Otsingut ei saanud kustutada"
+    }
+  },
+  "graph": {
+    "title": "Graaf",
+    "settings": "Graafi seaded",
+    "reset": "Taasta vaikeseaded",
+    "counts": "Lehed: {{pages}} · lingid: {{links}}",
+    "truncated": "Kuvatakse {{shown}} kõige hiljuti muudetud lehte {{total}}-st. Ava lehe lokaalne graaf, et näha selle naabruskonda.",
+    "error": "Graafi ei saanud laadida.",
+    "empty": "Pole midagi kuvada: ükski leht ei vasta filtritele.",
+    "aria": "Lingigraaf: {{nodes}} sõlme, {{links}} linki. Kasuta + ja - suurendamiseks, nooleklahve kerimiseks, 0 sobitamiseks.",
+    "zoomIn": "Suurenda",
+    "zoomOut": "Vähenda",
+    "fit": "Sobita ekraanile",
+    "legendFilter": "Kuva ainult {{query}} (uuesti klõpsates kuva kõik)",
+    "open": "Ava",
+    "searchTag": "Otsi",
+    "local": {
+      "title": "Kohalik graaf",
+      "of": "Graaf: {{title}}",
+      "wholeSpace": "Kogu ruum",
+      "short": "Naabrid",
+      "depth": "Sügavus",
+      "depthN": "Sügavus {{depth}}",
+      "direction": "Lingid",
+      "both": "Mõlemad suunad",
+      "out": "Väljuvad",
+      "in": "Sisenevad",
+      "expand": "Ava täissuuruses",
+      "hide": "Peida kohalik graaf",
+      "show": "Kuva kohalik graaf",
+      "none": "Lingi lehti üksteisega — need ilmuvad siia.",
+      "depthHint1": "1 — otsesed lingid",
+      "depthHint2": "2 — läbi ühe lehe",
+      "depthHint3": "3 — läbi kahe lehe",
+      "collapse": "Ahenda kohalik graaf",
+      "expandSection": "Laienda kohalik graaf"
+    },
+    "filters": {
+      "title": "Filtrid",
+      "search": "Otsi: sõnad, tag:, kind:, in:, status:",
+      "hint": "Sama süntaks mis otsingul; filtreerib lehti ning sildid, failid ja lahendamata lingid järgivad lehti, mille küljes nad on.",
+      "tags": "Sildid",
+      "files": "Manused",
+      "unresolved": "Lahendamata lingid",
+      "orphans": "Orvud",
+      "tree": "Puustruktuur",
+      "treeHint": "Vanem → laps lehepuu jooned (katkendlikud), nii et pesastatud lehed näitavad oma kohta isegi ilma linkideta."
+    },
+    "groups": {
+      "title": "Grupid",
+      "colorBy": "Värvi järgi",
+      "byKind": "Lehe liik",
+      "byFolder": "Ülemine kaust",
+      "byTag": "Silt",
+      "none": "Mitte midagi",
+      "color": "Grupi värv",
+      "query": "Päring, nt tag:project või in:docs/",
+      "remove": "Eemalda grupp",
+      "add": "Uus grupp",
+      "rootFolder": "Ruumi juur",
+      "otherSpace": "Muud ruumid"
+    },
+    "display": {
+      "title": "Kuva",
+      "arrows": "Nooled",
+      "sizeByDegree": "Suurus linkide arvu järgi",
+      "labelZoom": "Teksti hääbumise lävi",
+      "nodeSize": "Sõlme suurus",
+      "linkThickness": "Lingi paksus"
+    },
+    "forces": {
+      "title": "Jõud",
+      "center": "Tsentri jõud",
+      "repel": "Tõukejõud",
+      "link": "Lingi jõud",
+      "distance": "Lingi kaugus"
+    },
+    "kinds": {
+      "doc": "Dokumendid",
+      "folder": "Kaustad",
+      "table": "Tabelid",
+      "pdf": "PDF",
+      "office": "Office'i failid",
+      "form": "Vormid",
+      "tag": "Sildid",
+      "file": "Manused",
+      "unresolved": "Lahendamata"
+    }
+  },
+  "agentSurface": {
+    "tour": {
+      "title": "Giidiga ekskursioon",
+      "step": "Samm {{n}} / {{total}}",
+      "type": "Tüüp: {{text}}",
+      "end": "Lõpeta ekskursioon",
+      "done": "See oli viimane samm. Sa tegid selle ise.",
+      "away": "See samm pole praegu saadaval: {{reason}}",
+      "agentOnly": "Ekskursioon näitab teed. Sina teed iga kliki.",
+      "started": "Agent pakkus giidiga ekskursiooni.",
+      "stepOf": "Samm {{at}} / {{count}}",
+      "finished": "Ekskursioon lõppenud."
+    },
+    "undo": {
+      "undone": "Tagasi võetud",
+      "sent": "Tagasivõtmine saadeti serverisse.",
+      "redone": "Uuesti tehtud",
+      "nothing": "Pole midagi tagasi võtta",
+      "nothingRedo": "Pole midagi uuesti teha",
+      "barrier": "See samm jõudis serverisse ja seda ei saa siin veel tagasi võtta. Vajuta Cmd-Z uuesti, et minna eelmise sammu juurde.",
+      "conflict": "Ei võetud tagasi: see osa külgribast muutus vahepeal.",
+      "agentUndone_one": "Tühistati agendi {{count}} muudatus.",
+      "agentUndone_other": "Tühistati agendi {{count}} muudatust.",
+      "agentUndoneKept_one": "Võeti tagasi {{count}} agendi muudatus. Agendi salvestatud sammud jäävad alles: {{kept}}.",
+      "agentUndoneKept_other": "Võeti tagasi agendi {{count}} muudatust. Agendi salvestatud sammud jäävad alles: {{kept}}.",
+      "agentKeptOnly": "Midagi tagasi võtta. Agendi salvestatud sammud jäävad salvestatuks: {{kept}}.",
+      "agentNothing": "Agent pole siin midagi muutnud, mida saaks tagasi võtta.",
+      "agentButton_one": "Tühista agendi {{count}} muudatus",
+      "agentButton_other": "Tühista agendi {{count}} muudatust"
+    },
+    "stage": {
+      "filled_one": "Agent täitis {{count}} välja. Kontrolli seda enne alustamist.",
+      "filled_other": "Agent täitis {{count}} välja. Kontrolli neid enne alustamist.",
+      "filledSettings_one": "Agent muutis sellel vahekaardil {{count}} välja. Kontrolli seda enne salvestamist.",
+      "filledSettings_other": "Agent muutis sellel vahekaardil {{count}} välja. Kontrolli neid enne salvestamist.",
+      "keep": "Jäta alles",
+      "revert": "Taasta algne",
+      "accepted": "Agendi väärtused jäeti alles.",
+      "reverted_one": "Taastati {{count}} väli.",
+      "reverted_other": "Taastati {{count}} välja.",
+      "proposed_one": "Agent täitis {{count}} välja kontrollimiseks.",
+      "proposed_other": "Agent täitis {{count}} välja kontrollimiseks."
+    },
+    "cue": {
+      "chip": "Agent saab seda ekraani muuta",
+      "empty": "Agendi muudatusi veel pole",
+      "toolCount_one": "Agent saab sellel ekraanil teha {{count}} asja:",
+      "toolCount_other": "Agent saab sellel ekraanil teha {{count}} asja:"
+    }
+  },
+  "tours": {
+    "title": "Tours",
+    "menuLabel": "Tours",
+    "intro": "Iga tuur näitab ühte osa Sotai'st. Sina teed iga kliki; tuur ootab sind.",
+    "start": "Alusta",
+    "running": "Käimas",
+    "unavailable": {
+      "noPages": "Vajab selles tühikus lehega kausta.",
+      "cannotEdit": "Vajab selles tühikus muutmisõigusi.",
+      "noSidebar": "Ava tühik, et seda tuuri teha.",
+      "step": "Pole praegu sellel ekraanil saadaval.",
+      "online": "Kuvatakse, kui oled võrguühenduseta või muudatused ootavad sünkroonimist."
+    },
+    "offer": {
+      "text": "Uus siin? Tee lühike tuur sellest tühikust.",
+      "start": "Tee tuur",
+      "later": "Mitte praegu"
+    },
+    "welcome": {
+      "title": "Tere tulemast: kus asjad on",
+      "about": "Lehepuu, leht, tühiku avaleht ja sinu konto menüü.",
+      "openFolder": "Ava {{title}}. Kaust sisaldab lehti.",
+      "openPage": "Ava {{title}} selle lugemiseks.",
+      "home": "Tühiku avaleht viib sind tagasi tühiku algusesse.",
+      "account": "Sinu konto menüüs on seaded, Tours ja väljalogimine."
+    },
+    "findYourWay": {
+      "title": "Leia oma tee",
+      "about": "Tärnid, sildid ja lingitud lehtede graaf.",
+      "star": "Tärnista {{title}}, et see käepärast hoida.",
+      "tags": "Sildid rühmitavad lehti üle kaustade. Ava siltide nimekiri.",
+      "graph": "Graaf näitab, kuidas lehed omavahel linkuvad."
+    },
+    "makeItYours": {
+      "title": "Tee see enda omaks",
+      "about": "Korralda külgriba ja vali selle tihedus.",
+      "menu": "Ava oma konto menüü.",
+      "layout": "Vali Paigutus, et külgriba korraldada.",
+      "compact": "Proovi kompaktset tihedust.",
+      "comfortable": "Proovi mugavat tihedust.",
+      "done": "Sulge paigutuse redaktor. Sinu valik jääb alles."
+    },
+    "stayInTouch": {
+      "title": "Hoia ühendust",
+      "about": "Teavitused ja fookuse taimer.",
+      "bell": "Kelluke näitab sulle mainimisi, kommentaare ja ülesandeid.",
+      "bellClose": "Sulge teavitused kellukesega.",
+      "timer": "Fookuse taimer hoiab tööaja plokki."
+    },
+    "workOffline": {
+      "title": "Tööta võrguühenduseta",
+      "about": "Vaata, kas oled võrgus ja mis ootab sünkroonimist.",
+      "status": "See näitab, kas oled võrgus ja mis ootab sünkroonimist.",
+      "close": "Sulge see uuesti."
+    },
+    "bringContentIn": {
+      "title": "Too sisu sisse",
+      "about": "Impordi lehti Confluence'ist.",
+      "menu": "Ava oma konto menüü.",
+      "open": "Vali Impordi Confluence'ist. Täidad vormi ja alustad importi ise."
+    }
+  }
+}

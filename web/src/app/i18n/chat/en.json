@@ -1,0 +1,28 @@
+{
+  "assistant": {
+    "chat": {
+      "copy": "Copy answer",
+      "copyFailed": "Couldn't copy the answer.",
+      "scrollToBottom": "Scroll to the latest message",
+      "currentConversation": "Current conversation",
+      "steps": {
+        "input": "Input",
+        "result": "Result",
+        "error": "Error",
+        "truncated": "Cut to fit: the full value was longer.",
+        "reasoning": "Reasoning",
+        "reasoningRunning": "Reasoning…"
+      },
+      "interactive": {
+        "label": "Interactive answer · sandboxed, it cannot read your session",
+        "stop": "Stop",
+        "stopped": "The interactive answer was stopped.",
+        "building": "Building an interactive answer…",
+        "linkConfirm": "Open this address in a new tab?",
+        "linkRefused": "Refused: only http and https links open.",
+        "linkOpen": "Open",
+        "linkCancel": "Cancel"
+      }
+    }
+  }
+}

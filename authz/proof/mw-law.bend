@@ -1,0 +1,47 @@
+import Base
+import ../Kernel.bend as K
+import ../kernel/types.bend as T
+import ../kernel/facts.bend as F
+import ../kernel/tree.bend as Tree
+import ../kernel/views.bend as V
+import ../kernel/replay.bend as R
+import ../kernel/authority.bend as Auth
+import ../kernel/exposure.bend as Ex
+import ../kernel/reachability.bend as RC
+import ../laws/support.bend as S
+import ../laws/intent-predicates.bend as P
+import ../laws/moves.bend as Mv
+import ./logic.bend as L
+import ./outcomes.bend as Ox
+import ./proj.bend as P0
+import ./facts-lib.bend as FL
+import ./frame.bend as FR
+import ./ts-lib.bend as TS
+import ./ts-reach.bend as TR
+import ./mw-gain3.bend as MG3
+import ./mw-wd.bend as WD
+import ./mw-p2b.bend as MP2
+
+def wdb(b: Bool, +xs: List<&2, T.Fact>, +root: Nat, +d: Nat, +at: Nat, +who: T.Subject, +link: Maybe<&2, Nat>, +r: Nat, +hoa: {S.human_or_anonymous(who) == True{} : Bool}, +alr: {Tree.alive(xs, root) == True{} : Bool}, +rk: {Nat.is_ge(Tree.node_kind(xs, root), 3n) == True{} : Bool}, +bn: {Tree.beneath(xs, root, r) == True{} : Bool}, +nb: {V.can(xs, T.Request{who, at, link}, T.Read{}, r) == False{} : Bool}, ca: {V.can(F.set_field(xs, Bool.pick(T.Relation, b, T.Folder{}, T.Page{}), root, d, 0n), T.Request{who, at, link}, T.Read{}, r) == True{} : Bool}, +ts: {TS.ts(xs, xs) == True{} : Bool}, fr0: {P0.proj([0n], F.set_field(xs, Bool.pick(T.Relation, b, T.Folder{}, T.Page{}), root, d, 0n)) == P0.proj([0n], xs) : List<&2, T.Fact>}, fr23: {P0.proj([23n], F.set_field(xs, Bool.pick(T.Relation, b, T.Folder{}, T.Page{}), root, d, 0n)) == P0.proj([23n], xs) : List<&2, T.Fact>}) -> {Ex.gains_subject(xs, F.set_field(xs, Bool.pick(T.Relation, b, T.Folder{}, T.Page{}), root, d, 0n), T.Anonymous{}, at, root) || Ex.gains_subjects(xs, xs, F.set_field(xs, Bool.pick(T.Relation, b, T.Folder{}, T.Page{}), root, d, 0n), at, root) == True{} : Bool}:
+  match b:
+    case True{}:
+      WD.wd_rel(who, xs, T.Folder{}, root, d, at, link, r, {==}, {==}, hoa, alr, rk, bn, nb, ca, ts, fr0, fr23)
+    case False{}:
+      WD.wd_rel(who, xs, T.Page{}, root, d, at, link, r, {==}, {==}, hoa, alr, rk, bn, nb, ca, ts, fr0, fr23)
+
+def p1b(+s: T.State, +valid: {RC.reachable(s) == True{} : Bool}, +at: Nat, +actor: T.Actor, +root: Nat, +d: Nat, +who: T.Subject, +hoa: {S.human_or_anonymous(who) == True{} : Bool}, +link: Maybe<&2, Nat>, +r: Nat, +h: {Tree.beneath(R.snapshot(s), root, r) && S.succeeds(K.apply(s, actor, T.MoveResource{root, d}, at)) && Bool.not(K.check(s, T.Request{who, at, link}, T.Read{}, r)) && K.check(T.Event{s, actor, T.MoveResource{root, d}, at}, T.Request{who, at, link}, T.Read{}, r) == True{} : Bool}) -> {K.check(s, Auth.request(actor), T.Manage{}, root) == True{} : Bool}:
+  +ok = MG3.ok_of(actor, R.snapshot(s), root, d, at, Ox.dec_of_succ(s, actor, T.MoveResource{root, d}, at, L.and_r(Tree.beneath(R.snapshot(s), root, r), S.succeeds(K.apply(s, actor, T.MoveResource{root, d}, at)), L.and_l(Tree.beneath(R.snapshot(s), root, r) && S.succeeds(K.apply(s, actor, T.MoveResource{root, d}, at)), Bool.not(K.check(s, T.Request{who, at, link}, T.Read{}, r)), L.and_l(Tree.beneath(R.snapshot(s), root, r) && S.succeeds(K.apply(s, actor, T.MoveResource{root, d}, at)) && Bool.not(K.check(s, T.Request{who, at, link}, T.Read{}, r)), K.check(T.Event{s, actor, T.MoveResource{root, d}, at}, T.Request{who, at, link}, T.Read{}, r), h)))))
+  +sh = L.and_l(Tree.alive(R.snapshot(s), root) && Nat.is_ge(Tree.node_kind(R.snapshot(s), root), 3n) && Tree.parent_valid(R.snapshot(s), d, Nat.is_eq(Tree.node_kind(R.snapshot(s), root), 4n)) && Bool.not(Tree.beneath(R.snapshot(s), root, d)), Bool.not(Ex.widens(R.snapshot(s), root, d, at)) || Auth.can(R.snapshot(s), actor, T.Manage{}, root), ok)
+  +s3 = L.and_l(Tree.alive(R.snapshot(s), root) && Nat.is_ge(Tree.node_kind(R.snapshot(s), root), 3n) && Tree.parent_valid(R.snapshot(s), d, Nat.is_eq(Tree.node_kind(R.snapshot(s), root), 4n)), Bool.not(Tree.beneath(R.snapshot(s), root, d)), sh)
+  +s2 = L.and_l(Tree.alive(R.snapshot(s), root) && Nat.is_ge(Tree.node_kind(R.snapshot(s), root), 3n), Tree.parent_valid(R.snapshot(s), d, Nat.is_eq(Tree.node_kind(R.snapshot(s), root), 4n)), s3)
+  FL.or_elim(Bool.not(Ex.widens(R.snapshot(s), root, d, at)), Auth.can(R.snapshot(s), actor, T.Manage{}, root), {K.check(s, Auth.request(actor), T.Manage{}, root) == True{} : Bool}, L.and_r(Tree.alive(R.snapshot(s), root) && Nat.is_ge(Tree.node_kind(R.snapshot(s), root), 3n) && Tree.parent_valid(R.snapshot(s), d, Nat.is_eq(Tree.node_kind(R.snapshot(s), root), 4n)) && Bool.not(Tree.beneath(R.snapshot(s), root, d)), Bool.not(Ex.widens(R.snapshot(s), root, d, at)) || Auth.can(R.snapshot(s), actor, T.Manage{}, root), ok), x => L.clash({K.check(s, Auth.request(actor), T.Manage{}, root) == True{} : Bool}, Ex.widens(R.snapshot(s), root, d, at), wdb(Nat.is_eq(Tree.node_kind(R.snapshot(s), root), 3n), R.snapshot(s), root, d, at, who, link, r, hoa, L.and_l(Tree.alive(R.snapshot(s), root), Nat.is_ge(Tree.node_kind(R.snapshot(s), root), 3n), s2), L.and_r(Tree.alive(R.snapshot(s), root), Nat.is_ge(Tree.node_kind(R.snapshot(s), root), 3n), s2), L.and_l(Tree.beneath(R.snapshot(s), root, r), S.succeeds(K.apply(s, actor, T.MoveResource{root, d}, at)), L.and_l(Tree.beneath(R.snapshot(s), root, r) && S.succeeds(K.apply(s, actor, T.MoveResource{root, d}, at)), Bool.not(K.check(s, T.Request{who, at, link}, T.Read{}, r)), L.and_l(Tree.beneath(R.snapshot(s), root, r) && S.succeeds(K.apply(s, actor, T.MoveResource{root, d}, at)) && Bool.not(K.check(s, T.Request{who, at, link}, T.Read{}, r)), K.check(T.Event{s, actor, T.MoveResource{root, d}, at}, T.Request{who, at, link}, T.Read{}, r), h))), L.not_true(K.check(s, T.Request{who, at, link}, T.Read{}, r), L.and_r(Tree.beneath(R.snapshot(s), root, r) && S.succeeds(K.apply(s, actor, T.MoveResource{root, d}, at)), Bool.not(K.check(s, T.Request{who, at, link}, T.Read{}, r)), L.and_l(Tree.beneath(R.snapshot(s), root, r) && S.succeeds(K.apply(s, actor, T.MoveResource{root, d}, at)) && Bool.not(K.check(s, T.Request{who, at, link}, T.Read{}, r)), K.check(T.Event{s, actor, T.MoveResource{root, d}, at}, T.Request{who, at, link}, T.Read{}, r), h))), L.and_r(Tree.beneath(R.snapshot(s), root, r) && S.succeeds(K.apply(s, actor, T.MoveResource{root, d}, at)) && Bool.not(K.check(s, T.Request{who, at, link}, T.Read{}, r)), K.check(T.Event{s, actor, T.MoveResource{root, d}, at}, T.Request{who, at, link}, T.Read{}, r), h), TR.reach(s, valid), FR.frame([0n], R.snapshot(s), actor, T.MoveResource{root, d}, {==}), FR.frame([23n], R.snapshot(s), actor, T.MoveResource{root, d}, {==})), L.not_true(Ex.widens(R.snapshot(s), root, d, at), x)), y => y)
+
+# A move that lets someone newly read below its root needs manage rights.
+def p1(+s: T.State, +valid: {RC.reachable(s) == True{} : Bool}, +at: Nat, +actor: T.Actor, +root: Nat, +d: Nat, +who: T.Subject, +hoa: {S.human_or_anonymous(who) == True{} : Bool}, +link: Maybe<&2, Nat>, +r: Nat) -> {S.implies(Tree.beneath(R.snapshot(s), root, r) && S.succeeds(K.apply(s, actor, T.MoveResource{root, d}, at)) && Bool.not(K.check(s, T.Request{who, at, link}, T.Read{}, r)) && K.check(T.Event{s, actor, T.MoveResource{root, d}, at}, T.Request{who, at, link}, T.Read{}, r), K.check(s, Auth.request(actor), T.Manage{}, root)) == True{} : Bool}:
+  L.impl_intro(Tree.beneath(R.snapshot(s), root, r) && S.succeeds(K.apply(s, actor, T.MoveResource{root, d}, at)) && Bool.not(K.check(s, T.Request{who, at, link}, T.Read{}, r)) && K.check(T.Event{s, actor, T.MoveResource{root, d}, at}, T.Request{who, at, link}, T.Read{}, r), K.check(s, Auth.request(actor), T.Manage{}, root), +h => p1b(s, valid, at, actor, root, d, who, hoa, link, r, h))
+
+def fin(+s: T.State, +valid: {RC.reachable(s) == True{} : Bool}, +at: Nat, +actor: T.Actor, +root: Nat, +d: Nat, +who: T.Subject, +hoa: {S.human_or_anonymous(who) == True{} : Bool}, +link: Maybe<&2, Nat>, +r: Nat) -> {S.implies(Tree.beneath(R.snapshot(s), root, r) && S.succeeds(K.apply(s, actor, T.MoveResource{root, d}, at)) && Bool.not(K.check(s, T.Request{who, at, link}, T.Read{}, r)) && K.check(T.Event{s, actor, T.MoveResource{root, d}, at}, T.Request{who, at, link}, T.Read{}, r), K.check(s, Auth.request(actor), T.Manage{}, root)) && S.implies(P.active_actor(R.snapshot(s), actor) && Mv.move_shape(R.snapshot(s), root, d) && K.check(s, Auth.request(actor), T.Edit{}, root) && K.check(s, Auth.request(actor), T.Create{}, d) && Bool.not(S.succeeds(K.apply(s, actor, T.MoveResource{root, d}, at))), Mv.forbidden(K.apply(s, actor, T.MoveResource{root, d}, at))) == True{} : Bool}:
+  Ox.and_true(S.implies(Tree.beneath(R.snapshot(s), root, r) && S.succeeds(K.apply(s, actor, T.MoveResource{root, d}, at)) && Bool.not(K.check(s, T.Request{who, at, link}, T.Read{}, r)) && K.check(T.Event{s, actor, T.MoveResource{root, d}, at}, T.Request{who, at, link}, T.Read{}, r), K.check(s, Auth.request(actor), T.Manage{}, root)), S.implies(P.active_actor(R.snapshot(s), actor) && Mv.move_shape(R.snapshot(s), root, d) && K.check(s, Auth.request(actor), T.Edit{}, root) && K.check(s, Auth.request(actor), T.Create{}, d) && Bool.not(S.succeeds(K.apply(s, actor, T.MoveResource{root, d}, at))), Mv.forbidden(K.apply(s, actor, T.MoveResource{root, d}, at))), p1(s, valid, at, actor, root, d, who, hoa, link, r), MP2.p2(s, at, actor, root, d))
+
+def Mv.moves_do_not_widen_without_manager(s, valid, at, actor, root, destination, who, human_or_anonymous, link, r):
+  fin(s, valid, at, actor, root, destination, who, human_or_anonymous, link, r)

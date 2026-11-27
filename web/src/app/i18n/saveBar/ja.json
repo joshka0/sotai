@@ -1,0 +1,14 @@
+{
+  "spaceSettings": {
+    "bar": {
+      "unsaved_other": "{{count}} 件の未保存の変更",
+      "saving_other": "{{count}} 件の変更を保存中…",
+      "notSaved": "保存されませんでした。変更は保持されています。 {{reason}}",
+      "savedAt": "{{time}} に保存済み",
+      "clean": "未保存の変更はありません",
+      "discard": "破棄",
+      "savingButton": "保存中…",
+      "tryAgain": "再試行"
+    }
+  }
+}

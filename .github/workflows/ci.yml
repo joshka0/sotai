@@ -1,0 +1,31 @@
+name: CI
+
+# Runs on the project's own self-hosted runner (labels below), never on GitHub-hosted runners.
+# Started by hand until that runner is attached; then add `push: { branches: [main] }` and `pull_request:`.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# @openuidev/lang-core (ADR 0048) sends install telemetry from its postinstall unless this is set.
+env:
+  OPENUI_TELEMETRY_DISABLED: '1'
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: [self-hosted, linux, sotai]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build

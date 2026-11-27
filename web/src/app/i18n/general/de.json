@@ -1,0 +1,20 @@
+{
+  "auth": {
+    "userMenu": {
+      "general": "Allgemein"
+    }
+  },
+  "admin": {
+    "general": {
+      "title": "Allgemein",
+      "language": "Standardsprache für Personen, die keine ausgewählt haben",
+      "languageNone": "Browsersprache",
+      "saveFailed": "Standardsprache konnte nicht gespeichert werden"
+    }
+  },
+  "settings": {
+    "language": {
+      "loadFailed": "Die Sprache konnte nicht geladen werden. Überprüfe deine Verbindung und versuche es erneut."
+    }
+  }
+}

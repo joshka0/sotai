@@ -1,0 +1,3 @@
+{
+  "R15.local.kiritimati": "A due date-time without an offset is indexed as UTC: YAML reads 2027-03-20T23:30:00 as a UTC timestamp, so a zone east of UTC moves it to the next day. The indexer owns the fix; task reminders read the same index."
+}

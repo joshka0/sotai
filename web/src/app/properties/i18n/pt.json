@@ -1,0 +1,50 @@
+{
+  "properties": {
+    "label": "Propriedades da página",
+    "title": "Propriedades ({{n}})",
+    "empty": "Nenhuma propriedade ainda.",
+    "add": "Adicionar propriedade",
+    "addAction": "Adicionar",
+    "keyLabel": "Nome da propriedade",
+    "keyPlaceholder": "Nome",
+    "typeLabel": "Tipo de propriedade",
+    "typeFixed": "Esta chave já tem um tipo no espaço. Um administrador do espaço pode alterá-lo",
+    "personNeedsAdmin": "Pessoa (um administrador do espaço declara chaves de pessoa)",
+    "duplicateKey": "Esta página já tem essa propriedade",
+    "knownKey": "{{type}}, páginas: {{pages}}",
+    "saveType": "Salvar este tipo para o espaço",
+    "typeSaved": "Tipo de propriedade salvo para o espaço",
+    "typeSaveFailed": "Não foi possível salvar o tipo de propriedade",
+    "saveFailed": "Não foi possível salvar as propriedades",
+    "conflict": "Estas propriedades foram alteradas em outro lugar enquanto você editava. Sua alteração não foi salva. Recarregue para ver os valores atuais.",
+    "remoteChanged": "Alguém alterou isto para \"{{value}}\". Enter mantém o seu, Esc aceita o deles.",
+    "remoteCleared": "Alguém limpou este valor. Enter mantém o seu, Esc aceita o deles.",
+    "remoteRemoved": "Alguém removeu esta propriedade. Enter a recoloca com o seu valor.",
+    "reload": "Recarregar",
+    "remove": "Remover propriedade {{name}}",
+    "removeChip": "Remover {{chip}}",
+    "addTagPlaceholder": "Adicionar uma etiqueta…",
+    "addItemPlaceholder": "Adicionar…",
+    "addPersonPlaceholder": "Adicionar uma pessoa…",
+    "personUnknown": "Não é um membro que você pode ver",
+    "chipRejected": "Já existe ou não é um valor válido aqui",
+    "foreign": "valor externo",
+    "foreignHint": "Escrito por outra ferramenta; {{productName}} o mantém como está",
+    "types": {
+      "text": "Texto",
+      "number": "Número",
+      "checkbox": "Caixa de seleção",
+      "date": "Data",
+      "datetime": "Data e hora",
+      "list": "Lista",
+      "tags": "Etiquetas",
+      "aliases": "Aliases",
+      "person": "Pessoa"
+    },
+    "status": {
+      "draft": "Rascunho",
+      "published": "Publicado",
+      "archived": "Arquivado"
+    }
+  }
+}

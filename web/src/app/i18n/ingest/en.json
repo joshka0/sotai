@@ -1,0 +1,51 @@
+{
+  "ingest": {
+    "markdown": {
+      "menu": "Import Markdown",
+      "title": "Import Markdown",
+      "destination": "Destination space",
+      "destinationFolder": "Destination folder",
+      "spaceRoot": "Space root",
+      "chooseFolder": "Choose folder",
+      "chooseZip": "Choose zip",
+      "dropHint": "Drop a folder or a zip file here, or choose one",
+      "dropInvalid": "Drop one folder or one zip file.",
+      "selected": "{{name}}, {{size}}",
+      "noInput": "Choose a folder or a zip file of Markdown notes.",
+      "import": "Import",
+      "cancel": "Cancel",
+      "importing": "Starting…",
+      "policy": "Anyone with the link to an imported attachment can read it. Attachments are retained indefinitely, and their links keep working after a page is restricted or deleted.",
+      "mapping": "The import creates a new folder, named after your folder or zip, in the destination folder. Files keep their relative paths. index.md and README.md stay ordinary pages; plan.md and a folder plan/ become a page with child pages. Hidden files, templates, empty folders, tables, forms, bases, canvases and files that no page links to are skipped and listed in the report.",
+      "limitsTitle": "Limits",
+      "limits": [
+        "Zip file: 50 MiB",
+        "All files together: 250 MiB",
+        "Entries, folders included: 5,000",
+        "Markdown pages: 2,000",
+        "One Markdown file: 1 MiB",
+        "One attachment: 50 MiB",
+        "One path: 1,024 bytes and 32 levels",
+        "Zip expansion: 100:1"
+      ],
+      "errors": {
+        "invalid_path": "A path in the input is absolute, leaves the selected folder or contains an unsafe character.",
+        "path_collision": "Two files in the input have the same name when case and Unicode form are ignored, or a file and a folder share a name.",
+        "invalid_archive": "The zip file is damaged, encrypted, split, uses an unsupported format or contains a link.",
+        "limit_exceeded": "The input is larger than the import limits.",
+        "invalid_manifest": "The upload was incomplete. Choose the input again.",
+        "reserved_destination": "You cannot import into that folder.",
+        "busy": "Another Markdown import is running. Try again when it has finished.",
+        "other": "The import could not start.",
+        "invalid_destination": "Choose the space root or a folder in which you can create pages.",
+        "destination_missing": "The destination folder was deleted or moved to another space."
+      }
+    }
+  },
+  "importReport": {
+    "skipped": "Skipped files",
+    "failed": "Failed pages",
+    "warnings": "Warnings",
+    "error": "The import stopped: {{error}}"
+  }
+}

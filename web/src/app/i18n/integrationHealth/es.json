@@ -1,0 +1,13 @@
+{
+  "integrationHealth": {
+    "title": "Comprobaciones de integración",
+    "state": {
+      "ok": "Correcto",
+      "failing": "Con fallos",
+      "unknown": "Desconocido"
+    },
+    "checkedAt": "comprobado {{when}}",
+    "fix": "Solución:",
+    "emailSharingHint": "No se puede compartir por correo electrónico: la comprobación de dominios de Microsoft Graph está fallando. Consulta Comprobaciones de integración en la página de administración de Acceso para ver la solución."
+  }
+}

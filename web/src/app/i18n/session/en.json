@@ -1,0 +1,11 @@
+{
+  "auth": {
+    "retirementFailed": "Sign-out could not finish safely.",
+    "retirementReload": "The old session could not close. Reload to continue.",
+    "retirementVolatile": "Sign-out could not finish safely. Unsynced changes are only in this tab.",
+    "retirementUncertain": "The server may have received these changes. Unsynced changes may be only in this tab. Retry to finish sign-out.",
+    "retirementDiscard": "Discard and sign out",
+    "retirementDiscardConfirm_one": "Unsynced changes on {{count}} page are only in this tab. Discard them and sign out?",
+    "retirementDiscardConfirm_other": "Unsynced changes on {{count}} pages are only in this tab. Discard them and sign out?"
+  }
+}

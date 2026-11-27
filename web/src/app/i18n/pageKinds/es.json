@@ -1,0 +1,18 @@
+{
+  "sidebar": {
+    "newBoard": "Nuevo pizarrón"
+  },
+  "switcher": {
+    "createBoard": "Crear un pizarrón"
+  },
+  "trash": {
+    "kinds": {
+      "board": "Pizarrón"
+    }
+  },
+  "graph": {
+    "kinds": {
+      "board": "Pizarrones"
+    }
+  }
+}

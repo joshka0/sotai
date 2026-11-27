@@ -1,0 +1,35 @@
+/*
+ * The one motion scale of the Foldkit app. Every transition and animation takes its duration and easing from
+ * here, never a literal value. With `prefers-reduced-motion: reduce` every duration is 0, so nothing travels
+ * or fades, and the end state shows at once.
+ *
+ * - enter: a thing arrives or leaves (ease-out, so it moves the moment the eye lands on it).
+ * - move: a thing travels while visible, from one place to another (ease-in-out).
+ * - quick: press and hover feedback. base: a panel or text that changes. move: travel across the screen.
+ *   slow: a once-only wash that says "this changed".
+ */
+@theme {
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-move: cubic-bezier(0.76, 0, 0.24, 1);
+  --animate-rise: sotai-rise var(--motion-base) var(--ease-enter);
+
+  @keyframes sotai-rise {
+    from { opacity: 0; translate: 0 0.75em; }
+  }
+}
+
+:root {
+  --motion-quick: 140ms;
+  --motion-base: 240ms;
+  --motion-move: 420ms;
+  --motion-slow: 700ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-quick: 0ms;
+    --motion-base: 0ms;
+    --motion-move: 0ms;
+    --motion-slow: 0ms;
+  }
+}

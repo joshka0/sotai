@@ -1,0 +1,18 @@
+{
+  "sidebar": {
+    "newBoard": "新建白板"
+  },
+  "switcher": {
+    "createBoard": "创建白板"
+  },
+  "trash": {
+    "kinds": {
+      "board": "白板"
+    }
+  },
+  "graph": {
+    "kinds": {
+      "board": "白板"
+    }
+  }
+}

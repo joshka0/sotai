@@ -1,0 +1,8 @@
+{
+  "notifications": {
+    "task": {
+      "assigned": "{{name}} assigned you to “{{page}}”",
+      "assignedAnonymous": "You were assigned to “{{page}}”"
+    }
+  }
+}

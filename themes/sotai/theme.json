@@ -1,0 +1,25 @@
+{
+  "name": "Sotai",
+  "logo": "logo.svg",
+  "darkLogo": "logo-dark.svg",
+  "favicon": "favicon.svg",
+  "light": {
+    "background": "#ffffff", "surface": "#fafafa", "surface-muted": "#f0f0f0",
+    "foreground": "#171717", "muted": "#525252", "border": "#737373",
+    "accent": "#1d4ed8", "accent-foreground": "#ffffff", "accent-muted": "#dbeafe",
+    "danger": "#b91c1c", "danger-foreground": "#ffffff", "danger-muted": "#fee2e2",
+    "warning": "#854d0e", "warning-foreground": "#ffffff", "warning-muted": "#fef3c7",
+    "success": "#166534", "success-foreground": "#ffffff", "success-muted": "#dcfce7",
+    "selection": "#dbeafe", "focus": "#1d4ed8", "overlay": "#17171799"
+  },
+  "dark": {
+    "background": "#0a0a0a", "surface": "#171717", "surface-muted": "#262626",
+    "foreground": "#fafafa", "muted": "#d4d4d4", "border": "#8a8a8a",
+    "accent": "#93c5fd", "accent-foreground": "#0a0a0a", "accent-muted": "#172554",
+    "danger": "#fca5a5", "danger-foreground": "#0a0a0a", "danger-muted": "#450a0a",
+    "warning": "#fde68a", "warning-foreground": "#0a0a0a", "warning-muted": "#422006",
+    "success": "#86efac", "success-foreground": "#0a0a0a", "success-muted": "#052e16",
+    "selection": "#172554", "focus": "#93c5fd", "overlay": "#00000099"
+  },
+  "og": { "background": "#fafafa", "foreground": "#171717" }
+}

@@ -1,0 +1,25 @@
+# Replace the image digest, role, bucket and public address before installation.
+image:
+  repository: registry.example.com/sotai
+  digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
+publicUrl: https://sotai.example.com
+secretName: sotai-secrets
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/sotai-assets
+sotai:
+  assetBackend: s3
+  s3:
+    region: eu-west-1
+    bucket: acme-sotai-assets
+  persistence:
+    storageClass: gp3
+  extraEnv:
+    - name: SOTAI_BOOTSTRAP_ADMIN_EMAIL
+      value: admin@example.com
+# sotai-secrets contains SOTAI_SECRET, DATABASE_URL and REDIS_URL.
+# Supply an RDS Postgres 17 URL and a managed Redis URL, with TLS as required.
+postgres:
+  enabled: false
+redis:
+  enabled: false

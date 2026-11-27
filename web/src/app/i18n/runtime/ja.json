@@ -1,0 +1,23 @@
+{
+  "assistant": {
+    "runtime": {
+      "legend": "アシスタントランタイム",
+      "off": "オフ",
+      "cursor": "Cursor",
+      "bedrock": "Amazon Bedrock",
+      "model": "モデル",
+      "save": "保存",
+      "saved": "アシスタントランタイムが保存されました。",
+      "saveFailed": "アシスタントランタイムを保存できませんでした。",
+      "shutdownIncomplete": "ランタイムは保存されましたが、一部の実行中の回答が時間内に停止しませんでした。",
+      "loadFailed": "アシスタントランタイムを読み込めませんでした。",
+      "isOff": "このインスタンスではアシスタントはオフです。",
+      "credentials": "AWSアクセス",
+      "readiness": {
+        "unchecked": "未確認",
+        "ready": "準備完了",
+        "unavailable": "利用不可"
+      }
+    }
+  }
+}

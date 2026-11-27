@@ -1,0 +1,43 @@
+{
+  "routes": {
+    "spaceHome": {
+      "panel": {
+        "label": "Über diesen Space",
+        "pages_one": "{{count}} Seite",
+        "pages_other": "{{count}} Seiten",
+        "updated": "Zuletzt aktualisiert {{when}}",
+        "getStarted": "Erste Schritte",
+        "stepsLabel": "Schritte zum Einrichten dieses Spaces",
+        "stepDone": "erledigt",
+        "stepTodo": "zu erledigen",
+        "steps": {
+          "editHome": {
+            "title": "Startseite bearbeiten",
+            "description": "Beschreiben Sie, wofür dieser Space gedacht ist. Öffnen Sie die Seite oben und beginnen Sie zu tippen."
+          },
+          "addPage": {
+            "title": "Seite hinzufügen",
+            "description": "Erstellen Sie die erste Seite mit Neue Seite."
+          },
+          "invite": {
+            "title": "Jemanden einladen",
+            "description": "Teilen Sie den Space und fügen Sie einen Kollegen hinzu."
+          },
+          "askAi": {
+            "title": "KI fragen",
+            "description": "Stellen Sie dem Assistenten eine Frage zu diesem Space."
+          },
+          "planBoard": {
+            "title": "Arbeit auf einem Board planen",
+            "description": "Erstellen Sie ein Aufgaben-Board, fügen Sie Aufgaben hinzu und ziehen Sie sie zwischen Spalten."
+          }
+        },
+        "sections": "Bereiche",
+        "sectionsLabel": "Bereiche dieses Spaces",
+        "sectionsEmpty": "Seiten und Ordner, die Sie diesem Space hinzufügen, erscheinen hier.",
+        "recent": "Kürzlich aktualisiert",
+        "recentEmpty": "Noch keine weiteren Seiten."
+      }
+    }
+  }
+}

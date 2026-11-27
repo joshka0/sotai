@@ -1,0 +1,13 @@
+{
+  "integrationHealth": {
+    "title": "Vérifications des intégrations",
+    "state": {
+      "ok": "Correct",
+      "failing": "En échec",
+      "unknown": "Inconnu"
+    },
+    "checkedAt": "vérifié {{when}}",
+    "fix": "Correctif :",
+    "emailSharingHint": "Le partage par e-mail est indisponible : la vérification des domaines Microsoft Graph échoue. Le correctif se trouve dans Vérifications des intégrations, sur la page d’administration Accès."
+  }
+}

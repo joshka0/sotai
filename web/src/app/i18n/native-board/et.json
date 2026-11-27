@@ -1,0 +1,121 @@
+{
+  "routes": {
+    "nativeBoard": {
+      "preview": "Tahvli eelvaade",
+      "newBoardHint": "Uus tahvel — alusta joonistamist",
+      "loading": "Tahvli laadimine…",
+      "fontsLoading": "Tahvli fontide laadimine…",
+      "failed": "Seda tahvli eelvaadet ei saanud avada.",
+      "retry": "Proovi uuesti",
+      "openEditor": "Ava tahvli redaktor",
+      "canvas": "Tahvli eelvaade",
+      "canvasKeys": "Vajuta Enter, et luua valitud kujund, joon, nool, raam või tekst keskele. Kasuta nooleklahve valitud elemendi liigutamiseks.",
+      "view": "Vaata",
+      "edit": "Muuda",
+      "tools": "Tahvli tööriistad",
+      "help": {
+        "title": "Tahvli abi",
+        "shortcuts": "Kiirklahvid",
+        "documentation": "Dokumentatsioon",
+        "pan": "Paneeri",
+        "panKeys": "Tühik + lohista",
+        "move": "Liiguta valitud elementi",
+        "create": "Loo kujund, joon, nool, raam või tekst",
+        "cancel": "Tühista joonistamine",
+        "finishText": "Lõpeta teksti muutmine",
+        "open": "Ava tahvli abi"
+      },
+      "sticky": {
+        "label": "Kleepmärkmed",
+        "yellow": "Kollane kleepmärge",
+        "pink": "Roosa kleepmärge",
+        "blue": "Sinine kleepmärge",
+        "green": "Roheline kleepmärge",
+        "violet": "Lilla kleepmärge",
+        "orange": "Oranž kleepmärge"
+      },
+      "elements": {
+        "label": "Elemendid",
+        "empty": "Sellel tahvlil pole elemente.",
+        "locked": "lukustatud",
+        "openLink": "Ava link: {{name}}",
+        "connect": "Ühenda",
+        "connectTo": "Ühenda elemendiga {{name}}",
+        "cancelConnection": "Tühista ühendus",
+        "kinds": {
+          "rectangle": "Ristkülik",
+          "diamond": "Romb",
+          "ellipse": "Ellips",
+          "line": "Joon",
+          "arrow": "Nool",
+          "freedraw": "Joonistus",
+          "text": "Tekst",
+          "image": "Pilt",
+          "frame": "Raam",
+          "magicframe": "Raam",
+          "iframe": "Manus",
+          "embeddable": "Manus",
+          "other": "Element"
+        }
+      },
+      "select": "Vali",
+      "laser": "Laser",
+      "hand": "Käsi",
+      "eraser": "Kustutaja",
+      "rectangle": "Ristkülik",
+      "diamond": "Romb",
+      "ellipse": "Ellips",
+      "delete": "Kustuta",
+      "duplicate": "Dubleeri",
+      "undo": "Võta tagasi",
+      "redo": "Tee uuesti",
+      "permissionUnavailable": "Redigeerimine pole saadaval enne, kui lehe luba on kontrollitud.",
+      "connection": {
+        "connecting": "Ühendamine…",
+        "connected": "Otse",
+        "offline": "Ühendus puudub"
+      },
+      "export": {
+        "svg": "Laadi alla SVG",
+        "excalidraw": "Laadi alla Excalidraw",
+        "png": "Laadi alla PNG",
+        "pending": "Tahvli eksportimine…"
+      },
+      "notice": {
+        "retiredConflict": "Tahvli muudatust ei saanud rakendada, sest tahvel muutus.",
+        "exportFailed": "Tahvlit ei saanud eksportida.",
+        "missingGlyphs": "Eksporditud puuduvate märkidega: {{characters}}.",
+        "conflict": "Mõnda elementi ei taastatud, sest keegi teine muutis neid.",
+        "unsupported": "Seda muudatust ei saa elemendile rakendada.",
+        "linkNotFound": "Lingitud tahvli elementi ei leitud.",
+        "failed": "Tahvli muudatust ei saanud rakendada.",
+        "imageFailed": "Pilte ei saanud lisada.",
+        "imageTooLarge": "Pilt on suurem kui 4 MiB.",
+        "imageBusy": "Oota, kuni praegune pildi import lõpeb."
+      },
+      "image": {
+        "pending": "Piltide lisamine…",
+        "pick": "Lisa pilte"
+      },
+      "line": "Joon",
+      "arrow": "Nool",
+      "freedraw": "Joonista",
+      "frame": "Raam",
+      "text": "Tekst",
+      "textEditor": {
+        "label": "Tahvli tekst",
+        "done": "Valmis",
+        "retry": "Proovi uuesti",
+        "failed": "Teksti ei saanud salvestada. Proovi uuesti.",
+        "composition": "Lõpeta teksti koostamine, seejärel proovi uuesti."
+      },
+      "camera": {
+        "label": "Tahvli suum",
+        "zoomOut": "Suumi välja",
+        "zoomIn": "Suumi sisse",
+        "resetZoom": "Lähtesta suum",
+        "fit": "Sobita ekraanile"
+      }
+    }
+  }
+}

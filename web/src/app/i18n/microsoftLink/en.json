@@ -1,0 +1,21 @@
+{
+  "settings": {
+    "microsoft": {
+      "label": "Microsoft account",
+      "loading": "Checking…",
+      "link": "Link Microsoft account",
+      "starting": "Opening Microsoft…",
+      "linked": "Your Microsoft account is linked",
+      "error": {
+        "emailMismatch": "That Microsoft account has a different email address. Sign in to Microsoft with the same email address as this account.",
+        "tenant": "Microsoft accounts of your organization can't be linked here.",
+        "linkedElsewhere": "That Microsoft account is already linked to another user.",
+        "alreadyLinked": "Another Microsoft account is already linked to this account.",
+        "notAllowed": "This account can't link a Microsoft account.",
+        "cancelled": "Linking was cancelled.",
+        "expired": "The link attempt expired. Try again.",
+        "failed": "Couldn't link the Microsoft account (code: {{code}})."
+      }
+    }
+  }
+}

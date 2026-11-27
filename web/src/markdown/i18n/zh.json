@@ -1,0 +1,72 @@
+{
+  "pagetree": {
+    "loading": "正在加载页面树…",
+    "empty": "无子页面",
+    "fallback": "页面树"
+  },
+  "base": {
+    "unavailable": "基础视图仅对 {{productName}} 中的已登录读者显示"
+  },
+  "form": {
+    "loading": "正在加载形式…",
+    "notFound": "未找到形式",
+    "fallback": "形式",
+    "publicUnavailable": "形式只能在 {{productName}} 内填写"
+  },
+  "alerts": {
+    "note": "笔记",
+    "tip": "提示",
+    "important": "重要",
+    "warning": "警告",
+    "caution": "注意",
+    "info": "信息",
+    "todo": "待办事项",
+    "abstract": "摘要",
+    "success": "成功",
+    "question": "问题",
+    "failure": "失败",
+    "danger": "危险",
+    "bug": "错误",
+    "example": "示例",
+    "quote": "引用"
+  },
+  "table": {
+    "switchToScroll": "显示原始列宽（滚动）",
+    "switchToFit": "使表格适应容器宽度"
+  },
+  "backlinks": {
+    "title": "反向链接"
+  },
+  "collapsible": {
+    "toggleLabel": "折叠部分",
+    "hiddenBlocks_other": "{{count}} 个隐藏块"
+  },
+  "link": {
+    "shareUnavailable": "此页面无法通过此链接访问",
+    "notFound": "未找到页面：{{path}}"
+  },
+  "image": {
+    "viewer": "图片查看器",
+    "zoomOut": "缩小",
+    "zoomIn": "放大",
+    "resetZoom": "重置缩放",
+    "close": "关闭"
+  },
+  "embed": {
+    "loading": "正在加载“{{title}}”…",
+    "cycle": "“{{title}}”已在上方显示，因此不会再次嵌入",
+    "depth": "嵌入的笔记最多显示 {{max}} 层深度",
+    "missing": "未找到“{{title}}”",
+    "fragment": "未找到“{{title}}”的嵌入部分",
+    "forbidden": "您无权访问“{{title}}”",
+    "unsupported": "“{{title}}”无法在此处嵌入",
+    "failed": "无法加载“{{title}}”",
+    "open": "打开“{{title}}”"
+  },
+  "wikilink": {
+    "notFound": "页面“{{name}}”不存在",
+    "create": "创建页面“{{name}}”",
+    "creating": "正在创建…",
+    "createFailed": "无法创建页面"
+  }
+}

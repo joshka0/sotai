@@ -1,0 +1,23 @@
+{
+  "assistant": {
+    "runtime": {
+      "legend": "Assistendi käitusaeg",
+      "off": "Väljas",
+      "cursor": "Cursor",
+      "bedrock": "Amazon Bedrock",
+      "model": "Mudel",
+      "save": "Salvesta",
+      "saved": "Assistendi käitusaeg salvestatud.",
+      "saveFailed": "Assistendi käitusaega ei saanud salvestada.",
+      "shutdownIncomplete": "Käitusaeg on salvestatud, kuid mõned töötavad vastused ei peatunud õigel ajal.",
+      "loadFailed": "Assistendi käitusaega ei saanud laadida.",
+      "isOff": "Assistent on sellel instantsil väljas.",
+      "credentials": "AWS-juurdepääs",
+      "readiness": {
+        "unchecked": "Pole veel kontrollitud",
+        "ready": "Valmis",
+        "unavailable": "Pole saadaval"
+      }
+    }
+  }
+}

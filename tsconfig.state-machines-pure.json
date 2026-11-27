@@ -1,0 +1,7 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "module": "ESNext", "strict": true,
+    "noEmit": true, "noLib": true, "types": [], "noResolve": true
+  },
+  "files": ["types/state-machine-pure-env.d.ts", "web/src/app/collabAck.pure.ts", "web/src/app/offline/flushActor.pure.ts"]
+}

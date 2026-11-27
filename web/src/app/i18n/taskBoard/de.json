@@ -1,0 +1,10 @@
+{
+  "help": {
+    "shortcuts": {
+      "taskBoard": {
+        "trigger": "Aufgaben-Boards",
+        "desc": "Neue Seite → Aufgaben-Board. Klicke in einer Spalte auf Aufgabe hinzufügen. Ziehe eine Karte in eine andere Spalte."
+      }
+    }
+  }
+}

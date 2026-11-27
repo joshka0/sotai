@@ -1,0 +1,28 @@
+{
+  "assistant": {
+    "chat": {
+      "copy": "回答をコピー",
+      "copyFailed": "回答をコピーできませんでした。",
+      "scrollToBottom": "最新のメッセージにスクロール",
+      "currentConversation": "現在の会話",
+      "steps": {
+        "input": "入力",
+        "result": "結果",
+        "error": "エラー",
+        "truncated": "表示のために切り詰められました：完全な値はより長いです。",
+        "reasoning": "推論",
+        "reasoningRunning": "推論中…"
+      },
+      "interactive": {
+        "label": "インタラクティブな回答 · サンドボックス内で動作し、セッションを読み取れません",
+        "stop": "停止",
+        "stopped": "インタラクティブな回答を停止しました。",
+        "building": "インタラクティブな回答を作成しています…",
+        "linkConfirm": "このアドレスを新しいタブで開きますか？",
+        "linkRefused": "拒否しました：開けるのは http と https のリンクだけです。",
+        "linkOpen": "開く",
+        "linkCancel": "キャンセル"
+      }
+    }
+  }
+}

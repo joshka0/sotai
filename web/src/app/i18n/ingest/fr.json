@@ -1,0 +1,51 @@
+{
+  "ingest": {
+    "markdown": {
+      "menu": "Importer du Markdown",
+      "title": "Importer du Markdown",
+      "destination": "Espace de destination",
+      "destinationFolder": "Dossier de destination",
+      "spaceRoot": "Racine de l'espace",
+      "chooseFolder": "Choisir un dossier",
+      "chooseZip": "Choisir un zip",
+      "dropHint": "Déposez un dossier ou un fichier zip ici, ou choisissez-en un",
+      "dropInvalid": "Déposez un dossier ou un fichier zip.",
+      "selected": "{{name}}, {{size}}",
+      "noInput": "Choisissez un dossier ou un fichier zip de notes Markdown.",
+      "import": "Importer",
+      "cancel": "Annuler",
+      "importing": "Démarrage…",
+      "policy": "Toute personne disposant du lien vers une pièce jointe importée peut la lire. Les pièces jointes sont conservées indéfiniment et leurs liens continuent de fonctionner après qu'une page est restreinte ou supprimée.",
+      "mapping": "L'import crée un nouveau dossier, nommé d'après votre dossier ou zip, dans le dossier de destination. Les fichiers conservent leurs chemins relatifs. index.md et README.md restent des pages ordinaires ; plan.md et un dossier plan/ deviennent une page avec des pages enfants. Les fichiers cachés, modèles, dossiers vides, tables, formulaires, bases, tableaux et fichiers auxquels aucune page ne lie sont ignorés et listés dans le rapport.",
+      "limitsTitle": "Limites",
+      "limits": [
+        "Fichier zip : 50 Mio",
+        "Tous les fichiers ensemble : 250 Mio",
+        "Entrées, dossiers inclus : 5 000",
+        "Pages Markdown : 2 000",
+        "Un fichier Markdown : 1 Mio",
+        "Une pièce jointe : 50 Mio",
+        "Un chemin : 1 024 octets et 32 niveaux",
+        "Expansion du zip : 100:1"
+      ],
+      "errors": {
+        "invalid_path": "Un chemin dans l'entrée est absolu, sort du dossier sélectionné ou contient un caractère non sécurisé.",
+        "path_collision": "Deux fichiers dans l'entrée ont le même nom en ignorant la casse et la forme Unicode, ou un fichier et un dossier partagent un nom.",
+        "invalid_archive": "Le fichier zip est endommagé, chiffré, fractionné, utilise un format non pris en charge ou contient un lien.",
+        "limit_exceeded": "L'entrée est plus grande que les limites d'import.",
+        "invalid_manifest": "Le téléversement était incomplet. Choisissez à nouveau l'entrée.",
+        "reserved_destination": "Vous ne pouvez pas importer dans ce dossier.",
+        "busy": "Un autre import Markdown est en cours. Réessayez quand il sera terminé.",
+        "other": "L'import n'a pas pu démarrer.",
+        "invalid_destination": "Choisissez la racine de l'espace ou un dossier dans lequel vous pouvez créer des pages.",
+        "destination_missing": "Le dossier de destination a été supprimé ou déplacé vers un autre espace."
+      }
+    }
+  },
+  "importReport": {
+    "skipped": "Fichiers ignorés",
+    "failed": "Pages échouées",
+    "warnings": "Avertissements",
+    "error": "L'import s'est arrêté : {{error}}"
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "newVersion": {
+    "message": "Доступна новая версия {{productName}}."
+  },
+  "auth": {
+    "connectionError": "Не удалось подключиться к серверу {{productName}}.",
+    "login": {
+      "title": "Войти в {{productName}}",
+      "firstAccountHint": "Настраиваете этот {{productName}}?",
+      "ssoError": {
+        "tenant": "Вашей организации запрещён вход в этот {{productName}}. Используйте учётную запись Microsoft из разрешённой организации или обратитесь к администратору."
+      }
+    },
+    "setup": {
+      "subtitle": "Здесь может зарегистрироваться только адрес, указанный как первый администратор этого {{productName}}. Учётная запись станет администратором экземпляра."
+    }
+  },
+  "errors": {
+    "requiresInstanceAdmin": "Требуются права администратора {{productName}}.",
+    "lastInstanceAdmin": "Это последний активный администратор {{productName}} — сначала назначьте другого."
+  },
+  "admin": {
+    "spaces": {
+      "system": "{{productName}}"
+    }
+  },
+  "routes": {
+    "root": {
+      "connectionError": "Не удалось подключиться к серверу {{productName}}. Убедитесь, что сервер запущен, и перезагрузите страницу.",
+      "welcome": "Добро пожаловать в {{productName}}"
+    }
+  },
+  "members": {
+    "visibility": {
+      "confirmInstanceBody": "Каждый активный пользователь {{productName}} сможет читать это пространство без приглашения. Редактирование останется только у явно указанных участников."
+    }
+  },
+  "sidebar": {
+    "scanSettings": {
+      "ignoreHint": "Файлы и папки верхнего уровня, которые {{productName}} пропускает, по одному имени на строку. «*» заменяет любые символы; завершающая «/» означает только папки. Файлы на диске никогда не изменяются.",
+      "lightHint": "Влияет только на то, что {{productName}} записывает впредь; идентификаторы, уже имеющиеся у файлов, сохраняются."
+    },
+    "spaceMenu": {
+      "assistantKey": "Ключ ИИ {{productName}}"
+    },
+    "createSpace": {
+      "vaultDetected": "Обнаружено хранилище Obsidian: {{productName}} не добавляет идентификаторы в ваши файлы и игнорирует .obsidian/ и .trash/",
+      "lightFootprintHint": "{{productName}} никогда не добавляет идентификатор в ваши файлы — идентификаторы страниц хранятся в его собственной базе данных. Для хранилища Obsidian или папки с документацией внутри репозитория продукта."
+    }
+  },
+  "tokens": {
+    "connected": {
+      "empty": "Подключённых приложений пока нет. Добавьте {{productName}} как коннектор в Claude или ChatGPT, и он появится здесь.",
+      "confirmBody": "«{{name}}» немедленно потеряет доступ к {{productName}}. Позже вы сможете подключить его снова."
+    }
+  },
+  "feedback": {
+    "privacy": "Отправляется команде {{productName}} вместе с адресом страницы (без строки запроса), типом страницы, версией приложения и вашим браузером. Текст страницы не включается."
+  },
+  "oauth": {
+    "consent": {
+      "heading": "{{app}} хочет использовать ваш {{productName}}"
+    }
+  },
+  "access": {
+    "addPerson": {
+      "inviteHint": "{{productName}} создаёт ссылку-приглашение для этого адреса. Приняв приглашение, человек выберет имя и пароль."
+    }
+  },
+  "assistant": {
+    "menu": {
+      "label": "ИИ {{productName}}"
+    },
+    "settings": {
+      "title": "ИИ {{productName}} (Cursor)",
+      "personalDisabled": "Этот экземпляр использует общий ключ ИИ {{productName}}, управляемый администратором."
+    },
+    "sharedKey": {
+      "titleInstance": "Общий ключ ИИ {{productName}}",
+      "titleSpace": "Ключ ИИ {{productName}} этого пространства"
+    },
+    "chat": {
+      "title": "ИИ {{productName}}",
+      "placeholder": "Спросите о {{productName}}…"
+    }
+  },
+  "publicSite": {
+    "poweredBy": "Работает на {{productName}}",
+    "formReadOnly": "Эту форму можно заполнять только внутри {{productName}} — войдите, чтобы отправить её.",
+    "notPublic": {
+      "hint": "Возможно, сайт был снят с публикации или адрес неверен. Если у вас есть учётная запись, войдите, чтобы открыть его в {{productName}}."
+    },
+    "ask": {
+      "notConfigured": "ИИ {{productName}} ещё не настроен для этого сайта.",
+      "poweredBy": "Работает на ИИ {{productName}}"
+    }
+  },
+  "publish": {
+    "primaryHostAuto": "Автоматически",
+    "primaryHostPath": "Адрес в этом {{productName}}",
+    "visibility": {
+      "instanceHint": "Каждый вошедший пользователь этого экземпляра {{productName}} может читать его."
+    },
+    "site": {
+      "pathUrl": "Адрес в этом {{productName}}",
+      "domainHint": "Направьте CNAME на {{mainHost}} и настройте хост на {{productName}} в вашем обратном прокси",
+      "allowAssistant": "Разрешить посетителям спрашивать ИИ {{productName}} об этом пространстве (используется общий ключ пространства или экземпляра)"
+    }
+  },
+  "spaceSettings": {
+    "appearance": {
+      "hooksHint": "Эти хуки остаются неизменными между версиями {{productName}}; другие имена классов могут меняться."
+    }
+  }
+}

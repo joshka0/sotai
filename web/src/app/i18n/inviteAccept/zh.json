@@ -1,0 +1,9 @@
+{
+  "invites": {
+    "accept": {
+      "alreadyLoggedIn": "您已以 {{name}} 的身份登录。",
+      "submit": "接受并登录",
+      "newAccountOnly": "此邀请用于新账户。请登出后接受。"
+    }
+  }
+}

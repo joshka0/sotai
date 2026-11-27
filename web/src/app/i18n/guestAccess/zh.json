@@ -1,0 +1,17 @@
+{
+  "guestAccess": {
+    "notice": {
+      "title": "与你共享",
+      "body": "你可以访问此空间中与你共享的部分文件夹和页面。",
+      "entries": "你可以打开的内容"
+    },
+    "role": {
+      "viewer": "查看",
+      "commenter": "评论",
+      "editor": "编辑",
+      "manager": "管理"
+    },
+    "roleLabel": "你的权限：{{role}}",
+    "newPageIn": "在“{{folder}}”中新建页面"
+  }
+}

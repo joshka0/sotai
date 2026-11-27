@@ -1,0 +1,21 @@
+{
+  "settings": {
+    "microsoft": {
+      "label": "Microsoft-konto",
+      "loading": "Kontrollerar…",
+      "link": "Länka Microsoft-konto",
+      "starting": "Öppnar Microsoft…",
+      "linked": "Ditt Microsoft-konto är länkat",
+      "error": {
+        "emailMismatch": "Det Microsoft-kontot har en annan e-postadress. Logga in på Microsoft med samma adress som det här kontot.",
+        "tenant": "Microsoft-konton i din organisation kan inte länkas här.",
+        "linkedElsewhere": "Det Microsoft-kontot är redan länkat till en annan användare.",
+        "alreadyLinked": "Ett annat Microsoft-konto är redan länkat till det här kontot.",
+        "notAllowed": "Det här kontot kan inte länka ett Microsoft-konto.",
+        "cancelled": "Länkningen avbröts.",
+        "expired": "Länkningsförsöket har gått ut. Försök igen.",
+        "failed": "Det gick inte att länka Microsoft-kontot (kod: {{code}})."
+      }
+    }
+  }
+}

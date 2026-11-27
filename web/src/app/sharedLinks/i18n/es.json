@@ -1,0 +1,13 @@
+{
+  "sharedLinks": {
+    "title": "Enlaces compartidos",
+    "empty": "No hay enlaces compartidos",
+    "loadFailed": "No se pudieron cargar los enlaces compartidos.",
+    "space": "Espacio",
+    "createdBy": "Creado por",
+    "created": "Creado",
+    "expires": "Caduca",
+    "never": "Nunca",
+    "notWorking": "No funciona"
+  }
+}

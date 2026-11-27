@@ -1,0 +1,9 @@
+{
+  "invites": {
+    "accept": {
+      "alreadyLoggedIn": "Oled juba sisse logitud kui {{name}}.",
+      "submit": "Võta vastu ja logi sisse",
+      "newAccountOnly": "See kutse on mõeldud uuele kontole. Selle vastuvõtmiseks logi välja."
+    }
+  }
+}

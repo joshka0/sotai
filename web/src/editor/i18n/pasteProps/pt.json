@@ -1,0 +1,9 @@
+{
+  "pasteProps": {
+    "offer": "O texto colado tem propriedades: {{keys}}.",
+    "add": "Adicionar à página",
+    "added": "Propriedades adicionadas à página.",
+    "failed": "Não foi possível adicionar as propriedades: {{message}}",
+    "noRights": "Você não pode editar as propriedades desta página."
+  }
+}

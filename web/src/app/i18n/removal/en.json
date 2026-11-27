@@ -1,0 +1,11 @@
+{
+  "admin": {
+    "removeUser": {
+      "action": "Remove user",
+      "title": "Remove {{name}}?",
+      "warning": "Removing a user cannot be undone.",
+      "consequence": "This permanently deletes personal data and access. Team content and history stay under Former member.",
+      "self": "You are removing your own account. You will be signed out."
+    }
+  }
+}

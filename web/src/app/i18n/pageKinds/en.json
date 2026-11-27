@@ -1,0 +1,6 @@
+{
+  "sidebar": { "newBoard": "New whiteboard" },
+  "switcher": { "createBoard": "Create a whiteboard" },
+  "trash": { "kinds": { "board": "Whiteboard" } },
+  "graph": { "kinds": { "board": "Whiteboards" } }
+}

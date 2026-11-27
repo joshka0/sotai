@@ -1,0 +1,11 @@
+{
+  "auth": {
+    "retirementFailed": "Abmeldung konnte nicht sicher abgeschlossen werden.",
+    "retirementReload": "Die alte Sitzung konnte nicht geschlossen werden. Neu laden, um fortzufahren.",
+    "retirementVolatile": "Abmeldung konnte nicht sicher abgeschlossen werden. Nicht synchronisierte Änderungen sind nur in diesem Tab.",
+    "retirementUncertain": "Der Server hat diese Änderungen möglicherweise empfangen. Nicht synchronisierte Änderungen sind möglicherweise nur in diesem Tab. Wiederholen, um die Abmeldung abzuschließen.",
+    "retirementDiscard": "Verwerfen und abmelden",
+    "retirementDiscardConfirm_one": "Nicht synchronisierte Änderungen auf {{count}} Seite sind nur in diesem Tab. Verwerfen und abmelden?",
+    "retirementDiscardConfirm_other": "Nicht synchronisierte Änderungen auf {{count}} Seiten sind nur in diesem Tab. Verwerfen und abmelden?"
+  }
+}

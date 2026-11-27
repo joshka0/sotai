@@ -1,0 +1,10 @@
+{
+  "search": {
+    "saved": {
+      "onlySpace": "仅{{space}}"
+    }
+  },
+  "switcher": {
+    "createTaskBoard": "新建任务板"
+  }
+}

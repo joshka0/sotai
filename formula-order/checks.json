@@ -1,0 +1,43 @@
+[
+  {
+    "command": [
+      "bend",
+      "formula-order/Kernel.bend",
+      "--check-only"
+    ],
+    "exit": 0,
+    "stdout": "ALL PROOFS CHECK\nUse --verdict for mathematical validity.\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "bend",
+      "formula-order/LAWS.bend",
+      "--check-only"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "SOME PROOFS FAIL\nError: 22 TODOs found.\nThe code is incomplete, and not a valid proof yet.\n"
+  },
+  {
+    "command": [
+      "bend",
+      "formula-order/cases.bend",
+      "--check-only"
+    ],
+    "exit": 0,
+    "stdout": "ALL PROOFS CHECK\nUse --verdict for mathematical validity.\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "./formula-order/check-closed",
+      "+RTS",
+      "--threads",
+      "2"
+    ],
+    "exit": 0,
+    "stdout": "overlap_case: true\nself_loop_case: true\nreads_loop_case: true\nempty_case: true\nloop_own_error_case: true\ndependency_priority_case: true\nown_priority_case: true\nchain_case: true\nevaluation_error_case: true\n",
+    "stderr": ""
+  }
+]

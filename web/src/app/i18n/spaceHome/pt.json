@@ -1,0 +1,44 @@
+{
+  "routes": {
+    "spaceHome": {
+      "panel": {
+        "label": "Sobre este espaço",
+        "pages_one": "{{count}} página",
+        "pages_many": "{{count}} páginas",
+        "pages_other": "{{count}} páginas",
+        "updated": "Última atualização {{when}}",
+        "getStarted": "Comece agora",
+        "stepsLabel": "Etapas para configurar este espaço",
+        "stepDone": "concluído",
+        "stepTodo": "a fazer",
+        "steps": {
+          "editHome": {
+            "title": "Editar a página inicial",
+            "description": "Diga para que serve este espaço. Abra a página acima e comece a digitar."
+          },
+          "addPage": {
+            "title": "Adicionar uma página",
+            "description": "Crie a primeira página com Nova página."
+          },
+          "invite": {
+            "title": "Convidar alguém",
+            "description": "Compartilhe o espaço e adicione um colega."
+          },
+          "askAi": {
+            "title": "Perguntar à IA",
+            "description": "Faça uma pergunta ao assistente sobre este espaço."
+          },
+          "planBoard": {
+            "title": "Planejar trabalho em um quadro",
+            "description": "Crie um quadro de tarefas, adicione tarefas e arraste-as entre colunas."
+          }
+        },
+        "sections": "Seções",
+        "sectionsLabel": "Seções deste espaço",
+        "sectionsEmpty": "As páginas e pastas que você adicionar a este espaço aparecerão aqui.",
+        "recent": "Atualizadas recentemente",
+        "recentEmpty": "Nenhuma outra página ainda."
+      }
+    }
+  }
+}

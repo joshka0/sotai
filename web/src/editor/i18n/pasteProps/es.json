@@ -1,0 +1,9 @@
+{
+  "pasteProps": {
+    "offer": "El texto pegado tiene propiedades: {{keys}}.",
+    "add": "Agregar a la página",
+    "added": "Propiedades agregadas a la página.",
+    "failed": "No se pudieron agregar las propiedades: {{message}}",
+    "noRights": "No puedes editar las propiedades de esta página."
+  }
+}

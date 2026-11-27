@@ -1,0 +1,16 @@
+{
+  "spaceSettings": {
+    "bar": {
+      "unsaved_one": "{{count}} ungespeicherte Änderung",
+      "unsaved_other": "{{count}} ungespeicherte Änderungen",
+      "saving_one": "Speichere {{count}} Änderung…",
+      "saving_other": "Speichere {{count}} Änderungen…",
+      "notSaved": "Nicht gespeichert. Ihre Änderungen bleiben erhalten. {{reason}}",
+      "savedAt": "Gespeichert um {{time}}",
+      "clean": "Keine ungespeicherten Änderungen",
+      "discard": "Verwerfen",
+      "savingButton": "Speichern…",
+      "tryAgain": "Erneut versuchen"
+    }
+  }
+}

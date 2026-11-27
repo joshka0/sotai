@@ -1,0 +1,12 @@
+{
+  "auth": {
+    "retirementFailed": "Impossibile completare l'uscita in sicurezza.",
+    "retirementReload": "Impossibile chiudere la vecchia sessione. Ricarica per continuare.",
+    "retirementVolatile": "Impossibile completare l'uscita in sicurezza. Le modifiche non sincronizzate sono solo in questa scheda.",
+    "retirementUncertain": "Il server potrebbe aver ricevuto queste modifiche. Le modifiche non sincronizzate potrebbero essere solo in questa scheda. Riprova per completare l'uscita.",
+    "retirementDiscard": "Scarta ed esci",
+    "retirementDiscardConfirm_one": "Modifiche non sincronizzate su {{count}} pagina sono solo in questa scheda. Scartarle ed uscire?",
+    "retirementDiscardConfirm_many": "Modifiche non sincronizzate su {{count}} pagine sono solo in questa scheda. Scartarle ed uscire?",
+    "retirementDiscardConfirm_other": "Modifiche non sincronizzate su {{count}} pagine sono solo in questa scheda. Scartarle ed uscire?"
+  }
+}

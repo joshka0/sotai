@@ -1,0 +1,17 @@
+{
+  "guestAccess": {
+    "notice": {
+      "title": "Mit Ihnen geteilt",
+      "body": "Sie haben Zugriff auf einige Ordner und Seiten dieses Bereichs, die mit Ihnen geteilt wurden.",
+      "entries": "Was Sie öffnen können"
+    },
+    "role": {
+      "viewer": "Ansehen",
+      "commenter": "Kommentieren",
+      "editor": "Bearbeiten",
+      "manager": "Verwalten"
+    },
+    "roleLabel": "Ihr Zugriff: {{role}}",
+    "newPageIn": "Neue Seite in „{{folder}}“"
+  }
+}

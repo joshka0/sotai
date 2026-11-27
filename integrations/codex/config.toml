@@ -1,0 +1,5 @@
+# Add this to ~/.codex/config.toml, or to .codex/config.toml in a trusted project.
+# Put the token in the environment first:  export SOTAI_TOKEN=sotai_pat_...
+[mcp_servers.sotai]
+url = "https://your-sotai.example.com/mcp"
+bearer_token_env_var = "SOTAI_TOKEN"

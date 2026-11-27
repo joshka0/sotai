@@ -1,0 +1,10 @@
+{
+  "help": {
+    "shortcuts": {
+      "taskBoard": {
+        "trigger": "Quadros de tarefas",
+        "desc": "Nova página → Quadro de tarefas. Clique em Adicionar tarefa em uma coluna. Arraste um cartão para outra coluna."
+      }
+    }
+  }
+}

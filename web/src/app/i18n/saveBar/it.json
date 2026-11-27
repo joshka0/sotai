@@ -1,0 +1,18 @@
+{
+  "spaceSettings": {
+    "bar": {
+      "unsaved_one": "{{count}} modifica non salvata",
+      "unsaved_many": "{{count}} modifiche non salvate",
+      "unsaved_other": "{{count}} modifiche non salvate",
+      "saving_one": "Salvataggio di {{count}} modifica in corso…",
+      "saving_many": "Salvataggio di {{count}} modifiche in corso…",
+      "saving_other": "Salvataggio di {{count}} modifiche in corso…",
+      "notSaved": "Non salvato. Le tue modifiche sono conservate. {{reason}}",
+      "savedAt": "Salvato alle {{time}}",
+      "clean": "Nessuna modifica non salvata",
+      "discard": "Scarta",
+      "savingButton": "Salvataggio…",
+      "tryAgain": "Riprova"
+    }
+  }
+}
