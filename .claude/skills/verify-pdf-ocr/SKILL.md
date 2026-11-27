@@ -22,7 +22,9 @@ Run `bash tla/pdf-ocr/check.sh`. The page-write-order check installs the
 pinned TLC jar. Two workers check the bounded model. Logs and counterexamples
 stay under `tla/pdf-ocr/.run/`.
 
-Sync commit: `4ba459dfb5894b08272e594096e7e6e3c1987bee`
+Sync commit: `b7021ddf7b8deff813f7eaf3f91a408d68947410`
+
+Re-pinned 2026-11-27 to the first public commit by owner decision. The bound code there is the code at the earlier private sync commit, renamed to Sotai, plus any change made between that commit and the public release; those changes were not re-reviewed against the model.
 
 The index-consistency review at `4d850cc`
 (`tla/pdf-ocr/source-review-index-consistency.md`) restates the index

@@ -96,12 +96,9 @@ If a trace step can happen in the code, report a product bug. If it cannot,
 correct the model and explain the mismatch. Do not move the binding only to
 silence the stale-source exit.
 
-Sync commit: `991c6908` (rebind 2026-11-18 for the decision not to rewrite stored markers: independent source audit
-`tla/page-index/source-review-991c6908.md`, no model change. Previous sync `b6343354`: Codex delta audit
-`tla/page-index/source-review-b6343354.md`, agy second review `tla/page-index/source-review-b6343354-second.md`
-(APPROVE). Before it `32386683`, from the 2026-11-17 rebind of `652dca22`: audit
-`tla/page-index/source-review-32386683.md`, second review `source-review-32386683-second.md`, six moved files added to
-coverage.)
+Sync commit: `b7021ddf7b8deff813f7eaf3f91a408d68947410`
+
+Re-pinned 2026-11-27 to the first public commit by owner decision. The bound code there is the code at the earlier private sync commit, renamed to Sotai, plus any change made between that commit and the public release; those changes were not re-reviewed against the model.
 
 <!-- coverage:start -->
 - `server/indexV2/indexPage.ts`: the compare-and-set writer, `indexAfterCommit`, `scheduleIndex`, `indexCommittedPages`

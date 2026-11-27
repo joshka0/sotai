@@ -388,11 +388,9 @@ If a trace step can happen in the code, report a product bug. If it cannot,
 correct the model and explain the mismatch. Do not move the binding only to
 silence the stale-source exit.
 
-Sync commit: `32386683` (rebind 2026-11-17, JOS-53: Codex source audit
-`tla/user-removal-fence/source-review-32386683.md`, agy second formal review
-`tla/user-removal-fence/source-review-32386683-second.md` (APPROVE); coverage gains
-`server/authorization/personalSpaces.ts` and `server/auth/entraDelegated.ts`; dev box TLC at `32386683`: all six
-instances pass, every mutant caught. Previous sync `8d2e6bb2`.)
+Sync commit: `b7021ddf7b8deff813f7eaf3f91a408d68947410`
+
+Re-pinned 2026-11-27 to the first public commit by owner decision. The bound code there is the code at the earlier private sync commit, renamed to Sotai, plus any change made between that commit and the public release; those changes were not re-reviewed against the model.
 
 SCIM review: `tla/user-removal-fence/source-review-scim.md`. Access matrix and notice review: `tla/source-review-access-matrix.md`. Rule 123 review: `server/assistant/tools.ts` gains only the `assistant: true` actor flag (commit `ec785344`); it adds no write, lock or fence step. `server/auth/store.ts` `listMentionableUsers` (commit `755ed2e2`) filters a read by `read_answer` `Found`; it adds no write, lock or fence step. Commit `1242116f` makes `recordContentRead` and the file read audit take the authorization transaction only for `FoundByAdminRead` candidates; the locked recheck and the `audit_log` insert stay the same, and audit rows stay outside the fence write set. Commits `30b64365` and `c99bc587` refuse `NotFound` for every subject in that screening step as the locked step does; they add no write or lock.
 

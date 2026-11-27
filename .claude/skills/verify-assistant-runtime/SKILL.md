@@ -354,10 +354,9 @@ Retain historical receipts. Remove `.run/` after no checker remains active.
 No product or E2E edits belong to this skill.
 
 Reviewed source commit: `c19eac7b80ae60e75fa91cd647c15106d2a362a9`
-Sync commit: `32386683` (rebind 2026-11-17, JOS-53: Codex source audit
-`tla/assistant-runtime/source-review-32386683.md`, agy second formal review
-`tla/assistant-runtime/source-review-32386683-second.md` (APPROVE); coverage gains five moved or new files; dev box
-TLC at `32386683`: 20 passes, 39 mutants caught. Previous sync `c19eac7b`.)
+Sync commit: `b7021ddf7b8deff813f7eaf3f91a408d68947410`
+
+Re-pinned 2026-11-27 to the first public commit by owner decision. The bound code there is the code at the earlier private sync commit, renamed to Sotai, plus any change made between that commit and the public release; those changes were not re-reviewed against the model.
 
 <!-- coverage:start -->
 - `server/assistant/admission.ts`

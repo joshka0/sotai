@@ -103,10 +103,9 @@ Previous-release states precede the first installed generation (`:25-26,61-71`) 
 ReloadBlocked changes recovery choices only (`:72-78`), not principal, generation or admission.
 The model makes no release liveness claim; a failed release can stutter forever.
 
-Sync commit: `32386683` (rebind 2026-11-17 for the JOS-40 welcome-tour merge, JOS-53: Codex source audit
-`tla/expected-principal-writes/review-rebind-32386683.md`, agy second formal review
-`tla/expected-principal-writes/review-rebind-32386683-second.md` (APPROVE); dev box TLC at `32386683`: models pass,
-28 of 28 mutants caught. Previous sync `38965cba`.)
+Sync commit: `b7021ddf7b8deff813f7eaf3f91a408d68947410`
+
+Re-pinned 2026-11-27 to the first public commit by owner decision. The bound code there is the code at the earlier private sync commit, renamed to Sotai, plus any change made between that commit and the public release; those changes were not re-reviewed against the model.
 
 Agent surface files stay outside this coverage (decided 2026-11-16, after MR !156).
 This model checks the authority of writes: an accepted actor equals the captured principal.

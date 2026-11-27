@@ -157,7 +157,9 @@ Run every instance, witness and mutant. Update source statements and the sync
 commit only after the model matches the code. Rerun the complete command and
 require exit 0 with `in sync`. A model pass alone does not bind changed code.
 
-Sync commit: `942e15e5b2ea001a781f5ee4a7661f169f9886ab`
+Sync commit: `b7021ddf7b8deff813f7eaf3f91a408d68947410`
+
+Re-pinned 2026-11-27 to the first public commit by owner decision. The bound code there is the code at the earlier private sync commit, renamed to Sotai, plus any change made between that commit and the public release; those changes were not re-reviewed against the model.
 
 <!-- coverage:start -->
 - `server/entraSync`

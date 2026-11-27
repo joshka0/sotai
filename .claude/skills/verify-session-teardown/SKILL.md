@@ -121,7 +121,9 @@ The broad coverage below is deliberate while the module layout is unsettled.
 During binding, record the full call graph before you change this list.
 Source binding must not imply that all of the covered code is modeled.
 
-Sync commit: `a41e2c6ba3fdc571015f2b0cf2d819a75b3f6d89`
+Sync commit: `b7021ddf7b8deff813f7eaf3f91a408d68947410`
+
+Re-pinned 2026-11-27 to the first public commit by owner decision. The bound code there is the code at the earlier private sync commit, renamed to Sotai, plus any change made between that commit and the public release; those changes were not re-reviewed against the model.
 
 <!-- coverage:start -->
 - `web/src`

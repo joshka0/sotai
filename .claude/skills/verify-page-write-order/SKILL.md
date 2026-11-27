@@ -215,12 +215,9 @@ The review cleanup removes comments and unused declarations. The covered
 transaction, lock, retry and publication steps are unchanged. The binary-kind
 validation message changes outside those steps. No model property is weakened.
 
-Sync commit: `991c6908` (rebind 2026-11-18 for the decision not to rewrite stored markers: independent source audit
-`tla/page-write-order/source-review-991c6908.md`, no model change. Start-up no longer runs the B6 rewrite. Previous
-sync `b6343354`: Codex source audit `tla/page-write-order/source-review-32386683.md` (90 covered files; A1 reproduced
-and fixed by MR !175), addendum `tla/page-write-order/source-review-32386683-addendum.md`, agy second review
-`tla/page-write-order/source-review-b6343354-second.md` (APPROVE); coverage gains B1-B6; blob lock order recorded as
-a source obligation below.)
+Sync commit: `b7021ddf7b8deff813f7eaf3f91a408d68947410`
+
+Re-pinned 2026-11-27 to the first public commit by owner decision. The bound code there is the code at the earlier private sync commit, renamed to Sotai, plus any change made between that commit and the public release; those changes were not re-reviewed against the model.
 
 SCIM review: `tla/page-write-order/source-review-scim.md`. Access matrix and notice review: `tla/source-review-access-matrix.md`.
 
