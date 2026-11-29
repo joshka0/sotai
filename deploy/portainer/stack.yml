@@ -1,25 +1,35 @@
-# Folio as a Portainer stack: Stacks > Add stack > Web editor, paste this, and
+# Sotai as a Portainer stack: Stacks > Add stack > Web editor, paste this, and
 # set the environment variables listed in README.md. No port other than
 # FOLIO_PORT is published; put your reverse proxy in front of it for HTTPS.
 services:
   app:
-    image: ${FOLIO_IMAGE:-ghcr.io/evergreen-it-dev/folio:latest}
+    image: ${FOLIO_IMAGE:-ghcr.io/joshka0/sotai:latest}
     restart: unless-stopped
     ports:
       - '${FOLIO_BIND:-0.0.0.0}:${FOLIO_PORT:-4870}:4870'
     environment:
       NODE_ENV: production
       PORT: '4870'
-      DATABASE_URL: postgresql://folio:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/folio
+      # kingfisher:ignore
+      DATABASE_URL: postgresql://sotai:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/sotai
       REDIS_URL: redis://redis:6379
       PUBLIC_URL: ${PUBLIC_URL:?set PUBLIC_URL to the address people will open}
-      ASSET_BACKEND: local
+      ASSET_BACKEND: ${ASSET_BACKEND:-local}
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-}
       # Left empty, the app generates a secret on first start and keeps it on
       # the data volume (see the command below).
       FOLIO_SECRET: ${FOLIO_SECRET:-}
-      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
-      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
-      GOOGLE_ALLOWED_DOMAINS: ${GOOGLE_ALLOWED_DOMAINS:-}
+      # Sign-in (see docs/INSTALL.md); all optional, empty means off or the default.
+      FOLIO_BOOTSTRAP_ADMIN_EMAIL: ${FOLIO_BOOTSTRAP_ADMIN_EMAIL:-}
+      FOLIO_SESSION_TTL_SECONDS: ${FOLIO_SESSION_TTL_SECONDS:-}
+      ENTRA_TENANT_ID: ${ENTRA_TENANT_ID:-}
+      ENTRA_CLIENT_ID: ${ENTRA_CLIENT_ID:-}
+      ENTRA_CLIENT_SECRET: ${ENTRA_CLIENT_SECRET:-}
+      ENTRA_ISSUER: ${ENTRA_ISSUER:-}
       CURSOR_API_KEY: ${CURSOR_API_KEY:-}
       CURSOR_AGENT_MODEL: ${CURSOR_AGENT_MODEL:-auto}
       CURSOR_AGENT_WORKSPACE_ROOT: /app/data/assistant/workspaces
@@ -29,7 +39,7 @@ services:
       - |
         set -e
         if [ -z "$$FOLIO_SECRET" ]; then
-          secret_file=/app/data/.folio-secret
+          secret_file=/app/data/.sotai-secret
           if [ ! -s "$$secret_file" ]; then
             umask 077
             node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('hex'))" > "$$secret_file"
@@ -37,9 +47,9 @@ services:
           FOLIO_SECRET="$$(cat "$$secret_file")"
           export FOLIO_SECRET
         fi
-        exec npx tsx server/index.ts
+        exec node --import tsx server/index.ts
     volumes:
-      - folio-data:/app/data
+      - sotai-data:/app/data
     depends_on:
       postgres:
         condition: service_healthy
@@ -60,13 +70,13 @@ services:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: folio
+      POSTGRES_USER: sotai
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
-      POSTGRES_DB: folio
+      POSTGRES_DB: sotai
     volumes:
-      - folio-pg:/var/lib/postgresql/data
+      - sotai-pg:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U folio -d folio']
+      test: ['CMD-SHELL', 'pg_isready -U sotai -d sotai']
       interval: 5s
       timeout: 5s
       retries: 20
@@ -78,5 +88,5 @@ services:
     command: redis-server --save '' --appendonly no
 
 volumes:
-  folio-data:
-  folio-pg:
+  sotai-data:
+  sotai-pg:

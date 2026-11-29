@@ -47,8 +47,10 @@ export class TaskCheckboxWidget extends WidgetType {
       event.preventDefault();
       const line = view.state.doc.lineAt(view.posAtDOM(box));
       const edit = taskToggleEdit(line.text, line.from);
+
       if (edit) view.dispatch({ changes: edit });
     });
+
     return box;
   }
 }
@@ -75,6 +77,7 @@ export class BulletWidget extends WidgetType {
     const shape = this.level % BULLET_GLYPHS.length;
     dom.className = `cm-md-bullet cm-md-bullet--${shape}`;
     dom.textContent = BULLET_GLYPHS[shape];
+
     return dom;
   }
 
@@ -147,11 +150,13 @@ export class CalloutLabelWidget extends WidgetType {
     const label = document.createElement('span');
     label.className = 'cm-md-callout__label';
     label.appendChild(createIcon(CALLOUT_ICONS[this.type]));
+
     if (!this.hasTitle) {
       const name = document.createElement('span');
       name.textContent = calloutLabel(this.rawType);
       label.appendChild(name);
     }
+
     if (this.fold) {
       const chevron = document.createElement('span');
       chevron.className = 'cm-md-callout__fold';
@@ -159,6 +164,7 @@ export class CalloutLabelWidget extends WidgetType {
       chevron.setAttribute('aria-hidden', 'true');
       label.appendChild(chevron);
     }
+
     return label;
   }
 
@@ -196,6 +202,7 @@ export class ImageWidget extends WidgetType {
     img.src = this.resolved;
     img.alt = this.alt;
     img.loading = 'lazy';
+
     if (this.width) img.style.width = this.width;
     img.addEventListener('error', () => {
       wrap.classList.add('cm-md-image--broken');
@@ -220,6 +227,7 @@ export class ImageWidget extends WidgetType {
       event.stopPropagation();
       openImageEditor(wrap, view, this.alt, this.src, this.width);
     });
+
     return wrap;
   }
 
@@ -242,6 +250,7 @@ function escapeHtmlAttribute(value: string): string {
 
 export function imageSource(alt: string, src: string, width?: string): string {
   if (!width) return `![${escapeMarkdownAlt(alt)}](${src})`;
+
   return `<img src="${escapeHtmlAttribute(src)}" alt="${escapeHtmlAttribute(alt)}" width="${width}">`;
 }
 
@@ -252,9 +261,9 @@ function openImageEditor(
   src: string,
   width?: string,
 ): void {
-  document.querySelector('.folio-image-editor')?.remove();
+  document.querySelector('.sotai-image-editor')?.remove();
   const panel = document.createElement('div');
-  panel.className = 'folio-image-editor';
+  panel.className = 'sotai-image-editor';
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-label', t('image.edit'));
 
@@ -269,6 +278,7 @@ function openImageEditor(
   const sizeLabel = document.createElement('label');
   sizeLabel.textContent = t('image.size');
   const size = document.createElement('select');
+
   for (const [value, label] of [
     ['', t('image.sizeAuto')],
     ['25%', '25%'],
@@ -282,16 +292,17 @@ function openImageEditor(
     option.selected = value === (width ?? '');
     size.appendChild(option);
   }
+
   sizeLabel.appendChild(size);
 
   const actions = document.createElement('div');
-  actions.className = 'folio-image-editor__actions';
+  actions.className = 'sotai-image-editor__actions';
   const cancel = document.createElement('button');
   cancel.type = 'button';
   cancel.textContent = t('image.cancel');
   const save = document.createElement('button');
   save.type = 'button';
-  save.className = 'folio-image-editor__save';
+  save.className = 'sotai-image-editor__save';
   save.textContent = t('image.save');
   actions.append(cancel, save);
   panel.append(descriptionLabel, sizeLabel, actions);
@@ -325,5 +336,6 @@ function brokenImage(src: string): HTMLElement {
   const note = document.createElement('span');
   note.className = 'cm-md-image__missing';
   note.textContent = t('image.notFound', { src });
+
   return note;
 }

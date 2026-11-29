@@ -1,84 +1,13 @@
-/**
- * "The sidebar tree of a space changed" — the live signal (02.10.2026).
- *
- * THE PROBLEM. The sidebar tree is a react-query cache entry that is only
- * refetched by the tab that made a change. A page created by another user, an
- * API/MCP client, the built-in assistant, a Confluence import, a trash restore
- * or a git sync stayed invisible until a reload (the focus refetch and the 30 s
- * poll in PageTree.tsx are the fallbacks, not the mechanism).
- *
- * THE MECHANISM, end to end:
- *
- *   1. WHERE IT IS EMITTED — in the database, by triggers
- *      (db/migrations/031_tree_change_notify.sql) on the three tables the tree
- *      is read from: pages_index, page_access, page_access_grants. They run
- *      `pg_notify('folio_tree_changed', {schema, space})`. Every code path
- *      that changes the tree — REST routes, MCP tools, the assistant, imports,
- *      copy/duplicate, trash, scanSpace after a git sync, a manual psql
- *      session — ends in a write to one of those tables, so there is exactly
- *      one place and no path (today's or next year's) can forget to call it.
- *      A content-only autosave does not touch the columns the triggers watch
- *      and stays silent.
- *   2. HOW IT TRAVELS BETWEEN PROCESSES — PostgreSQL LISTEN/NOTIFY. Postgres
- *      is the one piece of shared infrastructure the app cannot run without;
- *      Redis is best-effort here (server/db/redis.ts degrades when it is down)
- *      and has no pub/sub use, so it is not the bus. Production runs ONE
- *      server process today (the collab rooms are in-memory too), but nothing
- *      below assumes it: every process LISTENs on its own connection and fans
- *      out to ITS OWN sockets, so N processes behind a load balancer work as is.
- *      The same connection also LISTENs on the page-properties channel
- *      (migration 049, propertiesSignal.ts — "the properties of this page
- *      changed", page-ACL filtered): one listener, one reconnect loop.
- *   3. COALESCING — notes arrive per ROW (an import of 200 pages is 200+
- *      notes) and must become few refetches WITHOUT ever making a lone change
- *      wait for them. `createCoalescer` keeps two promises:
- *        - a change is flushed one QUIET window after the last note of its
- *          burst: 0.25 s when the space has been calm, 1.2 s when it flushed
- *          less than 15 s ago (a "run"). That quiet-end flush is NEVER held back by any
- *          pacing, so a rename, a restore, a synced-in file — however busy the
- *          previous minutes were — and the last change of any burst reach the
- *          tabs ~1.2 s after the burst ends at the latest;
- *        - a burst that does NOT go quiet (a dense import, a git pull, copying
- *          a subtree, or a slow import writing a page every second) is paced
- *          by progress flushes instead: the first after at most 5 s when the
- *          space was calm, later ones with a minimum gap that doubles
- *          (2 s, 4 s, 8 s, 10 s) and starts over after 15 s without a flush.
- *          200 pages arrive as a handful of refetches, and the tab still
- *          catches up every few seconds on the way.
- *      An earlier version paced EVERY flush; after a busy stretch a lone rename
- *      then waited for the gap, up to 10 s, and the 30 s poll beat the signal.
- *      The client coalesces once more (web/src/app/sidebar/treeLive.ts).
- *   4. WHO RECEIVES IT — the existing `/events` socket (cookie session, one per
- *      user, already opened by every logged-in tab for notifications): no new
- *      channel, no new auth. At send time, in one query
- *      (store.sessionsThatCanReadSpace), only connections whose session is
- *      still valid AND whose user can read the space (a member, or anybody for
- *      an instance-visible space, never a disabled user) get the frame. A
- *      stranger, a removed member and a logged-out tab get nothing. PATs have
- *      no socket at all; share-link guests have none either — the shared page
- *      view has no sidebar tree of its own, so there is nothing for them to
- *      refresh.
- *   5. WHAT TRAVELS — `{ type: 'tree', space, v }`: the slug and a counter. Never
- *      a title, a path or a page id, also not for a restricted page: a reader
- *      who cannot see a page learns only that "something changed in a space I
- *      can read" (a timing hint about activity, not about content). The client
- *      refetches GET /api/spaces/:space/tree, which does the page-access
- *      filtering exactly as it always did, so the signal cannot widen access.
- *
- * FAILURE MODES. The LISTEN connection is separate from the pool; if it drops,
- * it is re-established with a growing pause and, once back, every space is
- * noted once (changes during the gap are not replayed by Postgres) — the
- * coalescer and the client then turn that into one refetch per watched tree.
- * While it is down the focus refetch and the 30 s poll still catch up.
- */
+
 import type { Client, Notification } from 'pg';
+import { setTimeout as delay } from 'node:timers/promises';
 import * as authStore from './auth/store.js';
-import { newListenClient, query } from './db/pool.js';
+import { closeConnection, newListenClient, query } from './db/pool.js';
 import * as notificationSocket from './notifications/socket.js';
 import * as propertiesSignal from './propertiesSignal.js';
 
 /** The NOTIFY channel the triggers in migration 031 write to. */
-export const TREE_SIGNAL_CHANNEL = 'folio_tree_changed';
+export const TREE_SIGNAL_CHANNEL = 'sotai_tree_changed';
 
 /**
  * The production timings. Exported so the tests (and anything that wants the
@@ -99,7 +28,9 @@ export const COALESCER_DEFAULTS = {
 } as const;
 
 const HEARTBEAT_MS = 30_000;
+
 const HEARTBEAT_TIMEOUT_MS = 10_000;
+
 const RECONNECT_DELAYS_MS = [1000, 2000, 5000, 10_000, 30_000];
 
 export interface CoalescerOptions {
@@ -138,6 +69,7 @@ export function createCoalescer(options: CoalescerOptions): Coalescer {
 
   function gapAfter(count: number): number {
     if (minGapMs <= 0) return 0;
+
     return Math.min(minGapMs * 2 ** (count - 1), Math.max(maxGapMs, minGapMs));
   }
 
@@ -153,6 +85,7 @@ export function createCoalescer(options: CoalescerOptions): Coalescer {
     note(key) {
       const now = Date.now();
       const existing = pending.get(key);
+
       if (existing) clearTimeout(existing.timer);
       const firstAt = existing?.firstAt ?? now;
       const last = history.get(key);
@@ -198,8 +131,10 @@ let running: Running | null = null;
 async function flush(state: Running, space: string): Promise<void> {
   try {
     const tokens = notificationSocket.openSessionTokens();
+
     if (tokens.length === 0) return;
     const allowed = await authStore.sessionsThatCanReadSpace(space, tokens);
+
     if (allowed.size === 0 || state.stopped) return;
     const v = (state.versions.get(space) ?? 0) + 1;
     state.versions.set(space, v);
@@ -213,17 +148,22 @@ async function flush(state: Running, space: string): Promise<void> {
 function onNotification(state: Running, message: Notification): void {
   if (message.channel === propertiesSignal.PROPERTIES_SIGNAL_CHANNEL) {
     onPropertiesNotification(state, message);
+
     return;
   }
+
   if (message.channel !== TREE_SIGNAL_CHANNEL || !message.payload) return;
   let parsed: unknown;
+
   try {
     parsed = JSON.parse(message.payload);
   } catch {
     return; // not ours, or garbage: a signal must never throw into the pg client
   }
+
   if (typeof parsed !== 'object' || parsed === null) return;
   const { schema, space } = parsed as { schema?: unknown; space?: unknown };
+
   if (typeof schema !== 'string' || typeof space !== 'string' || schema !== state.schema) return;
   state.coalescer.note(space);
 }
@@ -232,13 +172,16 @@ function onNotification(state: Running, message: Notification): void {
 function onPropertiesNotification(state: Running, message: Notification): void {
   if (!message.payload) return;
   let parsed: unknown;
+
   try {
     parsed = JSON.parse(message.payload);
   } catch {
     return;
   }
+
   if (typeof parsed !== 'object' || parsed === null) return;
   const { schema, space, id } = parsed as { schema?: unknown; space?: unknown; id?: unknown };
+
   if (typeof schema !== 'string' || typeof space !== 'string' || typeof id !== 'string' || schema !== state.schema) return;
   propertiesSignal.recordChange(space, id);
   state.propertiesCoalescer.note(space);
@@ -258,10 +201,12 @@ function scheduleReconnect(state: Running): void {
 function dropClient(state: Running, client: Client): void {
   if (state.client !== client) return;
   state.client = null;
+
   if (state.heartbeatTimer) {
     clearInterval(state.heartbeatTimer);
     state.heartbeatTimer = null;
   }
+
   client.removeAllListeners();
   // Late errors of a half-dead socket must not become an unhandled 'error' event.
   client.on('error', () => undefined);
@@ -273,6 +218,7 @@ function dropClient(state: Running, client: Client): void {
 async function resync(state: Running): Promise<void> {
   try {
     const rows = await query<{ slug: string }>('SELECT slug FROM spaces');
+
     for (const row of rows) {
       state.coalescer.note(row.slug);
       propertiesSignal.recordSpace(row.slug);
@@ -293,6 +239,7 @@ async function connect(state: Running): Promise<void> {
     dropClient(state, client);
   });
   client.on('end', () => dropClient(state, client));
+
   try {
     await client.connect();
     const { rows } = await client.query<{ schema: string }>('SELECT current_schema() AS schema');
@@ -304,13 +251,17 @@ async function connect(state: Running): Promise<void> {
     console.warn(`[tree-signal] cannot listen yet, the sidebar falls back to refetch on focus and the poll: ${(err as Error).message}`);
     state.client = client;
     dropClient(state, client);
+
     return;
   }
+
   if (state.stopped) {
     client.removeAllListeners();
     void client.end().catch(() => undefined);
+
     return;
   }
+
   state.client = client;
   state.attempt = 0;
   const reconnected = state.everConnected;
@@ -319,9 +270,11 @@ async function connect(state: Running): Promise<void> {
   // A connection that died without a FIN (a proxy, a sleeping VM) is found by asking it something.
   state.heartbeatTimer = setInterval(() => {
     let timeout: ReturnType<typeof setTimeout> | undefined;
+
     const dead = new Promise<never>((_resolve, reject) => {
       timeout = setTimeout(() => reject(new Error('heartbeat timed out')), HEARTBEAT_TIMEOUT_MS);
     });
+
     Promise.race([client.query('SELECT 1'), dead])
       .catch(() => dropClient(state, client))
       .finally(() => clearTimeout(timeout));
@@ -339,6 +292,7 @@ async function connect(state: Running): Promise<void> {
 export async function startTreeSignal(options: TreeSignalOptions = {}): Promise<void> {
   if (running) return;
   const { properties: propertiesOptions, ...treeOptions } = options;
+
   const state: Running = {
     coalescer: createCoalescer({
       ...COALESCER_DEFAULTS,
@@ -361,25 +315,46 @@ export async function startTreeSignal(options: TreeSignalOptions = {}): Promise<
     heartbeatTimer: null,
     versions: new Map(),
   };
+
   running = state;
   await connect(state);
 }
 
-export async function stopTreeSignal(): Promise<void> {
+/**
+ * Stops the listener. Given `by` (shutdown's process deadline, epoch ms), the LISTEN connection that has not ended by
+ * then is closed at once: a server that does not answer must not hold the exit.
+ */
+export async function stopTreeSignal(by?: number): Promise<void> {
   const state = running;
+
   if (!state) return;
   running = null;
   state.stopped = true;
   state.coalescer.cancelAll();
   state.propertiesCoalescer.cancelAll();
   propertiesSignal.clearPending();
+
   if (state.reconnectTimer) clearTimeout(state.reconnectTimer);
+
   if (state.heartbeatTimer) clearInterval(state.heartbeatTimer);
   const client = state.client;
   state.client = null;
+
   if (client) {
     client.removeAllListeners();
     client.on('error', () => undefined);
-    await client.end().catch(() => undefined);
+    const ended = client.end().then(() => true, () => true);
+
+    if (by === undefined) {
+      await ended;
+
+      return;
+    }
+
+    const pause = new AbortController();
+    const inTime = await Promise.race([ended, delay(Math.max(0, by - Date.now()), false, { signal: pause.signal })]);
+    pause.abort();
+
+    if (!inTime) closeConnection(client, new Error('server shutdown: the LISTEN connection did not end in time'));
   }
 }

@@ -68,7 +68,7 @@ describe('spaStaticOptions mounted on @fastify/static', () => {
   let port: number;
 
   beforeAll(async () => {
-    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'folio-spa-static-'));
+    dir = await fs.mkdtemp(path.join(os.tmpdir(), 'sotai-spa-static-'));
     dist = path.join(dir, 'dist');
     await fs.mkdir(path.join(dist, 'assets'), { recursive: true });
     await fs.writeFile(path.join(dist, 'index.html'), '<!doctype html><title>spa</title>');
@@ -86,6 +86,7 @@ describe('spaStaticOptions mounted on @fastify/static', () => {
 
   afterAll(async () => {
     await app?.close();
+
     if (dir) await fs.rm(dir, { recursive: true, force: true });
   });
 
@@ -97,6 +98,7 @@ describe('spaStaticOptions mounted on @fastify/static', () => {
         res.on('data', (c: Buffer) => chunks.push(c));
         res.on('end', () => resolve({ status: res.statusCode ?? 0, headers: res.headers, body: Buffer.concat(chunks).toString('utf8') }));
       });
+
       req.on('error', reject);
       req.end();
     });
@@ -164,6 +166,7 @@ describe('spaStaticOptions mounted on @fastify/static', () => {
       expect(res.status, url).toBe(403);
       expect(res.body, url).not.toContain('bundle');
     }
+
     expect((await raw(`/assets/${HASHED}`)).status).toBe(200); // the canonical spelling still works
   });
 });

@@ -1,0 +1,9 @@
+{
+  "invites": {
+    "accept": {
+      "alreadyLoggedIn": "Du bist bereits als {{name}} angemeldet.",
+      "submit": "Akzeptieren und anmelden",
+      "newAccountOnly": "Diese Einladung gilt für ein neues Konto. Melden Sie sich ab, um sie anzunehmen."
+    }
+  }
+}

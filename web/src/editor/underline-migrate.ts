@@ -36,6 +36,7 @@ export interface UnderlineMigration {
 }
 
 const FENCE = /^ {0,3}(`{3,}|~{3,})/;
+
 const STRAY_TAG = /<\/?(?:ins|u)\s*>/i;
 
 function plusRunCount(line: string): number {
@@ -47,31 +48,40 @@ function migrateLine(line: string): { line: string; converted: number; skipped: 
   let text = line;
   let converted = 0;
   const skipped = new Set<number>();
+
   for (;;) {
     // The rightmost pair first: rewriting it cannot move anything to its left.
     const all = runsOf(text, 'underline');
+
     const run = all
       .filter((r) => r.legacy && !skipped.has(r.outerFrom))
       .sort((a, b) => b.outerFrom - a.outerFrom)[0];
+
     if (!run) break;
     // A pair inside another underline is redundant: its tags just go.
     const nested = all.some((r) => r !== run && r.outerFrom <= run.outerFrom && run.outerTo <= r.outerTo);
     const segments = nested ? [] : underlineWrapSegments(text, run.innerFrom, run.innerTo, containerRuns(text));
+
     const changes: TextChange[] = [
       { from: run.outerFrom, to: run.innerFrom, insert: '' },
       { from: run.innerTo, to: run.outerTo, insert: '' },
     ];
+
     for (const seg of segments) {
       changes.push({ from: seg.from, to: seg.from, insert: '++' }, { from: seg.to, to: seg.to, insert: '++' });
     }
+
     const next = applyFormatEdit(text, { changes: tidyChanges(changes), selection: { from: 0, to: 0 } });
+
     if (plusRunCount(next) !== plusRunCount(text) + segments.length) {
       skipped.add(run.outerFrom);
       continue;
     }
+
     text = next;
     converted++;
   }
+
   return { line: text, converted, skipped: skipped.size };
 }
 
@@ -80,20 +90,28 @@ export function migrateLegacyUnderline(markdown: string): UnderlineMigration {
   let skipped = 0;
   let unpaired = 0;
   let fence: string | null = null;
+
   const out = markdown.split('\n').map((line) => {
     const m = FENCE.exec(line);
+
     if (m) {
       if (fence === null) fence = m[1][0];
       else if (m[1][0] === fence) fence = null;
+
       return line;
     }
+
     if (fence !== null) return line;
+
     if (!STRAY_TAG.test(line)) return line;
     const result = migrateLine(line);
     converted += result.converted;
     skipped += result.skipped;
+
     if (STRAY_TAG.test(result.line.replace(/`[^`]*`/g, ''))) unpaired++;
+
     return result.line;
   });
+
   return { markdown: out.join('\n'), converted, skipped, unpaired };
 }

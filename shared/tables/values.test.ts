@@ -196,6 +196,7 @@ describe('values: isEmptyCellValue', () => {
 describe('defaultCellValue: what a brand-new row holds in a column nobody filled', () => {
   it('is false for a checkbox, which always has a definite state, and null for every other type without a default', () => {
     expect(defaultCellValue(col({ id: 'a', type: 'checkbox' }))).toBe(false);
+
     for (const type of ['text', 'longtext', 'number', 'date', 'select', 'status', 'user', 'link'] as const) {
       expect(defaultCellValue(col({ id: 'a', type }))).toBeNull();
     }

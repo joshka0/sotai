@@ -25,43 +25,56 @@ function toNode(page: LocalPage): TreeNode {
 function insertUnder(nodes: readonly TreeNode[], dir: string, child: TreeNode): TreeNode[] | null {
   for (let i = 0; i < nodes.length; i++) {
     const node = nodes[i];
+
     if (childDirOf(node) === dir && (node.kind !== 'folder' || node.path === dir)) {
       const next = [...nodes];
       next[i] = { ...node, children: [...node.children, child] };
+
       return next;
     }
+
     const inner = insertUnder(node.children, dir, child);
+
     if (inner) {
       const next = [...nodes];
       next[i] = { ...node, children: inner };
+
       return next;
     }
   }
+
   return null;
 }
 
 /** Where top-level pages live in this response's shape — mirrors `getTopLevelNodes` (treeUtils.ts). */
 function appendTopLevel(tree: readonly TreeNode[], child: TreeNode): TreeNode[] {
   const single = tree.length === 1 ? tree[0] : undefined;
+
   const wrapsRoot =
     single !== undefined &&
     ((single.kind === 'folder' && single.path === '') || (single.path === 'index.md' && single.children.length > 0));
+
   if (wrapsRoot) return [{ ...single, children: [...single.children, child] }];
+
   return [...tree, child];
 }
 
 export function mergeLocalPages(data: TreeResponse, locals: readonly LocalPage[], space: string): TreeResponse {
   const mine = locals.filter((page) => page.space === space);
+
   if (mine.length === 0) return data;
   let tree: TreeNode[] = [...data.tree];
   const present = new Set<string>();
+
   const collect = (nodes: readonly TreeNode[]) => {
     for (const node of nodes) {
       present.add(node.id);
       collect(node.children);
     }
   };
+
   collect(tree);
+
   for (const page of mine) {
     // Already in the server's tree: it synced, and the registry entry is a
     // moment away from being removed. Never show it twice.
@@ -74,5 +87,6 @@ export function mergeLocalPages(data: TreeResponse, locals: readonly LocalPage[]
     tree = placed ?? appendTopLevel(tree, node);
     present.add(page.id);
   }
+
   return { ...data, tree };
 }

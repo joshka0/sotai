@@ -19,9 +19,13 @@ import { afterEach, describe, expect, it } from 'vitest';
 Object.defineProperty(window.navigator, 'platform', { value: 'MacIntel', configurable: true });
 
 const { EditorSelection, EditorState } = await import('@codemirror/state');
+
 const { EditorView, keymap } = await import('@codemirror/view');
+
 const { livePreview, livePreviewConfig } = await import('./live-preview');
+
 const { markdownEditorExtensions } = await import('./markdown-setup');
+
 const { TOOLBAR_HOTKEY, isToolbarPinned, matchesToolbarHotkey, subscribeToolbarPinned, toolbarPinnedNow } =
   await import('./pin-toolbar');
 
@@ -60,7 +64,9 @@ function mount(): View {
     }),
     parent: document.body,
   });
+
   views.push(view);
+
   return view;
 }
 
@@ -74,6 +80,7 @@ describe('why the hotkey is not a keymap entry', () => {
   it('is dead as a plain CodeMirror binding on a Mac — the bug, reproduced', () => {
     // Exactly what round 25 registered: `keymap.of([{ key: 'Alt-Shift-p' }])`.
     let fired = 0;
+
     const view = new EditorView({
       state: EditorState.create({
         doc: 'hello',
@@ -81,6 +88,7 @@ describe('why the hotkey is not a keymap entry', () => {
       }),
       parent: document.body,
     });
+
     views.push(view);
 
     view.contentDOM.dispatchEvent(macAltShiftP());
@@ -137,11 +145,11 @@ describe('the hotkey in a real editor, on a Mac', () => {
 
     view.contentDOM.dispatchEvent(macAltShiftP());
     expect(isToolbarPinned(view.state)).toBe(false);
-    expect(document.querySelector('.cm-folio-toolbar')).toBeNull();
+    expect(document.querySelector('.cm-sotai-toolbar')).toBeNull();
 
     view.contentDOM.dispatchEvent(macAltShiftP());
     expect(isToolbarPinned(view.state)).toBe(true);
-    expect(document.querySelector('.cm-folio-toolbar')).not.toBeNull();
+    expect(document.querySelector('.cm-sotai-toolbar')).not.toBeNull();
   });
 
   it('toggles once per press, not twice', () => {
@@ -163,7 +171,7 @@ describe('the hotkey in a real editor, on a Mac', () => {
   it('writes the new state through to storage', () => {
     const view = mount();
     view.contentDOM.dispatchEvent(macAltShiftP());
-    expect(localStorage.getItem('folio.editor.toolbar')).toBe('off');
+    expect(localStorage.getItem('sotai.editor.toolbar')).toBe('off');
   });
 
   /**

@@ -1,3 +1,9 @@
+import { productName } from './theme/index.js';
+import { snapshot as policyFacts } from './authz/replay.js';
+import { flag as policyFlag } from './authz/facts.js';
+import * as authorization from './authorization/store.js';
+import { requestFor } from './authorization/identity.js';
+import * as kernel from './authz/kernel.js';
 /**
  * Public sites (13.10.2026): a space with `visibility = 'public'` is served to
  * anonymous visitors as a read-only site. This module is the ONE place that
@@ -89,6 +95,7 @@ export function siteIndexable(record: Pick<PublicSpace, 'indexing'>): boolean {
 /** Every published space (robots.txt / sitemap index of the main host). */
 export async function listPublicSpaces(): Promise<PublicSpace[]> {
   const rows = await query<PublicSpaceRow>(`SELECT ${PUBLIC_SPACE_COLUMNS} FROM spaces WHERE visibility = 'public' ORDER BY slug`);
+
   return rows.map(toPublicSpace);
 }
 
@@ -96,6 +103,7 @@ export async function listPublicSpaces(): Promise<PublicSpace[]> {
 export async function getPublicSpace(slug: string): Promise<PublicSpace | undefined> {
   if (!slug || slug.includes('/') || slug.includes('\\')) return undefined;
   const row = await queryOne<PublicSpaceRow>(`SELECT ${PUBLIC_SPACE_COLUMNS} FROM spaces WHERE slug = $1 AND visibility = 'public'`, [slug]);
+
   return row ? toPublicSpace(row) : undefined;
 }
 
@@ -111,29 +119,47 @@ export async function getPublicSpace(slug: string): Promise<PublicSpace | undefi
  * restriction is per page and does not hide the children of a restricted page.
  */
 export async function publicReadablePageIds(slug: string): Promise<Set<string>> {
-  const [rows, restricted] = await Promise.all([
-    query<{ id: string; path: string }>('SELECT id, path FROM pages_index WHERE space_slug = $1', [slug]),
-    pageAccess.restrictedPageIds(slug),
-  ]);
-  return new Set(rows.filter((row) => !restricted.has(row.id) && !storage.isUnderTemplates(row.path)).map((row) => row.id));
+  const rows = await query<{ id: string }>("SELECT id FROM pages_index WHERE space_slug=$1 AND kind <> 'artifact'",[slug]);
+  // One read of the authorization state, brought up to the committed revision (isPublicPage).
+  await authorization.refresh();
+  const { state, nodes } = await authorization.current();
+  const req = await requestFor(null);
+  const facts = policyFacts(state);
+  const ids = new Set<string>();
+
+  for (const row of rows) {
+    const node = nodes.find(n => n.id === row.id);
+
+    if (!node || node.deleted || isAgentPath(node.path) || storage.isUnderTemplates(node.path)) continue;
+    const nat = await authorization.id('node',row.id);
+
+    if (!policyFlag(facts,{$:'Restricted'},nat) && kernel.check(state,req,{$:'Read'},nat)) ids.add(row.id);
+  }
+
+  return ids;
 }
 
 /**
  * Single-page form of `publicReadablePageIds` for the hot paths (the collab
  * socket, the page route, a site's home page): true only when the page's space
  * is published AND the page is neither restricted, `.agent/**` nor in
- * `_templates/`. One query, no space-wide scan.
+ * `_templates/`. One read of the authorization state, matched by id: its node path decides the path rules, so a
+ * move that the index shows first does not fail the check (F07). No space-wide scan.
+ *
+ * An anonymous request skips identity resolution, where a signed-in request brings this replica's authorization
+ * state up to the committed revision. The public checks refresh it themselves: a move into `.agent/` or
+ * `_templates/` that another replica committed must hide the page here too.
  */
-export async function isPublicPage(page: { id: string; space: string; relPath: string }): Promise<boolean> {
-  if (isAgentPath(page.relPath) || storage.isUnderTemplates(page.relPath)) return false;
-  const row = await queryOne<{ is_public: boolean; restricted: boolean }>(
-    `SELECT (sp.visibility = 'public') AS is_public,
-            EXISTS (SELECT 1 FROM page_access a WHERE a.page_id = $1) AS restricted
-       FROM spaces sp
-      WHERE sp.slug = $2`,
-    [page.id, page.space],
-  );
-  return Boolean(row?.is_public) && !row?.restricted;
+export async function isPublicPage(page: { id: string }): Promise<boolean> {
+  if ((await storage.getEntry(page.id))?.kind === 'artifact') return false;
+  await authorization.refresh();
+  const { state, nodes } = await authorization.current();
+  const node = nodes.find((n) => n.id === page.id);
+
+  if (!node || node.deleted || isAgentPath(node.path) || storage.isUnderTemplates(node.path)) return false;
+  const nat = await authorization.id('node', page.id);
+
+  return !policyFlag(policyFacts(state),{$:'Restricted'},nat) && kernel.check(state,await requestFor(null),{$:'Read'},nat);
 }
 
 // ---------------------------------------------------------------------------
@@ -147,6 +173,7 @@ function normalizeHost(raw: string | undefined | null): string {
   host = host.replace(/^[a-z][a-z0-9+.-]*:\/\//, '');
   host = host.split('/')[0];
   host = host.replace(/:\d+$/, '');
+
   return host.replace(/\.$/, '');
 }
 
@@ -168,8 +195,11 @@ interface HostCacheEntry {
   at: number;
   value: PublicSpace | undefined;
 }
+
 const HOST_CACHE_TTL_MS = 10_000;
+
 const HOST_CACHE_MAX = 1000;
+
 const hostCache = new Map<string, HostCacheEntry>();
 
 /** Forget cached host -> space answers; called whenever visibility or the publish settings change. */
@@ -186,21 +216,27 @@ export function invalidatePublicSiteCache(): void {
  */
 export async function resolvePublicSiteByHost(hostHeader: string | undefined | null): Promise<PublicSpace | undefined> {
   const host = normalizeHost(hostHeader);
+
   if (!host) return undefined;
+
   if (host === mainHost()) return undefined;
 
   const cached = hostCache.get(host);
+
   if (cached && Date.now() - cached.at < HOST_CACHE_TTL_MS) return cached.value;
 
   let value: PublicSpace | undefined;
   const domain = sitesDomain();
+
   if (domain && host.endsWith(`.${domain}`)) {
     const label = host.slice(0, -(domain.length + 1));
+
     if (label && !label.includes('.')) {
       const row = await queryOne<PublicSpaceRow>(
         `SELECT ${PUBLIC_SPACE_COLUMNS} FROM spaces WHERE public_subdomain = $1 AND visibility = 'public'`,
         [label],
       );
+
       value = row ? toPublicSpace(row) : undefined;
     }
   } else if (host !== domain) {
@@ -208,11 +244,13 @@ export async function resolvePublicSiteByHost(hostHeader: string | undefined | n
       `SELECT ${PUBLIC_SPACE_COLUMNS} FROM spaces WHERE public_domain = $1 AND visibility = 'public'`,
       [host],
     );
+
     value = row ? toPublicSpace(row) : undefined;
   }
 
   if (hostCache.size >= HOST_CACHE_MAX) hostCache.clear();
   hostCache.set(host, { at: Date.now(), value });
+
   return value;
 }
 
@@ -220,6 +258,7 @@ export async function resolvePublicSiteByHost(hostHeader: string | undefined | n
 function instanceScheme(originFallback: string): { scheme: string; port: string } {
   try {
     const url = new URL(publicUrlOrOrigin(originFallback));
+
     return { scheme: url.protocol.replace(/:$/, ''), port: url.port };
   } catch {
     return { scheme: 'https', port: '' };
@@ -236,6 +275,7 @@ export interface PublicSiteUrls {
 export function publicSiteUrls(slug: string, settings: Pick<SpacePublicSettings, 'subdomain' | 'domain'>, originFallback: string): PublicSiteUrls {
   const { scheme, port } = instanceScheme(originFallback);
   const sites = sitesDomain();
+
   return {
     path: `${publicUrlOrOrigin(originFallback)}${PUBLIC_SITE_PATH_PREFIX}/${slug}`,
     subdomain: settings.subdomain && sites ? `${scheme}://${settings.subdomain}.${sites}${port ? `:${port}` : ''}` : null,
@@ -252,9 +292,13 @@ export function publicSiteUrls(slug: string, settings: Pick<SpacePublicSettings,
 export function canonicalSiteBase(record: Pick<PublicSpace, 'slug' | 'subdomain' | 'domain' | 'primaryHost'>, originFallback: string): string {
   const urls = publicSiteUrls(record.slug, record, originFallback);
   const auto = urls.domain ?? urls.subdomain ?? urls.path;
+
   if (record.primaryHost === 'path') return urls.path;
+
   if (record.primaryHost === 'domain') return urls.domain ?? auto;
+
   if (record.primaryHost === 'subdomain') return urls.subdomain ?? auto;
+
   return auto;
 }
 
@@ -266,6 +310,7 @@ export function isPathCanonical(record: Pick<PublicSpace, 'slug' | 'subdomain' |
 /** Canonical URL of a page of the site (`pageId` null/undefined or the home page = the site root). */
 export function canonicalPageUrl(base: string, pageId: string | null | undefined, homePageId: string | null): string {
   if (!pageId || pageId === homePageId) return /^[a-z]+:\/\/[^/]+$/i.test(base) ? `${base}/` : base;
+
   return `${base}/p/${encodeURIComponent(pageId)}`;
 }
 
@@ -287,9 +332,11 @@ const PATH_SITE_RE = new RegExp(`^${PUBLIC_SITE_PATH_PREFIX}/([a-z0-9][a-z0-9-]*
 export async function publicSiteForShell(hostname: string | undefined, pathname: string): Promise<PublicSiteShell | undefined> {
   try {
     const byHost = await resolvePublicSiteByHost(hostname);
+
     if (byHost) return { slug: byHost.slug, name: byHost.name, hostMode: true };
     const slug = PATH_SITE_RE.exec(pathname)?.[1];
     const byPath = slug ? await getPublicSpace(slug) : undefined;
+
     return byPath ? { slug: byPath.slug, name: byPath.name, hostMode: false } : undefined;
   } catch {
     return undefined;
@@ -301,10 +348,12 @@ export async function publicHomePageId(slug: string): Promise<string | null> {
   try {
     // '' = the space root: index.md, then README.md.
     const home = await storage.resolve(slug, '');
-    if (await isPublicPage({ id: home.id, space: slug, relPath: home.path })) return home.id;
+
+    if (await isPublicPage({ id: home.id })) return home.id;
   } catch {
     // no root page: the SPA shows the tree
   }
+
   return null;
 }
 
@@ -314,11 +363,14 @@ export async function buildPublicSiteInfo(record: PublicSpace, mode: PublicSiteI
   // Appearance lives in the repository (.folio/); a broken file never breaks the site.
   const site = await readSiteSettings(record.slug).catch(() => ({}) as Awaited<ReturnType<typeof readSiteSettings>>);
   const css = await readSiteCss(record.slug).catch(() => null);
+
   const assetUrl = async (name: string | undefined): Promise<string | null> => {
     if (!name) return null;
     const stat = await statSiteAsset(record.slug, name).catch(() => null);
+
     return stat ? siteAssetUrl(record.slug, name, stat.version) : null;
   };
+
   return {
     space: record.slug,
     name: record.name,
@@ -353,8 +405,10 @@ export async function getSpacePublicSettings(slug: string): Promise<SpacePublish
     `SELECT ${PUBLIC_SPACE_COLUMNS}, visibility FROM spaces WHERE slug = $1`,
     [slug],
   );
+
   if (!row) return undefined;
   const record = toPublicSpace(row);
+
   return {
     visibility: row.visibility,
     settings: {
@@ -380,7 +434,9 @@ export type SpacePublicSettingsInput = Omit<SpacePublicSettings, 'indexing' | 'p
  */
 export async function setSpacePublicSettings(slug: string, input: SpacePublicSettingsInput, originFallback = ''): Promise<SpacePublishState> {
   const current = await getSpacePublicSettings(slug);
+
   if (!current) throw notFound('space');
+
   const settings: SpacePublicSettings = {
     ...input,
     indexing: input.indexing ?? current.settings.indexing,
@@ -389,12 +445,15 @@ export async function setSpacePublicSettings(slug: string, input: SpacePublicSet
 
   const sites = sitesDomain();
   const main = mainHost(originFallback);
+
   if (settings.domain) {
-    if (settings.domain === main) throw badRequest('this domain is the host of the Folio instance itself');
+    if (settings.domain === main) throw badRequest(`this domain is the host of the ${productName()} instance itself`);
+
     if (sites && (settings.domain === sites || settings.domain.endsWith(`.${sites}`))) {
       throw badRequest(`use the subdomain setting for hosts under ${sites}`);
     }
   }
+
   if (settings.subdomain) {
     if (!sites) {
       if (settings.subdomain !== current.settings.subdomain) throw badRequest('subdomain publishing is not enabled on this instance');
@@ -413,13 +472,17 @@ export async function setSpacePublicSettings(slug: string, input: SpacePublicSet
     );
   } catch (err) {
     const pg = err as { code?: string; constraint?: string };
+
     if (pg.code === '23505') {
       if (pg.constraint === 'spaces_public_subdomain_key') throw conflict('subdomain is already taken');
+
       if (pg.constraint === 'spaces_public_domain_key') throw conflict('domain is already in use');
     }
+
     throw err;
   } finally {
     invalidatePublicSiteCache();
   }
+
   return { visibility: current.visibility, settings };
 }

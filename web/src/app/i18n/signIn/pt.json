@@ -1,0 +1,31 @@
+{
+  "auth": {
+    "login": {
+      "subtitle": "Entre para continuar.",
+      "failed": "Não foi possível entrar",
+      "signingIn": "Entrando…",
+      "submit": "Entrar",
+      "microsoft": "Entrar com a Microsoft",
+      "emailToggle": "Entrar com email e senha",
+      "continuing": "Continuando…",
+      "firstAccount": "Criar a primeira conta",
+      "ssoError": {
+        "generic": "Não foi possível entrar com a Microsoft. Tente novamente.",
+        "code": "Código do erro: {{code}}",
+        "cancelled": "A entrada com a Microsoft foi cancelada ou você não aprovou a solicitação. Tente novamente e aprove-a.",
+        "consent": "A Microsoft precisa de aprovação antes que você possa entrar. Peça a um administrador da sua organização para aprovar o {{productName}} na Microsoft e tente novamente.",
+        "interaction": "A Microsoft pediu que você entrasse novamente antes de continuar. Tente novamente.",
+        "unavailable": "A Microsoft está indisponível no momento. Aguarde um minuto e tente novamente.",
+        "setup": "A entrada com a Microsoft não está configurada corretamente para este {{productName}}. Peça a um administrador para verificar.",
+        "expired": "A entrada com a Microsoft não foi concluída ou demorou muito. Inicie novamente a partir desta página.",
+        "profile": "A Microsoft não retornou seu perfil. Tente novamente. Se continuar falhando, peça ajuda a um administrador.",
+        "noEmail": "A Microsoft não forneceu um endereço de email verificado para sua conta. Peça a um administrador da sua organização para adicionar ou verificar um.",
+        "accountExists": "Já existe uma conta com este email e ela não está vinculada à Microsoft. Em vez disso, entre com seu email e senha.",
+        "noAccount": "Não há conta para esta entrada com a Microsoft. As contas são criadas apenas por convite: peça um convite a um administrador.",
+        "disabled": "Esta conta está desativada. Peça a um administrador para ativá-la.",
+        "systemAccount": "Esta é uma conta de sistema. Ela não pode entrar.",
+        "failure": "O {{productName}} não conseguiu concluir a entrada. Tente novamente. Se continuar falhando, forneça este código a um administrador: {{code}}"
+      }
+    }
+  }
+}

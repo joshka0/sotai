@@ -48,6 +48,7 @@ vi.mock('@visimer/react', async () => {
         // Mount-only, exactly like the real binding's own effect.
         // eslint-disable-next-line react-hooks/exhaustive-deps
       }, []);
+
       return <div ref={host} className={props.className} />;
     },
   };
@@ -75,6 +76,7 @@ afterEach(() => {
     act(() => root.unmount());
     container.remove();
   }
+
   canvas.editor = null;
   canvas.tools.length = 0;
 });
@@ -98,24 +100,27 @@ async function mount(code: string): Promise<HTMLElement> {
   await act(async () => {
     root.render(<MermaidVisualPane code={code} onCodeChange={() => {}} />);
   });
+
   // `lazy` only suspends the first time in a file — the module is cached after
   // that — so this waits on the outcome rather than on a fixed number of ticks.
-  for (let i = 0; i < 20 && container.querySelector('.folio-modal__canvas') === null; i++) {
+  for (let i = 0; i < 20 && container.querySelector('.sotai-modal__canvas') === null; i++) {
     await flush();
   }
+
   await flush();
+
   return container;
 }
 
 const chips = (container: HTMLElement): HTMLButtonElement[] =>
-  Array.from(container.querySelectorAll<HTMLButtonElement>('.folio-modal__canvasbar .folio-modal__chip'));
+  Array.from(container.querySelectorAll<HTMLButtonElement>('.sotai-modal__canvasbar .sotai-modal__chip'));
 
 describe('mermaid canvas bar', () => {
   it('offers the node and connect actions for a flowchart', async () => {
     const container = await mount('flowchart TD\n  A[Start] --> B[End]');
 
     expect(chips(container).map((chip) => chip.textContent)).toEqual(['+ Node', 'Connect']);
-    expect(container.querySelector('.folio-modal__canvashint')?.textContent).toContain('link');
+    expect(container.querySelector('.sotai-modal__canvashint')?.textContent).toContain('link');
   });
 
   it('adds a node to the diagram when the button is pressed', async () => {
@@ -148,7 +153,7 @@ describe('mermaid canvas bar', () => {
   it.each([
     ['timeline\n  title X\n  2024 : Idea', '+ Period', false],
     ['gantt\n  title X\n  section A\n  T1 :1d', '+ Task', false],
-    ['mindmap\n  root((Folio))\n    Pages', '+ Idea', false],
+    ['mindmap\n  root((Sotai))\n    Pages', '+ Idea', false],
     ['pie\n  "Dev" : 45', '+ Slice', false],
     ['sequenceDiagram\n  participant A\n  A->>B: hi', '+ Participant', false],
     ['classDiagram\n  class Page', '+ Class', true],
@@ -178,7 +183,7 @@ describe('mermaid canvas bar', () => {
    */
   it('does not promise a (+) on a sequence participant', async () => {
     const container = await mount('sequenceDiagram\n  participant A\n  A->>B: hi');
-    const hint = container.querySelector('.folio-modal__canvashint')?.textContent ?? '';
+    const hint = container.querySelector('.sotai-modal__canvashint')?.textContent ?? '';
 
     expect(hint).toContain('on a lifeline');
     expect(hint).not.toContain('on an element');
@@ -186,7 +191,7 @@ describe('mermaid canvas bar', () => {
 
   it('still promises one where hovering an entity really offers it', async () => {
     const container = await mount('gantt\n  title X\n  section A\n  T1 :1d');
-    expect(container.querySelector('.folio-modal__canvashint')?.textContent).toContain(
+    expect(container.querySelector('.sotai-modal__canvashint')?.textContent).toContain(
       'on an element',
     );
   });
@@ -194,6 +199,6 @@ describe('mermaid canvas bar', () => {
   it('shows no bar at all for a document visimer cannot model', async () => {
     const container = await mount('not a diagram');
 
-    expect(container.querySelector('.folio-modal__canvasbar')).toBeNull();
+    expect(container.querySelector('.sotai-modal__canvasbar')).toBeNull();
   });
 });

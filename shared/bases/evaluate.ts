@@ -116,7 +116,7 @@ export const GLOBAL_FUNCTIONS = new Set([
   'inFolder',
 ]);
 
-/** Globals Obsidian has that Folio does not render (yet). */
+/** Globals Obsidian has that Sotai does not render (yet). */
 export const UNSUPPORTED_GLOBALS = new Set(['html', 'image', 'icon']);
 
 const METHODS_ANY = ['isTruthy', 'isType', 'toString', 'isEmpty'];
@@ -141,7 +141,7 @@ export const KNOWN_METHODS = new Set([
   ...METHODS_REGEXP,
 ]);
 
-/** The first function an expression uses that Folio does not implement, or null. */
+/** The first function an expression uses that Sotai does not implement, or null. */
 export function unsupportedFunctionIn(e: Expr): string | null {
   const { globals, methods } = calledFunctions(e);
   for (const g of globals) if (!GLOBAL_FUNCTIONS.has(g)) return `${g}()`;

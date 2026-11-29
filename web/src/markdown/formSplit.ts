@@ -49,41 +49,53 @@ function findFormDirectives(text: string): DirectiveSpan[] {
   visit(tree, (node) => {
     if (node.type !== 'leafDirective' && node.type !== 'containerDirective' && node.type !== 'textDirective') return;
     const directive = node as unknown as DirectiveNode;
+
     if (directive.name !== 'form') return;
     const start = directive.position?.start.offset;
     const end = directive.position?.end.offset;
     const pageId = directive.attributes?.id;
+
     // No `id` at all: not a usable embed — leave it for directiveFallback.ts's
     // "undeclared/malformed directive" degrade instead of rendering a widget
     // that can never fetch anything.
     if (start === undefined || end === undefined || !pageId) return;
     spans.push({ start, end, pageId });
   });
+
   return spans.sort((a, b) => a.start - b.start);
 }
 
 /** Further splits any 'text' segment on top-level `::form{id=...}` directives — same shape as splitPagetreeDirectives, see that function's own doc comment for why remark-directive (not a regex) is what finds them. */
 export function splitFormDirectives(segments: MarkdownSegmentWithPagetree[]): MarkdownSegmentWithFormEmbed[] {
   const result: MarkdownSegmentWithFormEmbed[] = [];
+
   for (const segment of segments) {
     if (segment.type !== 'text') {
       result.push(segment);
       continue;
     }
+
     const spans = findFormDirectives(segment.value);
+
     if (spans.length === 0) {
       result.push(segment);
       continue;
     }
+
     let cursor = 0;
+
     for (const span of spans) {
       const before = segment.value.slice(cursor, span.start);
+
       if (before.trim() !== '') result.push({ type: 'text', value: before } satisfies TextSegment);
       result.push({ type: 'form-embed', pageId: span.pageId });
       cursor = span.end;
     }
+
     const rest = segment.value.slice(cursor);
+
     if (rest.trim() !== '') result.push({ type: 'text', value: rest } satisfies TextSegment);
   }
+
   return result;
 }

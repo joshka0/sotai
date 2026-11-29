@@ -10,9 +10,10 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { setUpTestSchema, deleteTestSpace } from './db/testSchema.js';
-import * as storage from './storage.js';
-import * as authStore from './auth/store.js';
-import { buildAdminSpacesList, buildAgentRulesInfo } from './routes.js';
+import * as storage from './fixture.js';
+import * as authStore from './fixture.js';
+import { buildAdminSpacesList } from './adminSpaces.js';
+import { buildAgentRulesInfo } from './spaceRoutes.js';
 
 describe('buildAdminSpacesList (round 22 admin-api, real PG)', () => {
   let teardownSchema: () => Promise<void>;
@@ -26,8 +27,8 @@ describe('buildAdminSpacesList (round 22 admin-api, real PG)', () => {
 
   it('reports pageCount, kind=local (no origin), and members with roles+details for a local space', async () => {
     const ownerEmail = `admin-list-owner-${Date.now()}@test.local`;
-    const owner = await authStore.createUser({ email: ownerEmail, name: 'Owner', passwordHash: 'x', isAdmin: false });
-    const viewer = await authStore.createUser({ email: `admin-list-viewer-${Date.now()}@test.local`, name: 'Viewer', passwordHash: 'x', isAdmin: false });
+    const owner = await authStore.createUser({ email: ownerEmail, name: 'Owner', isAdmin: false });
+    const viewer = await authStore.createUser({ email: `admin-list-viewer-${Date.now()}@test.local`, name: 'Viewer', isAdmin: false });
 
     const spaceName = `Admin List Local ${Date.now()}`;
     const space = await storage.createSpace(spaceName, owner.id);
@@ -35,13 +36,11 @@ describe('buildAdminSpacesList (round 22 admin-api, real PG)', () => {
     await authStore.setMembership(space.slug, viewer.id, 'viewer');
     await storage.createPage({ space: space.slug, parentPath: '', title: 'Second Page', kind: 'doc' });
 
-    const all = await buildAdminSpacesList();
+    const all = await buildAdminSpacesList(owner);
     const found = all.find((s) => s.slug === space.slug);
     expect(found).toBeDefined();
-    expect(found!.kind).toBe('local');
     expect(found!.pageCount).toBe(2); // index.md + Second Page
     expect(found!.name).toBe(spaceName);
-    expect(found!.git).toMatchObject({ repoUrl: null, status: 'local' });
 
     // Flat member shape (userId/name/email/username?/role) — NOT the nested
     // {user: {...}, role} shape the existing members-dialog endpoint uses.
@@ -57,52 +56,29 @@ describe('buildAdminSpacesList (round 22 admin-api, real PG)', () => {
     await deleteTestSpace(space.slug);
   });
 
-  it('reports kind=remote for a space cloned from a repo (has an origin)', async () => {
-    const os = await import('node:os');
-    const path = await import('node:path');
-    const fs = await import('node:fs/promises');
-    const { execFile } = await import('node:child_process');
-    const { promisify } = await import('node:util');
-    const execFileAsync = promisify(execFile);
-    const git = await import('./git.js');
-    // Local bare repo standing in for a remote — opt in, the clone family
-    // refuses schemeless local paths by default (git.ts, QA-3 P0).
-    git.__allowLocalRepoPathsForTests();
 
-    const bareDir = path.join(os.tmpdir(), `folio-test-admin-list-remote-${Date.now()}.git`);
-    await execFileAsync('git', ['init', '--bare', '-b', 'main', bareDir]);
 
-    const space = await storage.createSpaceFromRepo({ name: `Admin List Remote ${Date.now()}`, repoUrl: bareDir, branch: 'main', rootPath: '', createdBy: null });
-
-    try {
-      const all = await buildAdminSpacesList();
-      const found = all.find((s) => s.slug === space.slug);
-      expect(found).toBeDefined();
-      expect(found!.kind).toBe('remote');
-    } finally {
-      await deleteTestSpace(space.slug);
-      await fs.rm(bareDir, { recursive: true, force: true }).catch(() => {});
-    }
-  }, 30_000);
-
-  it('a space with zero members reports an empty members array, not an error', async () => {
+  it('rule 105: an instance admin without a membership reads the space, so the admin list holds its content metadata', async () => {
     const space = await storage.createSpace(`Admin List No Members ${Date.now()}`, null);
-    const all = await buildAdminSpacesList();
+    const admin = await authStore.createUser({email:`unreadable-admin-${Date.now()}@example.com`,name:'Admin',isAdmin:true});
+    const all = await buildAdminSpacesList(admin);
     const found = all.find((s) => s.slug === space.slug);
-    expect(found?.members).toEqual([]);
+    expect(found).toBeDefined();
+    expect(found).toMatchObject({ slug: space.slug, name: space.name, visibility: 'private' });
+    expect(found!.pageCount).toBeGreaterThanOrEqual(1);
     await deleteTestSpace(space.slug);
   });
 
   it('username is present when the member has one set, and omitted (not just undefined) when they don\'t', async () => {
-    const withHandle = await authStore.createUser({ email: `admin-list-handle-${Date.now()}@test.local`, name: 'Handle', passwordHash: 'x', isAdmin: false });
+    const withHandle = await authStore.createUser({ email: `admin-list-handle-${Date.now()}@test.local`, name: 'Handle', isAdmin: false });
     await authStore.updateUsername(withHandle.id, 'handle-user');
-    const noHandle = await authStore.createUser({ email: `admin-list-nohandle-${Date.now()}@test.local`, name: 'No Handle', passwordHash: 'x', isAdmin: false });
+    const noHandle = await authStore.createUser({ email: `admin-list-nohandle-${Date.now()}@test.local`, name: 'No Handle', isAdmin: false });
 
     const space = await storage.createSpace(`Admin List Username ${Date.now()}`, null);
-    await authStore.setMembership(space.slug, withHandle.id, 'viewer');
+    await authStore.setMembership(space.slug, withHandle.id, 'admin');
     await authStore.setMembership(space.slug, noHandle.id, 'viewer');
 
-    const all = await buildAdminSpacesList();
+    const all = await buildAdminSpacesList(withHandle);
     const found = all.find((s) => s.slug === space.slug)!;
     const withHandleMember = found.members.find((m) => m.userId === withHandle.id)!;
     const noHandleMember = found.members.find((m) => m.userId === noHandle.id)!;

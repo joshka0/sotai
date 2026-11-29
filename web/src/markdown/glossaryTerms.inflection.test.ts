@@ -10,14 +10,14 @@ describe('glossary terms: Ukrainian case forms', () => {
 
   it('catches case endings of up to three letters', () => {
     const html = renderMarkdownToHtml(`Октопуса, Октопусом, Октопусів.${DECL}`, {} as never);
-    expect(html.match(/folio-glossary-term/g)).toHaveLength(3);
+    expect(html.match(/sotai-glossary-term/g)).toHaveLength(3);
     expect(html).toContain('>Октопуса</abbr>');
     expect(html).toContain('>Октопусів</abbr>');
   });
 
   it('does not catch a longer root — the ending there is too long', () => {
     const html = renderMarkdownToHtml(`Октопусоподібний${DECL}`, {} as never);
-    expect(html).not.toContain('folio-glossary-term');
+    expect(html).not.toContain('sotai-glossary-term');
   });
 
   it('the exact form keeps working too', () => {

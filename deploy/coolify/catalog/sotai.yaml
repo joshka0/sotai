@@ -1,0 +1,90 @@
+# documentation: https://github.com/joshka0/sotai/blob/main/docs/INSTALL.md
+# slogan: Collaborative wiki. Real-time editing, page content is in Postgres, AI agents included.
+# category: productivity
+# tags: wiki,documentation,knowledge-base,collaboration,markdown,confluence,notion,mcp
+# logo: svgs/sotai.svg
+# port: 4870
+
+services:
+  sotai:
+    image: 'ghcr.io/joshka0/sotai:${FOLIO_TAG:-latest}'
+    environment:
+      - SERVICE_URL_FOLIO_4870
+      - NODE_ENV=production
+      - PORT=4870
+      - 'PUBLIC_URL=${SERVICE_URL_SOTAI}'
+      - 'DATABASE_URL=postgresql://sotai:${SERVICE_PASSWORD_POSTGRES}@postgres:5432/sotai'
+      - 'REDIS_URL=redis://redis:6379'
+      - 'ASSET_BACKEND=${ASSET_BACKEND:-local}'
+      - 'S3_ENDPOINT=${S3_ENDPOINT:-}'
+      - 'S3_REGION=${S3_REGION:-us-east-1}'
+      - 'S3_BUCKET=${S3_BUCKET:-}'
+      - 'S3_ACCESS_KEY=${S3_ACCESS_KEY:-}'
+      - 'S3_SECRET_KEY=${S3_SECRET_KEY:-}'
+      # Encrypts saved AI keys. Generated once by
+      # Coolify. Never change it: credentials saved earlier would stop working.
+      - 'FOLIO_SECRET=${SERVICE_PASSWORD_64_SOTAISECRET}'
+      # The address that may create the first account once (it becomes the administrator).
+      - 'FOLIO_BOOTSTRAP_ADMIN_EMAIL=${FOLIO_BOOTSTRAP_ADMIN_EMAIL}'
+      # "Sign in with Microsoft" (optional, all three or none). Redirect URI to
+      # register in Entra: <your address>/api/auth/callback/entra
+      - 'ENTRA_TENANT_ID=${ENTRA_TENANT_ID}'
+      - 'ENTRA_CLIENT_ID=${ENTRA_CLIENT_ID}'
+      - 'ENTRA_CLIENT_SECRET=${ENTRA_CLIENT_SECRET}'
+      # AI assistant (optional). People normally add their own key in their
+      # account settings; this is a shared fallback.
+      - 'CURSOR_API_KEY=${CURSOR_API_KEY}'
+      - 'CURSOR_AGENT_MODEL=${CURSOR_AGENT_MODEL:-auto}'
+      - CURSOR_AGENT_WORKSPACE_ROOT=/app/data/assistant/workspaces
+      - CURSOR_AGENT_STATE_DIR=/app/data/assistant/state
+    volumes:
+      # The content itself: local assets, generated secret and assistant state.
+      - 'sotai-data:/app/data'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - '-e'
+        - "fetch('http://127.0.0.1:4870/api/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+  postgres:
+    image: 'postgres:17-alpine'
+    environment:
+      - POSTGRES_USER=sotai
+      - 'POSTGRES_PASSWORD=${SERVICE_PASSWORD_POSTGRES}'
+      - POSTGRES_DB=sotai
+    volumes:
+      - 'postgres-data:/var/lib/postgresql/data'
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}'
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Transient data only (presence, rate limits): persistence is off on purpose.
+  redis:
+    image: 'redis:7-alpine'
+    command: "redis-server --save '' --appendonly no"
+    healthcheck:
+      test:
+        - CMD
+        - redis-cli
+        - PING
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  sotai-data:
+  postgres-data:

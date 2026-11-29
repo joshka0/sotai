@@ -63,11 +63,13 @@ export function viewColumns(doc: TableDoc, view: TableView | undefined): TableCo
 
   for (const id of view?.columns.order ?? []) {
     const col = byId.get(id);
+
     if (col && !taken.has(id)) {
       taken.add(id);
       ordered.push(col);
     }
   }
+
   for (const col of doc.columns) if (!taken.has(col.id)) ordered.push(col);
 
   return ordered.filter((c) => !hidden.has(c.id));
@@ -77,8 +79,10 @@ export function viewColumns(doc: TableDoc, view: TableView | undefined): TableCo
 export function pickView(doc: TableDoc, requestedViewId?: string): TableView | undefined {
   if (requestedViewId) {
     const found = doc.views.find((v) => v.id === requestedViewId);
+
     if (found) return found;
   }
+
   return doc.views[0];
 }
 
@@ -89,8 +93,10 @@ export function pickView(doc: TableDoc, requestedViewId?: string): TableView | u
  */
 export function exportCellText(col: TableColumn, value: unknown): string {
   const encoded = encodeCell(col, (value ?? null) as never);
+
   if (col.type !== 'link') return encoded;
   const parsed = parseLinkValue(encoded);
+
   return parsed ? formatLinkValue(parsed.url, parsed.caption ?? parsed.url) : '';
 }
 
@@ -136,6 +142,7 @@ export function tableDocToMarkdown(doc: TableDoc, opts: TableMarkdownOptions = {
 
   const parts: string[] = [];
   const head = doc.head.trim();
+
   if (head) parts.push(head);
 
   if (cols.length > 0) {
@@ -144,12 +151,14 @@ export function tableDocToMarkdown(doc: TableDoc, opts: TableMarkdownOptions = {
       `| ${cols.map((c) => alignMarker(c.align)).join(' | ')} |`,
       ...kept.map((row) => `| ${cols.map((c) => gfmCell(exportCellText(c, row.values[c.id]))).join(' | ')} |`),
     ];
+
     parts.push(lines.join('\n'));
   } else if (kept.length > 0) {
     parts.push([`| ${ROW_ID_COLUMN} |`, '| --- |', ...kept.map((row) => `| ${gfmCell(row.id)} |`)].join('\n'));
   }
 
   const tail = doc.tail.trim();
+
   if (tail) parts.push(tail);
 
   return { markdown: parts.join('\n\n'), truncation };

@@ -1,8 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ownerKey } from './ownership';
+import { installSession } from '../fk/session/unauthorized';
 import { QueryClient } from '@tanstack/react-query';
 import type { CreatePageBody, PageMeta } from '@shared/contracts';
 
 const createPage = vi.fn<(body: CreatePageBody) => Promise<PageMeta>>();
+
 const getTree = vi.fn();
 
 vi.mock('../api', () => {
@@ -14,6 +17,7 @@ vi.mock('../api', () => {
       super(message);
     }
   }
+
   return { ApiError, api: { createPage: (body: CreatePageBody) => createPage(body), getTree: (space: string) => getTree(space) } };
 });
 
@@ -27,11 +31,13 @@ import { resetSyncEngineForTests } from './syncEngine';
 
 const body: CreatePageBody = { space: 's', parentPath: '', title: 'New page', kind: 'doc' };
 
+beforeEach(() => { installSession({ instance: 'browser-fixture', generation: 1 }, () => {}, 'owner'); });
+
 beforeEach(() => {
   createPage.mockReset();
   getTree.mockReset();
-  resetLocalPagesForTests(memoryStore<LocalPage>((page) => page.id));
-  resetDirtyDocsForTests(memoryStore((doc) => doc.pageId));
+  resetLocalPagesForTests(memoryStore<LocalPage>((page) => ownerKey(page.ownerId, page.id)));
+  resetDirtyDocsForTests(memoryStore((doc) => ownerKey(doc.ownerId, doc.pageId)));
   resetSyncEngineForTests();
   resetConnectivityForTests();
 });

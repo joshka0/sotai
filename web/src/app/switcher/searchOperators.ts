@@ -27,5 +27,6 @@ export const SEARCH_OPERATORS: readonly SearchOperator[] = [
 export function insertOperator(query: string, operator: SearchOperator): { query: string; caret: number } {
   const base = query.trim() === '' ? '' : /\s$/.test(query) ? query : `${query} `;
   const next = base + operator.text;
+
   return { query: next, caret: operator.caretBack ? next.length - 1 : next.length };
 }

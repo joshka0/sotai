@@ -1,12 +1,14 @@
+import { isPrincipalRetired } from '../app/expectedPrincipal';
+import { PrincipalWebsocketProvider } from '../app/PrincipalWebsocketProvider';
+import { usePageSessionKey } from '../app/offline/sessionIdentity';
 /**
  * Collaboration session: one Y.Doc per page, synced through the server's
  * y-websocket endpoint. The server persists the markdown from this connection —
  * the editor never writes the page through the REST API.
  */
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { WebsocketProvider } from 'y-websocket';
 import * as Y from 'yjs';
-import { useAuthOptional } from '../app/auth/AuthProvider';
 import { trackServerAck, type ServerAck } from '../app/collabAck';
 import { attachOfflineSession } from '../app/collabOffline';
 import { resolveAuthedIdentity, useOptionalSessionUser } from '../app/collabIdentity';
@@ -52,7 +54,7 @@ export interface CollabSession {
  * getting through. The text is still here (and in the local copy); the badge
  * says so instead of a green dot.
  */
-export type ConnectionStatus = 'connecting' | 'connected' | 'offline' | 'unsaved';
+export type ConnectionStatus = 'connecting' | 'connected' | 'offline' | 'unsaved' | 'refused';
 
 /** How long connected edits may stay unconfirmed before the badge says they are not saved. */
 export const UNCONFIRMED_WARNING_MS = 6_000;
@@ -70,7 +72,7 @@ const ANIMALS = [
 
 export const PALETTE = ['#d9480f', '#c2255c', '#7048e8', '#1971c2', '#0c8599', '#2f9e44', '#e8590c', '#5f3dc4'];
 
-const IDENTITY_KEY = 'folio.editor.identity';
+const IDENTITY_KEY = 'sotai.editor.identity';
 
 function pick<T>(items: readonly T[]): T {
   return items[Math.floor(Math.random() * items.length)];
@@ -124,23 +126,20 @@ export function useCollabSession(
   collabParams?: Record<string, string>,
   space?: string,
 ): CollabSession | null {
+  const sessionKey = usePageSessionKey(pageId);
   const [session, setSession] = useState<CollabSession | null>(null);
-  // useAuthOptional() reads null on a public /share/* route — <AuthProvider>
-  // never mounts there (see AuthProvider.tsx's docblock), whether or not the
-  // visitor actually has a session cookie. Fix/doc-share-role: fall back to
-  // useOptionalSessionUser(), which asks GET /api/auth/state directly, so a
-  // share-link visitor who's ALSO logged in still gets their real name/colour
-  // in presence instead of a random anonymous identity — same fix boards
-  // already got (diagrams/boardCollab.ts's useBoardCollabSession).
-  const authUser = useAuthOptional()?.user ?? useOptionalSessionUser();
-  // Read lazily by the session (see the `space` note above), so it must not
-  // be an effect dependency.
+  const authUser = useOptionalSessionUser();
+  const identity = useMemo(() => authUser ? resolveAuthedIdentity(authUser, PALETTE) : anonUser(),
+    [authUser?.id, authUser?.name, authUser?.username]);
+  const identityRef = useRef(identity);
+  identityRef.current = identity;
   const spaceRef = useRef(space);
   useEffect(() => {
     spaceRef.current = space;
   }, [space]);
 
   useEffect(() => {
+    if (authUser === undefined || isPrincipalRetired()) return;
     const doc = new Y.Doc();
     const ytext = doc.getText('content');
     // A guest keeps today's behaviour exactly: the socket opens at once and
@@ -149,7 +148,7 @@ export function useCollabSession(
     const shared = Boolean(collabParams?.share);
     // Same reliability net as boards (see diagrams/boardCollab.ts): a periodic
     // sync step 1 repairs a frame the transport dropped, in both directions.
-    const provider = new WebsocketProvider(collabUrl, pageId, doc, {
+    const provider = new PrincipalWebsocketProvider(collabUrl, pageId, doc, {
       // Not a signed-in session's to open yet: attachOfflineSession connects
       // once the on-disk copy is in the doc (or, for a page that exists only
       // in this browser, once the server has created it).
@@ -157,15 +156,14 @@ export function useCollabSession(
       resyncInterval: RESYNC_INTERVAL_MS,
       ...(collabParams ? { params: collabParams } : {}),
     });
-    const user = authUser ? resolveAuthedIdentity(authUser, PALETTE) : anonUser();
-    provider.awareness.setLocalStateField('user', user);
+    provider.awareness.setLocalStateField('user', identityRef.current);
     // Tracked origins are wired by y-codemirror.next's undo plugin.
     const undoManager = new Y.UndoManager(ytext, { captureTimeout: 400 });
     const ack = trackServerAck(provider, doc);
 
     const offline = shared ? null : attachOfflineSession({ pageId, kind: 'doc', doc, provider, ack, getSpace: () => spaceRef.current });
     let cancelled = false;
-    const open = () => setSession({ doc, ytext, provider, undoManager, ack, user, ...(offline?.startedLocal ? { startedLocal: true } : {}) });
+    const open = () => setSession({ doc, ytext, provider, undoManager, ack, get user() { return identityRef.current; }, ...(offline?.startedLocal ? { startedLocal: true } : {}) });
 
     // Leaving the page (closing the tab, reloading, navigating away from the
     // app) with edits the server has not confirmed: let the browser ask. The
@@ -202,18 +200,14 @@ export function useCollabSession(
       ack.dispose();
       undoManager.destroy();
       provider.destroy();
-      doc.destroy();
+      if (!offline) doc.destroy();
     };
-    // authUser?.id (not the object itself): on a share-link visit,
-    // useOptionalSessionUser()'s GET /api/auth/state settles ASYNCHRONOUSLY,
-    // after this effect has already run once with authUser undefined — an id
-    // dependency re-opens the session (reconnect, cheap for a fresh room) the
-    // moment a real identity becomes known, instead of latching onto
-    // "anonymous" for the rest of the tab's life. `undefined` covers both
-    // "still loading" and "confirmed anonymous" — both correctly fall to
-    // anonUser() above, so neither transition needs its own case here.
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- params are serialized into the key below
-  }, [pageId, collabUrl, JSON.stringify(collabParams ?? null), authUser?.id]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- params are serialized into the key
+  }, [sessionKey, collabUrl, JSON.stringify(collabParams ?? null), authUser === undefined]);
+
+  useEffect(() => {
+    session?.provider.awareness.setLocalStateField('user', identity);
+  }, [session, identity]);
 
   return session;
 }
@@ -238,6 +232,7 @@ export function useConnectionStatus(session: CollabSession | null): ConnectionSt
     const apply = () => {
       if (timer) clearTimeout(timer);
       timer = undefined;
+      if (ack.refusal?.() && !ack.isConfirmed()) { setStatus('refused'); return; }
       if (socket !== 'connected') {
         setStatus(socket === 'disconnected' ? 'offline' : 'connecting');
         return;

@@ -1,0 +1,8 @@
+{"check": "typecheck", "exit": 0, "expected": 0, "counterexample": false}
+{"check": "fixed-ack", "exit": 0, "expected": 0, "counterexample": false}
+{"check": "legacy-ack", "exit": 1, "expected": 1, "counterexample": true}
+{"check": "peer-plant", "exit": 1, "expected": 1, "counterexample": true}
+{"check": "clear-gap", "exit": 1, "expected": 1, "counterexample": true}
+{"check": "clear-design", "exit": 0, "expected": 0, "counterexample": false}
+{"check": "liveness", "exit": 0, "expected": 0, "counterexample": false}
+{"check": "witness", "exit": 0, "expected": 0, "counterexample": false}

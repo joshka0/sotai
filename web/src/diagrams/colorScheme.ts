@@ -1,5 +1,3 @@
-import { useEffect, useState } from 'react';
-
 /**
  * Shared light/dark detection used by both MermaidBlock (mermaid theme) and
  * BoardCanvas (excalidraw theme) so the two diagram types stay visually in
@@ -19,13 +17,18 @@ import { useEffect, useState } from 'react';
 export type ColorScheme = 'light' | 'dark';
 
 const QUERY = '(prefers-color-scheme: dark)';
+
 const THEME_ATTRIBUTE = 'data-theme';
 
 export function getColorScheme(): ColorScheme {
   const chosen = typeof document === 'undefined' ? null : document.documentElement.getAttribute(THEME_ATTRIBUTE);
+
   if (chosen === 'dark') return 'dark';
+
   if (chosen === 'light') return 'light';
+
   if (typeof window === 'undefined' || !window.matchMedia) return 'light';
+
   return window.matchMedia(QUERY).matches ? 'dark' : 'light';
 }
 
@@ -37,7 +40,7 @@ export function getColorScheme(): ColorScheme {
  * (SettingsProvider setting/removing `data-theme`, which fires no event of
  * its own — hence the MutationObserver). Both funnel through getColorScheme
  * so the precedence rule lives in exactly one place, and both are deduped by
- * the caller (mermaidSetup) against the last value it applied, so an
+ * the caller against the last value it applied, so an
  * attribute change that doesn't actually flip the scheme (light -> system on
  * a light OS) re-renders nothing.
  */
@@ -58,11 +61,4 @@ export function subscribeColorScheme(onChange: (scheme: ColorScheme) => void): (
   }
 
   return () => cleanups.forEach((off) => off());
-}
-
-/** React hook mirroring the current color scheme, updated live on change. */
-export function useColorScheme(): ColorScheme {
-  const [scheme, setScheme] = useState<ColorScheme>(getColorScheme);
-  useEffect(() => subscribeColorScheme(setScheme), []);
-  return scheme;
 }

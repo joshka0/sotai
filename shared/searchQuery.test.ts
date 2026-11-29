@@ -42,11 +42,13 @@ describe('parseSearchQuery', () => {
     expect(parseSearchQuery('status:draft,doing status:todo')).toEqual(ast({ statuses: ['draft'], statusValues: ['doing', 'todo'] }));
     expect(parseSearchQuery('status:"In Progress"')).toEqual(ast({ statusValues: ['in progress'] }));
     expect(isEmptySearchQuery(parseSearchQuery('status:todo'))).toBe(false);
+
     // Printed back into one operator, and read back to the same AST.
     for (const q of ['status:draft,doing status:todo', 'status:"In Progress",draft']) {
       const parsed = parseSearchQuery(q);
       expect(parseSearchQuery(formatSearchQuery(parsed))).toEqual(parsed);
     }
+
     expect(formatSearchQuery(parseSearchQuery('status:draft status:todo'))).toBe('status:draft,todo');
   });
 
@@ -125,6 +127,7 @@ describe('formatSearchQuery', () => {
     '-tag:x',
     'well-known',
   ];
+
   it.each(queries)('round-trips %j', (q) => {
     const parsed = parseSearchQuery(q);
     expect(parseSearchQuery(formatSearchQuery(parsed))).toEqual(parsed);

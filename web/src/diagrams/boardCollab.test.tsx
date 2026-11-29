@@ -9,10 +9,12 @@
  * y-websocket is mocked, as in editor/collab.test.tsx: the wire protocol is
  * not what is being asked about.
  */
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
+import { installSession } from '../app/fk/session/unauthorized';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
+import { FixedSession } from '../app/fk/session/acceptance.steps';
 import { emitLocalPageSynced } from '../app/offline/events';
 import { isDocDirty, resetDirtyDocsForTests } from '../app/offline/dirtyDocs';
 import { createLocalPage, localPageMeta, removeLocalPage, resetLocalPagesForTests } from '../app/offline/localPages';
@@ -20,7 +22,7 @@ import { createLocalPage, localPageMeta, removeLocalPage, resetLocalPagesForTest
 vi.mock('../app/auth/AuthProvider', () => ({ useAuthOptional: () => ({ user: { id: 'u1', name: 'Ivan', username: 'ivan' } }) }));
 
 const providers = vi.hoisted(() => ({
-  created: [] as Array<{ options: Record<string, unknown>; connect: ReturnType<typeof vi.fn>; wsconnected: boolean }>,
+  created: [] as Array<{ options: Record<string, unknown>; paramsAtConnect: unknown[]; connect: ReturnType<typeof vi.fn>; wsconnected: boolean }>,
 }));
 
 vi.mock('y-websocket', () => {
@@ -32,18 +34,21 @@ vi.mock('y-websocket', () => {
     on() {}
     off() {}
   }
+
   class FakeProvider {
     awareness = new FakeAwareness();
     wsconnected = false;
     wsconnecting = false;
     synced = false;
     options: Record<string, unknown>;
+    paramsAtConnect: unknown[] = [];
     private handlers = new Map<string, Set<(...args: unknown[]) => void>>();
     constructor(_url: string, _room: string, _doc: unknown, options: Record<string, unknown>) {
       this.options = options;
       providers.created.push(this);
     }
     connect = vi.fn(() => {
+      this.paramsAtConnect.push(structuredClone(this.options.params));
       this.wsconnecting = true;
       this.emit('status', { status: 'connecting' });
     });
@@ -60,10 +65,13 @@ vi.mock('y-websocket', () => {
     }
     destroy() {}
   }
+
   return { WebsocketProvider: FakeProvider };
 });
 
 const { useBoardCollabSession, useBoardConnectionStatus, useBoardSynced } = await import('./boardCollab');
+
+beforeEach(() => { installSession({ instance: 'browser-fixture', generation: 1 }, () => {}, 'owner'); });
 
 afterEach(() => {
   cleanup();
@@ -74,11 +82,13 @@ afterEach(() => {
 
 function wrapper({ children }: { children: ReactNode }) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+
+  return <QueryClientProvider client={queryClient}><FixedSession>{children}</FixedSession></QueryClientProvider>;
 }
 
 function useBoard(pageId: string, params?: Record<string, string>, space?: string) {
   const session = useBoardCollabSession(pageId, 'ws://x/collab', params, space);
+
   return { session, status: useBoardConnectionStatus(session), synced: useBoardSynced(session) };
 }
 
@@ -87,8 +97,8 @@ describe('useBoardCollabSession offline mode', () => {
     const { result } = renderHook(() => useBoard('board-s', { share: 'tok' }, 'eng'), { wrapper });
 
     expect(result.current.session).not.toBeNull();
-    expect(providers.created[0].options.connect).toBe(true);
-    expect(providers.created[0].connect).not.toHaveBeenCalled();
+    expect(providers.created[0].paramsAtConnect[0]).toMatchObject({ expectedPrincipal: 'user:owner' });
+    expect(providers.created[0].connect).toHaveBeenCalledTimes(1);
     result.current.session!.elements.set('a', 1);
     expect(isDocDirty('board-s')).toBe(false);
   });
@@ -138,6 +148,7 @@ describe('useBoardCollabSession offline mode', () => {
       wrapper,
       initialProps: {} as { space?: string },
     });
+
     await waitFor(() => expect(result.current.session).not.toBeNull());
     const before = result.current.session;
 

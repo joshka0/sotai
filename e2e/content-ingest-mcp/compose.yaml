@@ -1,0 +1,89 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: gate
+      POSTGRES_PASSWORD: ${INGEST_MCP_PASSWORD:?private fixture}
+      POSTGRES_DB: ingest_mcp
+      POSTGRES_INITDB_WALDIR: /ingest-mcp-wal
+    command: [postgres, -c, max_wal_size=64MB, -c, min_wal_size=32MB]
+    depends_on:
+      storage: {condition: service_started}
+    volumes: [database:/var/lib/postgresql/data, wal:/ingest-mcp-wal]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U gate -d ingest_mcp]
+      interval: 1s
+      timeout: 3s
+      retries: 90
+  storage:
+    image: postgres:17-alpine
+    entrypoint: [sleep, infinity]
+    volumes: [database:/ingest-mcp-db, wal:/ingest-mcp-wal, objects:/ingest-mcp-objects]
+    mem_limit: 16m
+  redis:
+    image: redis:7-alpine
+    command: [redis-server, --save, '', --appendonly, 'no']
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+  minio:
+    image: cgr.dev/chainguard/minio
+    environment:
+      MINIO_ROOT_USER: ingest-mcp
+      MINIO_ROOT_PASSWORD: ${INGEST_MCP_PASSWORD}
+    command: [server, /data]
+    volumes: [objects:/data]
+  source:
+    image: ${INGEST_MCP_IMAGE:?built image}
+    command: [node, /ingest-mcp/report-source.mjs]
+    environment:
+      SOURCE_TOKEN: ${INGEST_MCP_PASSWORD}
+    volumes: [./report-source.mjs:/ingest-mcp/report-source.mjs:ro]
+    mem_limit: 128m
+    cpus: 0.25
+  app:
+    image: ${INGEST_MCP_IMAGE:?built image}
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    environment: &app-env
+      NODE_ENV: production
+      PORT: '4870'
+      PUBLIC_URL: ${INGEST_MCP_ORIGIN:?private origin}
+      DATABASE_URL: postgresql://gate:${INGEST_MCP_PASSWORD}@postgres:5432/ingest_mcp
+      REDIS_URL: redis://redis:6379
+      FOLIO_SECRET: ${INGEST_MCP_PASSWORD}
+      FOLIO_BOOTSTRAP_ADMIN_EMAIL: admin@example.com
+      ASSET_BACKEND: ${INGEST_MCP_BACKEND:-local}
+      S3_ENDPOINT: http://minio:9000
+      S3_REGION: us-east-1
+      S3_ACCESS_KEY: ingest-mcp
+      S3_SECRET_KEY: ${INGEST_MCP_PASSWORD}
+      S3_BUCKET: ingest-mcp
+      SENTRY_DSN: ''
+      POSTHOG_API_KEY: ''
+    ports: ['127.0.0.1:${INGEST_MCP_PORT:?private port}:4870']
+    volumes: [assets:/app/data]
+    mem_limit: 1g
+    cpus: 1
+  app2:
+    image: ${INGEST_MCP_IMAGE}
+    profiles: [replica]
+    environment: *app-env
+    ports: ['127.0.0.1:${INGEST_MCP_PORT2:?private replica port}:4870']
+    volumes: [assets:/app/data]
+    mem_limit: 1g
+    cpus: 1
+volumes:
+  assets:
+  objects:
+    driver: local
+    driver_opts: {type: tmpfs, device: tmpfs, o: 'size=1073741824,mode=1777'}
+  database:
+    driver: local
+    driver_opts: {type: tmpfs, device: tmpfs, o: 'size=2147483648'}
+  wal:
+    driver: local
+    driver_opts: {type: tmpfs, device: tmpfs, o: 'size=268435456'}

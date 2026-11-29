@@ -10,7 +10,7 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { renameTagBodySchema } from '../shared/contracts.js';
 import { recordAudit } from './audit.js';
-import { userViewer } from './accessSql.js';
+import { userViewer } from './authorization/visibility.js';
 import * as session from './auth/session.js';
 import { notFound } from './errors.js';
 import { clampTagPagesLimit, clampTagPagesOffset, listTagPages, normalizeRenameTags, renameTag } from './tags.js';
@@ -20,7 +20,9 @@ import { parseBody, queryString } from './validate.js';
 function tagOfWildcard(wildcard: string): string | undefined {
   if (!wildcard.endsWith('/pages')) return undefined;
   const encoded = wildcard.slice(0, -'/pages'.length);
+
   if (!encoded) return undefined;
+
   try {
     return decodeURIComponent(encoded);
   } catch {
@@ -31,11 +33,13 @@ function tagOfWildcard(wildcard: string): string | undefined {
 export function registerTagRoutes(app: FastifyInstance): void {
   app.get('/api/spaces/:space/tags/*', async (request: FastifyRequest) => {
     const { space, '*': wildcard } = request.params as { space: string; '*': string };
-    await session.requireSpaceRole(request, space, 'viewer');
+    await session.requireReadableSpace(request, space);
     const tag = tagOfWildcard(wildcard);
+
     if (tag === undefined) throw notFound('route');
     const limit = clampTagPagesLimit(queryString(request.query, 'limit'));
     const offset = clampTagPagesOffset(queryString(request.query, 'offset'));
+
     return listTagPages(space, tag, userViewer(request.authUser!), { limit, offset });
   });
 
@@ -48,6 +52,7 @@ export function registerTagRoutes(app: FastifyInstance): void {
     const { from, to } = normalizeRenameTags(body.from, body.to);
     const result = await renameTag({ space, from, to, user, actor: { name: user.name, email: user.email } });
     recordAudit(user.id, 'space.tag_rename', space, { from, to, pagesChanged: result.pagesChanged });
+
     return result;
   });
 }

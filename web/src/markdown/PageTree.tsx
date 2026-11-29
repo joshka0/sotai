@@ -48,6 +48,7 @@ export function PageTree({ pageId, depth }: PageTreeProps) {
     fetch(`/api/pages/${encodeURIComponent(pageId)}/subtree?depth=${encodeURIComponent(String(depth))}`)
       .then((res) => {
         if (!res.ok) throw new Error(`subtree ${res.status}`);
+
         return res.json() as Promise<{ children?: SubtreeNode[] }>;
       })
       .then((data) => {
@@ -63,16 +64,18 @@ export function PageTree({ pageId, depth }: PageTreeProps) {
         // from here — there is nothing useful to show any of them.
         if (!cancelled) setState({ status: 'empty' });
       });
+
     return () => {
       cancelled = true;
     };
   }, [pageId, depth]);
 
   if (state.status === 'loading') {
-    return <p className="text-sm text-neutral-400 dark:text-neutral-500">{t('pagetree.loading')}</p>;
+    return <p className="text-sm text-muted dark:text-muted">{t('pagetree.loading')}</p>;
   }
+
   if (state.status === 'empty') {
-    return <p className="text-sm text-neutral-400 dark:text-neutral-500">{t('pagetree.empty')}</p>;
+    return <p className="text-sm text-muted dark:text-muted">{t('pagetree.empty')}</p>;
   }
 
   return (
@@ -90,6 +93,7 @@ function PageTreeLevel({ nodes, onNavigate }: { nodes: SubtreeNode[]; onNavigate
     <ul className="m-0 list-none pl-4 first:pl-0">
       {nodes.map((node) => {
         const href = `/s/${node.space}/p/${node.id}`;
+
         return (
           <li key={node.id} className="my-1">
             <a
@@ -98,7 +102,7 @@ function PageTreeLevel({ nodes, onNavigate }: { nodes: SubtreeNode[]; onNavigate
                 event.preventDefault();
                 onNavigate(href);
               }}
-              className="text-blue-600 no-underline hover:underline dark:text-blue-400"
+              className="text-accent no-underline hover:underline dark:text-accent"
             >
               {node.icon && <span aria-hidden="true">{node.icon} </span>}
               {node.title}

@@ -146,22 +146,22 @@ describe('round trip', () => {
   });
 
   it('preserves the borderless columns layout metadata', () => {
-    const source = '[//]: # (folio-table: layout=columns)\n\n|   |   |\n| --- | --- |\n| A | B |';
+    const source = '[//]: # (sotai-table: layout=columns)\n\n|   |   |\n| --- | --- |\n| A | B |';
     const parsed = parseGfmTable(source);
     expect(parsed?.attrs?.layout).toBe('columns');
-    expect(serializeGfmTable(parsed!)).toContain('[//]: # (folio-table: layout=columns)');
+    expect(serializeGfmTable(parsed!)).toContain('[//]: # (sotai-table: layout=columns)');
   });
 
   it('round-trips a table width mode and omits the default narrow mode', () => {
-    const source = '[//]: # (folio-table: display=medium)\n\n' + SIMPLE;
+    const source = '[//]: # (sotai-table: display=medium)\n\n' + SIMPLE;
     const parsed = parseGfmTable(source)!;
     expect(parsed.attrs?.display).toBe('medium');
-    expect(serializeGfmTable(parsed)).toContain('folio-table: display=medium');
+    expect(serializeGfmTable(parsed)).toContain('sotai-table: display=medium');
 
     const full = setTableDisplay(parsed, 'full');
-    expect(serializeGfmTable(full)).toContain('folio-table: display=full');
+    expect(serializeGfmTable(full)).toContain('sotai-table: display=full');
     expect(setTableDisplay(full, 'narrow').attrs).toBeUndefined();
-    expect(parseGfmTable('[//]: # (folio-table: display=narrow)\n\n' + SIMPLE)?.attrs).toBeUndefined();
+    expect(parseGfmTable('[//]: # (sotai-table: display=narrow)\n\n' + SIMPLE)?.attrs).toBeUndefined();
   });
 });
 

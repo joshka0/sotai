@@ -5,13 +5,14 @@
  * (`> [!NOTE]` ...) are folded into the same component.
  *
  * Every callout has a TYPE (what the author wrote, lowercased: `info`, `faq`,
- * `my-custom`) and a KIND (one of the five looks Folio draws: note, tip,
+ * `my-custom`) and a KIND (one of the five looks Sotai draws: note, tip,
  * important, warning, caution). Anything unknown is a note, as in Obsidian.
  * Where Obsidian aliases collide with GitHub's names (`important` is a `tip`
  * there, `caution` a `warning`), the five GitHub names keep their own look.
  */
 
 export const CALLOUT_KINDS = ['note', 'tip', 'important', 'warning', 'caution'] as const;
+
 export type CalloutKind = (typeof CALLOUT_KINDS)[number];
 
 const KIND_OF_TYPE: Record<string, CalloutKind> = {
@@ -60,7 +61,9 @@ const MARKER_RE = /^\[!([A-Za-z0-9_-]+)\]([+-])?(?=[ \t\n\u00a0]|$)/;
 /** Recognizes a callout marker at the very start of `text` (the first text of a quote), or null. */
 export function matchCalloutMarker(text: string): CalloutMarker | null {
   const m = MARKER_RE.exec(text);
+
   if (!m) return null;
+
   return { type: m[1].toLowerCase(), fold: (m[2] as CalloutFold | undefined) ?? null, length: m[0].length };
 }
 
@@ -74,9 +77,11 @@ export interface CalloutLine extends CalloutMarker {
 /** A callout's first line as the editor sees it: `text` is the line after the `>` prefix. */
 export function matchCalloutLine(text: string): CalloutLine | null {
   const marker = matchCalloutMarker(text);
+
   if (!marker) return null;
   const rest = text.slice(marker.length);
   const title = rest.trim();
   const titleFrom = title ? marker.length + (rest.length - rest.trimStart().length) : -1;
+
   return { ...marker, title, titleFrom };
 }

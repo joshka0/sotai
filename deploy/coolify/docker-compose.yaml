@@ -1,32 +1,39 @@
-# Folio for Coolify: paste into "Docker Compose Empty" (see README.md).
-# Image: ghcr.io/evergreen-it-dev/folio, built for amd64 and arm64.
+# Sotai for Coolify: paste into "Docker Compose Empty" (see README.md).
+# Image: ghcr.io/joshka0/sotai, built for amd64 and arm64.
 #
 # Coolify fills in the SERVICE_* variables below:
 #   SERVICE_URL_FOLIO_4870        the address of the app (with https://) and the
 #                                 port the proxy sends traffic to
 #   SERVICE_PASSWORD_POSTGRES     32 random characters, shared with the database
-#   SERVICE_PASSWORD_64_FOLIOSECRET  64 random characters, kept across redeploys
+#   SERVICE_PASSWORD_64_SOTAISECRET  64 random characters, kept across redeploys
 # Everything else is optional; empty variables show up in Coolify's
 # Environment Variables tab, ready to fill in.
 services:
-  folio:
-    image: 'ghcr.io/evergreen-it-dev/folio:${FOLIO_TAG:-latest}'
+  sotai:
+    image: 'ghcr.io/joshka0/sotai:${FOLIO_TAG:-latest}'
     environment:
       - SERVICE_URL_FOLIO_4870
       - NODE_ENV=production
       - PORT=4870
-      - 'PUBLIC_URL=${SERVICE_URL_FOLIO}'
-      - 'DATABASE_URL=postgresql://folio:${SERVICE_PASSWORD_POSTGRES}@postgres:5432/folio'
+      - 'PUBLIC_URL=${SERVICE_URL_SOTAI}'
+      - 'DATABASE_URL=postgresql://sotai:${SERVICE_PASSWORD_POSTGRES}@postgres:5432/sotai'
       - 'REDIS_URL=redis://redis:6379'
-      - ASSET_BACKEND=local
-      # Encrypts saved git tokens and personal AI keys. Generated once by
+      - 'ASSET_BACKEND=${ASSET_BACKEND:-local}'
+      - 'S3_ENDPOINT=${S3_ENDPOINT:-}'
+      - 'S3_REGION=${S3_REGION:-us-east-1}'
+      - 'S3_BUCKET=${S3_BUCKET:-}'
+      - 'S3_ACCESS_KEY=${S3_ACCESS_KEY:-}'
+      - 'S3_SECRET_KEY=${S3_SECRET_KEY:-}'
+      # Encrypts saved AI keys. Generated once by
       # Coolify. Never change it: credentials saved earlier would stop working.
-      - 'FOLIO_SECRET=${SERVICE_PASSWORD_64_FOLIOSECRET}'
-      # "Sign in with Google" (optional). Redirect URI to register with Google:
-      # <your address>/api/auth/google/callback
-      - 'GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}'
-      - 'GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}'
-      - 'GOOGLE_ALLOWED_DOMAINS=${GOOGLE_ALLOWED_DOMAINS}'
+      - 'FOLIO_SECRET=${SERVICE_PASSWORD_64_SOTAISECRET}'
+      # The address that may create the first account once (it becomes the administrator).
+      - 'FOLIO_BOOTSTRAP_ADMIN_EMAIL=${FOLIO_BOOTSTRAP_ADMIN_EMAIL}'
+      # "Sign in with Microsoft" (optional, all three or none). Redirect URI to
+      # register in Entra: <your address>/api/auth/callback/entra
+      - 'ENTRA_TENANT_ID=${ENTRA_TENANT_ID}'
+      - 'ENTRA_CLIENT_ID=${ENTRA_CLIENT_ID}'
+      - 'ENTRA_CLIENT_SECRET=${ENTRA_CLIENT_SECRET}'
       # AI assistant (optional). People normally add their own key in their
       # account settings; this is a shared fallback.
       - 'CURSOR_API_KEY=${CURSOR_API_KEY}'
@@ -34,8 +41,8 @@ services:
       - CURSOR_AGENT_WORKSPACE_ROOT=/app/data/assistant/workspaces
       - CURSOR_AGENT_STATE_DIR=/app/data/assistant/state
     volumes:
-      # The content itself: git repositories of the spaces, uploaded files.
-      - 'folio-data:/app/data'
+      # The content itself: local assets, generated secret and assistant state.
+      - 'sotai-data:/app/data'
     depends_on:
       postgres:
         condition: service_healthy
@@ -55,9 +62,9 @@ services:
   postgres:
     image: 'postgres:17-alpine'
     environment:
-      - POSTGRES_USER=folio
+      - POSTGRES_USER=sotai
       - 'POSTGRES_PASSWORD=${SERVICE_PASSWORD_POSTGRES}'
-      - POSTGRES_DB=folio
+      - POSTGRES_DB=sotai
     volumes:
       - 'postgres-data:/var/lib/postgresql/data'
     healthcheck:
@@ -82,5 +89,5 @@ services:
       retries: 20
 
 volumes:
-  folio-data:
+  sotai-data:
   postgres-data:

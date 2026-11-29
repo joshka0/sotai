@@ -1,0 +1,50 @@
+{
+  "properties": {
+    "label": "页面属性",
+    "title": "属性 ({{n}})",
+    "empty": "暂无属性。",
+    "add": "添加属性",
+    "addAction": "添加",
+    "keyLabel": "属性名称",
+    "keyPlaceholder": "名称",
+    "typeLabel": "属性类型",
+    "typeFixed": "此键在空间中已有类型。空间管理员可以更改它",
+    "personNeedsAdmin": "人员（空间管理员声明人员键）",
+    "duplicateKey": "此页面已有该属性",
+    "knownKey": "{{type}}，页面：{{pages}}",
+    "saveType": "为空间保存此类型",
+    "typeSaved": "属性类型已为空间保存",
+    "typeSaveFailed": "无法保存属性类型",
+    "saveFailed": "无法保存属性",
+    "conflict": "这些属性在您编辑时已在其他地方更改。您的更改未保存。重新加载以查看当前值。",
+    "remoteChanged": "其他人已将此更改为“{{value}}”。按 Enter 保留您的值，按 Esc 采用他们的值。",
+    "remoteCleared": "其他人已清除此值。按 Enter 保留您的值，按 Esc 采用他们的值。",
+    "remoteRemoved": "其他人已移除此属性。按 Enter 将其恢复并保留您的值。",
+    "reload": "重新加载",
+    "remove": "移除属性 {{name}}",
+    "removeChip": "移除 {{chip}}",
+    "addTagPlaceholder": "添加标签…",
+    "addItemPlaceholder": "添加…",
+    "addPersonPlaceholder": "添加人员…",
+    "personUnknown": "不是您可见的成员",
+    "chipRejected": "已存在，或此处无效的值",
+    "foreign": "外部值",
+    "foreignHint": "由其他工具写入；{{productName}} 保持原样",
+    "types": {
+      "text": "文本",
+      "number": "数字",
+      "checkbox": "复选框",
+      "date": "日期",
+      "datetime": "日期和时间",
+      "list": "列表",
+      "tags": "标签",
+      "aliases": "别名",
+      "person": "人员"
+    },
+    "status": {
+      "draft": "草稿",
+      "published": "已发布",
+      "archived": "已归档"
+    }
+  }
+}

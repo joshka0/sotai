@@ -29,6 +29,7 @@ describe('CSV (RFC 4180)', () => {
       { doc, columns, rows: rows({ a: 'x, y', b: 'say "hi"' }) },
       ',',
     );
+
     expect(csv).toContain('"x, y"');
     expect(csv).toContain('"say ""hi"""');
   });
@@ -43,6 +44,7 @@ describe('CSV (RFC 4180)', () => {
       { doc, columns: [{ id: 'a', name: 'Goal, Subgoal', type: 'text' }], rows: [] },
       ',',
     );
+
     expect(csv.split('\r\n')[0]).toBe('"Goal, Subgoal"');
   });
 
@@ -86,6 +88,7 @@ describe('Markdown', () => {
       columns: [{ id: 'n', name: 'N', type: 'number', align: 'right' }],
       rows: [],
     });
+
     expect(md.split('\n')[1]).toBe('| ---: |');
   });
 });
@@ -110,6 +113,7 @@ describe('serializeExport', () => {
       columns: [{ id: 'a', name: 'A', type: 'text' }],
       rows: rows({ a: 'say "hi"' }),
     });
+
     expect(yaml).toContain('\\"hi\\"');
   });
 });

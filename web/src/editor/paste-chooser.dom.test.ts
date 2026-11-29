@@ -27,7 +27,9 @@ function mount(doc = '', at = doc.length): EditorView {
     }),
     parent: document.body,
   });
+
   views.push(view);
+
   return view;
 }
 
@@ -41,12 +43,14 @@ function dispatchPaste(view: EditorView, plainText: string, html = ''): Event {
     },
   });
   view.contentDOM.dispatchEvent(event);
+
   return event;
 }
 
-const panel = (): HTMLElement | null => document.querySelector('.cm-folio-paste-chooser');
+const panel = (): HTMLElement | null => document.querySelector('.cm-sotai-paste-chooser');
+
 const primaryButton = (): HTMLButtonElement | null =>
-  document.querySelector<HTMLButtonElement>('.cm-folio-paste-chooser__btn--primary');
+  document.querySelector<HTMLButtonElement>('.cm-sotai-paste-chooser__btn--primary');
 
 const click = (node: Element): void => {
   node.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
@@ -85,9 +89,11 @@ describe('a document-shaped markdown paste', () => {
 describe('a markdown-shaped paste with a rich HTML twin', () => {
   it('leaves the chooser closed so assetUploads can convert the HTML instead', () => {
     const view = mount('before');
+
     const richHtml =
       '<h1>Announcement</h1><ul><li>Item one</li><li>Item two</li><li>Item three</li></ul>' +
       '<p><a href="https://example.com/page">example</a></p>';
+
     // A heading makes this "document-shaped" too, so without the HTML check
     // below the chooser would otherwise offer to file it away as a page.
     const plain = '# Announcement\n\n- Item one\n- Item two\n- Item three\n\nexample';

@@ -1,4 +1,4 @@
-import type { SpaceInfo, SpaceRole } from '@shared/contracts';
+import type { SpaceAccessRole, SpaceInfo, SpaceRole } from '@shared/contracts';
 import { t } from '../i18n/register';
 import '../i18n/register';
 
@@ -19,12 +19,13 @@ const ROLE_RANK: Record<SpaceRole, number> = { viewer: 0, editor: 1, admin: 2 };
 /** True when `role` is at least as privileged as `min` (admin > editor > viewer). */
 export function roleAtLeast(role: SpaceRole | undefined, min: SpaceRole): boolean {
   if (!role) return false;
+
   return ROLE_RANK[role] >= ROLE_RANK[min];
 }
 
 /** Can create/rename/move/delete pages and boards, and edit their content. */
-export function canEditContent(role: SpaceRole | undefined): boolean {
-  return roleAtLeast(role, 'editor');
+export function canEditContent(role: SpaceAccessRole | undefined): boolean {
+  return roleAtLeast(role === 'guest' ? undefined : role, 'editor');
 }
 
 /** Can manage space membership (add/remove members, change roles). */
@@ -43,7 +44,7 @@ export function canManageMembers(role: SpaceRole | undefined): boolean {
  * (it's the more specific, purpose-built source); `spaces`' own `myRole` is
  * the fallback specifically for a space `memberships` hasn't caught up to
  * yet — most commonly a space *just* created or joined in this session,
- * before an explicit `['auth','state']` invalidation/refetch lands. This
+ * before a session refresh lands. This
  * means a stale `memberships` map can produce a false "not a member"
  * (`undefined`) for a space it hasn't heard of, but it can never produce a
  * false *read-only* for a space the fresher spaces list already knows about
@@ -51,10 +52,12 @@ export function canManageMembers(role: SpaceRole | undefined): boolean {
  * after creating a space, until a full reload).
  */
 export function resolveSpaceRole(
-  memberships: Record<string, SpaceRole>,
+  memberships: Record<string, SpaceAccessRole>,
   spaces: readonly SpaceInfo[] | undefined,
   space: string | undefined,
 ): SpaceRole | undefined {
   if (!space) return undefined;
-  return memberships[space] ?? spaces?.find((s) => s.slug === space)?.myRole;
+  const role = memberships[space] ?? spaces?.find((s) => s.slug === space)?.myRole;
+
+  return role === 'guest' ? undefined : role;
 }

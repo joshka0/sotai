@@ -42,6 +42,7 @@ declare module 'mdast' {
   interface PhrasingContentMap {
     underline: Underline;
   }
+
   interface RootContentMap {
     underline: Underline;
   }
@@ -69,6 +70,7 @@ export function underlineSyntax(): Extension {
     tokenize: tokenizeUnderline,
     resolveAll: resolveAllUnderline,
   };
+
   return {
     text: { [PLUS]: tokenizer },
     insideSpan: { null: [tokenizer] },
@@ -78,6 +80,7 @@ export function underlineSyntax(): Extension {
   /** Pair up the delimiter runs the tokenizer found. */
   function resolveAllUnderline(events: Event[], context: TokenizeContext): Event[] {
     let index = -1;
+
     while (++index < events.length) {
       if (
         events[index][0] === 'enter' &&
@@ -85,6 +88,7 @@ export function underlineSyntax(): Extension {
         (events[index][1] as Token & { _close?: boolean })._close
       ) {
         let open = index;
+
         while (open--) {
           if (
             events[open][0] === 'exit' &&
@@ -93,26 +97,32 @@ export function underlineSyntax(): Extension {
           ) {
             events[index][1].type = 'underlineSequence';
             events[open][1].type = 'underlineSequence';
+
             const underline: Token = {
               type: 'underline',
               start: Object.assign({}, events[open][1].start),
               end: Object.assign({}, events[index][1].end),
             };
+
             const text: Token = {
               type: 'underlineText',
               start: Object.assign({}, events[open][1].end),
               end: Object.assign({}, events[index][1].start),
             };
+
             const nextEvents: Event[] = [
               ['enter', underline, context],
               ['enter', events[open][1], context],
               ['exit', events[open][1], context],
               ['enter', text, context],
             ];
+
             const insideSpan = context.parser.constructs.insideSpan.null;
+
             if (insideSpan) {
               splice(nextEvents, nextEvents.length, 0, resolveAll(insideSpan, events.slice(open + 1, index), context));
             }
+
             splice(nextEvents, nextEvents.length, 0, [
               ['exit', text, context],
               ['enter', events[index][1], context],
@@ -126,10 +136,13 @@ export function underlineSyntax(): Extension {
         }
       }
     }
+
     index = -1;
+
     while (++index < events.length) {
       if (events[index][1].type === 'underlineSequenceTemporary') events[index][1].type = 'data';
     }
+
     return events;
   }
 
@@ -137,6 +150,7 @@ export function underlineSyntax(): Extension {
     const previous = this.previous;
     const events = this.events;
     let size = 0;
+
     return start;
 
     function start(code: number | null): State | undefined {
@@ -144,24 +158,29 @@ export function underlineSyntax(): Extension {
       // already or refused as a run of three); only an escaped one starts afresh.
       if (previous === PLUS && events[events.length - 1][1].type !== 'characterEscape') return nok(code);
       effects.enter('underlineSequenceTemporary');
+
       return more(code);
     }
 
     function more(code: number | null): State | undefined {
       const before = classifyCharacter(previous);
+
       if (code === PLUS) {
         // A third `+` is not this marker (`+++`, and `C++` followed by `+`).
         if (size > 1) return nok(code);
         effects.consume(code);
         size++;
+
         return more;
       }
+
       // A lone `+` is only text: `a + b`, `C+`.
       if (size < 2) return nok(code);
       const token = effects.exit('underlineSequenceTemporary') as Token & { _open?: boolean; _close?: boolean };
       const after = classifyCharacter(code);
       token._open = !after || (after === 2 && Boolean(before));
       token._close = !before || (before === 2 && Boolean(after));
+
       return ok(code);
     }
   }
@@ -193,8 +212,10 @@ const handleUnderline: ToMarkdownHandle & { peek?: () => string } = (node, _, st
   value += state.containerPhrasing(node as Underline, { ...tracker.current(), before: value, after: '+' });
   value += tracker.move('++');
   exit();
+
   return value;
 };
+
 handleUnderline.peek = () => '+';
 
 export function underlineToMarkdown(): ToMarkdownExtension {

@@ -1,372 +1,317 @@
-import { Fragment, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useTranslation } from 'react-i18next';
-import { AlertTriangle, ChevronDown, ChevronRight, Download, ExternalLink, Globe, Lock, MoreHorizontal, Pencil, RefreshCw, Trash2, UserPlus, Users } from 'lucide-react';
-import type { AccessMatrixResponse, SpaceVisibility } from '@shared/contracts';
+import { useId, useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api';
-import { formatDateTime } from '../../formatDate';
-import { useApiErrorText } from '../../errorText';
-import { useToast } from '../../ui/Toast';
-import { MembersDialog } from '../../sidebar/MembersDialog';
-import { VisibilityConfirmDialog } from './VisibilityConfirmDialog';
-import { VISIBILITY_OPTIONS, accessLogDetail, makeVisibilityLabelKey, nextVisibilityOnToggle, visibilityBadgeClass, visibilityLabelKey } from './logic';
-import { SyncStatusChip } from '../../git/SyncStatusChip';
-import { normalizeRepoUrlForDisplay } from '../../sidebar/gitRepos';
-import { Menu, MenuItem } from '../../ui/Menu';
-import { ConfirmDialog } from '../../ui/ConfirmDialog';
-import '../../i18n/register';
+import { ChevronDown, Users } from 'lucide-react';
+import type { User } from '@shared/contracts';
+import type { AccessMatrix } from '@shared/accessBatch';
+import { Button } from '../../ui/Button';
+import { ComboBox } from '../../ui/ComboBox';
+import { Select } from '../../ui/Select';
+import { ReadableSpaceDetails } from './ReadableSpaceDetails';
+import { accessMatrixKey, accessRoles, cellKey, type AccessRole, type CellState } from './useAccessSave';
 
-export interface SpacesTabProps {
-  matrix: AccessMatrixResponse;
-}
+type Space = AccessMatrix['spaces'][number];
 
-/** §6.3 — space list: visibility toggle, member/admin counts, page count, access-log feed. */
-export function SpacesTab({ matrix }: SpacesTabProps) {
-  const { t } = useTranslation('app');
-  const errorText = useApiErrorText();
-  const queryClient = useQueryClient();
-  const showToast = useToast();
-  const [expanded, setExpanded] = useState<Set<string>>(new Set());
-  const [managingMembers, setManagingMembers] = useState<string | null>(null);
-  const [visibilityTarget, setVisibilityTarget] = useState<{ slug: string; name: string; next: SpaceVisibility; current?: SpaceVisibility } | null>(null);
-  const [renameTarget, setRenameTarget] = useState<{ slug: string; name: string } | null>(null);
-  const [renameValue, setRenameValue] = useState('');
-  const [deleteTarget, setDeleteTarget] = useState<{ slug: string; name: string; pageCount: number } | null>(null);
+type Subject = { type: 'user' | 'group'; id: string; name: string; detail?: string };
 
-  const { data: adminSpaces, isLoading, isError, refetch } = useQuery({
-    queryKey: ['admin', 'spaces'],
-    queryFn: api.listAdminSpaces,
-    retry: false,
-  });
+type Save = (change: { space: string; subject: { type: 'user' | 'group'; id: string }; role: AccessRole }) => Promise<void>;
 
-  const setVisibility = useMutation({
-    mutationFn: (vars: { slug: string; visibility: SpaceVisibility }) => api.setSpaceVisibility(vars.slug, { visibility: vars.visibility }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin', 'spaces'] });
-      queryClient.invalidateQueries({ queryKey: ['access', 'matrix'] });
-      setVisibilityTarget(null);
-    },
-    onError: (err) => showToast(errorText(err, 'access.spaces.visibilityFailed')),
-  });
+const roleOf = (space: Space, type: string, id: string): AccessRole => space.grants.find((g) => g.type === type && g.id === id)?.role ?? 'none';
 
-  const syncSpace = useMutation({
-    mutationFn: (slug: string) => api.syncSpace(slug),
-    onSuccess: (result) => {
-      queryClient.invalidateQueries({ queryKey: ['admin', 'spaces'] });
-      queryClient.invalidateQueries({ queryKey: ['spaces'] });
-      if (result.git.status === 'error' || result.git.status === 'conflict') showToast(result.git.lastError ?? t('admin.spaces.syncFailed'));
-      else showToast(t('admin.spaces.syncComplete'), 'info');
-    },
-    onError: (err) => showToast(errorText(err, 'admin.spaces.syncFailed')),
-  });
-
-  const renameSpace = useMutation({
-    mutationFn: (vars: { slug: string; name: string }) => api.renameSpace(vars.slug, vars.name),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin', 'spaces'] });
-      queryClient.invalidateQueries({ queryKey: ['spaces'] });
-      setRenameTarget(null);
-      showToast(t('admin.spaces.renamed'), 'info');
-    },
-    onError: (err) => showToast(errorText(err, 'admin.spaces.renameFailed')),
-  });
-
-  const deleteSpace = useMutation({
-    mutationFn: (slug: string) => api.deleteSpace(slug),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin', 'spaces'] });
-      queryClient.invalidateQueries({ queryKey: ['access', 'matrix'] });
-      queryClient.invalidateQueries({ queryKey: ['spaces'] });
-      queryClient.invalidateQueries({ queryKey: ['trash'] });
-      setDeleteTarget(null);
-      showToast(t('admin.spaces.deleted'), 'info');
-    },
-    onError: (err) => showToast(errorText(err, 'admin.spaces.deleteFailed')),
-  });
-
-  function toggleExpanded(slug: string) {
-    setExpanded((prev) => {
-      const next = new Set(prev);
-      if (next.has(slug)) next.delete(slug);
-      else next.add(slug);
-      return next;
-    });
-  }
-
-  if (isLoading) return <p className="text-sm text-neutral-400">{t('ui.loading')}</p>;
-  if (isError) {
-    return (
-      <p className="text-sm text-neutral-400">
-        {t('admin.spaces.notLive')}{' '}
-        <button type="button" onClick={() => refetch()} className="underline underline-offset-2">
-          {t('auth.retry')}
-        </button>
-      </p>
-    );
-  }
-  if (!adminSpaces || adminSpaces.length === 0) return <p className="text-sm text-neutral-400">{t('admin.spaces.empty')}</p>;
+/** A role control that saves on change; it locks while saving and shows a refusal under itself. */
+export function RoleSelect({ label, value, cell, onChange }: { label: string; value: AccessRole; cell?: CellState; onChange: (role: AccessRole) => void }) {
+  const saving = cell && 'saving' in cell ? cell.saving : undefined;
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-3">
-      <div className="min-h-0 flex-1 overflow-auto rounded-lg border border-neutral-200 dark:border-neutral-800">
-        <table className="min-w-[1040px] w-full text-sm">
-          <thead className="sticky top-0 z-10 bg-neutral-50 text-left text-xs uppercase tracking-wide text-neutral-500 dark:bg-neutral-900 dark:text-neutral-400">
-            <tr>
-              <th className="px-3 py-2 font-medium">{t('admin.spaces.name')}</th>
-              <th className="px-3 py-2 font-medium">{t('access.spaces.visibility')}</th>
-              <th className="px-3 py-2 font-medium">{t('access.spaces.members')}</th>
-              <th className="px-3 py-2 font-medium">{t('admin.spaces.pages')}</th>
-              <th className="px-3 py-2 font-medium">{t('admin.spaces.git')}</th>
-              <th className="px-3 py-2" />
-            </tr>
-          </thead>
-          <tbody>
-            {adminSpaces.map((space) => {
-              const isOpen = expanded.has(space.slug);
-              return (
-                <Fragment key={space.slug}>
-                  <tr className="border-t border-neutral-200 dark:border-neutral-800">
-                    <td className="px-3 py-2">
-                      <div className="font-medium text-neutral-900 dark:text-neutral-100">{space.name}</div>
-                      <div className="font-mono text-xs text-neutral-500 dark:text-neutral-400">{space.slug}</div>
-                    </td>
-                    <td className="px-3 py-2">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setVisibilityTarget({ slug: space.slug, name: space.name, next: nextVisibilityOnToggle(space.visibility), current: space.visibility })
-                        }
-                        className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs ${visibilityBadgeClass(space.visibility)}`}
-                      >
-                        {t(visibilityLabelKey(space.visibility))}
-                      </button>
-                    </td>
-                    <td className="px-3 py-2 text-neutral-600 dark:text-neutral-400">
-                      <span className="inline-flex items-center gap-1">
-                        {t('admin.spaces.members', { count: space.members.length })}
-                        {space.adminCount <= 1 && (
-                          <span title={t('access.spaces.oneAdminWarning')}>
-                            <AlertTriangle size={12} className="text-amber-500" />
-                          </span>
-                        )}
-                      </span>
-                    </td>
-                    <td className="px-3 py-2 text-neutral-600 dark:text-neutral-400">{space.pageCount}</td>
-                    <td className="max-w-[300px] px-3 py-2">
-                      <GitSpaceStatus space={space} />
-                    </td>
-                    <td className="px-3 py-2 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <Menu
-                          align="right"
-                          triggerLabel={t('admin.spaces.actions', 'Space actions')}
-                          trigger={<MoreHorizontal size={15} />}
-                        >
-                          {(close) => (
-                            <>
-                              {space.kind === 'remote' && (
-                                <MenuItem
-                                  icon={<RefreshCw size={14} className={syncSpace.isPending && syncSpace.variables === space.slug ? 'animate-spin' : undefined} />}
-                                  disabled={syncSpace.isPending}
-                                  onSelect={() => {
-                                    close();
-                                    syncSpace.mutate(space.slug);
-                                  }}
-                                >
-                                  {t('admin.spaces.syncNow')}
-                                </MenuItem>
-                              )}
-                              <MenuItem
-                                icon={<Download size={14} />}
-                                onSelect={() => {
-                                  close();
-                                  window.location.assign(`/api/admin/spaces/${encodeURIComponent(space.slug)}/export.zip`);
-                                }}
-                              >
-                                {t('admin.spaces.exportZip')}
-                              </MenuItem>
-                              {VISIBILITY_OPTIONS.filter((option) => option !== (space.visibility ?? 'private')).map((option) => (
-                                <MenuItem
-                                  key={option}
-                                  icon={option === 'private' ? <Lock size={14} /> : option === 'instance' ? <Users size={14} /> : <Globe size={14} />}
-                                  onSelect={() => {
-                                    close();
-                                    setVisibilityTarget({ slug: space.slug, name: space.name, next: option, current: space.visibility });
-                                  }}
-                                >
-                                  {t(makeVisibilityLabelKey(option))}
-                                </MenuItem>
-                              ))}
-                              <MenuItem
-                                icon={<UserPlus size={14} />}
-                                onSelect={() => {
-                                  close();
-                                  setManagingMembers(space.slug);
-                                }}
-                              >
-                                {t('access.spaces.addMember')}
-                              </MenuItem>
-                              <MenuItem
-                                icon={<Pencil size={14} />}
-                                onSelect={() => {
-                                  close();
-                                  setRenameTarget({ slug: space.slug, name: space.name });
-                                  setRenameValue(space.name);
-                                }}
-                              >
-                                {t('admin.spaces.rename')}
-                              </MenuItem>
-                              <MenuItem
-                                destructive
-                                icon={<Trash2 size={14} />}
-                                onSelect={() => {
-                                  close();
-                                  setDeleteTarget({ slug: space.slug, name: space.name, pageCount: space.pageCount });
-                                }}
-                              >
-                                {t('admin.spaces.delete')}
-                              </MenuItem>
-                            </>
-                          )}
-                        </Menu>
-                        <button
-                          type="button"
-                          onClick={() => toggleExpanded(space.slug)}
-                          aria-label={t('access.spaces.toggleLog', { name: space.name })}
-                          aria-expanded={isOpen}
-                          className="inline-flex items-center gap-1 rounded p-1 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
-                        >
-                          {isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                  {isOpen && (
-                    <tr className="border-t border-neutral-100 bg-neutral-50/60 dark:border-neutral-800 dark:bg-neutral-900/40">
-                      <td colSpan={6} className="px-3 py-3">
-                        <SpaceAccessLog space={space.slug} />
-                      </td>
-                    </tr>
-                  )}
-                </Fragment>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+    <span className="flex flex-col items-end gap-1" aria-busy={saving ? true : undefined}>
+      <Select
+        size="sm"
+        aria-label={label}
+        value={saving ?? value}
+        disabled={!!saving}
+        className="min-w-32"
+        onChange={(e) => {
+          const role = accessRoles.find((r) => r === e.target.value);
 
-      {managingMembers && <MembersDialog space={managingMembers} onClose={() => setManagingMembers(null)} />}
-
-      {visibilityTarget && (
-        <VisibilityConfirmDialog
-          matrix={matrix}
-          space={visibilityTarget.slug}
-          spaceName={visibilityTarget.name}
-          next={visibilityTarget.next}
-          current={visibilityTarget.current}
-          busy={setVisibility.isPending}
-          onCancel={() => setVisibilityTarget(null)}
-          onConfirm={() => setVisibility.mutate({ slug: visibilityTarget.slug, visibility: visibilityTarget.next })}
-        />
-      )}
-
-      {renameTarget && (
-        <ConfirmDialog
-          title={t('admin.spaces.renameTitle', { name: renameTarget.name })}
-          confirmLabel={t('admin.spaces.rename')}
-          busy={renameSpace.isPending}
-          onCancel={() => setRenameTarget(null)}
-          onConfirm={() => renameSpace.mutate({ slug: renameTarget.slug, name: renameValue.trim() })}
-        >
-          <label className="flex flex-col gap-1.5 text-sm">
-            <span className="text-neutral-600 dark:text-neutral-300">{t('admin.spaces.renameLabel')}</span>
-            <input
-              autoFocus
-              value={renameValue}
-              maxLength={200}
-              onChange={(event) => setRenameValue(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' && renameValue.trim() && !renameSpace.isPending) {
-                  renameSpace.mutate({ slug: renameTarget.slug, name: renameValue.trim() });
-                }
-              }}
-              className="rounded-md border border-neutral-300 bg-white px-3 py-2 outline-none focus:border-blue-500 dark:border-neutral-700 dark:bg-neutral-900"
-            />
-          </label>
-        </ConfirmDialog>
-      )}
-
-      {deleteTarget && (
-        <ConfirmDialog
-          destructive
-          title={t('admin.spaces.deleteTitle', { name: deleteTarget.name })}
-          confirmLabel={t('admin.spaces.delete')}
-          busy={deleteSpace.isPending}
-          onCancel={() => setDeleteTarget(null)}
-          onConfirm={() => deleteSpace.mutate(deleteTarget.slug)}
-        >
-          <p className="text-sm text-neutral-600 dark:text-neutral-300">
-            {t('admin.spaces.deleteBody', { count: deleteTarget.pageCount })}
-          </p>
-        </ConfirmDialog>
-      )}
-    </div>
-  );
-}
-
-function GitSpaceStatus({ space }: { space: NonNullable<Awaited<ReturnType<typeof api.listAdminSpaces>>>[number] }) {
-  const { t, i18n } = useTranslation('app');
-  const repoLink = space.git.repoUrl ? normalizeRepoUrlForDisplay(space.git.repoUrl) : null;
-
-  if (!space.git.repoUrl) return <span className="text-xs text-neutral-400">{t('admin.spaces.local')}</span>;
-
-  return (
-    <div className="flex min-w-0 flex-col gap-1 text-xs">
-      <div className="flex min-w-0 items-center gap-1.5">
-        <SyncStatusChip git={space.git} />
-        {repoLink ? (
-          <a href={repoLink} target="_blank" rel="noreferrer" className="flex min-w-0 items-center gap-1 text-blue-600 hover:underline dark:text-blue-400">
-            <span className="truncate">{repoLink.replace(/^https:\/\//, '')}</span>
-            <ExternalLink size={11} className="shrink-0" />
-          </a>
-        ) : (
-          <span className="truncate text-neutral-500">{space.git.repoUrl}</span>
-        )}
-        <span className="shrink-0 rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400">
-          {space.git.branch}
-        </span>
-      </div>
-      <div className="truncate text-neutral-500 dark:text-neutral-400">
-        {space.git.lastSyncAt
-          ? t('admin.spaces.lastSync', {
-              date: formatDateTime(space.git.lastSyncAt, i18n.language),
-              name: space.git.lastSyncByName ?? t('admin.spaces.system'),
-            })
-          : t('admin.spaces.neverSynced')}
-      </div>
-    </div>
-  );
-}
-
-function SpaceAccessLog({ space }: { space: string }) {
-  const { t, i18n } = useTranslation('app');
-  const { data, isLoading, isError } = useQuery({ queryKey: ['access', 'log', space], queryFn: () => api.getSpaceAccessLog(space) });
-
-  if (isLoading) return <p className="text-xs text-neutral-400">{t('ui.loading')}</p>;
-  if (isError) return <p className="text-xs text-neutral-400">{t('access.spaces.logFailed')}</p>;
-  if (!data || data.entries.length === 0) return <p className="text-xs text-neutral-400">{t('access.spaces.logEmpty')}</p>;
-
-  return (
-    <div>
-      <p className="mb-1 text-xs font-medium text-neutral-500 dark:text-neutral-400">{t('access.spaces.logTitle')}</p>
-      <ul className="flex flex-col gap-1 text-xs text-neutral-600 dark:text-neutral-400">
-        {data.entries.map((entry) => (
-          <li key={entry.id}>
-            {formatDateTime(entry.at, i18n.language)} · {entry.actorName} · {t(`access.log.${entry.action.replace('.', '_')}`)}
-            {accessLogDetail(entry, t)}
-          </li>
+          if (role && role !== value) onChange(role);
+        }}
+      >
+        {accessRoles.map((r) => (
+          <option key={r} value={r}>
+            {r}
+          </option>
         ))}
-      </ul>
+      </Select>
+      {cell && 'refused' in cell && (
+        <span role="alert" className="max-w-56 text-right text-small text-danger">
+          {cell.refused}
+        </span>
+      )}
+    </span>
+  );
+}
+
+/**
+ * Spaces as quiet rows; one opens to its members: Everyone and groups first, then people, each with a role.
+ * Personal spaces (ADR 0047) are listed apart, each with its owner's name, under the action that hands them out.
+ * Owner exception on main (2026-11-17): this React control stays until a Foldkit admin screen replaces it.
+ */
+export function SpacesTab({ matrix, users, cells, save }: { matrix: AccessMatrix; users: User[]; cells: Record<string, CellState>; save: Save }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const groups = [...matrix.groups].sort((a, b) => (a.id === 'everyone' ? -1 : b.id === 'everyone' ? 1 : a.name.localeCompare(b.name)));
+  const team = matrix.spaces.filter((space) => space.kind !== 'personal');
+  const personal = matrix.spaces.filter((space) => space.kind === 'personal');
+  const ownerName = (space: Space) => users.find((user) => user.id === space.owner)?.name ?? 'removed person';
+
+  const row = (space: Space, label?: string) => (
+    <SpaceRow
+      key={space.id}
+      space={space}
+      label={label}
+      groups={groups}
+      users={users}
+      cells={cells}
+      save={save}
+      open={open === space.id}
+      onToggle={() => setOpen((current) => (current === space.id ? null : space.id))}
+    />
+  );
+
+  return (
+    <div className="flex flex-col gap-6">
+      <ul className="flex flex-col gap-2">{team.map((space) => row(space))}</ul>
+      <section aria-labelledby="admin-personal-spaces" className="flex flex-col gap-2">
+        <div className="flex items-center justify-between gap-3">
+          <h3 id="admin-personal-spaces" className="text-body font-medium text-foreground">Personal spaces</h3>
+          <CreatePersonalSpaces />
+        </div>
+        {personal.length === 0
+          ? <p className="text-small text-muted">No personal spaces yet.</p>
+          : <ul className="flex flex-col gap-2">{personal.map((space) => row(space, ownerName(space)))}</ul>}
+      </section>
     </div>
+  );
+}
+
+/** Gives each active person without one a personal space; the answer says how many were made and who was refused. */
+function CreatePersonalSpaces() {
+  const client = useQueryClient();
+  const create = useMutation({
+    mutationFn: api.createPersonalSpaces,
+    onSuccess: () => client.invalidateQueries({ queryKey: accessMatrixKey }),
+  });
+  const result = create.data;
+
+  return (
+    <span className="flex items-center gap-3">
+      {result && (
+        <span role="status" className="text-small text-muted">
+          {result.created.length} created{result.refused.length ? `, ${result.refused.length} refused` : ''}
+        </span>
+      )}
+      {create.isError && <span role="alert" className="text-small text-danger">Could not create personal spaces.</span>}
+      <Button variant="secondary" isDisabled={create.isPending} onPress={() => create.mutate()}>
+        Create personal spaces
+      </Button>
+    </span>
+  );
+}
+
+function SpaceRow({
+  space,
+  label,
+  groups,
+  users,
+  cells,
+  save,
+  open,
+  onToggle,
+}: {
+  space: Space;
+  /** The owner's name, for a personal space. */
+  label?: string;
+  groups: AccessMatrix['groups'];
+  users: User[];
+  cells: Record<string, CellState>;
+  save: Save;
+  open: boolean;
+  onToggle: () => void;
+}) {
+  const panelId = useId();
+  const people = space.grants.filter((g) => g.type === 'user').length;
+  const everyone = roleOf(space, 'group', 'everyone');
+
+  const summary =
+    everyone === 'none'
+      ? 'members only'
+      : `everyone can ${everyone === 'viewer' ? 'read' : everyone === 'commenter' ? 'comment' : everyone === 'editor' ? 'edit' : 'manage'}`;
+
+  return (
+    <li className={`overflow-hidden rounded-xl border ${open ? 'border-accent' : 'border-edge shadow-panel'} bg-panel`}>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={onToggle}
+        className="flex w-full items-center gap-3 px-3 py-2.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-focus"
+      >
+        <span aria-hidden className="grid size-8 flex-none place-items-center rounded-lg bg-[var(--kit-secondary)] text-muted">
+          <Users size={15} />
+        </span>
+        <span className="min-w-0 flex-1 text-body font-medium text-foreground">
+          {space.name}
+          <span className="block truncate text-small font-normal text-muted">
+            {label ? `${label} · ` : ''}{people} {people === 1 ? 'person' : 'people'} · {summary}
+          </span>
+        </span>
+        <ChevronDown aria-hidden size={14} className={`flex-none text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <div id={panelId} className="flex flex-col gap-3 border-t border-edge px-3 py-3">
+          <MembersPanel space={space} groups={groups} users={users} cells={cells} save={save} />
+          <footer className="flex justify-end border-t border-edge pt-3">
+            <ReadableSpaceDetails space={space.id} />
+          </footer>
+        </div>
+      )}
+    </li>
+  );
+}
+
+function MembersPanel({
+  space,
+  groups,
+  users,
+  cells,
+  save,
+}: {
+  space: Space;
+  groups: AccessMatrix['groups'];
+  users: User[];
+  cells: Record<string, CellState>;
+  save: Save;
+}) {
+  const [query, setQuery] = useState(''),
+    [picked, setPicked] = useState<Subject | null>(null),
+    [role, setRole] = useState<AccessRole>('viewer');
+
+  const groupRows: Subject[] = groups
+    .filter((g) => g.id === 'everyone' || roleOf(space, 'group', g.id) !== 'none')
+    .map((g) => ({
+      type: 'group',
+      id: g.id,
+      name: g.id === 'everyone' ? 'Everyone' : g.name,
+      detail: g.id === 'everyone' ? 'Every signed-in person' : 'Group',
+    }));
+
+  const personRows: Subject[] = users
+    .filter((u) => roleOf(space, 'user', u.id) !== 'none')
+    .map((u) => ({ type: 'user', id: u.id, name: u.name, detail: u.email }));
+
+  const candidates: Subject[] = [
+    ...groups
+      .filter((g) => g.id !== 'everyone' && roleOf(space, 'group', g.id) === 'none')
+      .map((g) => ({ type: 'group' as const, id: g.id, name: g.name, detail: 'Group' })),
+    ...users.filter((u) => roleOf(space, 'user', u.id) === 'none').map((u) => ({ type: 'user' as const, id: u.id, name: u.name, detail: u.email })),
+  ];
+
+  const typed = query.trim().toLowerCase();
+  const matches = typed && !picked ? candidates.filter((c) => `${c.name} ${c.detail ?? ''}`.toLowerCase().includes(typed)).slice(0, 8) : [];
+
+  const row = (s: Subject) => {
+    const value = roleOf(space, s.type, s.id);
+
+    return (
+      <li key={`${s.type}:${s.id}`} className="flex items-center gap-3 py-1">
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-body text-foreground">{s.name}</span>
+          {s.detail && <span className="truncate text-small text-muted">{s.detail}</span>}
+        </span>
+        <RoleSelect
+          label={`${space.name}, ${s.name === 'Everyone' ? 'everyone' : s.name}`}
+          value={value}
+          cell={cells[cellKey(space.id, s.type, s.id)]}
+          onChange={(r) => void save({ space: space.id, subject: { type: s.type, id: s.id }, role: r })}
+        />
+      </li>
+    );
+  };
+
+  return (
+    <div className="flex flex-col gap-2">
+      <form
+        className="flex items-start gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+
+          if (!picked) return;
+          void save({ space: space.id, subject: { type: picked.type, id: picked.id }, role }).then(() => {
+            setPicked(null);
+            setQuery('');
+          });
+        }}
+      >
+        <div className="min-w-0 flex-1">
+          <ComboBox
+            listboxId={`add-${space.id}`}
+            ariaLabel={`Add people or groups to ${space.name}`}
+            placeholder="Add people or groups"
+            value={query}
+            onChange={(v) => {
+              setQuery(v);
+              setPicked(null);
+            }}
+            onSelect={(o) => {
+              const c = candidates.find((x) => `${x.type}:${x.id}` === o.value);
+
+              if (c) {
+                setPicked(c);
+                setQuery(c.name);
+              }
+            }}
+            options={matches.map((c) => ({ value: `${c.type}:${c.id}`, label: c.name, hint: c.detail }))}
+          />
+        </div>
+        <Select aria-label="Role for the new member" value={role} onChange={(e) => setRole(e.target.value as AccessRole)}>
+          {accessRoles
+            .filter((r) => r !== 'none')
+            .map((r) => (
+              <option key={r} value={r}>
+                {r}
+              </option>
+            ))}
+        </Select>
+        <Button type="submit" variant="primary" isDisabled={!picked}>
+          Add
+        </Button>
+      </form>
+      <h3 className="text-small font-semibold uppercase tracking-wider text-muted">Everyone and groups</h3>
+      <ul className="flex flex-col">{groupRows.map(row)}</ul>
+      <h3 className="text-small font-semibold uppercase tracking-wider text-muted">People · {personRows.length}</h3>
+      {personRows.length ? <ul className="flex flex-col">{personRows.map(row)}</ul> : <p className="text-small text-muted">No one is added by name yet.</p>}
+    </div>
+  );
+}
+
+/** The open person row's list: every space where the person has a role, each with its role control. */
+export function PersonSpaces({ user, matrix, cells, save }: { user: User; matrix: AccessMatrix; cells: Record<string, CellState>; save: Save }) {
+  const spaces = matrix.spaces.filter((s) => roleOf(s, 'user', user.id) !== 'none');
+
+  if (!spaces.length) return <p className="basis-full text-small text-muted">No space role of their own; groups may still give access.</p>;
+
+  return (
+    <ul className="flex basis-full flex-col">
+      {spaces.map((space) => (
+        <li key={space.id} className="flex items-center gap-3 py-1">
+          <span className="min-w-0 flex-1 truncate text-body text-foreground">{space.name}</span>
+          <RoleSelect
+            label={`${space.name}, ${user.name}`}
+            value={roleOf(space, 'user', user.id)}
+            cell={cells[cellKey(space.id, 'user', user.id)]}
+            onChange={(r) => void save({ space: space.id, subject: { type: 'user', id: user.id }, role: r })}
+          />
+        </li>
+      ))}
+    </ul>
   );
 }

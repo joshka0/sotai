@@ -1,6 +1,6 @@
 /**
- * AI assistant (Cursor SDK) — board builder for the assistant's `create_board`
- * / `update_board` MCP tools (see server/mcp.ts). A "sketch" is a small,
+ * AI assistant (Cursor SDK) — board builder for the assistant's `sotai_create_board`
+ * / `sotai_update_board` MCP tools (see server/mcp.ts). A "sketch" is a small,
  * model-friendly DSL — nodes with x/y/type/label + edges with from/to/label —
  * that this module turns into a real ExcalidrawScene using the SAME element
  * geometry/binding primitives server/confluenceWhiteboard.ts's Confluence
@@ -31,8 +31,11 @@ import {
 import { z } from 'zod';
 
 const DEFAULT_STROKE = '#1e1e1e';
+
 const DEFAULT_LABEL_COLOR = '#1e1e1e';
+
 const DEFAULT_EDGE_LABEL_COLOR = '#44546F';
+
 const DEFAULT_FONT_SIZE = 16;
 
 const DEFAULT_SIZES: Record<'rectangle' | 'ellipse' | 'diamond', { w: number; h: number }> = {
@@ -62,6 +65,7 @@ export const boardSketchNodeSchema = z.object({
   /** A label too tall for its shape: 'grow' the shape (default) or 'clip' the label to the shape, ending in "…" (the shape keeps its size). */
   overflow: z.enum(['grow', 'clip']).optional(),
 });
+
 export type BoardSketchNode = z.infer<typeof boardSketchNodeSchema>;
 
 export const boardSketchEdgeSchema = z.object({
@@ -78,6 +82,7 @@ export const boardSketchEdgeSchema = z.object({
   fromSide: z.enum(['left', 'right', 'top', 'bottom']).optional(),
   toSide: z.enum(['left', 'right', 'top', 'bottom']).optional(),
 });
+
 export type BoardSketchEdge = z.infer<typeof boardSketchEdgeSchema>;
 
 export const boardSketchSchema = z.object({
@@ -85,55 +90,24 @@ export const boardSketchSchema = z.object({
   nodes: z.array(boardSketchNodeSchema).min(1),
   edges: z.array(boardSketchEdgeSchema).default([]),
 });
+
 export type BoardSketch = z.infer<typeof boardSketchSchema>;
 
-/**
- * An image node — not part of the MCP DSL (a model never hands over image
- * bytes): the canvas conversion (server/canvasToBoard.ts) passes the picture
- * itself through BuildSceneOptions.images, keyed by the node id.
- */
-export interface BoardSketchImageNode {
-  id: string;
-  type: 'image';
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  frame?: string;
-  link?: string;
-}
-export interface BoardSketchImage {
-  mimeType: string;
-  dataURL: string;
-}
-export interface BuildSceneOptions {
-  /** The pictures of the sketch's image nodes, by node id. */
-  images?: ReadonlyMap<string, BoardSketchImage>;
-  /** Filled with the ids of the nodes whose label was clipped (`overflow: 'clip'`). */
-  clipped?: string[];
-}
-/** A sketch that may hold image nodes (internal callers only). */
-export type BoardSketchWithImages = Omit<BoardSketch, 'nodes'> & { nodes: Array<BoardSketchNode | BoardSketchImageNode> };
 
-/**
- * Small deterministic-enough PRNG for `seed`/`versionNonce` — those two
- * fields only randomize excalidraw's hand-drawn roughness (0 here), so
- * unlike confluenceWhiteboard.ts's own makeSeeder (which must be
- * byte-identical run to run for import determinism), this one just needs to
- * produce plausible distinct integers.
- */
 function makeSeeder(): () => number {
   let state = 0x2f6e2b1 >>> 0;
+
   return () => {
     state = (state + 0x6d2b79f5) >>> 0;
     let t = state;
     t = Math.imul(t ^ (t >>> 15), t | 1);
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+
     return (((t ^ (t >>> 14)) >>> 0) % 0x7fffffff) + 1;
   };
 }
 
-/** Exported for server/boardOps.ts's arrow-rerouting (board_ops) — see baseEl's export note. */
+/** Exported for server/boardOps.ts's arrow-rerouting (sotai_board_ops) — see baseEl's export note. */
 export type Side = 'left' | 'right' | 'top' | 'bottom';
 
 /** Exported for server/boardOps.ts — see baseEl's export note. */
@@ -148,13 +122,16 @@ export const SIDE_FRACTION: Record<Side, { left: number; top: number }> = {
 export function pickSides(a: ExcalidrawElement, b: ExcalidrawElement): [Side, Side] {
   const dx = b.x + b.width / 2 - (a.x + a.width / 2);
   const dy = b.y + b.height / 2 - (a.y + a.height / 2);
+
   if (Math.abs(dx) >= Math.abs(dy)) return dx >= 0 ? ['right', 'left'] : ['left', 'right'];
+
   return dy >= 0 ? ['bottom', 'top'] : ['top', 'bottom'];
 }
 
 /** Grows `container.height` (symmetrically, about its own center) until boundTextMaxHeight(container) can fit `textHeight` — the "if the text doesn't fit, grow the container" rule from the round's spec. Width never grows: boundTextMaxWidth only depends on container.width, so an over-wide label is a sketch-authoring mistake, not something this silently papers over. */
 function growForText(container: ExcalidrawElement, textHeight: number): void {
   const limit = boundTextMaxHeight(container);
+
   if (textHeight <= limit) return;
   const delta = textHeight - limit;
   container.y -= delta / 2;
@@ -172,10 +149,12 @@ function clipToHeight(m: ReturnType<typeof textMetrics>, fontSize: number, maxWi
   const keep = Math.max(1, Math.floor(maxHeight / lineHeight));
   const kept = lines.slice(0, keep);
   let last = kept[kept.length - 1] ?? '';
+
   while (last && textMetrics(`${last}…`, fontSize).width > maxWidth) last = Array.from(last).slice(0, -1).join('');
   kept[kept.length - 1] = `${last.replace(/\s+$/u, '')}…`;
   const text = kept.join('\n');
   const clipped = textMetrics(text, fontSize);
+
   return { text, width: Math.min(clipped.width, maxWidth), height: kept.length * lineHeight };
 }
 
@@ -197,8 +176,10 @@ function attachContainerLabel(
   const maxW = boundTextMaxWidth(container, fontSize);
   let m = textMetrics(label, fontSize, maxW);
   let clipped = false;
+
   if (layout.overflow === 'clip') {
     const cut = clipToHeight(m, fontSize, maxW, boundTextMaxHeight(container));
+
     if (cut) {
       m = cut;
       clipped = true;
@@ -206,16 +187,19 @@ function attachContainerLabel(
   } else {
     growForText(container, m.height);
   }
+
   const tel = textEl(seed, `t-${container.id}`, m.text, 0, 0, Math.min(m.width, maxW), m.height, fontSize, DEFAULT_LABEL_COLOR, {
     align: layout.align ?? 'center',
     valign: layout.valign ?? 'middle',
     container: container.id,
     original: clipped ? m.text : label,
   });
+
   placeBoundText(container, tel);
   tel.frameId = container.frameId;
   container.boundElements = [...(container.boundElements ?? []), { id: tel.id, type: 'text' }];
   elements.push(tel);
+
   return clipped;
 }
 
@@ -225,18 +209,19 @@ function attachContainerLabel(
  * missing frame size) so the MCP tool can turn it into a clear errorResult
  * instead of writing a broken board.
  */
-export function buildSceneFromSketch(sketch: BoardSketch | BoardSketchWithImages, options: BuildSceneOptions = {}): ExcalidrawScene {
+export function buildSceneFromSketch(sketch: BoardSketch): ExcalidrawScene {
   const seed = makeSeeder();
   const files: Record<string, unknown> = {};
   const elements: ExcalidrawElement[] = [];
   const byId = new Map<string, ExcalidrawElement>();
 
-  const allNodes: Array<BoardSketchNode | BoardSketchImageNode> = sketch.nodes;
+  const allNodes = sketch.nodes;
   const frameNodes = allNodes.filter((n): n is BoardSketchNode => n.type === 'frame');
   const otherNodes = allNodes.filter((n) => n.type !== 'frame');
 
   for (const node of frameNodes) {
     if (byId.has(node.id)) throw new Error(`duplicate node id "${node.id}"`);
+
     if (node.w === undefined || node.h === undefined) throw new Error(`frame node "${node.id}" requires w and h`);
     const el = baseEl(seed, node.id, 'frame', node.x, node.y, node.w, node.h);
     el.strokeColor = node.color ?? DEFAULT_STROKE;
@@ -249,28 +234,14 @@ export function buildSceneFromSketch(sketch: BoardSketch | BoardSketchWithImages
   for (const node of otherNodes) {
     if (byId.has(node.id)) throw new Error(`duplicate node id "${node.id}"`);
     let frameId: string | null = null;
+
     if (node.frame !== undefined) {
       const parent = byId.get(node.frame);
+
       if (!parent || parent.type !== 'frame') throw new Error(`node "${node.id}" references unknown frame "${node.frame}"`);
       frameId = parent.id;
     }
-    if (node.type === 'image') {
-      const picture = options.images?.get(node.id);
-      if (!picture) throw new Error(`image node "${node.id}" has no picture`);
-      const fileId = `f-${node.id}`;
-      const el = baseEl(seed, node.id, 'image', node.x, node.y, node.w, node.h);
-      el.strokeColor = 'transparent';
-      el.fileId = fileId;
-      el.status = 'saved';
-      el.scale = [1, 1];
-      el.crop = null;
-      el.frameId = frameId;
-      el.link = node.link ?? null;
-      files[fileId] = { mimeType: picture.mimeType, id: fileId, dataURL: picture.dataURL, created: 1 };
-      elements.push(el);
-      byId.set(node.id, el);
-      continue;
-    }
+
     const color = node.color ?? DEFAULT_STROKE;
     const fontSize = node.fontSize ?? DEFAULT_FONT_SIZE;
 
@@ -278,11 +249,13 @@ export function buildSceneFromSketch(sketch: BoardSketch | BoardSketchWithImages
       const maxW = node.w;
       const m = textMetrics(node.label ?? '', fontSize, maxW ?? null);
       const width = maxW !== undefined ? Math.max(m.width, maxW) : m.width;
+
       const tel = textEl(seed, node.id, m.text, node.x, node.y, width, m.height, fontSize, color, {
         align: 'left',
         valign: 'top',
         original: node.label ?? '',
       });
+
       tel.autoResize = maxW === undefined;
       tel.frameId = frameId;
       tel.link = node.link ?? null;
@@ -303,17 +276,18 @@ export function buildSceneFromSketch(sketch: BoardSketch | BoardSketchWithImages
     elements.push(el);
     byId.set(node.id, el);
 
-    if (node.label && attachContainerLabel(elements, seed, el, node.label, fontSize, { align: node.align, valign: node.valign, overflow: node.overflow })) {
-      options.clipped?.push(node.id);
-    }
+    if (node.label) attachContainerLabel(elements, seed, el, node.label, fontSize, { align: node.align, valign: node.valign, overflow: node.overflow });
   }
 
   sketch.edges.forEach((edge, index) => {
     const fromEl = byId.get(edge.from);
     const toEl = byId.get(edge.to);
+
     if (!fromEl) throw new Error(`edge references unknown node "${edge.from}"`);
+
     if (!toEl) throw new Error(`edge references unknown node "${edge.to}"`);
     const arrowId = edge.id ?? `e${index}`;
+
     if (byId.has(arrowId)) throw new Error(`edge id "${arrowId}" collides with a node id`);
 
     const elbowed = edge.elbowed !== false;
@@ -340,6 +314,7 @@ export function buildSceneFromSketch(sketch: BoardSketch | BoardSketchWithImages
     el.elbowed = elbowed;
     el.startBinding = null;
     el.endBinding = null;
+
     if (elbowed) {
       el.fixedSegments = [];
       el.startIsSpecial = false;
@@ -350,26 +325,31 @@ export function buildSceneFromSketch(sketch: BoardSketch | BoardSketchWithImages
     // confluenceWhiteboard.ts's converter uses) — the arrow still visually
     // terminates at the right point, it just isn't a live excalidraw binding.
     const bindable = (e: ExcalidrawElement) => e.type !== 'frame' && e.type !== 'text' && e.type !== 'image';
+
     if (bindable(fromEl)) {
       el.startBinding = { elementId: fromEl.id, focus: 0, gap: 4, ...fixedPointOf(elbowed, fromFrac) };
       fromEl.boundElements = [...(fromEl.boundElements ?? []), { id: el.id, type: 'arrow' }];
     }
+
     if (bindable(toEl)) {
       el.endBinding = { elementId: toEl.id, focus: 0, gap: 4, ...fixedPointOf(elbowed, toFrac) };
       toEl.boundElements = [...(toEl.boundElements ?? []), { id: el.id, type: 'arrow' }];
     }
+
     elements.push(el);
 
     if (edge.label) {
       const fontSize = DEFAULT_FONT_SIZE;
       const maxW = boundTextMaxWidth(el, fontSize);
       const m = textMetrics(edge.label, fontSize, maxW);
+
       const tel = textEl(seed, `t-${arrowId}`, m.text, 0, 0, Math.min(m.width, maxW), m.height, fontSize, edge.color ?? DEFAULT_EDGE_LABEL_COLOR, {
         align: 'center',
         valign: 'middle',
         container: el.id,
         original: edge.label,
       });
+
       placeBoundText(el, tel);
       el.boundElements = [...(el.boundElements ?? []), { id: tel.id, type: 'text' }];
       elements.push(tel);
@@ -379,6 +359,7 @@ export function buildSceneFromSketch(sketch: BoardSketch | BoardSketchWithImages
   const bg = sketch.background ?? '#ffffff';
   const visible = elements.filter((e) => !e.containerId);
   let appState: Record<string, unknown>;
+
   if (visible.length) {
     const minx = Math.min(...visible.map((e) => e.x));
     const miny = Math.min(...visible.map((e) => e.y));
@@ -392,5 +373,5 @@ export function buildSceneFromSketch(sketch: BoardSketch | BoardSketchWithImages
     appState = { viewBackgroundColor: bg, gridSize: null };
   }
 
-  return { type: 'excalidraw', version: 2, source: 'folio-ai-board', elements, appState, files };
+  return { type: 'excalidraw', version: 2, source: 'sotai-ai-board', elements, appState, files };
 }

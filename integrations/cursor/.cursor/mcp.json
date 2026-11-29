@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "folio": {
+    "sotai": {
       "url": "${env:FOLIO_URL}/mcp",
       "headers": { "Authorization": "Bearer ${env:FOLIO_TOKEN}" }
     }

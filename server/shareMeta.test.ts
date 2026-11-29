@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { setUpTestSchema, deleteTestSpace } from './db/testSchema.js';
-import * as storage from './storage.js';
-import * as authStore from './auth/store.js';
+import * as storage from './fixture.js';
+import * as authStore from './fixture.js';
 import * as shares from './shares.js';
 import { renderShareIndexHtml } from './shareMeta.js';
 
@@ -14,16 +14,16 @@ import { renderShareIndexHtml } from './shareMeta.js';
  * HTML attribute), and the fail-safe for a bad token.
  */
 const STUB_INDEX_HTML = `<!doctype html>
-<html lang="uk">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="description" content="Folio — a git-native wiki." />
+    <meta name="description" content="Sotai — a git-native wiki." />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Folio" />
-    <meta property="og:title" content="Folio" />
-    <meta property="og:description" content="Folio — a git-native wiki." />
+    <meta property="og:site_name" content="Sotai" />
+    <meta property="og:title" content="Sotai" />
+    <meta property="og:description" content="Sotai — a git-native wiki." />
     <meta name="twitter:card" content="summary" />
-    <title>Folio</title>
+    <title>Sotai</title>
   </head>
   <body>
     <div id="root"></div>
@@ -42,7 +42,7 @@ describe('shareMeta.ts — per-share-link Open Graph injection (real PG)', () =>
   });
 
   it('a valid share token yields the page\'s title/description in the injected meta', async () => {
-    const user = await authStore.createUser({ email: 'meta-happy@share-test.local', name: 'Meta', passwordHash: 'x', isAdmin: false });
+    const user = await authStore.createUser({ email: 'meta-happy@share-test.local', name: 'Meta', isAdmin: false });
     const space = await storage.createSpace(`Share Meta Happy ${Date.now()}`, user.id);
     const page = await storage.createPage({ space: space.slug, parentPath: '', title: 'Q3 Roadmap', kind: 'doc' });
     await storage.writeDocBody(page.id, '# Q3 Roadmap\n\nWe are shipping **per-page previews** for share links this quarter, see [the plan](https://example.com).');
@@ -52,7 +52,7 @@ describe('shareMeta.ts — per-share-link Open Graph injection (real PG)', () =>
 
     const html = await renderShareIndexHtml(STUB_INDEX_HTML, `/share/${token}`, `http://fallback.test/share/${token}`);
 
-    expect(html).toContain('<title>Q3 Roadmap · Folio</title>');
+    expect(html).toContain('<title>Q3 Roadmap · Sotai</title>');
     expect(html).toContain('<meta property="og:title" content="Q3 Roadmap" />');
     expect(html).toContain('We are shipping per-page previews for share links this quarter, see the plan.');
     expect(html).toContain(`<meta property="og:url" content="http://fallback.test/share/${token}" />`);
@@ -62,7 +62,7 @@ describe('shareMeta.ts — per-share-link Open Graph injection (real PG)', () =>
   });
 
   it('a title containing "><script> is escaped and cannot break out of the attribute', async () => {
-    const user = await authStore.createUser({ email: 'meta-xss@share-test.local', name: 'Meta XSS', passwordHash: 'x', isAdmin: false });
+    const user = await authStore.createUser({ email: 'meta-xss@share-test.local', name: 'Meta XSS', isAdmin: false });
     const space = await storage.createSpace(`Share Meta XSS ${Date.now()}`, user.id);
     const evilTitle = `"><script>alert(1)</script>`;
     const page = await storage.createPage({ space: space.slug, parentPath: '', title: evilTitle, kind: 'doc' });
@@ -84,7 +84,7 @@ describe('shareMeta.ts — per-share-link Open Graph injection (real PG)', () =>
     // The escaped form must be present, inside the og:title attribute...
     expect(html).toContain('<meta property="og:title" content="&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;" />');
     // ...and inside <title>, where a raw `<` would have closed the tag early.
-    expect(html).toContain('<title>&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt; · Folio</title>');
+    expect(html).toContain('<title>&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt; · Sotai</title>');
 
     await deleteTestSpace(space.slug);
   });

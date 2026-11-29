@@ -1,3 +1,4 @@
+import { textPage, treeFile, folder } from './content/fixture.js';
 /**
  * Round 22: POST /api/pages/:id/slug. storage.renamePageSlug does the
  * mechanical fs-rename + reindex (unit-tested implicitly here through the
@@ -11,10 +12,11 @@ import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import * as Y from 'yjs';
 import { setUpTestSchema, deleteTestSpace } from './db/testSchema.js';
-import * as storage from './storage.js';
+import * as storage from './fixture.js';
 import * as collab from './collab.js';
 import * as links from './links.js';
-import * as git from './git.js';
+import { listPageVersions, readPageVersion } from './content/history.js';
+import { readPageContentRow } from './content/pageContent.js';
 
 const AUTHOR = { name: 'Tester', email: 't@example.test' };
 
@@ -32,19 +34,21 @@ describe('slug rename (round 22, real git + real PG)', () => {
     const space = await storage.createSpace(`Slug Rename Leaf ${Date.now()}`, null);
     const page = await storage.createPage({ space: space.slug, parentPath: '', title: 'Old Name', kind: 'doc' });
     expect(page.path).toBe('old-name.md');
-    const dir = storage.getRepoDir(space.slug);
-    const beforeHistory = await git.fileHistory(dir, 'old-name.md');
+    const versionsBefore = await listPageVersions(page.id);
 
-    const result = await collab.renamePageSlug(page.id, 'new-slug', AUTHOR);
+    const result = await collab.renamePageSlug(page.id, 'new-slug');
     expect(result.id).toBe(page.id);
     expect(result.path).toBe('new-slug.md');
 
-    expect(await fs.readFile(path.join(dir, 'new-slug.md'), 'utf8')).toContain('# Old Name');
-    await expect(fs.access(path.join(dir, 'old-name.md'))).rejects.toThrow();
-
-    const history = await git.fileHistory(dir, 'new-slug.md');
-    expect(history.length).toBe(beforeHistory.length + 1);
-    expect(history[0].message).toBe('docs: rename old-name.md -> new-slug.md');
+    // Postgres is the source of truth: the row moved and keeps the body; the
+    // mirror writes the new path after the commit.
+    expect(await storage.readCommittedBody(page.id)).toContain('# Old Name');
+    expect((await storage.requireEntry(page.id)).relPath).toBe('new-slug.md');
+    // The rename wrote its own version (rule 6), at the committed rev.
+    const versionsAfter = await listPageVersions(page.id);
+    expect(versionsAfter.length).toBe(versionsBefore.length + 1);
+    expect(versionsAfter[0]!.rev).toBe((await readPageContentRow(page.id))!.rev);
+    expect(await readPageVersion(page.id, versionsAfter[0]!.rev)).toBe(await storage.readCommittedBody(page.id));
 
     await deleteTestSpace(space.slug);
   });
@@ -54,22 +58,21 @@ describe('slug rename (round 22, real git + real PG)', () => {
     const board = await storage.createPage({ space: space.slug, parentPath: '', title: 'Old Board', kind: 'board' });
     expect(board.path).toBe('old-board.excalidraw.svg');
 
-    const result = await collab.renamePageSlug(board.id, 'new-board', AUTHOR);
+    const result = await collab.renamePageSlug(board.id, 'new-board');
     expect(result.id).toBe(board.id);
     expect(result.path).toBe('new-board.excalidraw.svg');
 
     await deleteTestSpace(space.slug);
   });
 
-  it('renames a directory-index page: the whole subtree relocates together, every nested page keeps its own id, and the commit message names the primary (index) rename', async () => {
+  it('renames an index page file and leaves sibling paths unchanged', async () => {
     const space = await storage.createSpace(`Slug Rename Dir ${Date.now()}`, null);
-    const dir = storage.getSpaceDir(space.slug);
+    const spaceSlug = space.slug;
 
-    await fs.mkdir(path.join(dir, 'old-name', 'sub'), { recursive: true });
-    await fs.writeFile(path.join(dir, 'old-name', 'index.md'), '# Old Name Index\n\nBody.\n', 'utf8');
-    await fs.writeFile(path.join(dir, 'old-name', 'sibling.md'), '# Sibling\n', 'utf8');
-    await fs.writeFile(path.join(dir, 'old-name', 'sub', 'nested.md'), '# Nested\n', 'utf8');
-    await storage.scanSpace(space.slug);
+    await folder(spaceSlug,path.posix.join('old-name', 'sub'));
+    await textPage(spaceSlug,path.posix.join('old-name', 'index.md'),'# Old Name Index\n\nBody.\n');
+    await textPage(spaceSlug,path.posix.join('old-name', 'sibling.md'),'# Sibling\n');
+    await textPage(spaceSlug,path.posix.join('old-name', 'sub', 'nested.md'),'# Nested\n');
 
     const entries = await storage.listEntries(space.slug);
     const indexEntry = entries.find((e) => e.relPath === 'old-name/index.md')!;
@@ -79,17 +82,15 @@ describe('slug rename (round 22, real git + real PG)', () => {
     expect(siblingEntry).toBeDefined();
     expect(nestedEntry).toBeDefined();
 
-    const result = await collab.renamePageSlug(indexEntry.id, 'new-slug', AUTHOR);
+    const result = await collab.renamePageSlug(indexEntry.id, 'new-slug');
     expect(result.id).toBe(indexEntry.id);
-    expect(result.path).toBe('new-slug/index.md');
+    expect(result.path).toBe('old-name/new-slug.md');
 
     const afterEntries = await storage.listEntries(space.slug);
-    expect(afterEntries.find((e) => e.id === siblingEntry.id)?.relPath).toBe('new-slug/sibling.md');
-    expect(afterEntries.find((e) => e.id === nestedEntry.id)?.relPath).toBe('new-slug/sub/nested.md');
+    expect(afterEntries.find((e) => e.id === siblingEntry.id)?.relPath).toBe('old-name/sibling.md');
+    expect(afterEntries.find((e) => e.id === nestedEntry.id)?.relPath).toBe('old-name/sub/nested.md');
 
-    await expect(fs.access(path.join(dir, 'old-name'))).rejects.toThrow();
-    const history = await git.fileHistory(storage.getRepoDir(space.slug), 'new-slug/index.md');
-    expect(history[0].message).toBe('docs: rename old-name/index.md -> new-slug/index.md');
+    expect((await storage.requireEntry(indexEntry.id)).relPath).toBe('old-name/new-slug.md');
 
     await deleteTestSpace(space.slug);
   });
@@ -101,7 +102,7 @@ describe('slug rename (round 22, real git + real PG)', () => {
     const source = await storage.createPage({ space: space.slug, parentPath: '', title: 'Source Page', kind: 'doc' });
     await storage.writeDocBody(source.id, `# Source Page\n\nSee [target](./${target.path}) for details.\n`);
 
-    const result = await collab.renamePageSlug(target.id, 'new-slug', AUTHOR);
+    const result = await collab.renamePageSlug(target.id, 'new-slug');
     expect(result.path).toBe('docs/new-slug.md');
 
     const updatedSourceBody = await storage.readFreshDocBody(source.id);
@@ -117,19 +118,18 @@ describe('slug rename (round 22, real git + real PG)', () => {
 
   it('rewrites an incoming link written via the implicit bare-directory style ("[[..]]"-picked links are the same relative markdown link on disk — see links.rewriteRelativeLinks)', async () => {
     const space = await storage.createSpace(`Slug Rename Implicit ${Date.now()}`, null);
-    const dir = storage.getSpaceDir(space.slug);
-    await fs.mkdir(path.join(dir, 'old-name'), { recursive: true });
-    await fs.writeFile(path.join(dir, 'old-name', 'index.md'), '# Old Name Index\n\nBody.\n', 'utf8');
-    await storage.scanSpace(space.slug);
+    const spaceSlug = space.slug;
+    await folder(spaceSlug,path.posix.join('old-name'));
+    await textPage(spaceSlug,path.posix.join('old-name', 'index.md'),'# Old Name Index\n\nBody.\n');
     const target = (await storage.listEntries(space.slug)).find((e) => e.relPath === 'old-name/index.md')!;
 
     const source = await storage.createPage({ space: space.slug, parentPath: '', title: 'Implicit Source', kind: 'doc' });
     await storage.writeDocBody(source.id, `# Implicit Source\n\n[pick](old-name)\n`);
 
-    await collab.renamePageSlug(target.id, 'new-slug', AUTHOR);
+    await collab.renamePageSlug(target.id, 'new-slug');
 
     const updatedSourceBody = await storage.readFreshDocBody(source.id);
-    expect(updatedSourceBody).toContain('[pick](new-slug)');
+    expect(updatedSourceBody).toContain('[pick](old-name/new-slug.md)');
 
     await deleteTestSpace(space.slug);
   });
@@ -166,7 +166,7 @@ describe('slug rename (round 22, real git + real PG)', () => {
 
     try {
       expect(collab.isDocLive(source.id)).toBe(true);
-      await collab.renamePageSlug(target.id, 'renamed-target', AUTHOR);
+      await collab.renamePageSlug(target.id, 'renamed-target');
 
       // The live Y.Doc's own text was fixed up (never bypassed/desynced from the file).
       expect(ydoc.getText('content').toString()).toContain('renamed-target.md');
@@ -185,18 +185,17 @@ describe('slug rename (round 22, real git + real PG)', () => {
 
   it('leaves the renamed page\'s OUTGOING relative links untouched: a rename keeps the directory depth, so they still resolve', async () => {
     const space = await storage.createSpace(`Slug Rename Outgoing ${Date.now()}`, null);
-    const dir = storage.getSpaceDir(space.slug);
-    await fs.mkdir(path.join(dir, 'assets'), { recursive: true });
-    await fs.writeFile(path.join(dir, 'assets', 'a.png'), 'png', 'utf8');
-    await fs.mkdir(path.join(dir, 'docs'), { recursive: true });
+    const spaceSlug = space.slug;
+    await folder(spaceSlug,path.posix.join('assets'));
+    await treeFile(spaceSlug,'assets/a.png','png');
+    await folder(spaceSlug,path.posix.join('docs'));
     const outgoing = '# Old Name\n\n![img](../assets/a.png) [sib](sibling.md) [top](../top.md#part "Top")\n';
-    await fs.writeFile(path.join(dir, 'docs', 'old-name.md'), outgoing, 'utf8');
-    await fs.writeFile(path.join(dir, 'docs', 'sibling.md'), '# Sibling\n', 'utf8');
-    await fs.writeFile(path.join(dir, 'top.md'), '# Top\n', 'utf8');
-    await storage.scanSpace(space.slug);
+    await textPage(spaceSlug,path.posix.join('docs', 'old-name.md'),outgoing);
+    await textPage(spaceSlug,path.posix.join('docs', 'sibling.md'),'# Sibling\n');
+    await textPage(spaceSlug,path.posix.join('top.md'),'# Top\n');
     const page = (await storage.listEntries(space.slug)).find((e) => e.relPath === 'docs/old-name.md')!;
 
-    await collab.renamePageSlug(page.id, 'new-slug', AUTHOR);
+    await collab.renamePageSlug(page.id, 'new-slug');
 
     expect(await storage.readFreshDocBody(page.id)).toBe(outgoing);
 
@@ -208,7 +207,7 @@ describe('slug rename (round 22, real git + real PG)', () => {
     const a = await storage.createPage({ space: space.slug, parentPath: '', title: 'Page A', kind: 'doc' });
     await storage.createPage({ space: space.slug, parentPath: '', title: 'Page B', kind: 'doc' }); // -> page-b.md
 
-    await expect(collab.renamePageSlug(a.id, 'page-b', AUTHOR)).rejects.toMatchObject({ status: 409 });
+    await expect(collab.renamePageSlug(a.id, 'page-b')).rejects.toMatchObject({ status: 409 });
 
     await deleteTestSpace(space.slug);
   });
@@ -218,19 +217,22 @@ describe('slug rename (round 22, real git + real PG)', () => {
     const page = await storage.createPage({ space: space.slug, parentPath: '', title: 'Valid Page', kind: 'doc' });
 
     for (const bad of ['Invalid-Slug', 'has spaces', '-leading-dash', 'trailing_underscore!', 'a'.repeat(65), '']) {
-      await expect(collab.renamePageSlug(page.id, bad, AUTHOR)).rejects.toMatchObject({ status: 400 });
+      await expect(collab.renamePageSlug(page.id, bad)).rejects.toMatchObject({ status: 400 });
     }
+
     // untouched: still at its original path.
     expect((await storage.requireEntry(page.id)).relPath).toBe('valid-page.md');
 
     await deleteTestSpace(space.slug);
   });
 
-  it('400s when trying to change the slug of the space root', async () => {
+  it('renames a root index page without renaming its space', async () => {
     const space = await storage.createSpace(`Slug Rename Root Guard ${Date.now()}`, null);
     const root = (await storage.listEntries(space.slug)).find((e) => e.dirPath === '' && e.isIndex)!;
 
-    await expect(collab.renamePageSlug(root.id, 'new-root-slug', AUTHOR)).rejects.toMatchObject({ status: 400 });
+    const renamed = await collab.renamePageSlug(root.id, 'new-root-slug');
+    expect(renamed.path).toBe('new-root-slug.md');
+    expect((await storage.getSpaceInfo(space.slug))?.name).toBe(space.name);
 
     await deleteTestSpace(space.slug);
   });
@@ -239,13 +241,12 @@ describe('slug rename (round 22, real git + real PG)', () => {
     const space = await storage.createSpace(`Slug Rename Noop ${Date.now()}`, null);
     const page = await storage.createPage({ space: space.slug, parentPath: '', title: 'Same Slug', kind: 'doc' });
     expect(page.path).toBe('same-slug.md');
-    const dir = storage.getRepoDir(space.slug);
-    const before = await git.fileHistory(dir, 'same-slug.md');
+    const before = await listPageVersions(page.id);
 
-    const result = await collab.renamePageSlug(page.id, 'same-slug', AUTHOR);
+    const result = await collab.renamePageSlug(page.id, 'same-slug');
     expect(result.path).toBe('same-slug.md');
 
-    const after = await git.fileHistory(dir, 'same-slug.md');
+    const after = await listPageVersions(page.id);
     expect(after.length).toBe(before.length); // no new commit was made
 
     await deleteTestSpace(space.slug);
@@ -255,11 +256,11 @@ describe('slug rename (round 22, real git + real PG)', () => {
     const space = await storage.createSpace(`Slug Rename Keep Id ${Date.now()}`, null);
     const page = await storage.createPage({ space: space.slug, parentPath: '', title: 'Keep Id', kind: 'doc' });
 
-    const result = await collab.renamePageSlug(page.id, 'renamed-keep-id', AUTHOR);
+    const result = await collab.renamePageSlug(page.id, 'renamed-keep-id');
     expect(result.id).toBe(page.id);
 
-    const raw = await fs.readFile(path.join(storage.getSpaceDir(space.slug), 'renamed-keep-id.md'), 'utf8');
-    expect(raw).toContain(`id: ${page.id}`);
+    // The row is the authority; the mirror writes the file after the commit.
+    expect(await storage.readCommittedBody(page.id)).toContain(`id: ${page.id}`);
 
     await deleteTestSpace(space.slug);
   });

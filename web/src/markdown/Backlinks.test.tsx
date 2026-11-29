@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import i18next from 'i18next';
 import { UI_LANGUAGES } from '../i18n/languages';
+import { loadLanguage } from '../i18n/load';
 import { Backlinks } from './Backlinks';
 
 function stubFetch(backlinks: unknown[]) {
@@ -20,6 +21,7 @@ function stubFetch(backlinks: unknown[]) {
 
 function renderBacklinks(pageId = 'p1') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter>
@@ -34,6 +36,9 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+// Every language is under test, and only English ships in the entry bundle.
+beforeAll(() => Promise.all(UI_LANGUAGES.map(loadLanguage)));
+
 describe('<Backlinks> heading i18n', () => {
   // The bug this covers was a heading hardcoded in one language that showed
   // up wrong in every other. The heading has to follow the dictionary of the
@@ -41,6 +46,7 @@ describe('<Backlinks> heading i18n', () => {
   // hardcoded literal can match one language at most.
   it('renders the heading from the dictionary of the active language, not a hardcoded literal', async () => {
     const headings = new Set<string>();
+
     for (const lang of UI_LANGUAGES) {
       await i18next.changeLanguage(lang);
       stubFetch([{ id: 'p2', space: 'eng', path: 'b.md', title: 'Beta' }]);
@@ -51,6 +57,7 @@ describe('<Backlinks> heading i18n', () => {
       headings.add(heading);
       cleanup();
     }
+
     expect(headings.size).toBe(UI_LANGUAGES.length);
   });
 });
@@ -63,7 +70,7 @@ describe('<Backlinks> behaviour', () => {
   it('renders nothing while there are no backlinks', async () => {
     stubFetch([]);
     const { container } = renderBacklinks();
-    await waitFor(() => expect(container.querySelector('.folio-backlinks')).toBeNull());
+    await waitFor(() => expect(container.querySelector('.sotai-backlinks')).toBeNull());
   });
 
   it('lists each backlink page by title once loaded', async () => {

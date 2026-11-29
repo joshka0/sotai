@@ -8,6 +8,7 @@ import '../i18n/register';
 function mount(entry: string | null) {
   document.head.innerHTML = entry ? `<script type="module" src="/assets/${entry}"></script>` : '';
 }
+
 function serverBuild(entry: string) {
   return vi.spyOn(globalThis, 'fetch').mockResolvedValue({
     ok: true,
@@ -15,6 +16,7 @@ function serverBuild(entry: string) {
     json: async () => ({ 'index.html': { file: `assets/${entry}`, isEntry: true } }),
   } as Response);
 }
+
 const becomeVisible = () => act(async () => void document.dispatchEvent(new Event('visibilitychange')));
 
 describe('NewVersionNotice', () => {
@@ -36,7 +38,7 @@ describe('NewVersionNotice', () => {
     expect(screen.queryByRole('status')).toBeNull();
     await becomeVisible();
     expect(fetchSpy).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole('status').textContent).toContain('A new version of Folio is available.');
+    expect(screen.getByRole('status').textContent).toContain('A new version of Sotai is available.');
     expect(screen.getByRole('button', { name: 'Reload' })).toBeTruthy();
   });
 

@@ -12,6 +12,7 @@
  * name finds the pages that link to it), `#tag` words, formulas. A body without
  * either construct comes out byte-identical.
  */
+import type { Root } from 'mdast';
 import { stripOfmComments } from '../shared/ofm/plainText.js';
 import { stripStatusDirectives } from '../shared/status.js';
 import { parseMarkdownAstAsync, parseMarkdownAstChunked } from './markdownAst.js';
@@ -24,5 +25,11 @@ export function docIndexText(body: string): string {
 export async function docIndexTextAsync(body: string): Promise<string> {
   if (!body.includes('%%')) return stripStatusDirectives(body);
   const tree = await parseMarkdownAstAsync(body);
+
+  return stripStatusDirectives(stripOfmComments(body, () => tree));
+}
+
+/** docIndexText from the body's mdast, when the caller already parsed it. */
+export function docIndexTextFromTree(body: string, tree: Root): string {
   return stripStatusDirectives(stripOfmComments(body, () => tree));
 }

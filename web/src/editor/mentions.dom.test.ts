@@ -41,7 +41,7 @@ async function settle(): Promise<void> {
 }
 
 const pills = (view: EditorView): { text: string; title: string }[] =>
-  [...view.dom.querySelectorAll<HTMLElement>('.folio-mention')].map((node) => ({
+  [...view.dom.querySelectorAll<HTMLElement>('.sotai-mention')].map((node) => ({
     text: node.textContent ?? '',
     title: node.title,
   }));

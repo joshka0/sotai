@@ -1,13 +1,655 @@
 # Changelog
 
-Notable changes to Folio. Versions follow [Semantic Versioning](https://semver.org/).
+Notable changes to Sotai. Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Guided tours
+
+- A Tours page (user menu, quick switcher) lists six guided tours, one per
+  feature area. A space home offers the welcome tour once. Tours run for every
+  signed-in person and may cross screens (ADR 0050).
+- The tour's ring travels from one step's control to the next and dims the page
+  around it. The step text rises in and a progress bar fills. All motion uses
+  one scale (`web/src/theme/motion.css`); with reduced motion nothing travels.
+- **End tour** now also closes a finished tour.
+- The Driver.js tour and the `driver.js` package are removed.
+- Migration 083 allows the `welcome-tour` hint.
+
+### Public repository
+
+- Sotai is published at `github.com/joshka0/sotai`; the image is `ghcr.io/joshka0/sotai`. Every deploy kit, plugin
+  manifest, install guide and the "Powered by" links point there.
+- `LICENSE` keeps the upstream notice `Copyright (c) 2026 Evergreen and Folio contributors` beside the Sotai line. A
+  root `NOTICE`, `CODE_OF_CONDUCT.md` and a notice for the bundled Excalidraw community libraries are added.
+- The compose files and the VPS, Portainer, Dokploy and CapRover kits create the Postgres role and database `sotai`,
+  matching their `DATABASE_URL`. A volume created by an older kit holds the role and database under the upstream name: keep the old values in
+  that deployment, or dump and restore into a fresh volume.
+- Run receipts and captured artifacts are no longer in the repository; specs, models, gates and failure lists stay.
+- The Docker build runs plain `npm ci`; it no longer downloads a Socket Firewall binary.
+- CI and the image workflow run on a self-hosted runner. CI adds `npm run check:theme-r5`, the theme gate's raw-colour
+  scan as a ratchet over `e2e/theme/r5-baseline.json` (56 known entries), and the `web/` and `shared/` tests through
+  the test gate.
+
+### No paid UI package
+
+- Sotai no longer depends on HeroUI Pro. The select, drop zone, chat parts, message box, conversation history,
+  command palette and admin data grids are the kit's own components on React Aria, styled with the theme tokens in
+  light and dark. Busy dots, shimmer and loading placeholders stand still with reduced motion.
+- The Docker build and the end-to-end gates need no `heroui_auth_token` secret and no `HEROUI_AUTH_TOKEN`.
+
+### Added
+
+- Personal spaces (ADR 0047): an instance administrator gives each active person a personal space that only they
+  manage (**Create personal spaces** in the admin Spaces screen). The space switcher lists it under **Personal**. A
+  personal space is never published. Migration 082 adds `spaces.kind` and `owner_id`.
+- The malleable cue: while a browser opted in to the agent surface, the header chip **Agent can change this screen**
+  opens the agent panel's details (what the agent can do here), the panel always shows (**No agent changes yet** when
+  empty), and hovering or focusing the chip outlines each control the agent may drive now.
+
+### Developer tools
+
+- The dev agent relay (`scripts/agent-relay.ts`) tells its MCP client when the
+  page's tools change: on page hello, when the page goes away, and when the page
+  sends the new `{ "toolsChanged": true }` marker after its tool list changed.
+  Before, a client that listed tools at start never saw the page's tools.
+
+### Verification
+
+- Extend session-teardown checks for retained board work and selected recovery
+  discard. Add a page-agent response source mutant and refresh the author map.
+  Model reported gesture conflicts and a second discard after barrier rejection.
+  Keep each discard's closure observations separate. Add two witnesses and two
+  mutants. Freeze the reviewed source binding after the second clean cross-family
+  review. Require both conflict-report anchors and the second-discard busy latch.
+
+### In progress
+
+- Rename the current Foldkit build to Sotai. Prefix MCP tools with
+  `sotai_` and refuse old names. Move browser settings. Stored pages keep their
+  old markers (see Fixed). Preserve offline edits,
+  issued token formats, configuration names and upstream identifiers.
+  Current main is integrated. Rename and sharing checks pass. The licensed
+  Mac typecheck, web build and 60 theme checks pass. The earlier full run
+  reproduces 33 base failures. The CLI startup fix removes one baseline
+  entry; issue #12 tracks the remaining debt. No live migration has run.
+
+### Removed
+
+- The Ukrainian interface language: its bundles, server texts, emoji keywords and aliases. English is now the
+  default and the only bundled language. Migration 080 moves people and an instance default that had chosen
+  Ukrainian to English; a browser that still keeps Ukrainian also shows English. Ukrainian page content is not
+  affected.
+
+### Fixed
+
+- The server no longer rewrites stored pages at start. Pages keep their old marker names, which the readers accept, and
+  old HTML classes get their style again when a page is shown or printed. Old selectors in a
+  space's custom style sheets are read as the current names.
+- Saving a table or form from before the rename no longer leaves the old kind key beside the new one.
+- After this build rebuilds a table, form or board file (a table edit, a room save, a form save or a copy), a release
+  from before the rename cannot read that page.
+- A property with the old kind key's name is refused on a table or form that still uses that key.
+- Verify Entra delegated signing keys before authorization admission. Credential
+  rechecks use the verified local key, and discovery has a five-second timeout.
+
+- Refuse page-agent responses after their session generation or screen lifetime
+  changes. Ordinary calls and secret fills cannot return a successor's form.
+
+- Capture the session generation in agent panel and keyboard controls. Delayed
+  controls from a retired session cannot undo or cancel the successor's work.
+
+- Refuse Keep and Revert messages from retired sidebar sessions and settings
+  routes. Stage choices now use the same lifetime gates as other screen messages.
+
+- Allow Entra delegated MCP callers to start attachment uploads (ADR 0029).
+  Migration 080 extends the upload credential CHECK and keeps PAT and OAuth kinds.
+
+- Refuse email-proof generation, tenant and provenance writes for disabled
+  owners through the existing personal-data fence (ADR 0014).
+
+- Align the Entra sync TLA+ model with ADR 0028: linked Microsoft accounts
+  stay local and outside synced groups. Add a linked-account mutant and a
+  witness where the same run syncs a normal member.
+
+- Keep Playwright specs out of root Vitest discovery in every e2e folder.
+  Preserve the separate auth-gate runner and other Vitest test files.
+
+- Load cold test fixtures before the behavior timer starts. Keep real browser
+  reboot checks, all behavior assertions and the five-second budget.
+
+- Count readable pages once per space-list request. Large space lists no longer
+  repeat every page lookup and id conversion for each space. Counts keep the
+  existing id-based visibility, token, guest and `.agent` rules.
+
+- Keep the artifact Playwright gate out of Vitest discovery. Use standard
+  service YAML and URL placeholders in its runbook so the rename audit
+  preserves operational names and the browser `fetch()` API.
+
+- Render both bundled Open Graph cards with Sotai and its S mark.
+  `scripts/render-og-images.mjs` reproduces the images from the theme.
+- Bind the theme gate's HTTP writes and presence socket to its captured
+  signup principal. Keep principal admission checks active.
+- Isolate temporary Git fixtures from host configuration and hooks.
+- Bind each test schema's migrations to its own pool and close that pool
+  on completion or failure. Overlapping setups migrate the schemas they
+  allocated.
+- Wait for the publication card's complete rendered state in SS-34. Keep
+  the existing assertions and deadline when a save fails.
+- Validate backfill CLI arguments before loading the writer graph. Keep
+  argument parsing, exported signatures and pool cleanup unchanged. Remove
+  its resolved baseline entry without changing the comparator.
+
+- Keep MCP initialization instructions within the 2,048-character limit
+  after prefixing the tool names with `sotai_`.
+
+- The space audit (`GET /api/nodes/<space id>/audit`) keeps the kernel's order among kernel entries even when the
+  server clock steps back between two events: it no longer sorts them by recorded time. Recorded administrator
+  reads are merged in by time, newest first (`mergeByTime`, `server/authorization/auditTimes.ts`).
+  `gate:authz-http` seed 20261020 sequence 3 step 16 passes (3622/3622).
+
 ### Changed
 
+- Pages restored from trash keep all their history under the restored id.
+  Migration 079 reports existing orphan history and requires approval before
+  it removes a nonzero set. History now has an owning content foreign key.
+
+### Added
+
+- Add the anti-slop Oxlint rules and a baseline gate to CI. The baseline
+  records existing findings; new findings fail `npm run lint`.
+
+- The frozen Quint model and PostgreSQL trace replay for private HTML blob
+  references, commit-time collection and restored history. Tag
+  `artifact-gc-frozen-1` retains the reviewed model, bounded liveness checks
+  and native fault plants. The integration preserves all bound source hashes.
+
+- HTML artifacts use authenticated same-instance pages with a header sandbox
+  and one shared viewer. Execution is off by default. File upload, replace,
+  history, restore and trash keep the blob and its version author. Public
+  sites and share links exclude this kind. Independent browser acceptance
+  and the React port remain pending (ADR 0045).
+
+- The shared authorization case generator (`gate:authz`, `gate:authz-http`) also sends admin batches that the
+  kernel refuses in part: some changes are allowed alone, one or two are refused, and nothing may apply (rule 110,
+  HTTP failure list item 38). The `batch-partial` self-check mutant is now caught. Earlier cases are unchanged;
+  `gate:authz` runs 10840 cases (was 10742), `gate:authz-http` 3744 (was 3622). The audit order red of
+  `gate:authz-http` now shows in 7 cases, all the same server fault (see the hand-off).
+
+- Bring `gate:share-node` A35 and `gate:authz-http` in line with INTENT rule 140 (`kernel-proven-8`):
+  a person's change on a folder or page has one audit entry; the HTTP gate compares audit entries without
+  their `time` in kernel order, adds three rule 140 self-check mutants, and calls the library names of
+  Bend 2.0.39. The `batch-partial` self-check stays red (see the hand-off).
+
+- Measure Access history and Only me browser contrast after dialog opening animations settle.
+
+- Add independent Foldkit runtime and real-Postgres acceptance tests for Access history and Only me,
+  with browser theme/layout cases, audit-time checks and sequential cross-build comparisons.
+
+- Show integration checks to instance admins. The Graph domain read that
+  email sharing needs (`Domain.Read.All`) records its last outcome at
+  startup and on each directory sync. The admin Access page lists each check
+  with its reason and a one-line fix. A failing check writes an error log
+  line `[integration-health] failing:`. `npm run check:integrations` runs the
+  checks once for a deploy job: exit 0 ok, 1 failing, 2 unknown. While the
+  check fails, `sotai_share_node` adds a `notice` for instance admins and the
+  sharing dialog shows them a hint. Other people keep `no such user`. On
+  `main` the section and the hint are Foldkit views.
+- Let the person who created a folder restrict it (ADR 0047, kernel
+  `kernel-proven-8`). The folder must be empty and not yet restricted, and
+  the person must still be able to create in its parent; they then manage
+  the folder. `POST /api/folders` takes `restricted: true` to create such a
+  folder in one step. Managers of the space keep access, and instance admin
+  reads stay recorded. Tokens and agents cannot do this.
+- Record access changes on folders and pages in the space audit: every
+  grant, revoke, restrict and unrestrict by a person appears in
+  `GET /api/nodes/<space id>/audit` for the managers of the space, also
+  changes made before this release.
+- Show the access history of a space to its managers. The space's Access
+  dialog has an "Access history" section: who changed access to which folder
+  or page, newest first, with the time of each change, and the recorded
+  reads by instance admins. The audit answer now carries the time of each
+  entry and the names of the people it mentions.
+- Add an "Only me" switch to the New folder dialog. It creates a folder that
+  only its creator and the managers of the space can open.
+- Show Ask AI answers as interactive tables, bar charts and choices (ADR 0048).
+  With `ASSISTANT_INTERACTIVE_ANSWERS` on (default off), the assistant may add
+  an `openui` block (OpenUI Lang) to a signed-in answer. The signed-in panel
+  and the admin conversation view draw it with Sotai's own renderer inside a
+  sandboxed frame that cannot read the session, make requests or call tools;
+  links open only after a confirmation. The public panel, copy and export show
+  the block as text. Image and CI builds set `OPENUI_TELEMETRY_DISABLED=1`.
+- Give a person their Entra group memberships at their first Microsoft
+  sign-in (ADR 0043). When the directory sync schedule is on, the first
+  sign-in that creates a synced account reads the person's groups from
+  Microsoft Graph and adds them to the synced groups they belong to, directly
+  or through a nested group, so the space roles of those groups apply at once
+  instead of after the next sync run. It only adds memberships, never waits
+  more than 3 seconds for Graph, and a failure leaves the sign-in unchanged;
+  the next run settles everything. Invited sign-ins and Microsoft links wait
+  for the run as before.
+- `npm run test:gate` runs the full Vitest suite and fails only on a failure
+  that is not in the known-failure baseline (`scripts/test-gate/`). Each
+  baseline group names its issue. Vitest no longer collects the Playwright
+  specs in `e2e/admin-activity`.
+- Add the read-only MCP tool `sotai_list_my_tasks`. It lists the open tasks
+  assigned to the caller across spaces, earliest due date first, with the
+  due date, `state`, an `overdue` flag and the page link. A task is a page
+  that a due reminder names the caller on; done states
+  (`TASK_DONE_STATES`) are left out, and only pages the caller can read
+  count. A token with only `read` (Entra `Folio.Read`) can call it, so the
+  Teams bot can answer "what are my tasks?".
+- Link a Microsoft account to an existing account. **Settings** offers
+  **Link Microsoft account** when Microsoft sign-in is on. The Microsoft
+  account must have the same email, come from an allowed tenant and not be
+  linked to another user; a user has at most one. The linked account gets
+  its tenant and email proof like a Microsoft sign-in, so Entra delegated
+  tokens (Teams) now reach a password account. A Microsoft sign-in still
+  never links by itself, and nothing unlinks.
+- Show a space to a person who holds a grant on a folder or page in it but no
+  role on the space (ADR 0038). The space list marks it `guest`; the tree,
+  search, tags, graph and files answer from the readable nodes only, and
+  space settings, members, templates and counts stay closed.
+- Tell a guest what was shared with them (ADR 0038 "Guest view"). Space home
+  shows a notice with each shared folder and page and the guest's role there;
+  the sidebar labels a guest's top-level entries with that role and offers New
+  page on a folder where the guest may create. `GET /api/spaces/:space/my-access`
+  answers what the caller can do in a space. Members see no change.
+- Show names, not user ids, in the Access dialog of a manager who is not an
+  instance admin: `GET /api/nodes/:id/grants` now names the people of its
+  user grants.
+- Let a space manager who is not an instance admin add a verified account to
+  a folder or page by typing its exact email in the Access dialog. An unknown
+  and an unverified address give the same `no such user` answer.
+- Bind the native email-trust unit to the independently proved 33-law Bend
+  model. A71 now runs 4,063 generated/boundary comparisons on both builds;
+  a strict-age scratch mutant fails at exactly 24 hours. The concurrent
+  refresh formal obligations remain separate.
+- Resolve sharing email selectors only from local verified-email evidence.
+  Microsoft evidence binds the account's own tenant, canonical mail/UPN and
+  Graph-verified domain, and expires after 24 hours. Password evidence needs
+  a pinned invitation. Unknown and unverified email selectors share the same
+  masked result. Username and id grants retain their existing behavior.
+- Share folders and pages by exact email or username through `sotai_share_node`
+  and `POST /api/nodes/share`. Tokens need their own Share right and the
+  owner's manager authority. Token grants target users or groups; accepted
+  changes appear in the space audit with the owner's name and token name.
+- Add ten interface languages: Spanish, French, German, Portuguese, Italian,
+  Chinese (Simplified), Japanese, Russian, Swedish and Estonian. Russian
+  returns, and a Russian browser now opens in Russian instead of Ukrainian. A
+  browser that asks for any of them opens in that language. Migration 071
+  widens `users_lang_check`. DeepSeek made the translations with
+  `scripts/translate-i18n.ts`; they are machine translations.
+- Load interface languages on demand (ADR 0033). Ukrainian and English stay in
+  the app; any other language downloads once, when someone chooses it.
+- Add a default interface language for the instance (ADR 0033). An instance
+  administrator sets it under **General** in the user menu. People who have not
+  chosen a language see it before the browser language. Migration 072 adds
+  `instance_settings`.
+- Add an **Add row** line right under the rows of a data table, and name the **Add
+  column** control in the header.
+- Add a handle under a data table to set its height. The height is remembered in
+  this browser. Double-click the handle to fit the page again.
+- Show who is on a page as coloured initials in the header: up to three people,
+  then `+N`. Hover or focus still lists everyone.
+- Add formula columns and workbooks on data tables (ADR 0032). A folder with
+  several tables shows sheet tabs. A formula can read another table when the
+  reader can read that table. Values are computed on read and never stored.
+- Add task due reminders in chat (ADR 0031). When `AGENT_SERVICE_URL` is set,
+  Sotai sends each assignee who can read an open task one `task_due` event at
+  09:00 on its due date (`TASK_REMINDER_TIME_ZONE`), signed with the run grant
+  key under its own token type. The agent service posts it in the person's
+  chat. Migration 070 adds the outbox `task_reminders`. `TASK_DONE_STATES`
+  names the states that finish a task. Sotai's own feed does not change.
+- Add the assistant runtime `agent` (ADR 0030): the external agent service runs
+  the model and the tool loop, and Sotai keeps admission, context, access and
+  history. An instance administrator selects it through
+  `PUT /api/admin/assistant/runtime` when `AGENT_SERVICE_URL` is set; the React
+  settings screen does not offer it yet. Migration 069 allows the runtime and
+  adds `ai_runs.input_tokens` and `output_tokens`.
+- Accept a run grant on `/mcp`: an EdDSA JWT for one assistant run, with the
+  tools of that run and 64 tool calls. It fails as soon as the run ends. Serve
+  its public key at `/.well-known/jwks.json`.
+- Accept Entra delegated access tokens on `/mcp` (ADR 0029, layer 1). An
+  agent service in the same tenant calls Sotai for a signed-in person with an
+  Entra token for Sotai's API; the call acts as an agent of that person with
+  the token's `Folio.Read` or `Folio.Write` scope. Off until
+  `ENTRA_DELEGATED_CLIENT_IDS` names the allowed apps. Design:
+  `docs/design/entra-delegated-tokens.md`.
+- Add a space access matrix for instance administrators. Apply pending grants
+  and revokes as one batch. Record admin-only content reads in the space audit.
+  Check an authorization log export before deployment with
+  `npx tsx scripts/authz-log-check.ts <file>`.
+- Add tasks as pages with properties (ADR 0018). A base view with
+  `type: board`, `groupBy` and `columns` shows a board; dragging a card writes
+  that page's property through the properties API. The property type `person`
+  holds `@username` or a list; a save that adds a username notifies that user
+  with a `task_assigned` notification in the bell. `/task` in the editor menu
+  creates a page in `Tasks/` and inserts a wikilink to it. Migration
+  `063_task_assigned_notifications.sql`.
+- Add comment threads on document pages (ADR 0017). Select text in Live or
+  Source mode and choose Comment. Threads show in a side panel, anchor to the
+  text with Yjs relative positions, and keep their quote when the text is gone.
+  A reply notifies the earlier participants, and an `@username` mention notifies
+  that person if they can read the page. Comments follow their page into the
+  trash and out of it, and stay when a user is removed. Migration
+  `060_page_comments.sql`; REST routes under `/api/pages/:id/comment-threads`.
+
+### Changed
+
+- Keep browser-only packages out of the production image. `@codemirror/lang-css`,
+  `@codemirror/lang-html`, `@effect/platform-browser`, `@excalidraw/common`,
+  `@excalidraw/element`, `@excalidraw/laser-pointer`, `@excalidraw/math`, the
+  three `@expo-google-fonts` packages, `@foldkit/ui`, `driver.js`, `effect`,
+  `foldkit`, `hb-subset-wasm`, `roughjs` and `y-indexeddb` move to
+  `devDependencies` (the board export fonts and subsetter are bundled into
+  `web/dist`); `@codemirror/lang-json`, `clsx` and `@testing-library/jest-dom`
+  are removed (nothing used them). The server's own run-time imports
+  `unist-util-visit` (DOCX export) and `y-protocols` (collaboration upgrade)
+  become direct `dependencies` instead of arriving through other packages. No
+  version changes; the `npm ci --omit=dev` tree shrinks from 607 packages and
+  526 MB to 562 packages and 420 MB.
+- Leave test and build tools out of the production image. The image's
+  production install adds `--legacy-peer-deps`, so Better Auth's optional
+  peers (`vitest`, `react`, `react-dom`), which the server never loads, and
+  everything they pull in (`vite`, `rolldown`) stay out: the `npm ci
+  --omit=dev` tree goes from 562 to 522 packages and from 421 to 349 MB. The
+  `micromark-util-*` helpers that `shared/underline.ts` and `shared/ofm/tree.ts`
+  import become direct `dependencies`. No version changes. The `sentry` CLI
+  stays: `@sentry/node` 11 depends on `@sentry/bundler-plugins`, which depends
+  on it, although the server's Sentry entry point never loads either.
+- Run Sotai on Node 24 LTS (was Node 22), and test with Vitest 5.
+- Keep the page index consistent with the saved content (ADR 0025). One
+  writer per page indexes a committed revision and never writes an older one
+  over a newer one. A failed or interrupted index is retried by a sweeper in
+  every server process, and the index converges within 90 seconds after the
+  last write, also after a crash. A REST or MCP save waits up to 2 seconds for
+  the index and answers `indexPending: true` when it is not done by then;
+  page, property and base saves all carry it. A save of a whole document
+  replaces front matter that is not valid YAML instead of failing.
+  Renames, moves, deletions, restores, attachments and new spaces update the
+  links that point at them without a save of the linking page. Anchor checks
+  (`#heading`, `#^block`) are read when the link is read. A page's metadata
+  response reads one snapshot. Opening a page no longer changes its
+  modification time. Table and board edits in the editor now update their
+  title and search text. When the server stops before an open room saves,
+  it stores the room's state and marks it unsaved; the next open of that page,
+  board or table saves it. A stopping server exits within 15 seconds.
+  Migration `064_page_index_consistency.sql` indexes every page once after the
+  upgrade.
+- Require the expected user on cookie-authenticated writes and collaboration
+  reconnects (ADR 0021, pending operator review). Refuse a changed principal
+  before application work, close the old browser document's write admission,
+  and offer Reload. Send Yjs cross-tab edits through server admission. Keep
+  write-response loss distinct from this known refusal. Stamp offline work with
+  its creating user and keep other users' or unowned work separate. Check the
+  public Origin before socket admission. Recheck initiating credentials inside
+  write transactions and first-use OAuth registration. Publish nested writes
+  only after the outer transaction confirms COMMIT.
+  After a confirmed local sign-out, show Log in with retained-work warnings.
+  Keep the old write gate closed and open a fresh document only for the next
+  sign-in. Unexpected identity changes still require Reload.
+  Retire the browser document when an authenticated write returns 401, even
+  when a replacement cookie belongs to the same user. Keep queued offline work.
+  Refetch auth state on window focus so another tab's user change retires the
+  old private UI. Keep focus refetch disabled for other queries.
+
+- Retry only GET requests automatically in the browser request core. Send
+  writes once. If a write response is lost, show that the server may have
+  applied the change. Keep HTTP errors separate from unknown outcomes.
+- Add the instance assistant runtime setting: Off, Cursor or Amazon Bedrock.
+  Every instance starts Off, including existing ones after the migration; an
+  administrator selects the runtime in the assistant administration area.
+  Move Cursor behind one provider-neutral run boundary and tool handle.
+  Add Bedrock Ask with `sotai_read_page` over `ConverseStream`, the AWS default
+  credential chain, fixed budgets and no retries or fallback. Rename the run
+  deadline variables to `ASSISTANT_ASK_TIMEOUT_MS`,
+  `ASSISTANT_AGENT_TIMEOUT_MS` and `ASSISTANT_IDLE_TIMEOUT_MS`.
+- Start no assistant provider request or tool call after Stop, Off, user
+  removal or a deadline, and close the provider request in flight before a
+  cancelled run settles. End the run of a disabled or removed owner with a
+  terminal status that holds no content; restart recovery does the same.
+- Keep the newest assistant runtime setting when database replies arrive out
+  of order, so a late read cannot bring back a runtime after Off. A runtime
+  change and Stop now abort and wait for every run until its terminal status
+  is stored, not only runs whose status is still running.
+- Refuse an assistant tool call that the provider delivers after its run has
+  ended: a run aborts its own signal as soon as it turns terminal.
+- Send Bedrock requests only to the regional AWS endpoint or the checked test
+  endpoint, and refuse an `endpoint_url` in the AWS shared configuration.
+  Refuse a Cursor key check or model list once Cursor is no longer the
+  runtime. After a runtime change, start no run until the runs of the old
+  runtime have stopped. Ignore provider progress that arrives after a run has
+  ended. Refuse a Bedrock tool-use ID that repeats anywhere in the turn.
+- Start an assistant run only under the exact runtime policy revision it was
+  admitted under, so a switch away and back cannot start a stale run.
+- After a runtime change, admit the new runtime as soon as the old runs have
+  stopped their provider work, without waiting for their final saves. Bound
+  each final save of a run. Refuse Bedrock Agent and public Ask at once,
+  even while old runs stop.
+- Report a failed final save of an assistant run as a failure when the
+  assistant is switched off or its runtime changes, whatever the cause of the
+  failure.
+- Offer Bedrock the same assistant tools as Cursor: every filtered read tool,
+  skills and unanswered reports in Ask, the write tools in Agent mode, and
+  public-site Ask. Start no database write of an assistant tool call after
+  its run was stopped by Stop, Off, user removal or a deadline, and end the
+  run only after the writes already started have finished. Bound every
+  statement of an assistant tool call (`ASSISTANT_TOOL_WRITE_TIMEOUT_MS`,
+  default 30 s), and answer Stop with 503 after 6 seconds when a run has not
+  stopped, as Off does. Roll back a one-statement tool write when its run
+  stops while the statement runs.
+- Show a public site no page properties or front matter tags in page
+  metadata, tag lists or the graph. Count only readable pages in a space's
+  page count. List and draw a link to a page the reader cannot open like a
+  link to a page that does not exist.
+- Replace the welcome wizard with an admin first-run screen and an access
+  message for users with no readable space. Add a starter template and
+  persistent Confluence import reports. Continue after individual page errors.
+- Store hint dismissal per user. Add a user-started Driver.js tour, remove
+  theme selection from invite acceptance and clarify empty states.
+
+- Sample the theme gate's first-run start screen at `/` before space creation.
+  Keep its colour, name and logo checks in light and dark under both themes.
+  Use the text-page header for the remaining logo checks.
+- Add the admin Remove user action and transactional personal-data erasure.
+  Retain team history under Former member. SCIM uses the same routine.
+  Fence personal-data writes against removal and stop live assistant runs.
+  Resolve timer starter names from retained user identities.
+- Revise the authorization model so Entra Sync can delete synced users with
+  the same last-active-admin guard and final cleanup as admin deletion.
+  Prove the policy in kernel-proven-2 and align the native evaluator through
+  11,394 differential comparisons. Strengthen the deletion frame to
+  preserve unaffected facts and restrict additions to deletion markers.
+  Document first-sign-in provenance, native auditing and Entra call mapping.
+  Require provenance preservation after admission, with a closed case
+  covering promotion and sync membership updates.
+
+- Add startup-validated instance themes with light and dark semantic tokens.
+  Use Sotai as the default brand. Preserve fixed content palettes.
+  Mount custom themes with Compose or Helm. Full tests, both Docker smokes
+  and all 276 theme cases pass.
+- Validate state-text contrast and reject invisible brand names. Keep theme
+  requests from blocking app startup. Cache failed preview renders.
+- Restore graph fading and DOCX body defaults. Remove unused authorship
+  arguments, remaining runtime brand literals and broken translation keys.
+- Preserve dollar replacement operators in rendered metadata, PDF template
+  fields and clipboard tables. Do not expand placeholders inside inserted
+  page data. Eight regression cases failed before the fix and pass after it.
+
+- Add the independent instance theme gate, generated brand fixtures and runtime
+  file contract. Keep the pre-theme baseline RED. Check content colours,
+  startup validation, browser branding and the explicit-dark table grid.
+- Add the independent user removal gate and API contract. Check personal-data
+  erasure, retained team history, credential revocation, identity labels,
+  authorization, audit and rollback. Keep the pre-removal baseline RED.
+
+- Extract PDF text with a local English Tesseract worker. Search and MCP read
+  the result for the current file version. Preserve original file bytes.
+- Fix doubled extensions in PDF and Office file-page downloads.
+- Add the independent PDF OCR acceptance gate, generated fixtures and wire
+  contract. Keep the baseline RED while OCR is absent. Preserve existing gates.
+
+- Document the 20-fixture binary upload matrix, byte checks, browser previews,
+  MinIO deduplication, search and MCP behavior. Record missing extraction/OCR,
+  the HEIC preview gap and doubled file-page download extensions.
+
+- Add the OrbStack operator proof, screenshots, sanitized traces and repeatable
+  browser readback. Keep the release running in the approved localhost mode.
+  Document HTTPS and port-forward mode switching, the Traefik rollback, the
+  unresolved HTTPS browser error, the bootstrap-only smoke limit and the
+  initially stopped `sophia` container and its later running status.
+
+- Add Helm settings for S3, an annotated ServiceAccount and Secret-backed
+  external Postgres and Redis URLs. Keep one app replica with `Recreate`.
+  Accept exactly one image tag or digest. Add an EKS values example.
+- Use SDK addressing for AWS S3 and path-style requests for custom endpoints.
+  Verify both modes with a regression that failed before the fix.
+- Prove local and S3 assets on OrbStack, including file persistence after pod
+  replacement. Record the commands and limits in `docs/K8S-REPORT.md`.
+
+- Align the image, Compose files and deployment kits with Postgres content and
+  local or S3 assets. Remove the Git executable from the image. Keep Chromium
+  for PDF export. Route build dependency installs through Socket Firewall.
+- Update storage, installation, feature and limitation docs. Backups require
+  Postgres and the asset store. Repair missing bundled dependency lock records.
+- Extend the deployment smoke with binary readback, access and PDF export checks.
+
+- Store text, versions, settings and property text in Postgres. Store binary
+  pages and tree attachments as immutable assets. Remove Git, the page mirror,
+  disk scans, vault import, light-footprint mode and the canvas page kind.
+- Read export, copy and trash restore from rows and blobs. File history uses
+  numeric revisions. Purge retains shared blobs and capability URLs.
+- Cancel delayed form focus on unmount. Keep form properties unchanged during
+  title rename. Skip deleted sources during derived link rewrites.
+
+### Fixed
+
+- The print document (`GET /api/pages/:id/print` and the single-use
+  `/api/export/print/:ticket`) no longer runs script from stored content.
+  Before, a `javascript:` link or form action in a page body ran on the app's
+  origin for any viewer who clicked it, because the body was only cleaned of
+  `<script>` and some `on*` attributes by a regular expression. The body,
+  with inlined images and board SVGs, now goes through an allowlist
+  (`server/export/printSanitize.ts`, hast-util-sanitize): HTML and SVG
+  elements and attributes the export draws, URLs only http, https, mailto,
+  fragment or relative, `data:` only for images. Both routes send a
+  Content-Security-Policy without script (`script-src 'none'`,
+  `object-src 'none'`, `base-uri 'none'`, `form-action 'none'`,
+  `frame-ancestors 'self'`) and `X-Content-Type-Options: nosniff`.
+  `hast-util-sanitize` moves from devDependencies to dependencies, at the
+  version already installed.
+- Keep the person picked in a combobox. In **Add people** of the Access dialog and in the admin
+  Spaces tab, the field showed the user id after a pick and **Add** stayed off.
+- Keep the Access dialog readable at phone width: the Add people row and the member rows wrap,
+  so the search field and the names keep a usable width.
+- Show a switch that is off: its track now stands out from a panel or dialog in light and dark.
+- Keep a modal's body inside its dialog: every modal was 3 px wider inside than its frame.
+- The Entra sync no longer stalls on a person who linked a Microsoft account
+  to a password account. Every run planned a conversion for that person that
+  never happened and counted it, and put the local account into each synced
+  group they belong to in Graph, which the kernel refused for the whole group:
+  the group stopped following Graph for all its members. A linked account now
+  stays a local account. The run plans nothing for it, writes each group
+  without it, and reports its object id once per run with the reason
+  `linked_local_account`. The person keeps their password, Microsoft sign-in
+  and personal grants, and gets no group roles (ADR 0028).
+- A Confluence import now acts with the present authority of the credential
+  that started it. Before each page it authenticates that credential again
+  and checks the editor role on the space and on a page it would replace. A
+  job started with a token is decided by the kernel as that token, not as the
+  token's owner. A job whose initiator lost the right stops with `forbidden`.
+  Before, a re-import replaced an existing page after its importer became a
+  viewer, and a token job could create pages in a folder outside the token's
+  rights.
+- Keep table edits of a client whose page reload overlaps the close of its
+  old connection. The new connection could land in a room that was never
+  confirmed as loaded, and every later edit of that room was refused in
+  silence. The server now sends such a connection back to connect again.
+- A table restore that answers with an error no longer changes the open
+  table or commits later. Restores and server-side table edits now commit
+  first and reach the open table only after the commit.
+- Keep offline edits when the server refuses them after the editor becomes a
+  viewer. Show why the work was not saved. Confirm deletions through numbered
+  socket checkpoints so an unrelated sync reply cannot erase the local copy.
+- Keep pure offline deletions when a read-only collaborative connection drops
+  their updates. Confirm tombstones from server deletion sets. Ignore
+  BroadcastChannel evidence and deferred evidence from an earlier connection.
+  This local spike still needs full-app acceptance.
+
+
+- Keep image-alt comments off unrelated text in Reading mode. Reuse hidden-source
+  ranges and phrase matches for all comment marks in one measurement.
+
+- Close stale **Shared links** revoke confirmations when the list changes.
+- Keep error punctuation in the settings save bar without adding a second full stop, in all twelve languages.
+
+- A long data table now fills the page height. It was limited to 400 px.
+- A viewer of a data table no longer sees a white block beside the grid in dark
+  mode.
+- A formula column on a loop now always shows `#CYCLE`. Before, a column could
+  miss the loop and show `#REF` or another error. A Bend proof covers this logic
+  (`formula-order/`), and `npm run gate:formula-order` compares the code with it.
+- A request on a page no longer answers 404 while a rename of that page
+  commits, for example the automatic slug rename after a title edit. A page
+  role and the public page check now match the page by id in one read of the
+  authorization state.
+- Content-store title changes, replacements and room initialization share the
+  row lock. Deleted text pages reject writes. Quiet-version jobs retry safely.
+- A document editor keeps its session, caret and focus when an offline page
+  receives its server id.
+- The request log no longer records invite tokens, share tokens in a path or
+  `?share=` values.
+
+### Added
+
+- Content ingest (ADR 0019). Attach files by drop or paste in Live edit and
+  Source with a local pending item per file; Reading mode offers **Edit to
+  attach files** instead of leaving the page. One publication service serves
+  REST, MCP and import. The REST upload takes an optional `pageId` and checks
+  edit access on that page; its result adds `sha256`, `size`, `contentType`
+  and `insertion`.
+- MCP attachment upload in chunks: `sotai_begin_asset_upload`,
+  `sotai_write_asset_upload_chunk`, `sotai_get_asset_upload`, `sotai_complete_asset_upload` and
+  `sotai_cancel_asset_upload`, staged in Postgres, with fixed session, byte and
+  assembly limits. Off in the demo.
+- Markdown import from a folder or a zip into a new folder under the space
+  root or a folder where you can create pages, chosen in the import dialog,
+  with the D4 limits and a report of every failed and skipped file with its
+  reason code. An import stops when its initiator loses access to a
+  destination or its root folder is deleted.
+- Authorization transactions take one advisory lock across replicas and
+  reload a stale kernel state (migration `061_content_ingest.sql`).
+- Authorization layer 2: the kernel backs HTTP, SCIM and node dialogs.
+  Viewer-link creation rejects unknown fields. Agents can revoke their owner's
+  links within their ceiling; MCP OAuth can use the revoke route. Copies inherit
+  destination access. Restores use fresh ids and keep restrictions and grants.
+  Index/README pages are independent of folders. Forms keep paired-table policy;
+  MCP hides unreadable ids. Snapshot caches and loops preserve decisions.
+- Offline creates use server ids and actor-scoped retry keys. An open editor
+  confirms its new room before cache identities change. Integration gates remain
+  pending. Do not release yet.
+
+- **Sign-in runs on Better Auth.** Accounts come only from an invitation: one
+  email, single use, an expiry, and revocable. `FOLIO_BOOTSTRAP_ADMIN_EMAIL`
+  names the one address that may create the first instance admin without an
+  invitation. "Sign in with Microsoft" signs in users of the configured Entra
+  tenant (`ENTRA_*`) and creates their account on the first sign-in.
+  `FOLIO_SECRET` must have at least 32 characters, and
+  `FOLIO_SESSION_TTL_SECONDS` sets the session lifetime. MCP OAuth now lives
+  under `/api/auth`. Personal access tokens keep working as Bearer tokens.
+  **Upgrade:** everybody signs in again; old passwords, sessions and tokens
+  stop working.
+- **Sotai's git commands never run the server user's own git hooks.** A global
+  `core.hooksPath` or `init.templateDir` on the host no longer slows or blocks
+  saves in space repositories.
+- **Mermaid diagrams in HTML and PDF exports.** The server renders each
+  Mermaid fence as an inline SVG with Pele. If Pele rejects a fence, the
+  export shows its error message and the source. Diagrams need no browser
+  JavaScript or network access.
+
 - **Properties update live.** When someone else changes a page's properties (the
-  panel, a base cell, MCP `set_page_properties`, a tag rename, the page icon, a Git
+  panel, a base cell, MCP `sotai_set_page_properties`, a tag rename, the page icon, a Git
   sync), everyone who has the page open and may read it sees the change without a
   reload, and the bases of that space refresh. The server sends a small
   `page-properties` event over the existing `/events` socket only to sessions that
@@ -15,12 +657,17 @@ Notable changes to Folio. Versions follow [Semantic Versioning](https://semver.o
   "Someone else changed this to …", Enter keeps yours, Esc takes theirs.
 - **`status` is an ordinary property in a vault** (an Obsidian vault or a
   repository with files of its own): any value, editable in the panel and in base
-  cells, typed like other keys. Folio's page status reads only `draft`,
+  cells, typed like other keys. Sotai's page status reads only `draft`,
   `published` and `archived` from it; anything else counts as `published`. Search:
   `status:todo` (any value other than those three) matches the front matter
-  `status`; the public site never matches it. Native Folio spaces are unchanged.
+  `status`; the public site never matches it. Native Sotai spaces are unchanged.
 
 - **"Sync now" for editors.** Anyone who can edit a space can sync it with Git from the space menu or the quick switcher; taking the Git version, connecting Git and the other space settings stay with space admins.
+
+### Removed
+
+- Google sign-in, "Connect with GitHub", Slack and Teams link previews, and the
+  first-run setup page.
 
 ### Added
 
@@ -43,10 +690,10 @@ Notable changes to Folio. Versions follow [Semantic Versioning](https://semver.o
   file is still missing, an error screen says "Part of the app could not be loaded.
   Reload the page." with Retry and, with error reporting on, "Report a problem",
   and the error is reported once.
-- An open tab that is behind the server now shows "A new version of Folio is
+- An open tab that is behind the server now shows "A new version of Sotai is
   available." with a Reload button, instead of failing later on a missing file.
 - With error reporting on, "Found an issue?" in a board's help dialog opens
-  Folio's own "Report a problem" dialog instead of Excalidraw's GitHub issues, and
+  Sotai's own "Report a problem" dialog instead of Excalidraw's GitHub issues, and
   Excalidraw's blog and YouTube links are hidden. The error screens have a
   "Report a problem" button that attaches the crash to the report. With no
   `SENTRY_DSN` the issue link is hidden too.

@@ -1,0 +1,79 @@
+/* The page tree row (board F08): depth guide lines, a selected row that is bold with an edge bar (no fill, so
+   hover and selected never look alike), a count pill on the right as the expand control, and two drop targets:
+   a dashed outline for "drop inside" and a line with a dot for "drop between". */
+.sotai-tree-row {
+  /* One guide line per level, in the indent the row already has. */
+  /* One line per level, under the parent's icon (indent 8px + half the 14px icon). */
+  background-image: repeating-linear-gradient(to right, transparent 0 13px, var(--theme-border) 13px 14px);
+  background-size: calc(var(--depth) * 14px) 100%;
+  background-position: 2px 0;
+  background-repeat: no-repeat;
+  color: var(--theme-foreground);
+}
+.sotai-tree-row:hover { background-color: var(--kit-secondary); }
+.sotai-tree-row[data-active='true'] { font-weight: 700; }
+.sotai-tree-row[data-active='true']::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--depth) * 14px);
+  top: 4px;
+  bottom: 4px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--theme-accent);
+}
+.sotai-tree-row[data-drop='into'] {
+  outline: 1.5px dashed var(--theme-accent);
+  outline-offset: -1.5px;
+  background-color: var(--theme-accent-muted);
+}
+.sotai-tree-row__line {
+  position: absolute;
+  inset-inline: 0.25rem;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--theme-accent);
+  pointer-events: none;
+}
+.sotai-tree-row__line::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--theme-accent);
+}
+
+/* The expand control: the number of pages inside, with a chevron that points down when open. */
+.sotai-tree-pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  height: 1.375rem;
+  padding: 0 0.3rem 0 0.45rem;
+  border: 1px solid var(--kit-edge-control);
+  border-radius: 999px;
+  background: var(--kit-secondary);
+  color: var(--theme-foreground);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.sotai-tree-pill:hover { background: var(--kit-secondary-hover); }
+.sotai-tree-pill:focus-visible { outline: 2px solid var(--theme-focus); outline-offset: 1px; }
+
+.sotai-tree-kind {
+  flex: none;
+  padding-inline: 0.3rem;
+  color: var(--theme-muted);
+  font-size: 0.6875rem;
+  font-weight: 400;
+}
+
+/* The row's hover actions (+ and ⋯) must not set the row height: the kit Menu trigger is 32px tall elsewhere. */
+.sotai-tree-row .ml-auto .button {
+  height: 1.5rem;
+  width: 1.5rem;
+}

@@ -18,8 +18,8 @@ afterEach(() => {
  * functions, no rendering pipeline involved. */
 function wrapHtml(index: number): string {
   return (
-    `<div class="folio-table-wrap"><table><tr><td>x</td></tr></table>` +
-    `<button type="button" class="folio-table-toggle" data-table-toggle="${index}"></button></div>`
+    `<div class="sotai-table-wrap"><table><tr><td>x</td></tr></table>` +
+    `<button type="button" class="sotai-table-toggle" data-table-toggle="${index}"></button></div>`
   );
 }
 
@@ -27,9 +27,10 @@ function buildWrap(index: number): { container: HTMLDivElement; wrap: HTMLDivEle
   const container = document.createElement('div');
   container.innerHTML = wrapHtml(index);
   document.body.appendChild(container);
+
   return {
     container,
-    wrap: container.querySelector<HTMLDivElement>('.folio-table-wrap')!,
+    wrap: container.querySelector<HTMLDivElement>('.sotai-table-wrap')!,
     button: container.querySelector<HTMLButtonElement>('[data-table-toggle]')!,
   };
 }
@@ -39,9 +40,10 @@ function buildTwoWraps(): { container: HTMLDivElement; wraps: HTMLDivElement[]; 
   const container = document.createElement('div');
   container.innerHTML = wrapHtml(0) + wrapHtml(1);
   document.body.appendChild(container);
+
   return {
     container,
-    wraps: Array.from(container.querySelectorAll<HTMLDivElement>('.folio-table-wrap')),
+    wraps: Array.from(container.querySelectorAll<HTMLDivElement>('.sotai-table-wrap')),
     buttons: Array.from(container.querySelectorAll<HTMLButtonElement>('[data-table-toggle]')),
   };
 }
@@ -54,7 +56,7 @@ describe('measureWideTables', () => {
   it('leaves a wrapper without --wide when it does not overflow (jsdom default: both 0)', () => {
     const { wrap } = buildWrap(0);
     measureWideTables(wrap.parentElement!);
-    expect(wrap.classList.contains('folio-table-wrap--wide')).toBe(false);
+    expect(wrap.classList.contains('sotai-table-wrap--wide')).toBe(false);
   });
 
   it('adds --wide when the wrapper reports more scroll width than client width', () => {
@@ -62,7 +64,7 @@ describe('measureWideTables', () => {
     Object.defineProperty(wrap, 'scrollWidth', { configurable: true, value: 800 });
     Object.defineProperty(wrap, 'clientWidth', { configurable: true, value: 400 });
     measureWideTables(wrap.parentElement!);
-    expect(wrap.classList.contains('folio-table-wrap--wide')).toBe(true);
+    expect(wrap.classList.contains('sotai-table-wrap--wide')).toBe(true);
   });
 });
 
@@ -70,33 +72,34 @@ describe('applyTableFitState', () => {
   it('never marks a non-wide wrapper --fit, even with no override on record', () => {
     const { container, wrap, button } = buildWrap(0);
     applyTableFitState(container, new Set(), LABELS);
-    expect(wrap.classList.contains('folio-table-wrap--fit')).toBe(false);
+    expect(wrap.classList.contains('sotai-table-wrap--fit')).toBe(false);
     expect(button.getAttribute('aria-label')).toBe(LABELS.switchToFit);
   });
 
   it('defaults a wide table to --fit when there is no override for its index', () => {
     const { container, wrap, button } = buildWrap(0);
-    wrap.classList.add('folio-table-wrap--wide');
+    wrap.classList.add('sotai-table-wrap--wide');
     applyTableFitState(container, new Set(), LABELS);
-    expect(wrap.classList.contains('folio-table-wrap--fit')).toBe(true);
+    expect(wrap.classList.contains('sotai-table-wrap--fit')).toBe(true);
     expect(button.getAttribute('aria-label')).toBe(LABELS.switchToScroll);
   });
 
   it('honours a scroll override for a wide table, dropping --fit and swapping the label', () => {
     const { container, wrap, button } = buildWrap(2);
-    wrap.classList.add('folio-table-wrap--wide');
+    wrap.classList.add('sotai-table-wrap--wide');
     applyTableFitState(container, new Set([2]), LABELS);
-    expect(wrap.classList.contains('folio-table-wrap--fit')).toBe(false);
+    expect(wrap.classList.contains('sotai-table-wrap--fit')).toBe(false);
     expect(button.getAttribute('aria-label')).toBe(LABELS.switchToFit);
   });
 
   it('only applies an override to the table whose index it names', () => {
     const { container, wraps, buttons } = buildTwoWraps();
-    for (const wrap of wraps) wrap.classList.add('folio-table-wrap--wide');
+
+    for (const wrap of wraps) wrap.classList.add('sotai-table-wrap--wide');
     applyTableFitState(container, new Set([1]), LABELS);
-    expect(wraps[0].classList.contains('folio-table-wrap--fit')).toBe(true);
+    expect(wraps[0].classList.contains('sotai-table-wrap--fit')).toBe(true);
     expect(buttons[0].getAttribute('aria-label')).toBe(LABELS.switchToScroll);
-    expect(wraps[1].classList.contains('folio-table-wrap--fit')).toBe(false);
+    expect(wraps[1].classList.contains('sotai-table-wrap--fit')).toBe(false);
     expect(buttons[1].getAttribute('aria-label')).toBe(LABELS.switchToFit);
   });
 });
@@ -117,7 +120,7 @@ describe('readTableScrollOverrides / writeTableScrollOverrides', () => {
   });
 
   it('returns an empty set instead of throwing on corrupt JSON', () => {
-    localStorage.setItem('folio:tableScroll:' + PAGE, '{not json');
+    localStorage.setItem('sotai:tableScroll:' + PAGE, '{not json');
     expect(readTableScrollOverrides(PAGE)).toEqual(new Set());
   });
 

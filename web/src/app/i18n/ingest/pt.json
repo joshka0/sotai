@@ -1,0 +1,51 @@
+{
+  "ingest": {
+    "markdown": {
+      "menu": "Importar Markdown",
+      "title": "Importar Markdown",
+      "destination": "Espaço de destino",
+      "destinationFolder": "Pasta de destino",
+      "spaceRoot": "Raiz do espaço",
+      "chooseFolder": "Escolher pasta",
+      "chooseZip": "Escolher zip",
+      "dropHint": "Solte uma pasta ou um arquivo zip aqui, ou escolha um",
+      "dropInvalid": "Solte uma pasta ou um arquivo zip.",
+      "selected": "{{name}}, {{size}}",
+      "noInput": "Escolha uma pasta ou um arquivo zip de notas Markdown.",
+      "import": "Importar",
+      "cancel": "Cancelar",
+      "importing": "Iniciando…",
+      "policy": "Qualquer pessoa com o link para um anexo importado pode lê-lo. Os anexos são mantidos indefinidamente e seus links continuam funcionando após uma página ser restrita ou excluída.",
+      "mapping": "A importação cria uma nova pasta, nomeada de acordo com sua pasta ou zip, na pasta de destino. Os arquivos mantêm seus caminhos relativos. index.md e README.md permanecem como páginas comuns; plan.md e uma pasta plan/ se tornam uma página com páginas filhas. Arquivos ocultos, modelos, pastas vazias, tabelas, formulários, bases, quadros e arquivos que nenhuma página vincula são ignorados e listados no relatório.",
+      "limitsTitle": "Limites",
+      "limits": [
+        "Arquivo zip: 50 MiB",
+        "Todos os arquivos juntos: 250 MiB",
+        "Entradas, incluindo pastas: 5.000",
+        "Páginas Markdown: 2.000",
+        "Um arquivo Markdown: 1 MiB",
+        "Um anexo: 50 MiB",
+        "Um caminho: 1.024 bytes e 32 níveis",
+        "Expansão do zip: 100:1"
+      ],
+      "errors": {
+        "invalid_path": "Um caminho na entrada é absoluto, sai da pasta selecionada ou contém um caractere inseguro.",
+        "path_collision": "Dois arquivos na entrada têm o mesmo nome quando maiúsculas/minúsculas e forma Unicode são ignoradas, ou um arquivo e uma pasta compartilham um nome.",
+        "invalid_archive": "O arquivo zip está danificado, criptografado, dividido, usa um formato não suportado ou contém um link.",
+        "limit_exceeded": "A entrada é maior que os limites de importação.",
+        "invalid_manifest": "O envio estava incompleto. Escolha a entrada novamente.",
+        "reserved_destination": "Você não pode importar para essa pasta.",
+        "busy": "Outra importação de Markdown está em execução. Tente novamente quando terminar.",
+        "other": "A importação não pôde ser iniciada.",
+        "invalid_destination": "Escolha a raiz do espaço ou uma pasta na qual você possa criar páginas.",
+        "destination_missing": "A pasta de destino foi excluída ou movida para outro espaço."
+      }
+    }
+  },
+  "importReport": {
+    "skipped": "Arquivos ignorados",
+    "failed": "Páginas com falha",
+    "warnings": "Avisos",
+    "error": "A importação parou: {{error}}"
+  }
+}

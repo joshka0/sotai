@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
+import { DropZone } from '../ui/DropZone';
 import { useToast } from '../ui/Toast';
 import { isFilePageName, useReplaceFilePage } from './useReplaceFilePage';
 import '../i18n/register';
@@ -19,6 +20,7 @@ export interface ReplaceFileDropZoneProps {
 
 function extensionOf(name: string): string {
   const dot = name.lastIndexOf('.');
+
   return dot === -1 ? '' : name.slice(dot).toLowerCase();
 }
 
@@ -41,24 +43,30 @@ export function ReplaceFileDropZone({ space, pageId, pagePath, canEdit, classNam
   useEffect(() => {
     if (!canEdit) return;
     let depth = 0;
+
     const enter = (e: DragEvent) => {
       if (!isFileDrag(e)) return;
       depth++;
       setDragging(true);
     };
+
     const leave = (e: DragEvent) => {
       if (!isFileDrag(e)) return;
       depth = Math.max(0, depth - 1);
+
       if (depth === 0) setDragging(false);
     };
+
     const end = () => {
       depth = 0;
       setDragging(false);
     };
+
     window.addEventListener('dragenter', enter);
     window.addEventListener('dragleave', leave);
     window.addEventListener('drop', end);
     window.addEventListener('dragend', end);
+
     return () => {
       window.removeEventListener('dragenter', enter);
       window.removeEventListener('dragleave', leave);
@@ -76,27 +84,21 @@ export function ReplaceFileDropZone({ space, pageId, pagePath, canEdit, classNam
     <div className={`relative ${className ?? ''}`}>
       {children}
       {dragging && (
-        <div
+        <DropZone
+          cover
           data-testid="replace-file-drop"
-          onDragOver={(e) => {
-            if (isFileDrag(e.nativeEvent)) {
-              e.preventDefault();
-              e.dataTransfer.dropEffect = 'copy';
-            }
-          }}
-          onDrop={(e) => {
-            if (!isFileDrag(e.nativeEvent)) return;
-            e.preventDefault();
+          label={t('files.replace.dropHint')}
+          onDrop={(items) => {
             setDragging(false);
-            const files = Array.from(e.dataTransfer.files);
-            if (files.length !== 1) return showToast(t('files.replace.dropOne'));
-            if (!isFilePageName(files[0].name)) return showToast(t('files.replace.unsupportedType'));
-            setPending(files[0]);
+            const dropped = items.filter((item) => item.kind === 'file');
+
+            if (dropped.length !== 1 || items.length !== 1) return showToast(t('files.replace.dropOne'));
+            void dropped[0].getFile().then((file) => {
+              if (!isFilePageName(file.name)) return showToast(t('files.replace.unsupportedType'));
+              setPending(file);
+            });
           }}
-          className="absolute inset-0 z-20 flex items-center justify-center border-2 border-dashed border-blue-500 bg-blue-50/90 text-sm font-medium text-blue-700 dark:bg-blue-950/80 dark:text-blue-200"
-        >
-          {t('files.replace.dropHint')}
-        </div>
+        />
       )}
       {pending && (
         <ConfirmDialog

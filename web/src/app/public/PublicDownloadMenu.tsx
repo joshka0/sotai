@@ -8,6 +8,7 @@ import { Menu } from '../ui/Menu';
 import { downloadBlob } from '../../diagrams/download';
 import { fallbackExportFilename, filenameFromDisposition, isChromiumUnavailable } from '../export/pageExport';
 import '../i18n/register';
+import { Checkbox } from '../ui/Checkbox';
 
 type PublicExportFormat = 'md' | 'pdf' | 'docx';
 
@@ -35,6 +36,7 @@ function Panel({ onOpen, children }: { onOpen: () => void; children: ReactNode }
   useEffect(() => {
     onOpen();
   }, [onOpen]);
+
   return <div className="w-64 p-1">{children}</div>;
 }
 
@@ -54,30 +56,39 @@ export function PublicDownloadMenu({ space, pageId, pagePath, title }: PublicDow
 
   function describeFailure(error: unknown, format: PublicExportFormat): string {
     if (format === 'pdf' && isChromiumUnavailable(error)) return t('publicSite.download.pdfUnavailable');
+
     if (error instanceof ApiError && error.status === 404) return t('publicSite.download.disabled');
+
     return errorText(error, 'export.failed');
   }
 
   async function run(format: PublicExportFormat, close: () => void) {
     setPending(format);
     setFeedback(null);
+
     try {
       const res = await fetch(api.publicExportUrl(space, pageId, format, includeChildren), { credentials: 'same-origin' });
+
       if (!res.ok) {
         let message = res.statusText || `HTTP ${res.status}`;
+
         try {
           const body = (await res.json()) as { error?: string };
+
           if (body?.error) message = body.error;
         } catch {
           // Not JSON — keep the status text.
         }
+
         throw new ApiError(res.status, message);
       }
-      const truncated = res.headers.get('X-Folio-Export-Truncated');
+
+      const truncated = res.headers.get('X-Sotai-Export-Truncated');
       downloadBlob(
         await res.blob(),
         filenameFromDisposition(res.headers.get('Content-Disposition')) ?? fallbackExportFilename({ path: pagePath, title }, format),
       );
+
       if (truncated && truncated !== 'false') {
         // A 200 with a valid file that is only part of the document: say so instead of closing quietly.
         setFeedback({ tone: 'warning', text: t('publicSite.download.truncated') });
@@ -98,7 +109,7 @@ export function PublicDownloadMenu({ space, pageId, pagePath, title }: PublicDow
     <Menu triggerLabel={t('publicSite.download.button')} align="right" trigger={<Download size={15} aria-hidden="true" />}>
       {(close) => (
         <Panel onOpen={resetPanel}>
-          <div className="px-1.5 pb-1 pt-1.5 text-xs font-medium text-neutral-400 dark:text-neutral-500">
+          <div className="px-1.5 pb-1 pt-1.5 text-xs font-medium text-muted dark:text-muted">
             {t('publicSite.download.button')}
           </div>
           {FORMATS.map((format) => (
@@ -108,32 +119,20 @@ export function PublicDownloadMenu({ space, pageId, pagePath, title }: PublicDow
               role="menuitem"
               disabled={busy}
               onClick={() => void run(format, close)}
-              className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-sm text-neutral-700 hover:bg-neutral-100 disabled:opacity-50 dark:text-neutral-300 dark:hover:bg-neutral-800"
+              className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-sm text-foreground hover:bg-surface-muted disabled:opacity-50 dark:text-muted dark:hover:bg-surface-muted"
             >
               {FORMAT_ICONS[format]}
               <span className="truncate">{pending === format ? t('export.exporting') : t(`export.format.${format}`)}</span>
             </button>
           ))}
-          <label className="mt-1 flex cursor-pointer items-start gap-2 rounded-md px-2.5 py-1.5 text-xs text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800">
-            <input
-              type="checkbox"
-              className="mt-0.5"
-              checked={includeChildren}
-              disabled={busy}
-              onChange={(e) => setIncludeChildren(e.target.checked)}
-            />
-            <span>
-              <span className="block text-neutral-700 dark:text-neutral-300">{t('export.includeChildren')}</span>
-              <span className="block text-neutral-400 dark:text-neutral-500">{t('export.includeChildrenHint')}</span>
-            </span>
-          </label>
+          <Checkbox className="mt-1 px-2.5 py-1.5" checked={includeChildren} disabled={busy} onChange={setIncludeChildren} label={t('export.includeChildren')} hint={t('export.includeChildrenHint')} />
           {feedback && (
             <div
               role="alert"
               className={`mt-1 flex items-start gap-1.5 rounded-md px-2.5 py-1.5 text-xs ${
                 feedback.tone === 'error'
-                  ? 'bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300'
-                  : 'bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-200'
+                  ? 'bg-danger-muted text-danger dark:bg-danger-muted dark:text-danger'
+                  : 'bg-warning-muted text-warning dark:bg-warning-muted dark:text-warning'
               }`}
             >
               <AlertTriangle size={13} className="mt-0.5 shrink-0" aria-hidden="true" />

@@ -1,0 +1,23 @@
+{
+  "assistant": {
+    "runtime": {
+      "legend": "Runtime assistente",
+      "off": "Spento",
+      "cursor": "Cursor",
+      "bedrock": "Amazon Bedrock",
+      "model": "Modello",
+      "save": "Salva",
+      "saved": "Runtime assistente salvato.",
+      "saveFailed": "Impossibile salvare il runtime assistente.",
+      "shutdownIncomplete": "Il runtime è salvato, ma alcune risposte in esecuzione non si sono fermate in tempo.",
+      "loadFailed": "Impossibile caricare il runtime assistente.",
+      "isOff": "L'assistente è spento su questa istanza.",
+      "credentials": "Accesso AWS",
+      "readiness": {
+        "unchecked": "Non ancora verificato",
+        "ready": "Pronto",
+        "unavailable": "Non disponibile"
+      }
+    }
+  }
+}

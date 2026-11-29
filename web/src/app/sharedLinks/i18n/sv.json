@@ -1,0 +1,13 @@
+{
+  "sharedLinks": {
+    "title": "Delade länkar",
+    "empty": "Inga delade länkar",
+    "loadFailed": "Det gick inte att läsa in de delade länkarna.",
+    "space": "Utrymme",
+    "createdBy": "Skapad av",
+    "created": "Skapad",
+    "expires": "Går ut",
+    "never": "Aldrig",
+    "notWorking": "Fungerar inte"
+  }
+}

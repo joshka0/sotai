@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { addRecent } from './recents';
 import type { RecentPage } from './recents';
@@ -13,6 +14,7 @@ describe('addRecent', () => {
       { space: 'eng', id: 'p1', title: 'A', visitedAt: '2026-01-01T00:00:00.000Z' },
       { space: 'eng', id: 'p2', title: 'B', visitedAt: '2026-01-01T00:00:01.000Z' },
     ];
+
     const result = addRecent(start, { space: 'eng', id: 'p1', title: 'A (renamed)' }, '2026-01-02T00:00:00.000Z');
     expect(result).toHaveLength(2);
     expect(result[0]).toEqual({ space: 'eng', id: 'p1', title: 'A (renamed)', visitedAt: '2026-01-02T00:00:00.000Z' });
@@ -33,6 +35,7 @@ describe('addRecent', () => {
       title: `Page ${i}`,
       visitedAt: `2026-01-01T00:00:${String(i).padStart(2, '0')}.000Z`,
     }));
+
     // `start` is already in "most-recent-first" order (index 0 = p0), same
     // as addRecent's own output shape, so p14 — the last element — is the
     // oldest entry and the one that should fall off the cap.

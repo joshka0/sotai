@@ -3,6 +3,7 @@ import { PAGE_TIMER_FINISHED_LINGER_MS, PAGE_TIMER_MAX_MS, type PageTimerState }
 import { clockOffset, formatClock, isGone, msLeft, nextBeatDelay, parseCustomTime, phaseOf, secondsShown } from './timerMath';
 
 const running = (endsAt: number): PageTimerState => ({ durationMs: 60_000, endsAt, pausedRemainingMs: null, startedByName: 'A', updatedAt: 0 });
+
 const paused = (ms: number): PageTimerState => ({ durationMs: 60_000, endsAt: null, pausedRemainingMs: ms, startedByName: 'A', updatedAt: 0 });
 
 describe('countdown from the server end moment, corrected by the clock offset', () => {
@@ -62,6 +63,7 @@ describe('the clock face', () => {
     expect(nextBeatDelay(3000)).toBe(1005);
     expect(nextBeatDelay(2999)).toBe(1004);
     expect(nextBeatDelay(1)).toBe(6);
+
     for (const ms of [1, 999, 1000, 1001, 59_999, 60_000]) {
       const delay = nextBeatDelay(ms);
       expect(delay).toBeGreaterThan(0);

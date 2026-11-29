@@ -8,7 +8,7 @@
  * null there regardless of whether the visitor actually has a session
  * cookie. Before this fix, useCollabSession only ever consulted
  * useAuthOptional() — so a logged-in teammate opening a doc share link while
- * still signed in to Folio showed up to collaborators as a random anonymous
+ * still signed in to Sotai showed up to collaborators as a random anonymous
  * "Adjective Animal", same bug diagrams/boardCollab.ts's useBoardCollabSession
  * had. The fix: fall back to useOptionalSessionUser(), which asks
  * GET /api/auth/state directly instead of reading AuthProvider's context.
@@ -23,17 +23,19 @@
  * connects until the server has it (and then connects the SAME provider), and
  * a share link is left exactly as it was.
  */
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
+import { installSession } from '../app/fk/session/unauthorized';
+import { FixedSession, SessionTestOwner } from '../app/fk/session/acceptance.steps';
 import type { AuthState } from '@shared/contracts';
 import { emitLocalPageSynced } from '../app/offline/events';
 import { isDocDirty, resetDirtyDocsForTests } from '../app/offline/dirtyDocs';
 import { createLocalPage, localPageMeta, removeLocalPage, resetLocalPagesForTests } from '../app/offline/localPages';
 
 /** Every provider the mocked y-websocket has built, newest last — the hook never hands its provider out before the session is ready, tests need to see the options it was built with. */
-const providers = vi.hoisted(() => ({ created: [] as Array<{ options: Record<string, unknown>; connect: ReturnType<typeof vi.fn>; wsconnected: boolean }> }));
+const providers = vi.hoisted(() => ({ created: [] as Array<{ options: Record<string, unknown>; paramsAtConnect: unknown[]; connect: ReturnType<typeof vi.fn>; wsconnected: boolean }> }));
 
 vi.mock('../app/auth/AuthProvider', () => ({
   // Simulates rendering on /share/:token: the real useAuthOptional() reads
@@ -56,18 +58,21 @@ vi.mock('y-websocket', () => {
     on() {}
     off() {}
   }
+
   class FakeProvider {
     awareness = new FakeAwareness();
     wsconnected = false;
     wsconnecting = false;
     synced = false;
     options: Record<string, unknown>;
+    paramsAtConnect: unknown[] = [];
     private handlers = new Map<string, Set<(...args: unknown[]) => void>>();
     constructor(_url: string, _room: string, _doc: unknown, options: Record<string, unknown>) {
       this.options = options;
       providers.created.push(this);
     }
     connect = vi.fn(() => {
+      this.paramsAtConnect.push(structuredClone(this.options.params));
       this.wsconnecting = true;
       this.emit('status', { status: 'connecting' });
     });
@@ -84,6 +89,7 @@ vi.mock('y-websocket', () => {
     }
     destroy() {}
   }
+
   return { WebsocketProvider: FakeProvider };
 });
 
@@ -99,10 +105,13 @@ afterEach(() => {
 });
 
 function authState(user: AuthState['user']): AuthState {
-  return { needsSetup: false, user, memberships: {}, google: false };
+  return { signIn: { microsoft: false, bootstrap: false }, user, memberships: {} };
 }
 
+let fixtureUser: AuthState['user'] = null;
+
 function stubAuthFetch(user: AuthState['user']) {
+  fixtureUser = user;
   vi.stubGlobal(
     'fetch',
     vi.fn(() =>
@@ -118,7 +127,14 @@ function stubAuthFetch(user: AuthState['user']) {
 
 function wrapper({ children }: { children: ReactNode }) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+
+  return <QueryClientProvider client={queryClient}><FixedSession state={authState(fixtureUser)}>{children}</FixedSession></QueryClientProvider>;
+}
+
+function lateAuthWrapper({ children }: { children: ReactNode }) {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
+  return <QueryClientProvider client={queryClient}><SessionTestOwner>{children}</SessionTestOwner></QueryClientProvider>;
 }
 
 describe('useCollabSession identity — fix/doc-share-role', () => {
@@ -131,7 +147,7 @@ describe('useCollabSession identity — fix/doc-share-role', () => {
       createdAt: '2026-01-01T00:00:00Z',
     });
 
-    const { result } = renderHook(() => useCollabSession('page1', 'ws://x/collab', { share: 'tok1' }), { wrapper });
+    const { result } = renderHook(() => useCollabSession('page1', 'ws://x/collab', { share: 'tok1' }), { wrapper: lateAuthWrapper });
 
     await waitFor(() => expect(result.current).not.toBeNull());
     // The very first session opens before GET /api/auth/state has settled
@@ -155,6 +171,7 @@ describe('useCollabSession identity — fix/doc-share-role', () => {
 /** Session + the two indicators built on it, as PageEditor wires them. */
 function useEditorSession(pageId: string, collabParams?: Record<string, string>, space?: string) {
   const session = useCollabSession(pageId, 'ws://x/collab', collabParams, space);
+
   return { session, status: useConnectionStatus(session), synced: useSynced(session) };
 }
 
@@ -166,21 +183,22 @@ async function settle() {
 }
 
 describe('useCollabSession offline mode', () => {
+  beforeEach(() => { installSession({ instance: 'editor-fixture', generation: 1 }, () => {}, 'u1'); });
   it('a share link is left exactly as it was: the socket opens at once, the session is there at once, nothing is recorded', async () => {
     stubAuthFetch(null);
     const { result } = renderHook(() => useEditorSession('page-s', { share: 'tok' }, 'eng'), { wrapper });
 
     // Synchronously after the effect — no waiting for a disk that is never read.
     expect(result.current.session).not.toBeNull();
-    expect(providers.created[0].options.connect).toBe(true);
-    expect(providers.created[0].connect).not.toHaveBeenCalled();
+    expect(providers.created[0].paramsAtConnect[0]).toMatchObject({ expectedPrincipal: 'anonymous' });
+    expect(providers.created[0].connect).toHaveBeenCalledTimes(1);
 
     result.current.session!.doc.getText('content').insert(0, 'guest edit');
     expect(isDocDirty('page-s')).toBe(false);
   });
 
   it('a server page: the provider starts disconnected and is connected once its on-disk copy is in', async () => {
-    stubAuthFetch(null);
+    stubAuthFetch({ id: 'u1', name: 'Ivan', email: 'ivan@example.com', isAdmin: false, createdAt: '2026-01-01T00:00:00Z' });
     const { result } = renderHook(() => useEditorSession('page-srv', undefined, 'eng'), { wrapper });
 
     expect(providers.created[0].options.connect).toBe(false);
@@ -192,7 +210,7 @@ describe('useCollabSession offline mode', () => {
   });
 
   it('a local page: a disconnected provider, a session that reports synced and offline, content from the registry when nothing else can supply it', async () => {
-    stubAuthFetch(null);
+    stubAuthFetch({ id: 'u1', name: 'Ivan', email: 'ivan@example.com', isAdmin: false, createdAt: '2026-01-01T00:00:00Z' });
     const page = await createLocalPage({ space: 'eng', parentPath: '', title: 'Offline note', kind: 'doc' });
     const { result } = renderHook(() => useEditorSession(page.id, undefined, 'eng'), { wrapper });
 
@@ -209,7 +227,7 @@ describe('useCollabSession offline mode', () => {
   });
 
   it('a local page connects its SAME provider, once, when the server has created it — same session, same doc, still synced', async () => {
-    stubAuthFetch(null);
+    stubAuthFetch({ id: 'u1', name: 'Ivan', email: 'ivan@example.com', isAdmin: false, createdAt: '2026-01-01T00:00:00Z' });
     const page = await createLocalPage({ space: 'eng', parentPath: '', title: 'Offline note', kind: 'doc' });
     const { result } = renderHook(() => useEditorSession(page.id, undefined, 'eng'), { wrapper });
     await waitFor(() => expect(result.current.session).not.toBeNull());
@@ -228,7 +246,7 @@ describe('useCollabSession offline mode', () => {
   });
 
   it('an edit made while the socket is down is recorded as unsynced with the space it was given; a local page\'s is not', async () => {
-    stubAuthFetch(null);
+    stubAuthFetch({ id: 'u1', name: 'Ivan', email: 'ivan@example.com', isAdmin: false, createdAt: '2026-01-01T00:00:00Z' });
     const server = renderHook(() => useEditorSession('page-srv', undefined, 'eng'), { wrapper });
     await waitFor(() => expect(server.result.current.session).not.toBeNull());
     server.result.current.session!.doc.getText('content').insert(0, 'typed offline');
@@ -242,11 +260,13 @@ describe('useCollabSession offline mode', () => {
   });
 
   it('a space that arrives after the session opened does not rebuild it — and is used from then on', async () => {
-    stubAuthFetch(null);
+    stubAuthFetch({ id: 'u1', name: 'Ivan', email: 'ivan@example.com', isAdmin: false, createdAt: '2026-01-01T00:00:00Z' });
+
     const { result, rerender } = renderHook(({ space }: { space?: string }) => useEditorSession('page-late', undefined, space), {
       wrapper,
       initialProps: {} as { space?: string },
     });
+
     await waitFor(() => expect(result.current.session).not.toBeNull());
     const before = result.current.session;
 
@@ -284,13 +304,16 @@ describe('unconfirmed edits (content-loss fix, 06.10.2026)', () => {
 
   it('the badge says "unsaved" once a connected edit stays unconfirmed past the warning delay', async () => {
     stubAuthFetch(null);
+
     const { result } = renderHook(
       () => {
         const session = useCollabSession('page-badge', 'ws://x/collab', { share: 'tok' });
+
         return { session, status: useConnectionStatus(session) };
       },
       { wrapper },
     );
+
     await waitFor(() => expect(result.current.session).not.toBeNull());
     const provider = providers.created[providers.created.length - 1] as unknown as { wsconnected: boolean; emit: (e: string, v: unknown) => void };
     act(() => {
@@ -299,6 +322,7 @@ describe('unconfirmed edits (content-loss fix, 06.10.2026)', () => {
     });
     expect(result.current.status).toBe('connected');
     vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+
     try {
       act(() => result.current.session!.ytext.insert(0, 'refused by the server'));
       expect(result.current.status).toBe('connected');

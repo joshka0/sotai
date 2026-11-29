@@ -5,21 +5,25 @@
  * preview `<style>` is kept last in `<head>`, so nothing the site adds after the iframe's `load`
  * (the SPA mounts later) can outrank it.
  */
-export const PREVIEW_STYLE_ID = 'folio-site-css-preview';
+export const PREVIEW_STYLE_ID = 'sotai-site-css-preview';
 
 /** Idempotent: calling it again with the same CSS changes nothing in the document. */
 export function syncPreviewStyle(doc: Document, css: string): void {
   const head = doc.head;
+
   if (!head) return;
   let style = doc.getElementById(PREVIEW_STYLE_ID) as HTMLStyleElement | null;
+
   if (!style) {
     style = doc.createElement('style');
     style.id = PREVIEW_STYLE_ID;
   }
+
   if (style.textContent !== css) style.textContent = css;
   doc.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"][href*="/site.css"]').forEach((link) => {
     if (!link.disabled) link.disabled = true;
   });
+
   if (head.lastElementChild !== style) head.appendChild(style);
 }
 
@@ -29,10 +33,13 @@ export function syncPreviewStyle(doc: Document, css: string): void {
  */
 export function watchPreviewDocument(doc: Document, getCss: () => string): () => void {
   syncPreviewStyle(doc, getCss());
+
   if (!doc.head || typeof MutationObserver === 'undefined') return () => {};
+
   const view = doc.defaultView as (Window & typeof globalThis) | null;
   const Observer = view?.MutationObserver ?? MutationObserver;
   const observer = new Observer(() => syncPreviewStyle(doc, getCss()));
   observer.observe(doc.head, { childList: true });
+
   return () => observer.disconnect();
 }

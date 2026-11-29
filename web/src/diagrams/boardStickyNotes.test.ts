@@ -18,14 +18,13 @@ vi.mock('@excalidraw/excalidraw', () => ({
 }));
 
 import {
-  STICKY_NOTE_COLORS,
   STICKY_NOTE_SIZE,
   buildStickyNoteSkeleton,
   createStickyNoteElements,
   sceneToScreenCoords,
   screenToSceneCoords,
-  type StickyNoteColorId,
 } from './boardStickyNotes';
+import { STICKY_NOTE_COLORS, type StickyNoteColorId } from './boardStickyPalette';
 
 describe('screenToSceneCoords', () => {
   it('applies scroll, zoom and container offset the same way Excalidraw\'s own viewportCoordsToSceneCoords does', () => {

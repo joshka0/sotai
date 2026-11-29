@@ -51,15 +51,18 @@ export class BaseFenceWidget extends WidgetType {
     wrap.addEventListener('mousedown', (event) => {
       if (event.button !== 0) return;
       const target = event.target as HTMLElement;
+
       if (target.closest('a, button, input, select')) return; // links, view tabs, "load more"
       event.preventDefault();
       revealSource(view, wrap);
     });
+
     return wrap;
   }
 
   destroy(dom: HTMLElement): void {
     const host = dom.querySelector<HTMLElement>('.cm-md-pagetree__host');
+
     if (host) unmountReact(host);
   }
 }

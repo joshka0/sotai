@@ -1,0 +1,6 @@
+{
+  "web/src/app/fk/agentSurface/relayClient.ts WebSocket": {
+    "count": 1,
+    "issue": "Pre-OSS tracked bypass: relayClient WebSocket expected-principal admission"
+  }
+}

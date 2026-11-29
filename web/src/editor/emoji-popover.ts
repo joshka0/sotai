@@ -17,6 +17,7 @@ function panel(className: string): HTMLElement {
   dom.className = className;
   dom.style.position = 'fixed';
   dom.style.zIndex = '1200';
+
   return dom;
 }
 
@@ -64,20 +65,22 @@ export function attachEmojiInput(
 
   const draw = () => {
     if (!dom) {
-      dom = panel('folio-emoji-pop');
+      dom = panel('sotai-emoji-pop');
       document.body.appendChild(dom);
     }
+
     dom.replaceChildren();
     rows.forEach((entry, index) => {
       const row = document.createElement('button');
       row.type = 'button';
-      row.className = 'folio-emoji-pop__row';
+      row.className = 'sotai-emoji-pop__row';
+
       if (index === active) row.dataset.active = 'true';
       const glyph = document.createElement('span');
-      glyph.className = 'folio-emoji-pop__glyph';
+      glyph.className = 'sotai-emoji-pop__glyph';
       glyph.textContent = entry.emoji;
       const name = document.createElement('span');
-      name.className = 'folio-emoji-pop__name';
+      name.className = 'sotai-emoji-pop__name';
       name.textContent = entry.name;
       row.append(glyph, name);
       row.addEventListener('mousedown', (event) => {
@@ -92,6 +95,7 @@ export function attachEmojiInput(
 
   const insert = (index: number) => {
     const entry = rows[index];
+
     if (!entry || !trigger) return;
     const caret = input.selectionStart ?? input.value.length;
     const start = trigger.from - trigger.triggerLength;
@@ -106,8 +110,10 @@ export function attachEmojiInput(
   const refresh = () => {
     const caret = input.selectionStart ?? input.value.length;
     trigger = findEmojiTrigger(input.value.slice(0, caret));
+
     if (!trigger) return close();
     rows = rankEmoji(trigger.query, favourites, MAX_ROWS);
+
     if (rows.length === 0) return close();
     active = 0;
     draw();
@@ -119,6 +125,7 @@ export function attachEmojiInput(
     if (event.data !== ':') return;
     const caret = input.selectionStart ?? input.value.length;
     const expansion = closingColonExpansion(input.value.slice(0, caret));
+
     if (!expansion) return;
     event.preventDefault();
     input.value = input.value.slice(0, expansion.from) + expansion.emoji + input.value.slice(caret);
@@ -130,26 +137,35 @@ export function attachEmojiInput(
 
   const onKeyDown = (event: KeyboardEvent) => {
     if (!dom) return;
+
     const consume = () => {
       event.preventDefault();
       event.stopImmediatePropagation();
     };
+
     if (event.key === 'ArrowDown') {
       active = (active + 1) % rows.length;
       draw();
+
       return consume();
     }
+
     if (event.key === 'ArrowUp') {
       active = (active - 1 + rows.length) % rows.length;
       draw();
+
       return consume();
     }
+
     if (event.key === 'Enter' || event.key === 'Tab') {
       insert(active);
+
       return consume();
     }
+
     if (event.key === 'Escape') {
       close();
+
       return consume();
     }
   };
@@ -190,24 +206,25 @@ export interface EmojiPickerOptions {
  * Favourites still come from the shared hook, handed in by `PageEditor`.
  */
 export function openEmojiPicker({ x, y, favourites = [], onPick, onClose }: EmojiPickerOptions): () => void {
-  const dom = panel('folio-emoji-picker');
+  const dom = panel('sotai-emoji-picker');
 
   const search = document.createElement('input');
   search.type = 'text';
-  search.className = 'folio-emoji-picker__search';
+  search.className = 'sotai-emoji-picker__search';
   search.placeholder = t('emoji.searchPlaceholder');
   dom.appendChild(search);
 
   const grid = document.createElement('div');
-  grid.className = 'folio-emoji-picker__grid';
+  grid.className = 'sotai-emoji-picker__grid';
   dom.appendChild(grid);
 
   const render = () => {
     grid.replaceChildren();
+
     for (const entry of rankEmoji(search.value.trim(), favourites, 64)) {
       const cell = document.createElement('button');
       cell.type = 'button';
-      cell.className = 'folio-emoji-picker__cell';
+      cell.className = 'sotai-emoji-picker__cell';
       cell.title = entry.name;
       cell.textContent = entry.emoji;
       cell.addEventListener('mousedown', (event) => {
@@ -224,11 +241,13 @@ export function openEmojiPicker({ x, y, favourites = [], onPick, onClose }: Emoj
     if (event.key === 'Escape') {
       event.preventDefault();
       dispose();
+
       return;
     }
+
     if (event.key === 'Enter') {
       event.preventDefault();
-      const first = grid.querySelector<HTMLButtonElement>('.folio-emoji-picker__cell');
+      const first = grid.querySelector<HTMLButtonElement>('.sotai-emoji-picker__cell');
       first?.dispatchEvent(new MouseEvent('mousedown'));
     }
   };
@@ -238,6 +257,7 @@ export function openEmojiPicker({ x, y, favourites = [], onPick, onClose }: Emoj
   };
 
   let disposed = false;
+
   const dispose = () => {
     if (disposed) return;
     disposed = true;

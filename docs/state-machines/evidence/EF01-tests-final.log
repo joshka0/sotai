@@ -1,0 +1,31 @@
+
+ RUN  v5.1.0 <repository>
+
+
+ Test Files  5 passed (5)
+      Tests  32 passed (32)
+     Errors  1 error
+   Start at  17:33:30
+   Duration  149.10s (import 68%, environment 18%, transform 13%)
+
+     Import  72 modules were evaluated 125 times · 51.78s total, 68% of tracked time
+             ~21.96s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯⎯⎯ Unhandled Error ⎯⎯⎯⎯⎯⎯⎯
+Error: [vitest-pool]: Failed to start forks worker for test files <repository>/web/src/app/collabOffline.test.ts.
+ ❯ <dependencies>/node_modules/vitest/dist/chunks/index.Di8au7q4.js:5932:94
+ ❯ Pool.schedule <dependencies>/node_modules/vitest/dist/chunks/index.Di8au7q4.js:5932:5
+
+Caused by: Error: [vitest-pool-runner]: Timeout waiting for worker to respond
+ ❯ Timeout.<anonymous> <dependencies>/node_modules/vitest/dist/chunks/index.Di8au7q4.js:5429:58
+ ❯ listOnTimeout node:internal/timers:685:17
+ ❯ processTimers node:internal/timers:618:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+

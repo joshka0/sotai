@@ -3,6 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronRight, Plus, RotateCcw, X } from 'lucide-react';
 import { PALETTE, type ColorBy, type GraphSettings } from './graphModel';
 import '../i18n/register';
+import { Select } from '../ui/Select';
+import { Checkbox } from '../ui/Checkbox';
+import { CloseButton } from '../ui/CloseButton';
+import { SearchField } from '../ui/SearchField';
 
 export interface GraphControlsProps {
   settings: GraphSettings;
@@ -14,13 +18,14 @@ export interface GraphControlsProps {
 
 function Section({ title, defaultOpen, children }: { title: string; defaultOpen?: boolean; children: ReactNode }) {
   const [open, setOpen] = useState(defaultOpen ?? false);
+
   return (
-    <div className="border-b border-neutral-200 py-1.5 last:border-b-0 dark:border-neutral-800">
+    <div className="border-b border-border py-1.5 last:border-b-0 dark:border-border">
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center gap-1 rounded px-1 py-1 text-left text-xs font-semibold text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
+        className="flex w-full items-center gap-1 rounded px-1 py-1 text-left text-xs font-semibold text-muted hover:bg-surface-muted dark:text-muted dark:hover:bg-surface-muted"
       >
         {open ? <ChevronDown size={13} aria-hidden="true" /> : <ChevronRight size={13} aria-hidden="true" />}
         {title}
@@ -32,84 +37,74 @@ function Section({ title, defaultOpen, children }: { title: string; defaultOpen?
 
 function Toggle({ label, hint, checked, onChange }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label title={hint} className="flex cursor-pointer items-center justify-between gap-2 text-xs text-neutral-700 dark:text-neutral-300">
-      <span>{label}</span>
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="h-3.5 w-3.5 accent-indigo-600" />
-    </label>
+    <span title={hint}>
+      <Checkbox checked={checked} onChange={onChange} label={label} />
+    </span>
   );
 }
 
 function Slider({ label, value, min, max, step, onChange }: { label: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void }) {
   return (
-    <label className="flex flex-col gap-0.5 text-xs text-neutral-700 dark:text-neutral-300">
+    <label className="flex flex-col gap-0.5 text-xs text-foreground dark:text-muted">
       <span className="flex justify-between">
         <span>{label}</span>
-        <span className="tabular-nums text-neutral-400">{Number.isInteger(step) ? value : value.toFixed(step < 0.1 ? 2 : 1)}</span>
+        <span className="tabular-nums text-muted">{Number.isInteger(step) ? value : value.toFixed(step < 0.1 ? 2 : 1)}</span>
       </span>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className="w-full accent-indigo-600" />
+      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className="w-full accent-focus" />
     </label>
   );
 }
 
 const inputClass =
-  'w-full rounded border border-neutral-300 bg-white px-2 py-1 text-xs text-neutral-800 placeholder:text-neutral-400 focus:border-indigo-400 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100';
+  'w-full rounded border border-border bg-surface px-2 py-1 text-xs text-foreground placeholder:text-muted focus:border-accent focus:outline-none dark:border-border dark:bg-surface dark:text-foreground';
 
 /** Obsidian-like settings panel: filters, groups, display, forces; compact, everything remembered per space. */
 export function GraphControls({ settings, onChange, local, onClose }: GraphControlsProps) {
   const { t } = useTranslation('app');
   const s = settings;
+
   const setGroup = (i: number, patch: Partial<{ query: string; color: string }>) =>
     onChange({ groups: s.groups.map((g, j) => (j === i ? { ...g, ...patch } : g)) });
 
   return (
-    <div className="flex max-h-full flex-col overflow-hidden rounded-lg border border-neutral-200 bg-white/95 shadow-lg backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/95">
-      <div className="flex shrink-0 items-center justify-between border-b border-neutral-200 px-2 py-1.5 dark:border-neutral-800">
-        <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-200">{t('graph.settings')}</span>
+    <div className="flex max-h-full flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-lg backdrop-blur dark:border-border dark:bg-surface">
+      <div className="flex shrink-0 items-center justify-between border-b border-border px-2 py-1.5 dark:border-border">
+        <span className="text-xs font-semibold text-foreground dark:text-foreground">{t('graph.settings')}</span>
         <div className="flex items-center gap-0.5">
           <button
             type="button"
             onClick={() => onChange('reset')}
             title={t('graph.reset')}
             aria-label={t('graph.reset')}
-            className="rounded p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
+            className="rounded p-1 text-muted hover:bg-surface-muted hover:text-foreground dark:hover:bg-surface-muted dark:hover:text-foreground"
           >
             <RotateCcw size={13} />
           </button>
-          <button
-            type="button"
-            onClick={onClose}
-            title={t('ui.close')}
-            aria-label={t('ui.close')}
-            className="rounded p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
-          >
-            <X size={13} />
-          </button>
+          <CloseButton onPress={onClose} title={t('ui.close')} aria-label={t('ui.close')} />
         </div>
       </div>
       <div className="min-h-0 overflow-y-auto px-2">
         {local && (
           <Section title={t('graph.local.title')} defaultOpen>
             <Slider label={t('graph.local.depth')} value={s.depth} min={1} max={3} step={1} onChange={(depth) => onChange({ depth })} />
-            <label className="flex items-center justify-between gap-2 text-xs text-neutral-700 dark:text-neutral-300">
+            <label className="flex items-center justify-between gap-2 text-xs text-foreground dark:text-muted">
               <span>{t('graph.local.direction')}</span>
-              <select value={s.direction} onChange={(e) => onChange({ direction: e.target.value as GraphSettings['direction'] })} className={`${inputClass} w-auto`}>
+              <Select size="sm" className="w-auto" value={s.direction} onChange={(e) => onChange({ direction: e.target.value as GraphSettings['direction'] })}>
                 <option value="both">{t('graph.local.both')}</option>
                 <option value="out">{t('graph.local.out')}</option>
                 <option value="in">{t('graph.local.in')}</option>
-              </select>
+              </Select>
             </label>
           </Section>
         )}
         <Section title={t('graph.filters.title')} defaultOpen>
-          <input
-            type="search"
+          <SearchField
             value={s.search}
-            onChange={(e) => onChange({ search: e.target.value })}
+            onChange={(search) => onChange({ search })}
             placeholder={t('graph.filters.search')}
             aria-label={t('graph.filters.search')}
-            className={inputClass}
           />
-          <p className="text-[11px] leading-snug text-neutral-400">{t('graph.filters.hint')}</p>
+          <p className="text-[11px] leading-snug text-muted">{t('graph.filters.hint')}</p>
           <Toggle label={t('graph.filters.tags')} checked={s.showTags} onChange={(showTags) => onChange({ showTags })} />
           <Toggle label={t('graph.filters.files')} checked={s.showFiles} onChange={(showFiles) => onChange({ showFiles })} />
           <Toggle label={t('graph.filters.unresolved')} checked={s.showUnresolved} onChange={(showUnresolved) => onChange({ showUnresolved })} />
@@ -117,14 +112,14 @@ export function GraphControls({ settings, onChange, local, onClose }: GraphContr
           <Toggle label={t('graph.filters.tree')} hint={t('graph.filters.treeHint')} checked={s.showTree} onChange={(showTree) => onChange({ showTree })} />
         </Section>
         <Section title={t('graph.groups.title')} defaultOpen>
-          <label className="flex items-center justify-between gap-2 text-xs text-neutral-700 dark:text-neutral-300">
+          <label className="flex items-center justify-between gap-2 text-xs text-foreground dark:text-muted">
             <span>{t('graph.groups.colorBy')}</span>
-            <select value={s.colorBy} onChange={(e) => onChange({ colorBy: e.target.value as ColorBy })} className={`${inputClass} w-auto`}>
+            <Select size="sm" className="w-auto" value={s.colorBy} onChange={(e) => onChange({ colorBy: e.target.value as ColorBy })}>
               <option value="kind">{t('graph.groups.byKind')}</option>
               <option value="folder">{t('graph.groups.byFolder')}</option>
               <option value="tag">{t('graph.groups.byTag')}</option>
               <option value="none">{t('graph.groups.none')}</option>
-            </select>
+            </Select>
           </label>
           {s.groups.map((g, i) => (
             <div key={i} className="flex items-center gap-1">
@@ -141,7 +136,7 @@ export function GraphControls({ settings, onChange, local, onClose }: GraphContr
                 onClick={() => onChange({ groups: s.groups.filter((_, j) => j !== i) })}
                 aria-label={t('graph.groups.remove')}
                 title={t('graph.groups.remove')}
-                className="rounded p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-800"
+                className="rounded p-1 text-muted hover:bg-surface-muted hover:text-foreground dark:hover:bg-surface-muted"
               >
                 <X size={12} />
               </button>
@@ -151,7 +146,7 @@ export function GraphControls({ settings, onChange, local, onClose }: GraphContr
             <button
               type="button"
               onClick={() => onChange({ groups: [...s.groups, { query: '', color: PALETTE[s.groups.length % PALETTE.length] }] })}
-              className="flex items-center gap-1 self-start rounded px-1.5 py-1 text-xs text-indigo-600 hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-950/50"
+              className="flex items-center gap-1 self-start rounded px-1.5 py-1 text-xs text-accent hover:bg-accent-muted dark:text-accent dark:hover:bg-accent-muted"
             >
               <Plus size={12} /> {t('graph.groups.add')}
             </button>

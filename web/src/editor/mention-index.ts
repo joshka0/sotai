@@ -8,6 +8,7 @@
  * "nobody", so a hiccup does not silently kill every pill on the page.
  */
 import type { MentionableUser } from '@shared/contracts';
+import { registerSessionCache } from '../sessionCaches';
 
 /** How long a failed load blocks the next attempt, so a 500 cannot become a loop. */
 export const MENTION_RETRY_MS = 30_000;
@@ -23,6 +24,7 @@ interface CacheSlot {
 }
 
 const cache = new Map<string, CacheSlot>();
+
 const listeners = new Set<(space: string) => void>();
 
 /**
@@ -31,6 +33,7 @@ const listeners = new Set<(space: string) => void>();
  */
 export function onMentionsLoaded(listener: (space: string) => void): () => void {
   listeners.add(listener);
+
   return () => {
     listeners.delete(listener);
   };
@@ -38,10 +41,12 @@ export function onMentionsLoaded(listener: (space: string) => void): () => void 
 
 function slotFor(space: string): CacheSlot {
   let slot = cache.get(space);
+
   if (!slot) {
     slot = { users: [], names: new Map(), pending: null, loaded: false, failedAt: 0 };
     cache.set(space, slot);
   }
+
   return slot;
 }
 
@@ -49,10 +54,12 @@ async function load(space: string): Promise<MentionableUser[]> {
   const response = await fetch(`/api/spaces/${encodeURIComponent(space)}/mentionable`, {
     credentials: 'same-origin',
   });
+
   if (!response.ok) throw new Error(`mentionable request failed with ${response.status}`);
   // The endpoint answers `{ users: [...] }`; anything without a handle cannot
   // be written as `@…` and would only pad the palette.
   const data = (await response.json()) as { users?: MentionableUser[] };
+
   return (data.users ?? []).filter((user) => typeof user?.username === 'string' && user.username);
 }
 
@@ -65,26 +72,35 @@ export function ensureMentionIndex(
   now = Date.now(),
 ): Promise<readonly MentionableUser[]> {
   const slot = slotFor(space);
+
   if (slot.loaded) return Promise.resolve(slot.users);
+
   if (slot.pending) return slot.pending;
+
   if (slot.failedAt && now - slot.failedAt < MENTION_RETRY_MS) return Promise.resolve(slot.users);
 
   slot.pending = load(space)
     .then((users) => {
+      if (cache.get(space) !== slot) return [];
       slot.users = users;
       slot.names = new Map(users.map((user) => [user.username.toLowerCase(), user.name]));
       slot.loaded = true;
       slot.failedAt = 0;
+
       for (const listener of listeners) listener(space);
+
       return slot.users;
     })
     .catch(() => {
+      if (cache.get(space) !== slot) return [];
       slot.failedAt = Date.now();
+
       return slot.users; // stay silent: mentions are decoration, not content
     })
     .finally(() => {
       slot.pending = null;
     });
+
   return slot.pending;
 }
 
@@ -105,3 +121,5 @@ export function mentionName(space: string, handle: string): string | undefined {
 export function clearMentionIndex(): void {
   cache.clear();
 }
+
+registerSessionCache(clearMentionIndex);

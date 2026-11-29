@@ -4,7 +4,7 @@
  * `$formulas$` and `^block-ids`, shown as DECORATIONS over the unchanged text.
  *
  * This file declares no grammar. What is a comment, a wikilink, a tag or a
- * formula, and where each starts and ends, is `shared/ofm/scan.ts` — the same
+ * formula, and where each starts and ends, is `shared/ofm/tokenize.ts` — the same
  * scanner the reading view and the exports run, so the two views recognise
  * exactly the same text. The editor's part is only to say WHERE the scanner may
  * not look (code, raw HTML: and, for tags, links) from its own Lezer tree, and
@@ -17,7 +17,7 @@
  */
 import type { Tree } from '@lezer/common';
 import { matchBlockIdAtEnd } from '@shared/ofm/blockId';
-import { scanOfm, type OfmToken, type Range, type WikilinkToken } from '@shared/ofm/scan';
+import { tokenizeOfm, type OfmToken, type Range, type WikilinkToken } from '@shared/ofm/tokenize';
 import { splitWikilinkInner } from '@shared/ofm/wikilink';
 import type { DocText, InlineSpec, Span } from './live-decorations';
 
@@ -58,14 +58,17 @@ const analyses = new WeakMap<Tree, { doc: DocText; analysis: OfmAnalysis }>();
 
 function analyse(doc: DocText, tree: Tree): OfmAnalysis {
   const cached = analyses.get(tree);
+
   if (cached && cached.doc === doc) return cached.analysis;
   const analysis = analyseUncached(doc, tree);
   analyses.set(tree, { doc, analysis });
+
   return analysis;
 }
 
 function analyseUncached(doc: DocText, tree: Tree): OfmAnalysis {
   const text = doc.sliceString(0, doc.length);
+
   if (!/\[\[|%%|\$|#|\^/.test(text)) return NOTHING;
 
   const exclude: Range[] = [];
@@ -74,29 +77,37 @@ function analyseUncached(doc: DocText, tree: Tree): OfmAnalysis {
   tree.iterate({
     enter: (node) => {
       const name = node.name;
+
       if (EXCLUDED_NODES.has(name)) {
         exclude.push([node.from, node.to]);
+
         return false;
       }
+
       if (NO_TAG_NODES.has(name)) noTags.push([node.from, node.to]);
       else if (PARAGRAPH_NODES.has(name)) paragraphs.push({ from: node.from, to: node.to });
+
       return true;
     },
   });
 
-  const tokens = scanOfm(text, { exclude, noTags });
+  const tokens = tokenizeOfm(text, { exclude, noTags });
   const wikilinks: Span[] = [];
   const opaque: Span[] = [];
+
   for (const token of tokens) {
     if (token.kind === 'wikilink') wikilinks.push({ from: token.from, to: token.to });
     else if (token.kind === 'comment' || token.kind === 'math') opaque.push({ from: token.from, to: token.to });
   }
 
   const blockIds: Span[] = [];
+
   for (const paragraph of paragraphs) {
     const id = blockIdOf(doc, paragraph);
+
     if (id && !ofmClaims(tokens, id.from, id.to)) blockIds.push(id);
   }
+
   return { tokens, blockIds, wikilinks, opaque };
 }
 
@@ -105,17 +116,22 @@ function blockIdOf(doc: DocText, paragraph: Span): Span | null {
   const line = doc.lineAt(paragraph.to);
   let from = Math.max(line.from, paragraph.from);
   const to = Math.min(line.to, paragraph.to);
+
   if (to <= from) return null;
   let text = doc.sliceString(from, to);
+
   if (from > paragraph.from) {
     // A later line of a quoted or indented paragraph starts with its `>` marks / indentation, which are not paragraph text.
     const prefix = /^[ \t]*(?:>[ \t]*)*/.exec(text)?.[0].length ?? 0;
     text = text.slice(prefix);
     from += prefix;
   }
+
   const match = matchBlockIdAtEnd(text);
+
   if (!match) return null;
   const idFrom = from + match.index;
+
   return { from: idFrom, to: idFrom + 1 + match.id.length };
 }
 
@@ -129,12 +145,14 @@ export function ofmClaims(spans: readonly Span[], from: number, to: number): boo
   for (let i = firstEndingAfter(spans, from); i < spans.length && spans[i].from < to; i++) {
     if (!(from < spans[i].from && to > spans[i].to)) return true;
   }
+
   return false;
 }
 
 /** True when [from, to] lies wholly inside one of `spans` (sorted, disjoint). */
 export function ofmContains(spans: readonly Span[], from: number, to: number): boolean {
   const span = spans[firstEndingAfter(spans, from)];
+
   return span !== undefined && span.from <= from && to <= span.to;
 }
 
@@ -142,11 +160,14 @@ export function ofmContains(spans: readonly Span[], from: number, to: number): b
 function firstEndingAfter(spans: readonly Span[], pos: number): number {
   let lo = 0;
   let hi = spans.length;
+
   while (lo < hi) {
     const mid = (lo + hi) >> 1;
+
     if (spans[mid].to <= pos) lo = mid + 1;
     else hi = mid;
   }
+
   return lo;
 }
 
@@ -161,6 +182,7 @@ export interface OfmOwned {
 /** The same ranges `computeOfmSpecs` returns, for code that has no visible ranges at hand (the caret guards in link-guard.ts). */
 export function ofmOwned(doc: DocText, tree: Tree): OfmOwned {
   const { wikilinks, opaque } = analyse(doc, tree);
+
   return { wikilinks, opaque };
 }
 
@@ -190,15 +212,18 @@ export interface OfmLiveOptions {
 export function computeOfmSpecs({ doc, tree, ranges }: OfmLiveOptions): OfmLive {
   const { tokens, blockIds, wikilinks, opaque } = analyse(doc, tree);
   const specs: InlineSpec[] = [];
+
   if (tokens.length === 0 && blockIds.length === 0) return { specs, wikilinks, opaque };
 
   const visible = (from: number, to: number) => ranges.some((range) => from <= range.to && to >= range.from);
+
   const mark = (from: number, to: number, cls: string) => {
     if (to > from) specs.push({ kind: 'mark', from, to, cls });
   };
 
   for (const token of tokens) {
     if (!visible(token.from, token.to)) continue;
+
     switch (token.kind) {
       case 'comment':
         mark(token.from, token.to, 'cm-md-comment');
@@ -214,7 +239,9 @@ export function computeOfmSpecs({ doc, tree, ranges }: OfmLiveOptions): OfmLive 
         break;
     }
   }
+
   for (const id of blockIds) if (visible(id.from, id.to)) mark(id.from, id.to, 'cm-md-blockid');
+
   return { specs, wikilinks, opaque };
 }
 
@@ -243,6 +270,7 @@ function wikilinkSpecs(
 
   let labelFrom: number;
   let labelTo: number;
+
   if (token.embed) {
     [labelFrom, labelTo] = trimmed(inner, 0, targetEnd);
     mark(innerFrom + targetEnd, token.to - 2, 'cm-md-marker');
@@ -252,12 +280,15 @@ function wikilinkSpecs(
   } else {
     [labelFrom, labelTo] = trimmed(inner, 0, inner.length);
   }
+
   mark(innerFrom + labelFrom, innerFrom + labelTo, token.embed ? 'cm-md-wikilink cm-md-embed' : 'cm-md-wikilink');
 }
 
 /** [from, to) of `text` narrowed past the blanks at both ends. */
 function trimmed(text: string, from: number, to: number): [number, number] {
   while (from < to && /\s/.test(text[from])) from++;
+
   while (to > from && /\s/.test(text[to - 1])) to--;
+
   return [from, to];
 }

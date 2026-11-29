@@ -29,7 +29,7 @@ describe('readStoredViewport', () => {
   });
 
   it('returns null for malformed JSON', () => {
-    localStorage.setItem('folio.board.viewport:board-1', 'not json{');
+    localStorage.setItem('sotai.board.viewport:board-1', 'not json{');
     expect(readStoredViewport('board-1')).toBeNull();
   });
 
@@ -41,7 +41,7 @@ describe('readStoredViewport', () => {
     ['negative zoom', { scrollX: 1, scrollY: 2, zoom: -1 }],
     ['string field', { scrollX: '1', scrollY: 2, zoom: 1 }],
   ])('returns null for a malformed stored shape (%s) — never feeds a broken viewport back to Excalidraw', (_label, bad) => {
-    localStorage.setItem('folio.board.viewport:board-1', JSON.stringify(bad));
+    localStorage.setItem('sotai.board.viewport:board-1', JSON.stringify(bad));
     expect(readStoredViewport('board-1')).toBeNull();
   });
 
@@ -54,7 +54,7 @@ describe('readStoredViewport', () => {
     ['an implausible zoom (5)', { scrollX: 1, scrollY: 2, zoom: 5 }],
     ['a corrupted scroll', { scrollX: 1e12, scrollY: 2, zoom: 1 }],
   ])('drops a stored viewport with %s so the board is fitted afresh', (_label, bad) => {
-    localStorage.setItem('folio.board.viewport:board-1', JSON.stringify(bad));
+    localStorage.setItem('sotai.board.viewport:board-1', JSON.stringify(bad));
     expect(readStoredViewport('board-1')).toBeNull();
   });
 
@@ -81,9 +81,9 @@ describe('storeViewport', () => {
     vi.restoreAllMocks();
   });
 
-  it('persists under folio.board.viewport:<pageId>', () => {
+  it('persists under sotai.board.viewport:<pageId>', () => {
     storeViewport('board-1', VIEWPORT);
-    expect(localStorage.getItem('folio.board.viewport:board-1')).toBe(JSON.stringify(VIEWPORT));
+    expect(localStorage.getItem('sotai.board.viewport:board-1')).toBe(JSON.stringify(VIEWPORT));
   });
 
   it('is a no-op for an empty pageId — nothing stable to key it on', () => {
@@ -106,7 +106,7 @@ describe('storeViewport range', () => {
 
   it.each([0.1, 30, NaN, 0])('never writes a viewport with zoom %s', (zoom) => {
     storeViewport('board-1', { scrollX: 1, scrollY: 2, zoom });
-    expect(localStorage.getItem('folio.board.viewport:board-1')).toBeNull();
+    expect(localStorage.getItem('sotai.board.viewport:board-1')).toBeNull();
   });
 
   it('a later unusable viewport does not overwrite a good stored one', () => {

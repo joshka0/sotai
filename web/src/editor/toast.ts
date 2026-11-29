@@ -4,19 +4,44 @@
  * only: widgets need it from contexts where no React tree is available.
  */
 import type { EditorView } from '@codemirror/view';
+import './toast.css';
 
 const TIMEOUT_MS = 4000;
 
-export function showToast(view: EditorView, message: string): void {
-  const host = view.dom.closest('.folio-editor') ?? view.dom;
-  const existing = host.querySelector('.folio-editor__toast');
+/** A toast that offers something stays longer: it is a choice, not a notice. */
+const ACTION_TIMEOUT_MS = 9000;
+
+export interface ToastAction {
+  label: string;
+  onClick: () => void;
+}
+
+export function showToast(view: EditorView, message: string, action?: ToastAction): void {
+  const host = view.dom.closest('.sotai-editor') ?? view.dom;
+  const existing = host.querySelector('.sotai-editor__toast');
+
   if (existing) existing.remove();
 
   const toast = document.createElement('div');
-  toast.className = 'folio-editor__toast';
+  toast.className = 'sotai-editor__toast';
   toast.setAttribute('role', 'status');
-  toast.textContent = message;
+  const text = document.createElement('span');
+  text.textContent = message;
+  toast.appendChild(text);
+
+  if (action) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'sotai-editor__toast-action';
+    button.textContent = action.label;
+    button.addEventListener('click', () => {
+      toast.remove();
+      action.onClick();
+    });
+    toast.appendChild(button);
+  }
+
   host.appendChild(toast);
 
-  setTimeout(() => toast.remove(), TIMEOUT_MS);
+  setTimeout(() => toast.remove(), action ? ACTION_TIMEOUT_MS : TIMEOUT_MS);
 }

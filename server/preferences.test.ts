@@ -3,8 +3,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { updateMyPreferencesBodySchema } from '../shared/contracts.js';
+import { uiLanguageSchema } from '../shared/uiLanguage.js';
 import { setUpTestSchema } from './db/testSchema.js';
-import * as authStore from './auth/store.js';
+import * as authStore from './fixture.js';
 
 describe('user language preference (round 10, real PG)', () => {
   let teardownSchema: () => Promise<void>;
@@ -17,25 +18,27 @@ describe('user language preference (round 10, real PG)', () => {
   });
 
   it('a fresh user has no lang set (undefined, not a stored default) until updateUserLang is called', async () => {
-    const user = await authStore.createUser({ email: 'fresh-lang@prefs-test.local', name: 'Fresh', passwordHash: 'x', isAdmin: false });
-    expect(user.lang).toBeUndefined(); // NULL in the DB -> undefined on the User, never a baked-in 'uk'
+    const user = await authStore.createUser({ email: 'fresh-lang@prefs-test.local', name: 'Fresh', isAdmin: false });
+    expect(user.lang).toBeUndefined(); // NULL in the DB -> undefined on the User, never a baked-in default
 
     const updated = await authStore.updateUserLang(user.id, 'en');
     expect(updated.lang).toBe('en');
 
-    // The update is durable, and every read path (findStoredUserById, listUsers)
+    // The update is durable, and every read path (findUserById, listUsers)
     // carries it through the SAME row-mapping function -- not just the direct
     // return value of updateUserLang.
-    const reloaded = await authStore.findStoredUserById(user.id);
+    const reloaded = await authStore.findUserById(user.id);
     expect(reloaded?.lang).toBe('en');
 
     const listed = await authStore.listUsers();
     expect(listed.find((u) => u.id === user.id)?.lang).toBe('en');
   });
 
-  it('lang can be changed repeatedly across both supported languages', async () => {
-    const user = await authStore.createUser({ email: 'multi-lang@prefs-test.local', name: 'Multi', passwordHash: 'x', isAdmin: false });
-    for (const lang of ['uk', 'en'] as const) {
+  it('lang can be changed repeatedly across every supported language', async () => {
+    const user = await authStore.createUser({ email: 'multi-lang@prefs-test.local', name: 'Multi', isAdmin: false });
+
+    // Ends on en: the 048 case below rebuilds the pre-048 CHECK, which every stored row must pass.
+    for (const lang of [...uiLanguageSchema.options.filter((code) => code !== 'en'), 'en' as const]) {
       const updated = await authStore.updateUserLang(user.id, lang);
       expect(updated.lang).toBe(lang);
     }
@@ -44,17 +47,17 @@ describe('user language preference (round 10, real PG)', () => {
   it('migration 048 moves a stored ru to uk and the column stops accepting ru', async () => {
     const { getPool } = await import('./db/pool.js');
     const pool = getPool();
-    const user = await authStore.createUser({ email: 'legacy-ru@prefs-test.local', name: 'Legacy', passwordHash: 'x', isAdmin: false });
+    const user = await authStore.createUser({ email: 'legacy-ru@prefs-test.local', name: 'Legacy', isAdmin: false });
     // Put the database back to what it was before 048: a constraint that allows ru, and a user who chose it.
     await pool.query('ALTER TABLE users DROP CONSTRAINT users_lang_check');
     await pool.query(`ALTER TABLE users ADD CONSTRAINT users_lang_check CHECK (lang IN ('uk', 'en', 'ru'))`);
     await pool.query(`UPDATE users SET lang = 'ru' WHERE id = $1`, [user.id]);
-    expect((await authStore.findStoredUserById(user.id))?.lang).toBe('ru');
+    expect((await authStore.findUserById(user.id))?.lang).toBe('ru');
 
     const sql = await readFile(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'db', 'migrations', '048_drop_ru_lang.sql'), 'utf8');
     await pool.query(sql);
 
-    expect((await authStore.findStoredUserById(user.id))?.lang).toBe('uk');
+    expect((await authStore.findUserById(user.id))?.lang).toBe('uk');
     await expect(pool.query(`UPDATE users SET lang = 'ru' WHERE id = $1`, [user.id])).rejects.toThrow();
     await pool.query(`UPDATE users SET lang = NULL WHERE id = $1`, [user.id]); // NULL (no preference) stays allowed
   });
@@ -94,19 +97,20 @@ describe('own display name preference (round 28)', () => {
     // Additive change: the pre-round-28 bodies are all still valid, unchanged.
     expect(updateMyPreferencesBodySchema.safeParse({}).success).toBe(true);
     expect(updateMyPreferencesBodySchema.safeParse({ lang: 'en' }).success).toBe(true);
-    // Russian is no longer an interface language.
-    expect(updateMyPreferencesBodySchema.safeParse({ lang: 'ru' }).success).toBe(false);
+    // Russian is an interface language again; Polish is not one.
+    expect(updateMyPreferencesBodySchema.safeParse({ lang: 'ru' }).success).toBe(true);
+    expect(updateMyPreferencesBodySchema.safeParse({ lang: 'pl' }).success).toBe(false);
     expect(updateMyPreferencesBodySchema.safeParse({ username: null }).success).toBe(true);
   });
 
   it('the store write is durable and reaches every read path, leaving the rest of the row alone', async () => {
-    const user = await authStore.createUser({ email: 'own-name@prefs-test.local', name: 'Old Name', passwordHash: 'x', isAdmin: true });
+    const user = await authStore.createUser({ email: 'own-name@prefs-test.local', name: 'Old Name', isAdmin: true });
     await authStore.updateUsername(user.id, 'ownname');
 
     const updated = await authStore.updateUser(user.id, { name: '  New Name  ' });
     expect(updated.name).toBe('New Name'); // trimmed by the store too, not only by the schema
 
-    const reloaded = await authStore.findStoredUserById(user.id);
+    const reloaded = await authStore.findUserById(user.id);
     expect(reloaded?.name).toBe('New Name');
     expect((await authStore.listUsers()).find((u) => u.id === user.id)?.name).toBe('New Name');
     // Renaming yourself touches nothing else on the row -- in particular not

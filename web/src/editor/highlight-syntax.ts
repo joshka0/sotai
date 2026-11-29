@@ -15,10 +15,12 @@ import type { MarkdownConfig } from '@lezer/markdown';
 import { tags } from '@lezer/highlight';
 
 const HighlightDelim = { resolve: 'Highlight', mark: 'HighlightMark' };
+
 const Punctuation = /[!-/:-@[-`{-~¡§«¶·»¿‐-‧‰-⁞⸀-⹿]/;
+
 const ATTR = /^\{\.[a-z]+\}/;
 
-export const FolioHighlight: MarkdownConfig = {
+export const SotaiHighlight: MarkdownConfig = {
   defineNodes: [
     { name: 'Highlight', style: { 'Highlight/...': tags.special(tags.content) } },
     { name: 'HighlightMark', style: tags.processingInstruction },
@@ -29,6 +31,7 @@ export const FolioHighlight: MarkdownConfig = {
       name: 'Highlight',
       parse(cx, next, pos) {
         if (next !== 61 /* '=' */ || cx.char(pos + 1) !== 61 || cx.char(pos + 2) === 61) return -1;
+
         if (pos > 0 && cx.char(pos - 1) === 61) return -1;
         const before = cx.slice(pos - 1, pos);
         const after = cx.slice(pos + 2, pos + 3);
@@ -40,6 +43,7 @@ export const FolioHighlight: MarkdownConfig = {
         // `{` right after a closer is the colour attribute, not text that
         // would stop the delimiter from closing.
         const canClose = !sBefore && (!pBefore || sAfter || pAfter || after === '{');
+
         return cx.addDelimiter(HighlightDelim, pos, pos + 2, canOpen, canClose);
       },
       after: 'Emphasis',
@@ -49,7 +53,9 @@ export const FolioHighlight: MarkdownConfig = {
       parse(cx, next, pos) {
         if (next !== 123 /* '{' */ || cx.slice(pos - 2, pos) !== '==') return -1;
         const match = ATTR.exec(cx.slice(pos, pos + 16));
+
         if (!match) return -1;
+
         return cx.addElement(cx.elt('HighlightAttr', pos, pos + match[0].length));
       },
       before: 'Escape',

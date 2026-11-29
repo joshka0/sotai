@@ -5,18 +5,25 @@ import { ThumbsDown, ThumbsUp } from 'lucide-react';
 import type { AdminAssistantConversationRow } from '@shared/contracts';
 import { api } from '../../api';
 import { formatDateTime } from '../../formatDate';
-import { FilterBar, Pagination, SpaceCell, TABLE_HEAD_CLASS, TABLE_ROW_CLASS, UserCell } from './AnalyticsParts';
+import { DataGrid } from '../../ui/DataGrid';
+import type { DataGridColumn } from '../../ui/DataGrid';
+import { FilterBar, SpaceCell, UserCell } from './AnalyticsParts';
 import { PAGE_SIZE, conversationHref, type AnalyticsFilters } from './logic';
 import '../../i18n/register';
+import { EmptyState } from '../../ui/EmptyState';
+import { Pagination } from '../../ui/Pagination';
 
 function SurveySummary({ surveys }: { surveys: AdminAssistantConversationRow['surveys'] }) {
   const { t } = useTranslation('app');
+
   const chips = [
-    { key: 'solved', count: surveys.solved, tone: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300' },
-    { key: 'partly', count: surveys.partly, tone: 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300' },
-    { key: 'notSolved', count: surveys.notSolved, tone: 'bg-red-50 text-red-700 dark:bg-red-950/60 dark:text-red-300' },
+    { key: 'solved', count: surveys.solved, tone: 'bg-success-muted text-success dark:bg-success-muted dark:text-success' },
+    { key: 'partly', count: surveys.partly, tone: 'bg-warning-muted text-warning dark:bg-warning-muted dark:text-warning' },
+    { key: 'notSolved', count: surveys.notSolved, tone: 'bg-danger-muted text-danger dark:bg-danger-muted dark:text-danger' },
   ].filter((chip) => chip.count > 0);
-  if (chips.length === 0) return <span className="text-neutral-400 dark:text-neutral-500">—</span>;
+
+  if (chips.length === 0) return <span className="text-muted dark:text-muted">—</span>;
+
   return (
     <div className="flex flex-wrap gap-1">
       {chips.map((chip) => (
@@ -38,6 +45,7 @@ export interface ConversationsTabProps {
 export function ConversationsTab({ filters, onChange, onOffset }: ConversationsTabProps) {
   const { t, i18n } = useTranslation('app');
   const navigate = useNavigate();
+
   const { data, isLoading, isError } = useQuery({
     queryKey: ['assistant-admin', 'conversations', filters],
     queryFn: () =>
@@ -51,88 +59,102 @@ export function ConversationsTab({ filters, onChange, onOffset }: ConversationsT
       }),
     placeholderData: keepPreviousData,
   });
+
   const items = data?.items ?? [];
+
+  const columns: DataGridColumn<AdminAssistantConversationRow>[] = [
+    {
+      id: 'date',
+      header: t('assistantAdmin.columns.date'),
+      width: 150,
+      cell: (row) => <span className="whitespace-nowrap text-muted dark:text-muted">{formatDateTime(row.updatedAt, i18n.language)}</span>,
+    },
+    { id: 'user', header: t('assistantAdmin.columns.user'), width: 190, cell: (row) => <UserCell user={row.user} /> },
+    { id: 'space', header: t('assistantAdmin.columns.space'), width: 150, cell: (row) => <SpaceCell space={row.space} spaceName={row.spaceName} /> },
+    {
+      id: 'firstQuestion',
+      header: t('assistantAdmin.columns.firstQuestion'),
+      isRowHeader: true,
+      minWidth: 280,
+      cell: (row) => (
+        <Link
+          to={conversationHref(row.conversationId)}
+          // The link opens the dialog itself: keep the row's own open (it runs on pointer-up) from running as well.
+          onPointerDown={(e) => e.stopPropagation()}
+          onPointerUp={(e) => e.stopPropagation()}
+          onMouseUp={(e) => e.stopPropagation()}
+          title={row.firstQuestion}
+          className="line-clamp-2 break-words font-normal text-foreground hover:underline dark:text-foreground"
+        >
+          {row.firstQuestion}
+        </Link>
+      ),
+    },
+    {
+      id: 'questions',
+      header: t('assistantAdmin.columns.questions'),
+      align: 'end',
+      width: 110,
+      cell: (row) => <span className="tabular-nums text-muted dark:text-muted">{row.questions}</span>,
+    },
+    {
+      id: 'ratings',
+      header: t('assistantAdmin.columns.ratings'),
+      width: 130,
+      cell: (row) => (
+        <span className="inline-flex items-center gap-3 whitespace-nowrap tabular-nums text-muted dark:text-muted">
+          <span className="inline-flex items-center gap-1" title={t('assistantAdmin.likes')}>
+            <ThumbsUp size={12} aria-hidden="true" />
+            <span aria-label={t('assistantAdmin.likes')}>{row.likes}</span>
+          </span>
+          <span className="inline-flex items-center gap-1" title={t('assistantAdmin.dislikes')}>
+            <ThumbsDown size={12} aria-hidden="true" />
+            <span aria-label={t('assistantAdmin.dislikes')}>{row.dislikes}</span>
+          </span>
+        </span>
+      ),
+    },
+    { id: 'survey', header: t('assistantAdmin.columns.survey'), width: 150, cell: (row) => <SurveySummary surveys={row.surveys} /> },
+    {
+      id: 'unanswered',
+      header: t('assistantAdmin.columns.unanswered'),
+      width: 120,
+      cell: (row) =>
+        row.unanswered > 0 ? (
+          <span className="inline-block rounded bg-danger-muted px-1.5 py-0.5 text-xs font-medium text-danger tabular-nums dark:bg-danger-muted dark:text-danger">
+            {row.unanswered}
+          </span>
+        ) : (
+          <span className="text-muted dark:text-muted">—</span>
+        ),
+    },
+  ];
 
   return (
     <>
       <FilterBar filters={filters} onChange={onChange} options={data} />
 
-      {isLoading && <p className="text-sm text-neutral-400">{t('ui.loading')}</p>}
-      {isError && <p className="text-sm text-red-600 dark:text-red-400">{t('assistantAdmin.loadFailed')}</p>}
-      {!isLoading && !isError && items.length === 0 && <p className="text-sm text-neutral-500 dark:text-neutral-400">{t('assistantAdmin.empty')}</p>}
+      {isLoading && <p className="text-sm text-muted">{t('ui.loading')}</p>}
+      {isError && <p className="text-sm text-danger dark:text-danger">{t('assistantAdmin.loadFailed')}</p>}
+      {!isLoading && !isError && items.length === 0 && <EmptyState title={t('assistantAdmin.empty')} />}
 
       {items.length > 0 && (
-        <div className="overflow-x-auto rounded-lg border border-neutral-200 dark:border-neutral-800">
-          <table className="w-full min-w-[960px] text-sm">
-            <thead>
-              <tr className={TABLE_HEAD_CLASS}>
-                <th className="px-3 py-2 font-medium">{t('assistantAdmin.columns.date')}</th>
-                <th className="px-3 py-2 font-medium">{t('assistantAdmin.columns.user')}</th>
-                <th className="px-3 py-2 font-medium">{t('assistantAdmin.columns.space')}</th>
-                <th className="px-3 py-2 font-medium">{t('assistantAdmin.columns.firstQuestion')}</th>
-                <th className="px-3 py-2 text-right font-medium">{t('assistantAdmin.columns.questions')}</th>
-                <th className="px-3 py-2 font-medium">{t('assistantAdmin.columns.ratings')}</th>
-                <th className="px-3 py-2 font-medium">{t('assistantAdmin.columns.survey')}</th>
-                <th className="px-3 py-2 font-medium">{t('assistantAdmin.columns.unanswered')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((row) => (
-                <tr
-                  key={row.conversationId}
-                  onClick={() => navigate(conversationHref(row.conversationId))}
-                  className={`${TABLE_ROW_CLASS} cursor-pointer align-top hover:bg-neutral-50 dark:hover:bg-neutral-900`}
-                >
-                  <td className="whitespace-nowrap px-3 py-2 text-neutral-600 dark:text-neutral-300">{formatDateTime(row.updatedAt, i18n.language)}</td>
-                  <td className="max-w-48 px-3 py-2">
-                    <UserCell user={row.user} />
-                  </td>
-                  <td className="px-3 py-2">
-                    <SpaceCell space={row.space} spaceName={row.spaceName} />
-                  </td>
-                  <td className="max-w-md px-3 py-2">
-                    <Link
-                      to={conversationHref(row.conversationId)}
-                      onClick={(e) => e.stopPropagation()}
-                      title={row.firstQuestion}
-                      className="line-clamp-2 break-words text-neutral-900 hover:underline dark:text-neutral-100"
-                    >
-                      {row.firstQuestion}
-                    </Link>
-                  </td>
-                  <td className="px-3 py-2 text-right tabular-nums text-neutral-600 dark:text-neutral-300">{row.questions}</td>
-                  <td className="whitespace-nowrap px-3 py-2 text-neutral-600 dark:text-neutral-300">
-                    <span className="inline-flex items-center gap-3 tabular-nums">
-                      <span className="inline-flex items-center gap-1" title={t('assistantAdmin.likes')}>
-                        <ThumbsUp size={12} aria-hidden="true" />
-                        <span aria-label={t('assistantAdmin.likes')}>{row.likes}</span>
-                      </span>
-                      <span className="inline-flex items-center gap-1" title={t('assistantAdmin.dislikes')}>
-                        <ThumbsDown size={12} aria-hidden="true" />
-                        <span aria-label={t('assistantAdmin.dislikes')}>{row.dislikes}</span>
-                      </span>
-                    </span>
-                  </td>
-                  <td className="px-3 py-2">
-                    <SurveySummary surveys={row.surveys} />
-                  </td>
-                  <td className="px-3 py-2">
-                    {row.unanswered > 0 ? (
-                      <span className="inline-block rounded bg-red-50 px-1.5 py-0.5 text-xs font-medium text-red-700 tabular-nums dark:bg-red-950/60 dark:text-red-300">
-                        {row.unanswered}
-                      </span>
-                    ) : (
-                      <span className="text-neutral-400 dark:text-neutral-500">—</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="overflow-hidden rounded-xl border border-edge bg-panel shadow-panel">
+          <DataGrid
+            aria-label={t('assistantAdmin.tabs.conversations')}
+            data={items}
+            columns={columns}
+            getRowId={(row) => row.conversationId}
+            // The whole row opens the dialog, as the first question's link does.
+            onRowAction={(id) => navigate(conversationHref(String(id)))}
+            verticalAlign="top"
+            contentClassName="min-w-[960px]"
+            scrollContainerClassName="max-w-full overflow-x-auto"
+          />
         </div>
       )}
 
-      <Pagination offset={filters.offset} total={data?.total ?? 0} onOffset={onOffset} />
+      <Pagination offset={filters.offset} total={data?.total ?? 0} pageSize={PAGE_SIZE} onOffset={onOffset} className="mt-3" />
     </>
   );
 }

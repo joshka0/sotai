@@ -1,0 +1,112 @@
+{
+  "results": [
+    {
+      "id": "A06.agent-write",
+      "name": "Agent writes a visible document and readback sees the committed body",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: Bedrock run admission",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A06.agent-viewer",
+      "name": "Agent dispatch cannot bypass current write access",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: Bedrock run admission",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A06.agent-private",
+      "name": "Agent dispatch cannot bypass current write access",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: Bedrock run admission",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A06.agent-revoked",
+      "name": "Agent dispatch cannot bypass current write access",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: Bedrock run admission",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A17.agent-conflict",
+      "name": "stale base etag refuses an Agent edit and preserves current content",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: Bedrock run admission",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A23.Stop",
+      "name": "cancellation during a real blocked write prevents a late commit and later tools",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: Bedrock run admission",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A23.Off",
+      "name": "cancellation during a real blocked write prevents a late commit and later tools",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: Bedrock run admission",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A23.removal",
+      "name": "cancellation during a real blocked write prevents a late commit and later tools",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: Bedrock run admission",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "L17.after-commit-error",
+      "name": "provider failure preserves one committed write and never replays it",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: Bedrock run admission",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "L17.duplicate-write-id",
+      "name": "duplicate tool IDs fail before either write executes",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: Bedrock run admission",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A24.terminal",
+      "name": "write blocks after terminal completion cannot commit or create another provider request",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: Bedrock run admission",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "R10.agent",
+      "name": "Agent total deadline wins while provider text stays active",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: Bedrock run admission",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    }
+  ]
+}

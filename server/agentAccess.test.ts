@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { FastifyRequest } from 'fastify';
 import { setUpTestSchema, deleteTestSpace } from './db/testSchema.js';
-import * as authStore from './auth/store.js';
-import * as storage from './storage.js';
+import * as authStore from './fixture.js';
+import * as storage from './fixture.js';
 import * as session from './auth/session.js';
 import { searchPages } from './search.js';
 import { isAgentPath } from './agentPath.js';
@@ -27,10 +27,10 @@ describe('.agent — admin-only pages (owner spec, 21.09.2026)', () => {
     expect(isAgentPath('notes.md')).toBe(false);
   });
 
-  it('a page under .agent/ is indexed, and is present for an admin but absent for an editor in the tree AND in search', async () => {
+  it('an explicitly restricted .agent page is indexed and appears only to its manager in tree and search', async () => {
     const stamp = Date.now();
-    const admin = await authStore.createUser({ email: `agent-admin-${stamp}@test.local`, name: 'Admin', passwordHash: 'x', isAdmin: false });
-    const editor = await authStore.createUser({ email: `agent-editor-${stamp}@test.local`, name: 'Editor', passwordHash: 'x', isAdmin: false });
+    const admin = await authStore.createUser({ email: `agent-admin-${stamp}@test.local`, name: 'Admin', isAdmin: false });
+    const editor = await authStore.createUser({ email: `agent-editor-${stamp}@test.local`, name: 'Editor', isAdmin: false });
     const space = await storage.createSpace(`Agent Rules ${stamp}`, admin.id);
     await authStore.setMembership(space.slug, admin.id, 'admin');
     await authStore.setMembership(space.slug, editor.id, 'editor');
@@ -41,6 +41,7 @@ describe('.agent — admin-only pages (owner spec, 21.09.2026)', () => {
 
     // Indexed: requireEntry finds it, and its role is admin-only.
     const entry = await storage.requireEntry(meta.id);
+    await storage.setAccess(admin, entry, 'restricted', []);
     expect(entry.relPath.startsWith('.agent/')).toBe(true);
     expect(await session.effectivePageRole(admin, entry)).toBe('admin');
     expect(await session.effectivePageRole(editor, entry)).toBeUndefined();
@@ -57,8 +58,10 @@ describe('.agent — admin-only pages (owner spec, 21.09.2026)', () => {
 
     const adminTree = await storage.getTree(space.slug, adminAllowed);
     const editorTree = await storage.getTree(space.slug, editorAllowed);
+
     const treeHasAgentFolder = (nodes: TreeNode[]): boolean =>
       nodes.some((n) => n.path === '.agent' || (n.children.length > 0 && treeHasAgentFolder(n.children)));
+
     expect(treeHasAgentFolder(adminTree)).toBe(true);
     expect(treeHasAgentFolder(editorTree)).toBe(false);
 

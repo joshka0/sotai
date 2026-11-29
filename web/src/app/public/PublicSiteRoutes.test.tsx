@@ -6,6 +6,11 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, useLocation, useNavigate } from 'react-router';
+import { useEffect } from 'react';
+import { IslandRoute } from '../fk/root/islandRoute';
+import { routeFor } from '../fk/root/routes';
+import { init as initShell } from '../fk/shell/model';
+import { IslandBridge } from '../fk/root/bridge';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import i18next from 'i18next';
 import type { PublicSiteInfo } from '@shared/contracts';
@@ -14,9 +19,23 @@ vi.mock('../../markdown', () => ({
   Markdown: ({ markdown }: { markdown: string }) => <div data-testid="markdown-body">{markdown}</div>,
 }));
 
-const { PublicHostRoutes, PublicPathRoutes } = await import('./PublicSiteRoutes');
+function RoutedPublic({ slug }: { slug: string | null }) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const route = routeFor(location.pathname, location.search, location.hash, slug);
+  const target = route._tag === 'Redirect' ? route.url : null;
+  useEffect(() => { if (target) void navigate(target, { replace: true }); }, [navigate, target]);
+
+  return <IslandRoute route={route} home={null} shell={initShell(false)} shellTargets={new IslandBridge().getSnapshot().shellTargets} routeCurrent={true} onShellMessage={() => {}} />;
+}
+
+function PublicHostRoutes({ slug }: { slug: string }) { return <RoutedPublic slug={slug} />; }
+
+function PublicPathRoutes() { return <RoutedPublic slug={null} />; }
 
 beforeAll(async () => {
+  // The route loads the public site lazily. Transform it once here, so the first case does not spend its wait on that.
+  await import('./PublicSiteRoutes');
   await i18next.changeLanguage('en');
 });
 
@@ -32,7 +51,7 @@ const SITE: PublicSiteInfo = {
   allowAssistant: false,
   mode: 'host',
   homePageId: 'p1',
-  instanceUrl: 'https://folio.example.com',
+  instanceUrl: 'https://sotai.example.com',
   title: null,
   tagline: null,
   lang: null,
@@ -46,6 +65,7 @@ const SITE: PublicSiteInfo = {
 function stubFetch() {
   const fetchMock = vi.fn((input: unknown) => {
     const url = String(input);
+
     const body =
       url === '/api/public/site' || url === '/api/public/spaces/docs'
         ? SITE
@@ -54,31 +74,38 @@ function stubFetch() {
           : /\/pages\/(p\d)$/.test(url)
             ? { spaceName: 'Docs', page: { id: url.slice(-2), space: 'docs', path: 'x.md', kind: 'doc', title: 'Page', order: 0, status: 'published', updatedAt: '', markdown: `body of ${url.slice(-2)}` } }
             : undefined;
+
     return Promise.resolve(
       body === undefined
         ? { ok: false, status: 404, statusText: '', json: () => Promise.resolve({ error: 'not found' }) }
         : { ok: true, status: 200, statusText: '', json: () => Promise.resolve(body) },
     );
   });
+
   vi.stubGlobal('fetch', fetchMock);
+
   return fetchMock;
 }
 
 function Where() {
   const { pathname, search } = useLocation();
+
   return <div data-testid="where">{pathname + search}</div>;
 }
 
 /** Exposes the router's navigate() so a test can move between URLs without a full re-render. */
 let navigateTo: (to: string) => void = () => {};
+
 function Nav() {
   const navigate = useNavigate();
   navigateTo = (to) => void navigate(to);
+
   return null;
 }
 
 function renderAt(path: string, element: React.ReactElement) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
   return render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={[path]}>
@@ -132,12 +159,13 @@ describe('PublicHostRoutes', () => {
     expect(within(screen.getByRole('banner')).getByRole('button', { name: 'Search this site' })).toBeTruthy();
     const side = screen.getByRole('complementary', { name: 'Docs' });
     expect(within(side).getByRole('link', { name: 'Space home' }).getAttribute('href')).toBe('/');
-    expect(within(side).getByRole('link', { name: 'Sign in' }).getAttribute('href')).toBe('https://folio.example.com/s/docs/p/p1?signin=1');
-    expect(within(side).getByRole('link', { name: 'Powered by Folio' }).getAttribute('href')).toBe('https://foliowiki.online');
+    expect(within(side).getByRole('link', { name: 'Sign in' }).getAttribute('href')).toBe('https://sotai.example.com/s/docs/p/p1?signin=1');
+    expect(within(side).getByRole('link', { name: 'Powered by Sotai' }).getAttribute('href')).toBe('https://github.com/joshka0/sotai');
   });
 
   it('forwards /public/<slug>/… and /s/<slug>/… to the host-mode URLs, keeping the query', async () => {
     stubFetch();
+
     const cases: [string, string][] = [
       ['/public/docs', '/'],
       ['/public/docs/p/p2', '/p/p2'],
@@ -147,6 +175,7 @@ describe('PublicHostRoutes', () => {
       ['/s/other/p/p2', '/'],
       ['/nowhere/at/all', '/'],
     ];
+
     for (const [from, to] of cases) {
       const { unmount } = renderAt(from, <PublicHostRoutes slug="docs" />);
       await waitFor(() => expect(screen.getByTestId('where').textContent).toBe(to));

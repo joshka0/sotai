@@ -17,6 +17,7 @@ describe('extractNotes', () => {
     const notes = extractNotes(
       ['- [ ] ==ship== it {.x}', '- [x] :status[Done]{color=green} **docs**', '', '> [!NOTE]', '> a ==marked=={.red} line'].join('\n'),
     );
+
     expect(notes.map((note) => note.text)).toEqual(['ship it {.x}', 'Done docs', 'a marked line']);
   });
 
@@ -125,6 +126,7 @@ describe('extractNotes', () => {
     const markdown = ['- outer item', '  > [!TIP]', '  > callout body', '  >', '  > - [x] nested task', ''].join(
       '\n',
     );
+
     const entries = extractNotes(markdown);
     expect(entries.map((e) => e.kind)).toEqual(['tip', 'task']);
     expect(entries[0].text).toBe('callout body');
@@ -173,6 +175,7 @@ describe('extractNotes / rehypeAssignNoteIds: numbering parity', () => {
     const byIndex = stamped.slice().sort((a, b) => Number(a.dataset.noteIndex) - Number(b.dataset.noteIndex));
     byIndex.forEach((el, i) => {
       expect(el.dataset.noteIndex).toBe(String(i));
+
       if (entries[i].kind === 'task') {
         expect(el.tagName).toBe('LI');
         expect(el.className).toContain('task-list-item');

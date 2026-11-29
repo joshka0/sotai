@@ -1,3 +1,5 @@
+import { activeTheme, productName } from '../theme/index.js';
+import { prepareImages, imageRunFor, imageName, type DocxContext } from './docxImages.js';
 /**
  * Round 23 (EXPORT), Stage 3 — DOCX from the markdown AST via the `docx` npm
  * library.
@@ -18,7 +20,6 @@
  *    page's title as a caption. If chromium is unavailable the board
  *    degrades to its caption plus a link — the DOCX still builds.
  */
-import fs from 'node:fs/promises';
 import path from 'node:path';
 import type {
   Image,
@@ -41,6 +42,7 @@ import {
   Document,
   ExternalHyperlink,
   HeadingLevel,
+  Footer,
   HighlightColor as DocxHighlightColor,
   ImageRun,
   LevelFormat,
@@ -58,9 +60,7 @@ import {
 } from 'docx';
 import * as storage from '../storage.js';
 import type { PageIndexEntry } from '../storage.js';
-import { rasterizeSvg } from './pdf.js';
-import { fitImage, probeImage, splitAltSize } from './imageSize.js';
-import { visit } from 'unist-util-visit';
+import { splitAltSize } from './imageSize.js';
 import {
   groupLegacyMarkupSpans,
   isHighlightGroup,
@@ -85,10 +85,10 @@ const HEADING_LEVELS = [
   HeadingLevel.HEADING_6,
 ];
 
-const ORDERED_REFERENCE = 'folio-ordered';
+const ORDERED_REFERENCE = 'sotai-ordered';
+
 /** Body width of an A4 page at the margins below, in twips — what a full-width image/table may occupy. */
 const CONTENT_WIDTH_TWIPS = convertInchesToTwip(6.1);
-const CONTENT_WIDTH_PX = 620;
 
 /** One of docx's own `HighlightColor` names ("yellow", "cyan", …) — see `DOCX_HIGHLIGHT_BY_TOKEN` below for how our 8-token palette maps onto them. */
 type DocxHighlightName = (typeof DocxHighlightColor)[keyof typeof DocxHighlightColor];
@@ -125,12 +125,6 @@ const DOCX_HIGHLIGHT_BY_TOKEN: Record<HighlightColor, DocxHighlightName> = {
   gray: DocxHighlightColor.LIGHT_GRAY,
 };
 
-interface DocxContext {
-  space: string;
-  baseUrl: string;
-  /** Images already read/rasterized, keyed by their resolved absolute path. */
-  imageCache: Map<string, LoadedImage | null>;
-}
 
 // ---------------------------------------------------------------------------
 // inline
@@ -143,6 +137,7 @@ const mdastHighlightAdapter: HighlightTextAdapter<PhrasingContent> = {
 };
 
 const MARK_OPEN_RE = /^<mark(?:\s[^>]*)?>$/i;
+
 const MARK_CLOSE_RE = /^<\/mark\s*>$/i;
 
 /**
@@ -155,8 +150,11 @@ const MARK_CLOSE_RE = /^<\/mark\s*>$/i;
 function markTag(node: PhrasingContent): 'open' | 'close' | undefined {
   if (node.type !== 'html') return undefined;
   const value = node.value.trim();
+
   if (MARK_OPEN_RE.test(value)) return 'open';
+
   if (MARK_CLOSE_RE.test(value)) return 'close';
+
   return undefined;
 }
 
@@ -175,6 +173,7 @@ type InlineRun = TextRun | ImageRun | ExternalHyperlink;
  */
 function renderInline(nodes: readonly PhrasingContent[], style: InlineStyle): InlineRun[] {
   const items = splitHighlightMarkers(groupLegacyMarkupSpans(nodes, markTag), mdastHighlightAdapter);
+
   return renderHighlightItems(items, style);
 }
 
@@ -185,11 +184,13 @@ function renderHighlightItems(
 ): InlineRun[] {
   const out: InlineRun[] = [];
   let batch: PhrasingContent[] = [];
+
   const flush = (): void => {
     if (batch.length === 0) return;
     out.push(...runsFor(batch, style));
     batch = [];
   };
+
   for (const item of items) {
     if (isHighlightGroup(item)) {
       flush();
@@ -198,7 +199,9 @@ function renderHighlightItems(
       batch.push(item);
     }
   }
+
   flush();
+
   return out;
 }
 
@@ -210,12 +213,16 @@ function renderHighlightItems(
  */
 function textRuns(value: string, style: InlineStyle): TextRun[] {
   const font = style.code ? 'Consolas' : undefined;
+
   if (!value.includes(':status[')) return [new TextRun({ text: value, ...style, font })];
   const runs: TextRun[] = [];
   let last = 0;
+
   for (const match of value.matchAll(DECODED_STATUS_RE)) {
     const label = cleanStatusLabel(match[1]);
+
     if (!label) continue;
+
     if (match.index > last) runs.push(new TextRun({ text: value.slice(last, match.index), ...style, font }));
     const palette = STATUS_PALETTE[resolveStatusColor(parseStatusAttrs(match[2]))];
     runs.push(
@@ -231,12 +238,15 @@ function textRuns(value: string, style: InlineStyle): TextRun[] {
     );
     last = match.index + match[0].length;
   }
+
   if (last < value.length) runs.push(new TextRun({ text: value.slice(last), ...style, font }));
+
   return runs;
 }
 
 function runsFor(nodes: readonly PhrasingContent[], style: InlineStyle): InlineRun[] {
   const out: InlineRun[] = [];
+
   for (const node of nodes) {
     switch (node.type) {
       case 'text':
@@ -263,6 +273,7 @@ function runsFor(nodes: readonly PhrasingContent[], style: InlineStyle): InlineR
       case 'link': {
         const children = renderInline(node.children, { ...style }).filter((c): c is TextRun | ImageRun => c instanceof TextRun || c instanceof ImageRun);
         const label = children.length > 0 ? children : [new TextRun({ text: node.url })];
+
         // In-document `#anchor` links have no Word target here (the collated
         // document has no bookmarks) — render them as plain text rather than
         // as a hyperlink that goes nowhere.
@@ -270,12 +281,14 @@ function runsFor(nodes: readonly PhrasingContent[], style: InlineStyle): InlineR
         else out.push(new ExternalHyperlink({ children: label.map((r) => r), link: node.url }));
         break;
       }
+
       case 'image': {
         // Inline image (a paragraph that also has text): an inline run, or a visible placeholder — never silently dropped.
         const run = imageRunFor(node);
         out.push(run ?? new TextRun({ text: `[image: ${imageName(node)}]`, italics: true, ...style }));
         break;
       }
+
       case 'html':
         break; // our own `<a id>` anchors and any other raw HTML: no Word equivalent (a legacy <mark> never reaches here — renderInline's groupLegacyMarkupSpans already consumed it)
       default:
@@ -283,120 +296,21 @@ function runsFor(nodes: readonly PhrasingContent[], style: InlineStyle): InlineR
         else if ('value' in node) out.push(new TextRun({ text: String((node as { value: unknown }).value), ...style }));
     }
   }
+
   return out;
 }
 
 function plainText(node: Node): string {
   if ('value' in node && typeof (node as { value: unknown }).value === 'string') return (node as { value: string }).value;
+
   if ('children' in node) return ((node as Parent).children as Nodes[]).map(plainText).join('');
+
   return '';
 }
 
 // ---------------------------------------------------------------------------
 // images
 // ---------------------------------------------------------------------------
-
-function insideSpace(spaceDir: string, candidate: string): boolean {
-  const rel = path.relative(spaceDir, candidate);
-  return rel !== '' && !rel.startsWith('..') && !path.isAbsolute(rel);
-}
-
-interface LoadedImage {
-  data: Buffer;
-  /** What docx embeds it as — the library takes png, jpg, gif, bmp (WebP and SVG are converted to PNG first). */
-  type: 'png' | 'jpg' | 'gif' | 'bmp';
-  /** Natural size in CSS pixels. */
-  width: number;
-  height: number;
-}
-
-/** Loaded images by their mdast node, filled by `prepareImages` before rendering so the synchronous inline renderer can embed them. */
-const resolvedImages = new WeakMap<object, LoadedImage | null>();
-
-async function loadImage(ctx: DocxContext, url: string): Promise<LoadedImage | null> {
-  const prefixes = [`${ctx.baseUrl}/files/${ctx.space}/`, `/files/${ctx.space}/`];
-  const prefix = prefixes.find((p) => url.startsWith(p));
-  if (!prefix) return null; // remote images are not fetched — same policy as the PDF path
-
-  let relPath: string;
-  try {
-    relPath = decodeURIComponent(url.slice(prefix.length).split('#')[0].split('?')[0]);
-  } catch {
-    return null;
-  }
-  const spaceDir = storage.getSpaceDir(ctx.space);
-  const abs = path.resolve(spaceDir, relPath);
-  if (!insideSpace(spaceDir, abs)) return null;
-
-  const cached = ctx.imageCache.get(abs);
-  if (cached !== undefined) return cached;
-
-  let result: LoadedImage | null = null;
-  try {
-    if (/\.svg$/i.test(relPath)) {
-      // R23 addendum 3: SVG in DOCX is unreliable, so the board goes through
-      // the same chromium the PDF path already needs, at 2x for legible labels.
-      const svg = await fs.readFile(abs, 'utf8');
-      const png = await rasterizeSvg(svg.replace(/^(?:\s*<!--\s*folio-[a-z-]+:[^>]*-->)+\s*/i, ''));
-      if (png) {
-        const size = probeImage(png) ?? { width: CONTENT_WIDTH_PX, height: 400 };
-        result = { data: png, type: 'png', width: size.width, height: size.height };
-      }
-    } else {
-      const data = await fs.readFile(abs);
-      const probe = probeImage(data);
-      if (probe && probe.type !== 'webp') {
-        result = { data, type: probe.type, width: probe.width, height: probe.height };
-      } else if (probe) {
-        // WebP: docx cannot embed it and no image library is installed, so chromium (already needed for PDF) decodes it.
-        const w = Math.min(probe.width, 4000);
-        const h = Math.max(1, Math.round((probe.height * w) / Math.max(1, probe.width)));
-        const png = await rasterizeSvg(
-          `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><image width="${w}" height="${h}" href="data:image/webp;base64,${data.toString('base64')}"/></svg>`,
-          w,
-        );
-        if (png) result = { data: png, type: 'png', width: probe.width, height: probe.height };
-      }
-    }
-    // Anything else (AVIF, TIFF, ...) stays null: the caller prints a visible placeholder rather than dropping it.
-  } catch {
-    result = null;
-  }
-
-  ctx.imageCache.set(abs, result);
-  return result;
-}
-
-/** Resolves every image in the tree up front (the inline renderer is synchronous). */
-async function prepareImages(tree: Root, ctx: DocxContext): Promise<void> {
-  const images: Image[] = [];
-  visit(tree, 'image', (node: Image) => {
-    images.push(node);
-  });
-  for (const node of images) resolvedImages.set(node, await loadImage(ctx, node.url));
-}
-
-function imageRunFor(node: Image): ImageRun | null {
-  const loaded = resolvedImages.get(node);
-  if (!loaded) return null;
-  const { width, height } = splitAltSize(node.alt);
-  return new ImageRun({
-    type: loaded.type,
-    data: loaded.data,
-    transformation: fitImage(loaded, { width, height }, CONTENT_WIDTH_PX),
-    altText: { name: 'image', description: splitAltSize(node.alt).alt || 'image', title: splitAltSize(node.alt).alt || 'image' },
-  });
-}
-
-function imageName(node: Image): string {
-  const alt = splitAltSize(node.alt).alt;
-  if (alt) return alt;
-  try {
-    return decodeURIComponent(node.url.split('#')[0].split('?')[0].split('/').pop() || node.url);
-  } catch {
-    return node.url;
-  }
-}
 
 // ---------------------------------------------------------------------------
 // blocks
@@ -408,6 +322,7 @@ async function tableFor(node: MdTable): Promise<Table> {
 
   const docxRows = rows.map((row: MdTableRow, rowIndex: number) => {
     const cells: TableCell[] = [];
+
     for (let i = 0; i < columnCount; i++) {
       const cell = row.children[i] as MdTableCell | undefined;
       const runs = cell ? renderInline(cell.children as PhrasingContent[], {}) : [];
@@ -418,6 +333,7 @@ async function tableFor(node: MdTable): Promise<Table> {
         }),
       );
     }
+
     return new TableRow({
       children: cells,
       // The spec's actual requirement: Word must repeat this row on every page.
@@ -429,27 +345,31 @@ async function tableFor(node: MdTable): Promise<Table> {
     rows: docxRows,
     width: { size: CONTENT_WIDTH_TWIPS, type: WidthType.DXA },
     borders: {
-      top: { style: BorderStyle.SINGLE, size: 2, color: 'D4D4D8' },
-      bottom: { style: BorderStyle.SINGLE, size: 2, color: 'D4D4D8' },
-      left: { style: BorderStyle.SINGLE, size: 2, color: 'D4D4D8' },
-      right: { style: BorderStyle.SINGLE, size: 2, color: 'D4D4D8' },
-      insideHorizontal: { style: BorderStyle.SINGLE, size: 2, color: 'D4D4D8' },
-      insideVertical: { style: BorderStyle.SINGLE, size: 2, color: 'D4D4D8' },
+      top: { style: BorderStyle.SINGLE, size: 2, color: activeTheme().theme.light.border.slice(1) },
+      bottom: { style: BorderStyle.SINGLE, size: 2, color: activeTheme().theme.light.border.slice(1) },
+      left: { style: BorderStyle.SINGLE, size: 2, color: activeTheme().theme.light.border.slice(1) },
+      right: { style: BorderStyle.SINGLE, size: 2, color: activeTheme().theme.light.border.slice(1) },
+      insideHorizontal: { style: BorderStyle.SINGLE, size: 2, color: activeTheme().theme.light.border.slice(1) },
+      insideVertical: { style: BorderStyle.SINGLE, size: 2, color: activeTheme().theme.light.border.slice(1) },
     },
   });
 }
 
 async function listParagraphs(node: RootContent & Parent, ctx: DocxContext, depth: number, ordered: boolean): Promise<(Paragraph | Table)[]> {
   const out: (Paragraph | Table)[] = [];
+
   for (const item of node.children) {
     if (item.type !== 'listItem') continue;
     let first = true;
+
     for (const child of item.children) {
       if (child.type === 'list') {
         out.push(...(await listParagraphs(child, ctx, depth + 1, child.ordered === true)));
         continue;
       }
+
       const inner = await blockFor(child, ctx);
+
       for (const block of inner) {
         if (block instanceof Paragraph && first) {
           first = false;
@@ -467,6 +387,7 @@ async function listParagraphs(node: RootContent & Parent, ctx: DocxContext, dept
       }
     }
   }
+
   return out;
 }
 
@@ -480,9 +401,11 @@ async function blockFor(node: RootContent, ctx: DocxContext): Promise<(Paragraph
       // with the image's alt text as the caption underneath (that alt text is
       // the board page's title — see markdown.ts's board section).
       const only = node.children.length === 1 ? node.children[0] : undefined;
+
       if (only && only.type === 'image') {
         const run = imageRunFor(only);
         const caption = splitAltSize(only.alt).alt;
+
         if (!run) {
           return [
             new Paragraph({
@@ -490,24 +413,29 @@ async function blockFor(node: RootContent, ctx: DocxContext): Promise<(Paragraph
             }),
           ];
         }
+
         const blocks: Paragraph[] = [new Paragraph({ alignment: AlignmentType.CENTER, children: [run] })];
+
         if (caption) {
           blocks.push(
             new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: caption, italics: true, size: 18 })] }),
           );
         }
+
         return blocks;
       }
+
       return [new Paragraph({ children: renderInline(node.children, {}) })];
     }
 
     case 'code':
       return node.value
         .split('\n')
-        .map((line) => new Paragraph({ children: [new TextRun({ text: line, font: 'Consolas', size: 18 })], shading: { fill: 'F4F4F5' } }));
+        .map((line) => new Paragraph({ children: [new TextRun({ text: line, font: 'Consolas', size: 18 })], shading: { fill: activeTheme().theme.light['surface-muted'].slice(1) } }));
 
     case 'blockquote': {
       const inner: (Paragraph | Table)[] = [];
+
       for (const child of node.children) {
         if (child.type === 'paragraph') {
           inner.push(new Paragraph({ indent: { left: convertInchesToTwip(0.35) }, children: renderInline(child.children, { italics: true }) }));
@@ -515,6 +443,7 @@ async function blockFor(node: RootContent, ctx: DocxContext): Promise<(Paragraph
           inner.push(...(await blockFor(child, ctx)));
         }
       }
+
       return inner;
     }
 
@@ -534,9 +463,12 @@ async function blockFor(node: RootContent, ctx: DocxContext): Promise<(Paragraph
     default:
       if ('children' in node) {
         const inner: (Paragraph | Table)[] = [];
+
         for (const child of (node as Parent).children as RootContent[]) inner.push(...(await blockFor(child, ctx)));
+
         return inner;
       }
+
       return [];
   }
 }
@@ -557,11 +489,16 @@ export async function renderDocx(opts: RenderDocxOptions): Promise<Buffer> {
   await prepareImages(tree, ctx);
 
   const children: (Paragraph | Table)[] = [];
+
   for (const node of tree.children) children.push(...(await blockFor(node, ctx)));
+
   if (children.length === 0) children.push(new Paragraph({ children: [new TextRun({ text: '' })] }));
 
   const doc = new Document({
     title: opts.entry.title,
+    creator: productName(),
+    description: productName(),
+    styles: activeTheme().theme.font ? { default: { document: { run: { font: activeTheme().theme.font?.family } } } } : undefined,
     numbering: {
       config: [
         {
@@ -579,6 +516,7 @@ export async function renderDocx(opts: RenderDocxOptions): Promise<Buffer> {
     sections: [
       {
         properties: { page: { margin: { top: 1134, bottom: 1134, left: 1134, right: 1134 } } },
+        footers: { default: new Footer({ children: [new Paragraph({ children: [new TextRun({ text: productName(), color: activeTheme().theme.light.muted.slice(1) })] })] }) },
         children,
       },
     ],

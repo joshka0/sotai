@@ -6,27 +6,32 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import * as fastifyCookieModule from '@fastify/cookie';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { SavedSearch, SavedSearchesResponse, User } from '../shared/contracts.js';
-import * as authStore from './auth/store.js';
+import * as authStore from './fixture.js';
 import * as session from './auth/session.js';
 import { deleteTestSpace, setUpTestSchema } from './db/testSchema.js';
 import { HttpError } from './errors.js';
 import { MAX_SAVED_SEARCHES } from './savedSearches.js';
 import { registerSavedSearchRoutes } from './savedSearchesRoutes.js';
-import * as storage from './storage.js';
+import * as storage from './fixture.js';
+import { sessionHeadersFor } from './auth/testSessions.js';
+import { requireIdentity } from './auth/identity.js';
+import { createPersonalToken } from './auth/tokens.js';
 
 async function buildApp(): Promise<FastifyInstance> {
   const app = Fastify();
   app.decorateRequest('authUser', null);
   app.setErrorHandler((err, _request, reply) => {
     if (err instanceof HttpError) return reply.status(err.status).send({ error: err.message });
+
     return reply.status(500).send({ error: err instanceof Error ? err.message : 'internal error' });
   });
   await app.register(fastifyCookieModule.default);
   await app.register(async (scope) => {
-    scope.addHook('onRequest', session.requireSession);
+    scope.addHook('onRequest', requireIdentity);
     registerSavedSearchRoutes(scope);
   });
   await app.ready();
+
   return app;
 }
 
@@ -35,11 +40,11 @@ describe('saved searches (real PG)', () => {
   let app: FastifyInstance;
   let alice: User;
   let bob: User;
-  let aliceAuth: { cookie: string };
-  let bobAuth: { cookie: string };
+  let aliceAuth: Record<string, string>;
+  let bobAuth: Record<string, string>;
   let space: string;
 
-  const cookieOf = async (user: User): Promise<{ cookie: string }> => ({ cookie: `${session.SESSION_COOKIE_NAME}=${(await authStore.createSession(user.id)).token}` });
+  const cookieOf = async (user: User): Promise<Record<string, string>> => (await sessionHeadersFor(user.id));
   const list = async (headers: Record<string, string>): Promise<SavedSearch[]> => (await app.inject({ method: 'GET', url: '/api/me/saved-searches', headers })).json<SavedSearchesResponse>().searches;
   const create = (headers: Record<string, string>, payload: unknown) => app.inject({ method: 'POST', url: '/api/me/saved-searches', headers, payload: payload as object });
   const remove = (headers: Record<string, string>, id: string) => app.inject({ method: 'DELETE', url: `/api/me/saved-searches/${id}`, headers });
@@ -48,8 +53,8 @@ describe('saved searches (real PG)', () => {
     teardownSchema = await setUpTestSchema();
     app = await buildApp();
     const stamp = Date.now();
-    alice = await authStore.createUser({ email: `alice-${stamp}@saved-test.local`, name: 'Alice', passwordHash: 'x', isAdmin: false });
-    bob = await authStore.createUser({ email: `bob-${stamp}@saved-test.local`, name: 'Bob', passwordHash: 'x', isAdmin: false });
+    alice = await authStore.createUser({ email: `alice-${stamp}@saved-test.local`, name: 'Alice', isAdmin: false });
+    bob = await authStore.createUser({ email: `bob-${stamp}@saved-test.local`, name: 'Bob', isAdmin: false });
     aliceAuth = await cookieOf(alice);
     bobAuth = await cookieOf(bob);
     space = (await storage.createSpace(`Saved Searches ${stamp}`, alice.id)).slug;
@@ -121,13 +126,15 @@ describe('saved searches (real PG)', () => {
     expect((await remove(bobAuth, all[0].id)).statusCode).toBe(204);
     expect((await create(bobAuth, { name: 'again', query: 'x' })).statusCode).toBe(201);
     expect((await create(bobAuth, { name: 'again', query: 'x' })).statusCode).toBe(409);
+
     for (const s of await list(bobAuth)) await remove(bobAuth, s.id);
+
     for (const s of await list(aliceAuth)) await remove(aliceAuth, s.id);
   });
 
   it('a PAT: read scope lists, write scope saves and deletes; anonymous is 401', async () => {
-    const read = { authorization: `Bearer ${(await authStore.createApiToken(alice.id, 'read', ['read'])).token}` };
-    const write = { authorization: `Bearer ${(await authStore.createApiToken(alice.id, 'write', ['read', 'write'])).token}` };
+    const read = { authorization: `Bearer ${(await createPersonalToken(alice.id, 'read', ['read'])).token}` };
+    const write = { authorization: `Bearer ${(await createPersonalToken(alice.id, 'write', ['read', 'write'])).token}` };
     expect((await create(read, { name: 'nope', query: 'x' })).statusCode).toBe(403);
     const made = await create(write, { name: 'via pat', query: 'tag:a' });
     expect(made.statusCode).toBe(201);

@@ -1,0 +1,115 @@
+{
+  "newVersion": {
+    "message": "Une nouvelle version de {{productName}} est disponible."
+  },
+  "auth": {
+    "connectionError": "Impossible de contacter le serveur {{productName}}.",
+    "login": {
+      "title": "Se connecter à {{productName}}",
+      "firstAccountHint": "Vous configurez ce {{productName}} ?",
+      "ssoError": {
+        "tenant": "Votre organisation n'est pas autorisée à se connecter à ce {{productName}}. Utilisez un compte Microsoft d'une organisation autorisée, ou demandez à un administrateur."
+      }
+    },
+    "setup": {
+      "subtitle": "Seule l'adresse définie comme premier administrateur de ce {{productName}} peut s'inscrire ici. Le compte devient administrateur de l'instance."
+    }
+  },
+  "errors": {
+    "requiresInstanceAdmin": "Nécessite les droits d'administrateur {{productName}}.",
+    "lastInstanceAdmin": "C'est le dernier administrateur {{productName}} actif — désignez-en d'abord un autre."
+  },
+  "admin": {
+    "spaces": {
+      "system": "{{productName}}"
+    }
+  },
+  "routes": {
+    "root": {
+      "connectionError": "Impossible de contacter le serveur {{productName}}. Assurez-vous que le serveur fonctionne, puis rechargez la page.",
+      "welcome": "Bienvenue dans {{productName}}"
+    }
+  },
+  "members": {
+    "visibility": {
+      "confirmInstanceBody": "Chaque utilisateur actif de {{productName}} pourra lire cet espace sans invitation. La modification reste réservée aux membres explicites."
+    }
+  },
+  "sidebar": {
+    "scanSettings": {
+      "ignoreHint": "Fichiers et dossiers de premier niveau que {{productName}} ignore, un nom par ligne. \"*\" correspond à n'importe quel caractère ; un \"/\" final signifie uniquement les dossiers. Les fichiers sur le disque ne sont jamais modifiés.",
+      "lightHint": "Affecte uniquement ce que {{productName}} écrit à partir de maintenant ; les identifiants déjà présents dans les fichiers restent."
+    },
+    "spaceMenu": {
+      "assistantKey": "Clé IA {{productName}}"
+    },
+    "createSpace": {
+      "vaultDetected": "Coffre Obsidian détecté : {{productName}} garde les identifiants hors de vos fichiers et ignore .obsidian/ et .trash/",
+      "lightFootprintHint": "{{productName}} n'ajoute jamais d'identifiant à vos fichiers — les identifiants de page résident dans sa propre base de données. Pour un coffre Obsidian ou un dossier de documentation dans un dépôt de produit."
+    }
+  },
+  "tokens": {
+    "connected": {
+      "empty": "Aucune application connectée pour le moment. Ajoutez {{productName}} comme connecteur dans Claude ou ChatGPT et elle apparaîtra ici.",
+      "confirmBody": "\"{{name}}\" perdra immédiatement l'accès à {{productName}}. Vous pourrez le reconnecter plus tard."
+    }
+  },
+  "feedback": {
+    "privacy": "Envoyé à l'équipe {{productName}} avec l'adresse de la page (sans sa requête), le type de page, la version de l'application et votre navigateur. Le texte de la page n'est pas inclus."
+  },
+  "oauth": {
+    "consent": {
+      "heading": "{{app}} souhaite utiliser votre {{productName}}"
+    }
+  },
+  "access": {
+    "addPerson": {
+      "inviteHint": "{{productName}} crée un lien d'invitation pour cette adresse. La personne choisit un nom et un mot de passe lorsqu'elle l'accepte."
+    }
+  },
+  "assistant": {
+    "menu": {
+      "label": "IA {{productName}}"
+    },
+    "settings": {
+      "title": "IA {{productName}} (Cursor)",
+      "personalDisabled": "Cette instance utilise une clé IA {{productName}} partagée gérée par un administrateur."
+    },
+    "sharedKey": {
+      "titleInstance": "Clé IA {{productName}} partagée",
+      "titleSpace": "Clé IA {{productName}} de cet espace"
+    },
+    "chat": {
+      "title": "IA {{productName}}",
+      "placeholder": "Posez une question sur {{productName}}…"
+    }
+  },
+  "publicSite": {
+    "poweredBy": "Propulsé par {{productName}}",
+    "formReadOnly": "Ce formulaire ne peut être rempli que dans {{productName}} — connectez-vous pour le soumettre.",
+    "notPublic": {
+      "hint": "Le site a peut-être été dépublié, ou l'adresse est incorrecte. Si vous avez un compte, connectez-vous pour l'ouvrir dans {{productName}}."
+    },
+    "ask": {
+      "notConfigured": "L'IA {{productName}} n'est pas encore configurée pour ce site.",
+      "poweredBy": "Propulsé par l'IA {{productName}}"
+    }
+  },
+  "publish": {
+    "primaryHostAuto": "Automatique",
+    "primaryHostPath": "Adresse sur ce {{productName}}",
+    "visibility": {
+      "instanceHint": "Chaque utilisateur connecté de cette instance {{productName}} peut le lire."
+    },
+    "site": {
+      "pathUrl": "Adresse sur ce {{productName}}",
+      "domainHint": "Pointez un CNAME vers {{mainHost}} et routez l'hôte vers {{productName}} dans votre proxy inverse",
+      "allowAssistant": "Autoriser les visiteurs à interroger l'IA {{productName}} à propos de cet espace (utilise la clé partagée de l'espace ou de l'instance)"
+    }
+  },
+  "spaceSettings": {
+    "appearance": {
+      "hooksHint": "Ces hooks restent identiques entre les versions de {{productName}} ; les autres noms de classe peuvent changer."
+    }
+  }
+}

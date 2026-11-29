@@ -1,0 +1,10 @@
+{
+  "search": {
+    "saved": {
+      "onlySpace": "Только {{space}}"
+    }
+  },
+  "switcher": {
+    "createTaskBoard": "Новая доска задач"
+  }
+}

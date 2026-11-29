@@ -1,13 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { STICKY_NOTE_COLORS, type StickyNoteColorId } from './boardStickyNotes';
-
-/**
- * dataTransfer MIME used to carry the picked colour across the HTML5 drag —
- * a custom type (rather than 'text/plain') so BoardCanvas's onDragOver can
- * tell "a sticky swatch is being dragged over the canvas" apart from any
- * other drag (e.g. a file drop) without inspecting the payload.
- */
-export const STICKY_NOTE_DRAG_MIME = 'application/x-folio-sticky-color';
+import { Toolbar } from '../app/ui/Toolbar';
+import { STICKY_NOTE_COLORS, STICKY_NOTE_DRAG_MIME, type StickyNoteColorId } from './boardStickyPalette';
 
 export interface StickyNotePaletteProps {
   /** Plain click (no drag): insert the note at the centre of the visible viewport — see BoardCanvas.tsx's insertStickyNoteAtViewportCenter. */
@@ -29,18 +22,14 @@ export interface StickyNotePaletteProps {
  */
 export function StickyNotePalette({ onPick }: StickyNotePaletteProps) {
   const { t } = useTranslation('diagrams');
+
   return (
-    <div
-      // `toolbar`, not `group` (BoardModeToggle's own role): these buttons
-      // each perform an action (insert/drag a note), they don't represent a
-      // set of mutually exclusive states the way the mode toggle's segmented
-      // buttons do — and BoardCanvas.test.tsx's own `modeButtons()` helper
-      // greps `[role="group"] button` indiscriminately, so sharing that role
-      // would silently fold this palette's swatches into every existing
-      // mode-toggle assertion in edit mode.
-      role="toolbar"
+    <Toolbar
+      // A toolbar, not a `group` (BoardModeToggle's role): these buttons each perform an action (insert/drag a
+      // note), they are not mutually exclusive states, and BoardCanvas.test.tsx's `modeButtons()` helper greps
+      // `[role="group"] button`, so sharing that role would fold these swatches into every mode-toggle assertion.
       aria-label={t('board.stickyNotes.aria')}
-      className="pointer-events-auto inline-flex items-center gap-1 rounded-full border border-neutral-300 bg-white/90 p-1 shadow-sm backdrop-blur dark:border-neutral-700 dark:bg-neutral-900/80"
+      className="pointer-events-auto inline-flex items-center gap-1 rounded-full border border-border bg-surface p-1 shadow-sm backdrop-blur dark:border-border dark:bg-surface"
     >
       {STICKY_NOTE_COLORS.map(({ id, value }) => (
         <button
@@ -52,12 +41,14 @@ export function StickyNotePalette({ onPick }: StickyNotePaletteProps) {
             event.dataTransfer.effectAllowed = 'copy';
           }}
           onClick={() => onPick(id)}
+          // The toolbar handles Left and Right itself; stop Up and Down too, or Excalidraw's document listener nudges the selection.
+          onKeyDown={(event) => { if (event.key === 'ArrowUp' || event.key === 'ArrowDown') event.stopPropagation(); }}
           aria-label={t(`board.stickyNotes.colors.${id}`)}
           title={t(`board.stickyNotes.colors.${id}`)}
           style={{ backgroundColor: value }}
-          className="h-5 w-5 shrink-0 rounded-[4px] border border-black/10 shadow-sm transition-transform hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-500 dark:border-white/10"
+          className="h-5 w-5 shrink-0 rounded-[4px] border border-border shadow-sm transition-transform hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus dark:border-border"
         />
       ))}
-    </div>
+    </Toolbar>
   );
 }

@@ -1,0 +1,13 @@
+{
+  "integrationHealth": {
+    "title": "連携チェック",
+    "state": {
+      "ok": "正常",
+      "failing": "失敗",
+      "unknown": "不明"
+    },
+    "checkedAt": "{{when}} に確認",
+    "fix": "対処:",
+    "emailSharingHint": "メールでの共有は利用できません: Microsoft Graph のドメインチェックが失敗しています。対処方法は管理者の「アクセス」ページの「連携チェック」を参照してください。"
+  }
+}

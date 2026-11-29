@@ -13,7 +13,7 @@
  * right there for the commands to run against, and both source and live mode
  * get it from one extension without touching the component tree.
  *
- * Unpinning is remembered per browser (`folio.editor.toolbar`). Hiding it never
+ * Unpinning is remembered per browser (`sotai.editor.toolbar`). Hiding it never
  * hides the way back — round 25 shipped with only a hotkey and a one-off toast,
  * and an owner who unpinned the strip had no visible way back at all. Round 26
  * answered that with a reveal tab standing where the strip had been; round 27
@@ -46,8 +46,9 @@ import { openMenu, type MenuEntry } from './popup-menu';
 import { insertStatus } from './status-widget';
 import { showToast } from './toast';
 
-const PINNED_KEY = 'folio.editor.toolbar';
-const HINTED_KEY = 'folio.editor.toolbar.hinted';
+const PINNED_KEY = 'sotai.editor.toolbar';
+
+const HINTED_KEY = 'sotai.editor.toolbar.hinted';
 
 /**
  * Show/hide binding. Deliberately an Alt combination: every Mod+Shift+letter
@@ -63,6 +64,7 @@ export const TOOLBAR_HOTKEY = 'Alt-Shift-p';
 
 function isMac(): boolean {
   if (typeof navigator === 'undefined') return false;
+
   return /Mac|iP(hone|ad|od)/.test(navigator.platform || navigator.userAgent || '');
 }
 
@@ -89,8 +91,11 @@ function isMac(): boolean {
  */
 export function matchesToolbarHotkey(event: KeyboardEvent): boolean {
   if (!event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey) return false;
+
   if (event.code === 'KeyP') return true;
+
   if (event.keyCode === 80) return true;
+
   return typeof event.key === 'string' && event.key.toLowerCase() === 'p';
 }
 
@@ -124,6 +129,7 @@ function claimHint(): boolean {
   try {
     if (localStorage.getItem(HINTED_KEY) === 'yes') return false;
     localStorage.setItem(HINTED_KEY, 'yes');
+
     return true;
   } catch {
     return true;
@@ -154,6 +160,7 @@ export function toolbarPinnedNow(): boolean {
 /** Listen for toggles from anywhere: the strip, the hotkey, the chrome button. */
 export function subscribeToolbarPinned(listener: (pinned: boolean) => void): () => void {
   listeners.add(listener);
+
   return () => {
     listeners.delete(listener);
   };
@@ -167,6 +174,7 @@ const pinnedField = StateField.define<boolean>({
   create: readPinned,
   update(value, tr) {
     for (const effect of tr.effects) if (effect.is(setPinned)) return effect.value;
+
     return value;
   },
   // Hidden means no panel at all now: round 26's reveal tab spanned the whole
@@ -186,8 +194,10 @@ export function isToolbarPinned(state: EditorState): boolean {
  */
 export function setToolbarPinned(pinned: boolean, view?: EditorView): void {
   writePinned(pinned);
+
   // A copy: a listener that unsubscribes itself must not disturb the walk.
   for (const listener of [...listeners]) listener(pinned);
+
   if (!pinned && view && claimHint()) {
     showToast(view, t('toolbar.hint', { key: toolbarHotkeyLabel() }));
   }
@@ -195,6 +205,7 @@ export function setToolbarPinned(pinned: boolean, view?: EditorView): void {
 
 export const toggleToolbar: Command = (view) => {
   setToolbarPinned(!isToolbarPinned(view.state), view);
+
   return true;
 };
 
@@ -215,6 +226,7 @@ const pinnedSync = ViewPlugin.define((view) => {
     if (isToolbarPinned(view.state) === pinned) return;
     view.dispatch({ effects: setPinned.of(pinned) });
   });
+
   return { destroy: unsubscribe };
 });
 
@@ -223,17 +235,22 @@ const pinnedSync = ViewPlugin.define((view) => {
 function iconButton(item: BlockItem, run: () => void): HTMLButtonElement {
   const button = document.createElement('button');
   button.type = 'button';
-  button.className = 'cm-folio-toolbar__btn';
+  // Board F10: headings read as H1–H3 text, Note and Warning carry their name; the rest stay icons.
+  const heading = item.id.startsWith('heading'), named = item.id === 'note' || item.id === 'warning';
+  button.className = `cm-sotai-toolbar__btn${heading ? ' cm-sotai-toolbar__btn--heading' : named ? ' cm-sotai-toolbar__btn--named' : ''}`;
   button.dataset.command = item.id;
   const label = t(`slash.${item.id}.name`);
   button.title = label;
   button.setAttribute('aria-label', label);
-  button.appendChild(createIcon(item.icon, item.badge));
+
+  if (heading) button.textContent = `H${item.badge}`;
+  else button.append(createIcon(item.icon, item.badge), ...(named ? [label] : []));
   button.addEventListener('click', (event) => {
     event.preventDefault();
     event.stopPropagation();
     run();
   });
+
   return button;
 }
 
@@ -252,7 +269,7 @@ function listNudgeButton(kind: 'indent' | 'dedent', view: EditorView): HTMLButto
   const shortcut = kind === 'indent' ? 'Tab' : 'Shift+Tab';
   const button = document.createElement('button');
   button.type = 'button';
-  button.className = 'cm-folio-toolbar__btn';
+  button.className = 'cm-sotai-toolbar__btn';
   button.dataset.command = kind === 'indent' ? 'listIndent' : 'listDedent';
   const label = t(`toolbar.${kind}`);
   button.title = `${label} (${shortcut})`;
@@ -264,12 +281,13 @@ function listNudgeButton(kind: 'indent' | 'dedent', view: EditorView): HTMLButto
     command(view);
     view.focus();
   });
+
   return button;
 }
 
 function toolbarPanel(view: EditorView): Panel {
   const dom = document.createElement('div');
-  dom.className = 'cm-folio-toolbar';
+  dom.className = 'cm-sotai-toolbar';
   dom.setAttribute('role', 'toolbar');
   // Keeps the selection (and the editor's focus) exactly where it is: a toolbar
   // that clears what you selected is a toolbar that cannot work.
@@ -277,13 +295,13 @@ function toolbarPanel(view: EditorView): Panel {
 
   /** Rebuilt on selection changes for the pressed states; the rest is static. */
   const formatSlot = document.createElement('div');
-  formatSlot.className = 'cm-folio-toolbar__group';
+  formatSlot.className = 'cm-sotai-toolbar__group';
 
   const blockSlot = document.createElement('div');
-  blockSlot.className = 'cm-folio-toolbar__group cm-folio-toolbar__group--blocks';
+  blockSlot.className = 'cm-sotai-toolbar__group cm-sotai-toolbar__group--blocks';
 
   const tail = document.createElement('div');
-  tail.className = 'cm-folio-toolbar__tail';
+  tail.className = 'cm-sotai-toolbar__tail';
 
   let language = currentLanguage();
 
@@ -309,8 +327,15 @@ function toolbarPanel(view: EditorView): Panel {
    *  tracks the caret without rebuilding the whole block group. */
   const updateListButtons = (): void => {
     const enabled = listIndentAvailable(view.state);
+
     if (indentBtn) indentBtn.disabled = !enabled;
+
     if (dedentBtn) dedentBtn.disabled = !enabled;
+    // The heading group always shows the caret line's level.
+    const level = /^(#{1,3}) /.exec(view.state.doc.lineAt(view.state.selection.main.head).text)?.[1].length ?? 0;
+
+    for (const button of blockSlot.querySelectorAll<HTMLButtonElement>('.cm-sotai-toolbar__btn--heading'))
+      button.setAttribute('aria-pressed', String(button.dataset.command === `heading${level}`));
   };
 
   const renderBlocks = (): void => {
@@ -323,26 +348,31 @@ function toolbarPanel(view: EditorView): Panel {
     dedentBtn = listNudgeButton('dedent', view);
     const afterTask = primary.findIndex((item) => item.id === 'task') + 1;
     buttons.splice(afterTask, 0, indentBtn, dedentBtn);
-    updateListButtons();
 
-    blockSlot.replaceChildren(...buttons);
+    const headings = document.createElement('div');
+    headings.className = 'cm-sotai-toolbar__seg';
+    headings.append(...buttons.filter((b) => b.classList.contains('cm-sotai-toolbar__btn--heading')));
+    blockSlot.replaceChildren(headings, ...buttons.filter((b) => !headings.contains(b)));
+    updateListButtons();
 
     if (rest.length > 0) {
       const more = document.createElement('button');
       more.type = 'button';
-      more.className = 'cm-folio-toolbar__btn';
+      more.className = 'cm-sotai-toolbar__btn cm-sotai-toolbar__btn--named';
       more.title = t('toolbar.more');
       more.setAttribute('aria-label', t('toolbar.more'));
-      more.appendChild(createIcon('more'));
+      more.append(createIcon('more'), t('toolbar.moreShort'));
       more.addEventListener('click', (event) => {
         event.preventDefault();
         event.stopPropagation();
         const rect = more.getBoundingClientRect();
+
         const items: MenuEntry[] = rest.map((item) => ({
           label: t(`slash.${item.id}.name`),
           icon: item.icon,
           onSelect: () => runBlockCommand(view, item),
         }));
+
         openMenu({ x: rect.left, y: rect.bottom + 4, ariaLabel: t('toolbar.more'), items });
       });
       blockSlot.appendChild(more);
@@ -352,7 +382,7 @@ function toolbarPanel(view: EditorView): Panel {
   const renderTail = (): void => {
     const unpin = document.createElement('button');
     unpin.type = 'button';
-    unpin.className = 'cm-folio-toolbar__unpin';
+    unpin.className = 'cm-sotai-toolbar__unpin';
     const label = t('toolbar.unpin', { key: toolbarHotkeyLabel() });
     unpin.title = label;
     unpin.setAttribute('aria-label', label);
@@ -382,14 +412,17 @@ function toolbarPanel(view: EditorView): Panel {
       if (update.transactions.some((tr) => tr.effects.some((effect) => effect.is(languageChangedEffect)))) {
         language = currentLanguage();
         renderAll();
+
         return;
       }
+
       // Cheap: seven buttons, and the pressed states are wrong the moment the
       // caret moves out of a bold run.
       if (update.docChanged || update.selectionSet) {
         renderFormat();
         updateListButtons();
       }
+
       // A late bundle registration can change the labels without an effect.
       if (currentLanguage() !== language) {
         language = currentLanguage();
@@ -411,6 +444,7 @@ const toolbarHotkey = Prec.highest(
   EditorView.domEventHandlers({
     keydown(event, view) {
       if (!matchesToolbarHotkey(event)) return false;
+
       return toggleToolbar(view);
     },
   }),

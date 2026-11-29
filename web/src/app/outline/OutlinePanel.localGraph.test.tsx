@@ -12,44 +12,60 @@
  * says how to get links and shows only with no neighbour at all; a page of
  * another space opens in its own space.
  */
+import { TestRouteProvider } from '../fk/root/testRoute';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
+import { MemoryRouter, Route, Routes, useLocation, useParams } from 'react-router';
 import i18next from 'i18next';
 import { OutlinePanel } from './OutlinePanel';
 
 vi.mock('../../editor', () => ({ scrollActiveEditorToHeading: () => false, scrollActiveEditorToOffset: () => false }));
+
 // The canvas itself needs a real 2D context; the panel's wiring is what is under test.
 const canvasSpy = vi.fn();
+
 vi.mock('../graph/GraphCanvas', () => ({
   GraphCanvas: (props: { nodes: unknown[] }) => {
     canvasSpy(props);
+
     return <div data-testid="graph-canvas">{props.nodes.length}</div>;
   },
 }));
+
 const getPageGraph = vi.fn();
+
 vi.mock('../api', () => ({ api: { getPageGraph: (...args: unknown[]) => getPageGraph(...args) } }));
 
 beforeAll(async () => {
   await i18next.changeLanguage('en');
 });
+
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
   localStorage.clear();
 });
 
+function RoutedOutline({ markdown }: { markdown: string }) {
+  const { space } = useParams<{ space: string }>();
+
+  return <OutlinePanel markdown={markdown} pageId="P1" space={space} />;
+}
+
 function renderAt(url: string, markdown: string, probe = false) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[url]}>
-        <Routes>
-          <Route path="/s/:space/p/:id" element={<OutlinePanel markdown={markdown} pageId="P1" />} />
-          <Route path="/share/:token" element={<OutlinePanel markdown={markdown} pageId="P1" />} />
-        </Routes>
-        {probe && <LocationProbe />}
+        <TestRouteProvider>
+          <Routes>
+            <Route path="/s/:space/p/:id" element={<RoutedOutline markdown={markdown} />} />
+            <Route path="/share/:token" element={<RoutedOutline markdown={markdown} />} />
+          </Routes>
+          {probe && <LocationProbe />}
+        </TestRouteProvider>
       </MemoryRouter>
     </QueryClientProvider>,
   );
@@ -57,6 +73,7 @@ function renderAt(url: string, markdown: string, probe = false) {
 
 function LocationProbe() {
   const location = useLocation();
+
   return <div data-testid="location">{location.pathname}</div>;
 }
 
@@ -83,7 +100,7 @@ describe('OutlinePanel — local graph section', () => {
 
     fireEvent.click(screen.getAllByRole('button', { name: '2 — through one page' })[0]);
     await waitFor(() => expect(getPageGraph).toHaveBeenCalledWith('P1', 2, 'both', true));
-    expect(JSON.parse(localStorage.getItem('folio:graph:acme')!).depth).toBe(2);
+    expect(JSON.parse(localStorage.getItem('sotai:graph:acme')!).depth).toBe(2);
 
     fireEvent.click(screen.getByRole('button', { name: 'Hide local graph' }));
     expect(screen.getByRole('button', { name: 'Show local graph' })).toBeTruthy();
@@ -96,6 +113,7 @@ describe('OutlinePanel — local graph section', () => {
     const group = screen.getAllByRole('group', { name: 'Depth' })[0];
     expect(group.textContent).toContain('Depth');
     const titles = ['1 — direct links', '2 — through one page', '3 — through two pages'];
+
     for (const [i, title] of titles.entries()) {
       const button = screen.getAllByRole('button', { name: title })[0];
       expect(button.getAttribute('title')).toBe(title);
@@ -110,7 +128,7 @@ describe('OutlinePanel — local graph section', () => {
     const header = screen.getAllByRole('button', { name: 'Local graph' })[0];
     expect(header.getAttribute('aria-expanded')).toBe('true');
     fireEvent.click(header);
-    expect(localStorage.getItem('folio:local-graph-collapsed')).toBe('true');
+    expect(localStorage.getItem('sotai:local-graph-collapsed')).toBe('true');
     expect(screen.queryAllByTestId('graph-canvas')).toHaveLength(0);
     // the hide and full-size buttons stay
     expect(screen.getAllByRole('button', { name: 'Hide local graph' }).length).toBeGreaterThan(0);
@@ -125,12 +143,12 @@ describe('OutlinePanel — local graph section', () => {
     expect(getPageGraph).not.toHaveBeenCalled();
     fireEvent.click(again);
     await screen.findAllByTestId('graph-canvas');
-    expect(localStorage.getItem('folio:local-graph-collapsed')).toBe('false');
+    expect(localStorage.getItem('sotai:local-graph-collapsed')).toBe('false');
   });
 
   it('sends the tree-structure setting (on by default, off when the space turned it off)', async () => {
     getPageGraph.mockResolvedValue(GRAPH);
-    localStorage.setItem('folio:graph:acme', JSON.stringify({ showTree: false }));
+    localStorage.setItem('sotai:graph:acme', JSON.stringify({ showTree: false }));
     renderAt('/s/acme/p/P1', 'text\n');
     await screen.findAllByTestId('graph-canvas');
     expect(getPageGraph).toHaveBeenCalledWith('P1', 1, 'both', false);

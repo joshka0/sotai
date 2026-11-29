@@ -1,0 +1,14 @@
+(node:36199) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  "writable": false,
+  "dirty": true,
+  "retained": true,
+  "localText": "Page\n",
+  "serverText": "# Page\n",
+  "frames": {
+    "accepted": 6,
+    "dropped": 4,
+    "probes": 3
+  }
+}

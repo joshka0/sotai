@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import i18next from 'i18next';
 import type { BaseQueryResponse } from '@shared/bases/types';
 import { BaseResults } from './BaseResults';
+import type { CommitCell } from './EditableCell';
 import { cellText, localDateTime, columnLabel, editorFor, editText, layOut, parseEdit, propertyChoices, propertyLabel, sameAsShown } from './model';
 import { cleanConfig } from './BaseEditor';
 import './i18n/register';
@@ -12,6 +14,7 @@ import './i18n/register';
 beforeEach(async () => {
   await i18next.changeLanguage('en');
 });
+
 afterEach(cleanup);
 
 const RESPONSE: BaseQueryResponse = {
@@ -112,7 +115,7 @@ describe('BaseResults', () => {
     expect(screen.getByText('not supported')).toBeTruthy();
     expect(screen.getByText('error')).toBeTruthy();
     expect(screen.getByText('Sum')).toBeTruthy();
-    expect(screen.queryAllByRole('button', { name: /doing/ }).filter((b) => b.classList.contains('folio-base-editable'))).toHaveLength(0);
+    expect(screen.queryAllByRole('button', { name: /doing/ }).filter((b) => b.classList.contains('sotai-base-editable'))).toHaveLength(0);
     // Collapsing a group hides its rows.
     fireEvent.click(screen.getAllByRole('button', { expanded: true })[0]);
     expect(screen.queryByRole('link', { name: 'Alpha' })).toBeNull();
@@ -120,14 +123,16 @@ describe('BaseResults', () => {
 
   it('in edit mode only editable rows get editors; a commit sends the parsed value', async () => {
     const onCommit = vi.fn(async () => {});
+
     const { container } = render(
       <MemoryRouter>
         <BaseResults response={RESPONSE} space="sp" pageHref={pageHref} editing onCommit={onCommit} />
       </MemoryRouter>,
     );
+
     // Row a (canEdit) has editors for status, due; row b none.
-    expect(container.querySelectorAll('.folio-base-editable')).toHaveLength(2);
-    fireEvent.click(container.querySelector('.folio-base-editable')!);
+    expect(container.querySelectorAll('.sotai-base-editable')).toHaveLength(2);
+    fireEvent.click(container.querySelector('.sotai-base-editable')!);
     const input = screen.getByLabelText('Status') as HTMLInputElement;
     expect(input.value).toBe('doing');
     fireEvent.change(input, { target: { value: 'done' } });
@@ -146,12 +151,77 @@ describe('BaseResults', () => {
         <BaseResults response={{ ...RESPONSE, layout: 'cards', groups: undefined, rows: RESPONSE.rows.map((r) => ({ ...r, group: undefined, cover: r.id === 'a' ? '#ff0000' : undefined })) }} space="sp" pageHref={pageHref} />
       </MemoryRouter>,
     );
-    expect(document.querySelectorAll('.folio-base-card')).toHaveLength(2);
+
+    expect(document.querySelectorAll('.sotai-base-card')).toHaveLength(2);
     rerender(
       <MemoryRouter>
         <BaseResults response={{ ...RESPONSE, layout: 'list', groups: undefined }} space="sp" pageHref={pageHref} />
       </MemoryRouter>,
     );
     expect(document.querySelectorAll('li')).toHaveLength(2);
+  });
+
+  describe('editing a date cell (kit DateField, no pop-up)', () => {
+    function renderEditing(onCommit: CommitCell) {
+      const { container } = render(
+        <MemoryRouter>
+          <BaseResults response={RESPONSE} space="sp" pageHref={pageHref} editing onCommit={onCommit} />
+        </MemoryRouter>,
+      );
+
+      return container;
+    }
+
+    const daySegment = () => screen.getByRole('spinbutton', { name: /^day,/ });
+
+    it('commits the typed date as YYYY-MM-DD on Enter', async () => {
+      const onCommit = vi.fn(async () => {});
+      const container = renderEditing(onCommit);
+
+      await userEvent.click(container.querySelectorAll('.sotai-base-editable')[1]);
+      await waitFor(() => expect(document.activeElement?.closest('[role="group"]')).not.toBeNull());
+      await userEvent.click(daySegment());
+      await userEvent.keyboard('15{Enter}');
+
+      await waitFor(() => expect(onCommit).toHaveBeenCalledTimes(1));
+      expect((onCommit.mock.calls[0] as unknown[])[2]).toBe('2026-10-15');
+    });
+
+    it('does not end the edit or write while focus moves between the segments of the date', async () => {
+      const onCommit = vi.fn(async () => {});
+      const container = renderEditing(onCommit);
+
+      await userEvent.click(container.querySelectorAll('.sotai-base-editable')[1]);
+      await userEvent.click(daySegment());
+      await userEvent.keyboard('15'); // the day is complete: focus moves on to the next segment by itself
+      expect(document.activeElement).toBe(screen.getByRole('spinbutton', { name: /^year,/ }));
+      await userEvent.tab({ shift: true });
+      await userEvent.tab({ shift: true });
+      expect(document.activeElement).toBe(screen.getByRole('spinbutton', { name: /^month,/ }));
+
+      expect(onCommit).not.toHaveBeenCalled();
+      expect(daySegment()).toBeTruthy();
+
+      await userEvent.tab({ shift: true }); // leaving the field ends the edit and writes the change
+      await waitFor(() => expect(onCommit).toHaveBeenCalledTimes(1));
+      expect((onCommit.mock.calls[0] as unknown[])[2]).toBe('2026-10-15');
+    });
+
+    it('writes nothing on Escape, and nothing when the date was not changed', async () => {
+      const onCommit = vi.fn(async () => {});
+      const container = renderEditing(onCommit);
+
+      await userEvent.click(container.querySelectorAll('.sotai-base-editable')[1]);
+      await userEvent.click(daySegment());
+      await userEvent.keyboard('15{Escape}');
+      await waitFor(() => expect(screen.queryByRole('spinbutton', { name: /^day,/ })).toBeNull());
+
+      await userEvent.click(container.querySelectorAll('.sotai-base-editable')[1]);
+      await userEvent.click(daySegment());
+      await userEvent.keyboard('{Enter}');
+      await waitFor(() => expect(screen.queryByRole('spinbutton', { name: /^day,/ })).toBeNull());
+
+      expect(onCommit).not.toHaveBeenCalled();
+    });
   });
 });

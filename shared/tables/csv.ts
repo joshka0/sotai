@@ -19,7 +19,9 @@ import { decodeCell, encodeCell } from './values.js';
 import { NO_WORDS, YES_WORDS } from './booleanWords.js';
 
 type TableColor = z.infer<typeof tableColorSchema>;
+
 type TableColumnType = z.infer<typeof tableColumnTypeSchema>;
+
 type TableOption = z.infer<typeof tableOptionSchema>;
 
 // ---------- RFC 4180 parse ----------
@@ -41,6 +43,7 @@ export function parseDelimited(text: string, delimiter: ',' | '\t' = ','): strin
     row.push(field);
     field = '';
   };
+
   const pushRow = () => {
     pushField();
     rows.push(row);
@@ -49,6 +52,7 @@ export function parseDelimited(text: string, delimiter: ',' | '\t' = ','): strin
 
   while (i < n) {
     const ch = text[i];
+
     if (inQuotes) {
       if (ch === '"') {
         if (text[i + 1] === '"') {
@@ -56,41 +60,51 @@ export function parseDelimited(text: string, delimiter: ',' | '\t' = ','): strin
           i += 2;
           continue;
         }
+
         inQuotes = false;
         i++;
         continue;
       }
+
       field += ch;
       i++;
       continue;
     }
+
     if (ch === '"' && field === '') {
       inQuotes = true;
       i++;
       continue;
     }
+
     if (ch === delimiter) {
       pushField();
       i++;
       continue;
     }
+
     if (ch === '\r' && text[i + 1] === '\n') {
       pushRow();
       i += 2;
       continue;
     }
+
     if (ch === '\n' || ch === '\r') {
       pushRow();
       i++;
       continue;
     }
+
     field += ch;
     i++;
   }
+
   // Final field/row, unless the text ended cleanly on a newline (nothing pending).
   if (field !== '' || row.length > 0) pushRow();
+
   // Drop a single fully-empty trailing row (common artifact of a trailing newline).
   if (rows.length > 0 && rows[rows.length - 1].length === 1 && rows[rows.length - 1][0] === '') rows.pop();
+
   return rows;
 }
 
@@ -134,10 +148,12 @@ export interface TableToGridOptions {
 /** Header row + one row per TableRow, in column order — what an export button hands to stringifyCsv/Tsv. */
 export function tableToGrid(cols: TableColumn[], rows: TableRow[], opts: TableToGridOptions = {}): string[][] {
   const header = [...cols.map((c) => c.name), ...(opts.includeId ? ['id'] : [])];
+
   const body = rows.map((row) => [
     ...cols.map((c) => encodeCell(c, row.values[c.id] ?? null)),
     ...(opts.includeId ? [row.id] : []),
   ]);
+
   return [header, ...body];
 }
 
@@ -148,6 +164,7 @@ export function gridToTableValues(cols: TableColumn[], dataRows: string[][]): Re
     cols.forEach((col, i) => {
       values[col.id] = decodeCell(col, raw[i] ?? '');
     });
+
     return values;
   });
 }
@@ -159,10 +176,13 @@ const STATUS_PRESET = new Set([
 ]);
 
 const CHECKBOX_TRUE = new Set(['x', '[x]', 'true', ...YES_WORDS]);
+
 const CHECKBOX_FALSE = new Set(['', '[ ]', 'false', ...NO_WORDS]);
 
 const DATE_ISO_RE = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?)?$/;
+
 const DATE_DMY_DOT_RE = /^(\d{2})\.(\d{2})\.(\d{4})$/;
+
 const DATE_DMY_SLASH_RE = /^(\d{2})\/(\d{2})\/(\d{4})$/;
 
 function looksLikeDate(v: string): boolean {
@@ -191,14 +211,18 @@ function slugifyColumnId(name: string, index: number, used: Set<string>): string
     .replace(/[^a-z0-9_]+/g, '_')
     .replace(/^_+|_+$/g, '')
     .slice(0, 32);
+
   if (base === '') base = `col_${index}`;
   let candidate = base;
   let n = 2;
+
   while (used.has(candidate)) {
     candidate = `${base}_${n}`.slice(0, 32);
     n++;
   }
+
   used.add(candidate);
+
   return candidate;
 }
 
@@ -214,6 +238,7 @@ function slugifyColumnId(name: string, index: number, used: Set<string>): string
  */
 export function inferColumns(rows: string[][], opts: { hasHeader?: boolean } = {}): TableColumn[] {
   const hasHeader = opts.hasHeader ?? true;
+
   if (rows.length === 0) return [];
   const header = hasHeader ? rows[0] : rows[0].map((_, i) => `Column ${i + 1}`);
   const dataRows = hasHeader ? rows.slice(1) : rows;
@@ -221,15 +246,19 @@ export function inferColumns(rows: string[][], opts: { hasHeader?: boolean } = {
   const used = new Set<string>();
 
   const columns: TableColumn[] = [];
+
   for (let c = 0; c < colCount; c++) {
     const name = header[c]?.trim() || `Column ${c + 1}`;
+
     const samples = dataRows
       .map((r) => (r[c] ?? '').trim())
       .filter((v) => v !== '')
       .slice(0, 200);
+
     const type = inferColumnType(samples, dataRows.length);
     const id = slugifyColumnId(name, c, used);
     const column: TableColumn = { id, name, type };
+
     if (type === 'select' || type === 'status') {
       const distinct = [...new Set(samples)];
       column.options = distinct.map((value, i): TableOption => ({
@@ -237,8 +266,10 @@ export function inferColumns(rows: string[][], opts: { hasHeader?: boolean } = {
         color: (type === 'status' && STATUS_COLORS[value.toUpperCase()]) || PALETTE[i % PALETTE.length],
       }));
     }
+
     columns.push(column);
   }
+
   return columns;
 }
 
@@ -257,13 +288,19 @@ function inferColumnType(samples: string[], totalRows: number): TableColumnType 
   if (samples.length === 0) return 'text';
 
   if (samples.every((v) => STATUS_PRESET.has(v.toUpperCase()))) return 'status';
+
   if (samples.every(looksLikeUser)) return 'user';
+
   if (samples.every(looksLikeDate)) return 'date';
+
   if (samples.every(looksLikeNumber)) return 'number';
+
   if (samples.every((v) => CHECKBOX_TRUE.has(v.toLowerCase()) || CHECKBOX_FALSE.has(v.toLowerCase()))) return 'checkbox';
+
   if (samples.every(looksLikeUrl)) return 'link';
 
   const distinct = new Set(samples);
+
   if (distinct.size <= 12 && totalRows >= 20 && samples.every((v) => v.length <= 40)) return 'select';
 
   if (samples.some((v) => /\r|\n/.test(v) || v.length > 120)) return 'longtext';

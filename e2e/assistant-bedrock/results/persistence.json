@@ -1,0 +1,140 @@
+{
+  "results": [
+    {
+      "id": "S01",
+      "name": "disconnect/reconnect replays ordered events while job continues",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "S02.terminal",
+      "name": "terminal history survives server restart without new inference",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "S02.running",
+      "name": "restart marks interrupted jobs error and never resumes inference",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "S03",
+      "name": "assistant-message persistence failure cannot emit completed success",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "S03.progress",
+      "name": "failed progress update cannot leave a stuck active run or claim durable success",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "S04.error",
+      "name": "partial text retains the correct run/message distinction",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "S04.cancelled",
+      "name": "partial text retains the correct run/message distinction",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "S05",
+      "name": "provider change creates a new conversation and retains the owned old transcript",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "S06",
+      "name": "follow-up does not replay an old answer or page/tool result after revocation",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "S07",
+      "name": "Bedrock provenance and exact model persist without a Cursor session surrogate",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "S08",
+      "name": "unavailable Bedrock settings report AWS readiness without Cursor key requirements",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "S09",
+      "name": "tool/thinking events do not expose tool arguments or hidden reasoning",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "S12",
+      "name": "provider payload never enters public errors, durable error or server logs",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "S13",
+      "name": "runtime sends no external telemetry or prompt metadata",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "S14",
+      "name": "runtime selection preserves retained keys, conversations and messages",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "S16",
+      "name": "Bedrock uses the shared English brand/prompt contract",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "S15",
+      "name": "Bedrock Agent and an eligible public Ask explicitly refuse before provider work",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    }
+  ]
+}

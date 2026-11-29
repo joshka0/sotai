@@ -1,0 +1,13 @@
+{
+  "sharedLinks": {
+    "title": "Jagatud lingid",
+    "empty": "Jagatud linke pole",
+    "loadFailed": "Jagatud linke ei õnnestunud laadida.",
+    "space": "Ruum",
+    "createdBy": "Lõi",
+    "created": "Loodud",
+    "expires": "Aegub",
+    "never": "Mitte kunagi",
+    "notWorking": "Ei tööta"
+  }
+}

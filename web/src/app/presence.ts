@@ -93,10 +93,13 @@ export function reducePagePresence(
 
   for (const [clientId, raw] of states) {
     if (clientId === localClientId) continue;
+
     if (!raw || typeof raw !== 'object') continue;
     const record = (raw as { user?: AwarenessUserRecord }).user;
+
     if (!record || typeof record.name !== 'string' || typeof record.color !== 'string') continue;
     const key = typeof record.id === 'string' && record.id ? `id:${record.id}` : `anon:${clientId}`;
+
     // Already counted — either the local person's OTHER open tab (same id,
     // different clientId), or (in principle) a duplicate id from a
     // misbehaving client. Either way the first entry wins.
@@ -112,6 +115,7 @@ export function reducePagePresence(
 
   return [...byKey.values()].sort((a, b) => {
     if (a.isSelf !== b.isSelf) return a.isSelf ? -1 : 1;
+
     return a.name.localeCompare(b.name);
   });
 }
@@ -146,11 +150,13 @@ export function usePagePresence(
     // which y-protocols only sends every ~15s: measured live, a second tab sat
     // with no indicator for 22 seconds before one appeared by itself.
     bump();
+
     return () => awareness.off('change', bump);
   }, [awareness]);
 
   return useMemo(() => {
     if (!awareness || !localIdentity) return EMPTY_PRESENCE;
+
     return reducePagePresence(awareness.getStates() as ReadonlyMap<number, unknown>, awareness.clientID, localIdentity);
     // `version` is the subscription's change signal — awareness.getStates()
     // mutates in place, same reasoning as useCellPresence's own note in
@@ -191,6 +197,6 @@ export function usePublishPagePresence(people: PagePresencePerson[] | null) {
   const setPeople = useContext(SetPagePresenceContext);
   useEffect(() => {
     setPeople(people);
-    return () => setPeople(null);
   }, [people, setPeople]);
+  useEffect(() => () => setPeople(null), [setPeople]);
 }

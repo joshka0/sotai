@@ -1,0 +1,23 @@
+{
+  "assistant": {
+    "runtime": {
+      "legend": "Assistentkörning",
+      "off": "Av",
+      "cursor": "Markör",
+      "bedrock": "Amazon Bedrock",
+      "model": "Modell",
+      "save": "Spara",
+      "saved": "Assistentkörning sparad.",
+      "saveFailed": "Kunde inte spara assistentkörningen.",
+      "shutdownIncomplete": "Körningen är sparad, men vissa pågående svar stoppades inte i tid.",
+      "loadFailed": "Kunde inte läsa in assistentkörningen.",
+      "isOff": "Assistenten är avstängd på denna instans.",
+      "credentials": "AWS-åtkomst",
+      "readiness": {
+        "unchecked": "Inte kontrollerad än",
+        "ready": "Redo",
+        "unavailable": "Otillgänglig"
+      }
+    }
+  }
+}

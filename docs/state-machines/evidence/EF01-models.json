@@ -1,0 +1,142 @@
+[
+  {
+    "check": "typecheck",
+    "exit": 0,
+    "expected": 0,
+    "counterexample": false,
+    "valid": true
+  },
+  {
+    "check": "storage",
+    "exit": 0,
+    "expected": 0,
+    "counterexample": false,
+    "valid": true
+  },
+  {
+    "check": "fixed-ack",
+    "exit": 0,
+    "expected": 0,
+    "counterexample": false,
+    "valid": true
+  },
+  {
+    "check": "legacy-ack",
+    "exit": 1,
+    "expected": 1,
+    "counterexample": true,
+    "valid": true
+  },
+  {
+    "check": "peer-plant",
+    "exit": 1,
+    "expected": 1,
+    "counterexample": true,
+    "valid": true
+  },
+  {
+    "check": "bypass-plant",
+    "exit": 1,
+    "expected": 1,
+    "counterexample": true,
+    "valid": true
+  },
+  {
+    "check": "bypass-plant-edit",
+    "exit": 1,
+    "expected": 1,
+    "counterexample": true,
+    "valid": true
+  },
+  {
+    "check": "drop-plant",
+    "exit": 1,
+    "expected": 1,
+    "counterexample": true,
+    "valid": true
+  },
+  {
+    "check": "drop-plant-edit",
+    "exit": 1,
+    "expected": 1,
+    "counterexample": true,
+    "valid": true
+  },
+  {
+    "check": "close",
+    "exit": 0,
+    "expected": 0,
+    "counterexample": false,
+    "valid": true
+  },
+  {
+    "check": "close-bypass-plant",
+    "exit": 1,
+    "expected": 1,
+    "counterexample": true,
+    "valid": true
+  },
+  {
+    "check": "close-bypass-plant-edit",
+    "exit": 1,
+    "expected": 1,
+    "counterexample": true,
+    "valid": true
+  },
+  {
+    "check": "close-drop-plant",
+    "exit": 1,
+    "expected": 1,
+    "counterexample": true,
+    "valid": true
+  },
+  {
+    "check": "close-drop-plant-edit",
+    "exit": 1,
+    "expected": 1,
+    "counterexample": true,
+    "valid": true
+  },
+  {
+    "check": "overflow",
+    "exit": 0,
+    "expected": 0,
+    "counterexample": false,
+    "valid": true
+  },
+  {
+    "check": "overflow-plant",
+    "exit": 1,
+    "expected": 1,
+    "counterexample": true,
+    "valid": true
+  },
+  {
+    "check": "overflow-plant-edit",
+    "exit": 1,
+    "expected": 1,
+    "counterexample": true,
+    "valid": true
+  },
+  {
+    "check": "liveness",
+    "exit": 0,
+    "expected": 0,
+    "counterexample": false,
+    "valid": true
+  },
+  {
+    "check": "witness",
+    "exit": 0,
+    "expected": 0,
+    "counterexample": false,
+    "valid": true
+  },
+  {
+    "check": "close-witness",
+    "exit": 0,
+    "expected": 0,
+    "counterexample": false,
+    "valid": true
+  }
+]

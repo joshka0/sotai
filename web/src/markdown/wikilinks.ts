@@ -14,6 +14,7 @@
  */
 import type { PageLinkRef, PageMetadata, PublicPageLinks } from '@shared/contracts';
 import { extensionOf, fragmentInfo } from '@shared/ofm/wikilink';
+import { registerSessionCache } from '../sessionCaches';
 import { dirOf, resolveRelativePath } from './resolvePath';
 
 export type WikilinkResolution =
@@ -51,6 +52,7 @@ export type WikilinkContext =
   | { status: 'unavailable' };
 
 export const WIKILINKS_UNAVAILABLE: WikilinkContext = { status: 'unavailable' };
+
 export const WIKILINKS_PENDING: WikilinkContext = { status: 'pending' };
 
 function keyOf(embed: boolean, path: string, fragment: string | null): string {
@@ -73,13 +75,16 @@ export function attachmentLookupFromLinks(links: readonly PageLinkRef[]): (path:
   const byPath = new Map<string, string>();
   // A PDF, docx ... is a PAGE kind in the index (it has a page id), yet `![[spec.pdf]]` still means the file.
   const isFile = (link: PageLinkRef) => link.kind === 'asset' || (link.kind === 'page' && !['', 'md'].includes(extensionOf(link.targetPath)));
+
   // Embeds and markdown links first, then a wikilink to a file (`[[doc.pdf]]`).
   for (const wikilinks of [false, true]) {
     for (const link of links) {
       if (!isFile(link) || !link.targetPath || (link.syntax === 'wikilink') !== wikilinks) continue;
+
       for (const key of new Set([link.linkPath, decoded(link.linkPath)])) if (!byPath.has(key)) byPath.set(key, link.targetPath);
     }
   }
+
   return (path) => byPath.get(path) ?? byPath.get(decoded(path));
 }
 
@@ -88,26 +93,35 @@ export function wikilinkContextFromLinks(links: readonly PageLinkRef[]): Wikilin
   const resolveAttachment = attachmentLookupFromLinks(links);
   const exact = new Map<string, PageLinkRef>();
   const anyFragment = new Map<string, PageLinkRef>();
+
   for (const link of links) {
     if (link.syntax !== 'wikilink' && link.syntax !== 'embed') continue;
     const embed = link.syntax === 'embed';
     const key = keyOf(embed, link.linkPath, link.fragment);
+
     if (!exact.has(key)) exact.set(key, link);
     const loose = keyOf(embed, link.linkPath, null);
+
     if (!anyFragment.has(loose)) anyFragment.set(loose, link);
   }
+
   return {
     status: 'ready',
     resolveAttachment,
     resolve: ({ path, fragment, embed }) => {
       const link = exact.get(keyOf(embed, path, fragment)) ?? anyFragment.get(keyOf(embed, path, null));
+
       if (!link) return undefined;
+
       if (link.kind === 'page' && link.targetPageId) {
         // The row of the same link with ANOTHER fragment says nothing about this fragment: only an exact row does.
         const own = exact.get(keyOf(embed, path, fragment));
+
         return { state: 'page', pageId: link.targetPageId, fragmentResolved: own ? own.fragmentResolved : null };
       }
+
       if (link.kind === 'asset') return { state: 'asset' };
+
       return { state: 'unresolved' };
     },
   };
@@ -116,7 +130,9 @@ export function wikilinkContextFromLinks(links: readonly PageLinkRef[]): Wikilin
 /** The in-app hash a fragment navigates to: a heading's slug, or `^id` for a block. */
 export function fragmentHash(fragment: string | null): string {
   const info = fragmentInfo(fragment);
+
   if (!info) return '';
+
   return info.kind === 'block' ? `#^${info.fragment.slice(1).trim()}` : `#${info.key}`;
 }
 
@@ -125,11 +141,13 @@ export function fragmentHash(fragment: string | null): string {
 // ---------------------------------------------------------------------------
 
 const cache = new Map<string, readonly PageLinkRef[]>();
+
 const inflight = new Map<string, Promise<readonly PageLinkRef[]>>();
 
 function urlFor(pageId: string, publicSpace: string | undefined, shareToken?: string): string {
   // A share link has no session: its own read-only route answers with the file links of the page only.
   if (shareToken) return `/api/share/${encodeURIComponent(shareToken)}/links?page=${encodeURIComponent(pageId)}`;
+
   return publicSpace
     ? `/api/public/spaces/${encodeURIComponent(publicSpace)}/pages/${encodeURIComponent(pageId)}/links`
     : `/api/pages/${encodeURIComponent(pageId)}/meta`;
@@ -144,19 +162,26 @@ export function cachedPageLinks(pageId: string, publicSpace?: string, shareToken
 export function fetchPageLinks(pageId: string, publicSpace?: string, shareToken?: string): Promise<readonly PageLinkRef[]> {
   const url = urlFor(pageId, publicSpace, shareToken);
   const pending = inflight.get(url);
+
   if (pending) return pending;
+
   const request = fetch(url, { credentials: 'same-origin' })
     .then(async (res) => {
       if (!res.ok) throw new Error(`links request failed with ${res.status}`);
       const data = (await res.json()) as Partial<PageMetadata> & Partial<PublicPageLinks>;
       const links = Array.isArray(data.links) ? data.links : [];
+
+      if (inflight.get(url) !== request) return [];
       cache.set(url, links);
+
       return links;
     })
     .finally(() => {
-      inflight.delete(url);
+      if (inflight.get(url) === request) inflight.delete(url);
     });
+
   inflight.set(url, request);
+
   return request;
 }
 
@@ -165,6 +190,8 @@ export function clearPageLinksCache(): void {
   cache.clear();
   inflight.clear();
 }
+
+registerSessionCache(clearPageLinksCache);
 
 // ---------------------------------------------------------------------------
 // "Create page “Note”"
@@ -188,9 +215,11 @@ const BAD_STEM = /[/\\#|^:[\]%\u0000-\u001f]/;
  */
 export function wikilinkCreateTarget(pagePath: string, linkPath: string): WikilinkCreateTarget | null {
   const clean = linkPath.trim().replace(/\.md$/i, '');
+
   if (!clean) return null;
   let parentPath: string;
   let name: string;
+
   if (!clean.includes('/')) {
     parentPath = dirOf(pagePath);
     name = clean;
@@ -199,6 +228,8 @@ export function wikilinkCreateTarget(pagePath: string, linkPath: string): Wikili
     parentPath = dirOf(resolved);
     name = resolved.slice(resolved.lastIndexOf('/') + 1);
   }
+
   if (!name || name.startsWith('.') || BAD_STEM.test(name) || name !== name.trim()) return null;
+
   return { parentPath, stem: name };
 }

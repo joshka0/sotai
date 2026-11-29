@@ -7,7 +7,7 @@
  * given. On a public site and on a share link the chip is plain text (there is
  * no search with operators there yet).
  */
-export const SEARCH_REQUEST_EVENT = 'folio:search-request';
+export const SEARCH_REQUEST_EVENT = 'sotai:search-request';
 
 export interface SearchRequestDetail {
   query: string;

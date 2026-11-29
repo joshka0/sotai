@@ -1,0 +1,17 @@
+{
+  "guestAccess": {
+    "notice": {
+      "title": "Partagé avec vous",
+      "body": "Vous avez accès à certains dossiers et pages de cet espace qui ont été partagés avec vous.",
+      "entries": "Ce que vous pouvez ouvrir"
+    },
+    "role": {
+      "viewer": "Lecture",
+      "commenter": "Commentaire",
+      "editor": "Modification",
+      "manager": "Gestion"
+    },
+    "roleLabel": "Votre accès : {{role}}",
+    "newPageIn": "Nouvelle page dans « {{folder}} »"
+  }
+}

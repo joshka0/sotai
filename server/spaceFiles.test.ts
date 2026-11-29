@@ -1,3 +1,5 @@
+import { treeFile, textPage } from './content/fixture.js';
+import { sweepIndex } from './testWait.js';
 /**
  * Files of a space (Obsidian brief, wave 3), real PG + real files: the scan
  * indexes every non-page file (assets/ included) incrementally, link and embed
@@ -11,31 +13,45 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import * as fastifyCookieModule from '@fastify/cookie';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { SpaceFilesResponse, User } from '../shared/contracts.js';
-import { userViewer } from './accessSql.js';
-import * as authStore from './auth/store.js';
+import { userViewer } from './authorization/visibility.js';
+import * as authStore from './fixture.js';
 import * as session from './auth/session.js';
 import { query } from './db/pool.js';
 import { deleteTestSpace, setUpTestSchema } from './db/testSchema.js';
 import { HttpError } from './errors.js';
 import { listUnresolvedLinks } from './indexV2/read.js';
-import * as pageAccess from './pageAccess.js';
+import * as pageAccess from './fixture.js';
 import { clampFilesLimit, normalizeFilesPrefix } from './spaceFiles.js';
 import { registerSpaceFilesRoutes } from './spaceFilesRoutes.js';
-import * as storage from './storage.js';
+import * as storage from './fixture.js';
+import { prepareAsset, publishAsset, safeAttachmentName } from './assetPublish.js';
+import { transaction } from './authorization/store.js';
+
+/** A tree-mode publication, as the upload route performs it after its authority checks. */
+const saveAssetIntoRepo = (space: string, name: string, bytes: Buffer) => {
+  const asset = prepareAsset(bytes, safeAttachmentName(name));
+
+  return transaction(() => publishAsset({ space, asset, mode: 'repo', createdBy: null })) as Promise<{ url: string; path: string }>;
+};
+
+import { sessionCookieFor } from './auth/testSessions.js';
+import { requireIdentity } from './auth/identity.js';
 
 async function buildApp(): Promise<FastifyInstance> {
   const app = Fastify();
   app.decorateRequest('authUser', null);
   app.setErrorHandler((err, _request, reply) => {
     if (err instanceof HttpError) return reply.status(err.status).send({ error: err.message });
+
     return reply.status(500).send({ error: err instanceof Error ? err.message : 'internal error' });
   });
   await app.register(fastifyCookieModule.default);
   await app.register(async (scope) => {
-    scope.addHook('onRequest', session.requireSession);
+    scope.addHook('onRequest', requireIdentity);
     registerSpaceFilesRoutes(scope);
   });
   await app.ready();
+
   return app;
 }
 
@@ -62,8 +78,8 @@ describe('files of a space: index, resolution, route (real PG)', () => {
   beforeAll(async () => {
     teardownSchema = await setUpTestSchema();
     const stamp = Date.now();
-    owner = await authStore.createUser({ email: `files-owner-${stamp}@example.com`, name: 'Owner', passwordHash: 'x', isAdmin: false });
-    member = await authStore.createUser({ email: `files-member-${stamp}@example.com`, name: 'Member', passwordHash: 'x', isAdmin: false });
+    owner = await authStore.createUser({ email: `files-owner-${stamp}@example.com`, name: 'Owner', isAdmin: false });
+    member = await authStore.createUser({ email: `files-member-${stamp}@example.com`, name: 'Member', isAdmin: false });
   });
   afterAll(async () => {
     for (const slug of spaces) await deleteTestSpace(slug);
@@ -75,85 +91,32 @@ describe('files of a space: index, resolution, route (real PG)', () => {
     spaces.push(slug);
     await authStore.setMembership(slug, owner.id, 'admin');
     await authStore.setMembership(slug, member.id, 'editor');
-    const dir = storage.getSpaceDir(slug);
+
     return {
       slug,
-      dir,
-      put: async (rel: string, text: string) => {
-        await fs.mkdir(path.dirname(path.join(dir, rel)), { recursive: true });
-        await fs.writeFile(path.join(dir, rel), text, 'utf8');
-      },
+      file: (rel: string,text:string)=>treeFile(slug,rel,text),
+      page: (rel: string,text:string)=>textPage(slug,rel,text),
       id: async (rel: string) => {
         const found = await storage.getEntryIdByExactPath(slug, rel);
+
         if (!found) throw new Error(`no page ${rel}`);
+
         return found;
       },
     };
   }
 
-  it('the scan indexes every non-page file — assets/ included — and nothing hidden, Folio-owned, ignored or a page', async () => {
-    const s = await newSpace('Files Scan');
-    await s.put('assets/diagram.png', 'png');
-    await s.put('assets/nested/notes.md', '# not a page inside assets\n');
-    await s.put('assets/report.pdf', '%PDF-1.4 not a page inside assets');
-    await s.put('notes/attachment.csv', 'a,b\n');
-    await s.put('notes/page.md', '# A page\n');
-    await s.put('notes/spec.pdf', '%PDF-1.4 a pdf page');
-    await s.put('notes/.cache/thumb.png', 'hidden');
-    await s.put('.hidden.png', 'hidden');
-    await s.put('.obsidian/app.json', '{}');
-    await s.put('.folio/site.json', '{}');
-    await s.put('_templates/logo.svg', '<svg/>');
-    await s.put('build/out.js', 'ignored');
-    await s.put('readme.mdx', 'an unsupported dialect is still a file');
-    await storage.setSpaceScanSettings(s.slug, { scanIgnore: ['build/'] });
-    const stats = await storage.scanSpace(s.slug);
 
-    expect(await filesOf(s.slug)).toEqual([
-      '_templates/logo.svg',
-      'assets/diagram.png',
-      'assets/nested/notes.md',
-      'assets/report.pdf',
-      'notes/attachment.csv',
-      'readme.mdx',
-    ]);
-    expect(stats.indexedFiles).toBe(6);
-    // pages stay pages; nothing under assets/ became one
-    expect(await storage.getEntryIdByExactPath(s.slug, 'notes/spec.pdf')).toBeTruthy();
-    expect(await storage.getEntryIdByExactPath(s.slug, 'assets/nested/notes.md')).toBeUndefined();
-    expect(await storage.getEntryIdByExactPath(s.slug, 'assets/report.pdf')).toBeUndefined();
-    // the space's own `<slug>.folio` metadata file lives at this content root and is never listed
-    expect((await fs.readdir(s.dir)).some((n) => n.endsWith('.folio'))).toBe(true);
-  });
 
-  it('is incremental: unchanged rows are not rewritten, a changed file is, a deleted one goes, a new one comes', async () => {
-    const s = await newSpace('Files Incremental');
-    await s.put('assets/a.png', 'a');
-    await s.put('assets/b.png', 'b');
-    await storage.scanSpace(s.slug);
-    // A marker the scan would clear (an upsert resets sha256): rows the scan does not touch keep it.
-    await query(`UPDATE space_files SET sha256 = 'marker' WHERE space_slug = $1`, [s.slug]);
-    await storage.scanSpace(s.slug);
-    expect((await query<{ sha256: string | null }>('SELECT sha256 FROM space_files WHERE space_slug = $1', [s.slug])).every((r) => r.sha256 === 'marker')).toBe(true);
 
-    await s.put('assets/a.png', 'a, but longer now');
-    await fs.rm(path.join(s.dir, 'assets/b.png'));
-    await s.put('assets/c.png', 'c');
-    await storage.scanSpace(s.slug);
-    const rows = await query<{ path: string; size: string; sha256: string | null }>('SELECT path, size, sha256 FROM space_files WHERE space_slug = $1 ORDER BY path', [s.slug]);
-    expect(rows.map((r) => [r.path, Number(r.size), r.sha256])).toEqual([
-      ['assets/a.png', 'a, but longer now'.length, null],
-      ['assets/c.png', 1, null],
-    ]);
-  });
 
   it('links and embeds resolve against the files: asset when the file exists (path normalized), unresolved when it does not; a file that appears or goes re-resolves them', async () => {
     const s = await newSpace('Files Resolve');
-    await s.put('assets/img.png', 'png');
-    await s.put('assets/x.png', 'png');
-    await s.put('docs/guide/local.png', 'png');
-    await s.put('Attachments/by-name.png', 'png');
-    await s.put(
+    await s.file('assets/img.png', 'png');
+    await s.file('assets/x.png', 'png');
+    await s.file('docs/guide/local.png', 'png');
+    await s.file('Attachments/by-name.png', 'png');
+    await s.page(
       'docs/guide/page.md',
       [
         '# Page',
@@ -164,8 +127,7 @@ describe('files of a space: index, resolution, route (real PG)', () => {
         '![[Later.pdf]]',
       ].join('\n') + '\n',
     );
-    await s.put('root.md', '# Root\n\n![r](assets/x.png) ![[assets/img.png]]\n');
-    await storage.scanSpace(s.slug);
+    await s.page('root.md', '# Root\n\n![r](assets/x.png) ![[assets/img.png]]\n');
     const pageId = await s.id('docs/guide/page.md');
 
     expect((await linksOf(pageId)).map((l) => `${l.syntax}:${l.kind}:${l.target_path}`)).toEqual([
@@ -188,10 +150,12 @@ describe('files of a space: index, resolution, route (real PG)', () => {
     expect(unresolved.links.map((l) => l.targetPath).sort()).toEqual(['Later.pdf', 'assets/gone.png', 'docs/guide/nowhere', 'missing.png'].sort());
 
     // a file that appears resolves the links waiting for it; one that goes turns them unresolved
-    await s.put('later/missing.png', 'now here');
-    await s.put('assets/gone.png', 'back');
-    await fs.rm(path.join(s.dir, 'assets/x.png'));
-    await storage.scanSpace(s.slug);
+    await s.file('later/missing.png', 'now here');
+    await s.file('assets/gone.png', 'back');
+    await query('DELETE FROM space_files WHERE space_slug=$1 AND path=$2',[s.slug,'assets/x.png']);
+    // A writer of space_files moves the space's generation on (ADR 0025 R3); this raw delete does it by hand.
+    await query('UPDATE space_index_gen SET gen = gen + 1 WHERE space_slug = $1', [s.slug]);
+    await sweepIndex();
     const after = (await linksOf(pageId)).map((l) => `${l.kind}:${l.target_path}`);
     expect(after).toContain('asset:later/missing.png');
     expect(after).toContain('asset:assets/gone.png');
@@ -202,7 +166,7 @@ describe('files of a space: index, resolution, route (real PG)', () => {
   it('a repo-mode upload is indexed at once: the embed saved right after resolves without a rescan', async () => {
     const s = await newSpace('Files Upload');
     const page = await storage.createPage({ space: s.slug, parentPath: '', title: 'Upload', kind: 'doc' });
-    const saved = await storage.saveAssetIntoRepo(s.slug, 'Shot 1.png', Buffer.from('png'));
+    const saved = await saveAssetIntoRepo(s.slug, 'Shot 1.png', Buffer.from('png'));
     expect(await filesOf(s.slug)).toContain(saved.path);
     await storage.writeDocBody(page.id, `# Upload\n\n![shot](${saved.path.replace(/ /g, '%20')}) ![app](${saved.url})\n`);
     expect((await linksOf(page.id)).map((l) => `${l.kind}:${l.target_path}`)).toEqual([`asset:${saved.path}`, `asset:${saved.path}`]);
@@ -213,21 +177,20 @@ describe('files of a space: index, resolution, route (real PG)', () => {
     let s: Awaited<ReturnType<typeof newSpace>>;
     let ownerAuth: Record<string, string>;
     let memberAuth: Record<string, string>;
-    const cookie = async (user: User) => ({ cookie: `${session.SESSION_COOKIE_NAME}=${(await authStore.createSession(user.id)).token}` });
+    const cookie = async (user: User) => ({ cookie: await sessionCookieFor(user.id) });
 
     beforeAll(async () => {
       app = await buildApp();
       s = await newSpace('Files Route');
-      await s.put('assets/shared.png', 'shared');
-      await s.put('assets/secret.png', 'secret');
-      await s.put('assets/unused.png', 'unused');
-      await s.put('assets/Deep/Photo.JPG', 'deep');
-      await s.put('docs/data.csv', 'a,b');
-      await s.put('open.md', '# Open\n\n![s](assets/shared.png) ![s again](assets/shared.png) ![[data.csv]]\n');
-      await s.put('restricted.md', '# Restricted\n\n![s](assets/shared.png) ![x](assets/secret.png)\n');
-      await s.put('_templates/tpl.md', '# Template\n\n![s](../assets/shared.png)\n');
-      await storage.scanSpace(s.slug);
-      await pageAccess.setAccess(owner, (await storage.getEntry(await s.id('restricted.md')))!, 'restricted', []);
+      await s.file('assets/shared.png', 'shared');
+      await s.file('assets/secret.png', 'secret');
+      await s.file('assets/unused.png', 'unused');
+      await s.file('assets/Deep/Photo.JPG', 'deep');
+      await s.file('docs/data.csv', 'a,b');
+      await s.page('open.md', '# Open\n\n![s](assets/shared.png) ![s again](assets/shared.png) ![[data.csv]]\n');
+      await s.page('restricted.md', '# Restricted\n\n![s](assets/shared.png) ![x](assets/secret.png)\n');
+      await s.page('_templates/tpl.md', '# Template\n\n![s](../assets/shared.png)\n');
+        await pageAccess.setAccess(owner, (await storage.getEntry(await s.id('restricted.md')))!, 'restricted', []);
       ownerAuth = await cookie(owner);
       memberAuth = await cookie(member);
     });
@@ -237,6 +200,7 @@ describe('files of a space: index, resolution, route (real PG)', () => {
 
     const get = async (url: string, headers: Record<string, string>) => {
       const res = await app.inject({ method: 'GET', url, headers });
+
       return { status: res.statusCode, body: res.json() as SpaceFilesResponse & { error?: string } };
     };
 
@@ -278,8 +242,8 @@ describe('files of a space: index, resolution, route (real PG)', () => {
       expect(page2.body.total).toBe(5);
       expect(page2.body.files.map((f) => f.path)).toEqual(['assets/shared.png', 'assets/unused.png']);
 
-      const outsider = await authStore.createUser({ email: `files-out-${Date.now()}@example.com`, name: 'Out', passwordHash: 'x', isAdmin: false });
-      expect((await get(`/api/spaces/${s.slug}/files`, await cookie(outsider))).status).toBe(403);
+      const outsider = await authStore.createUser({ email: `files-out-${Date.now()}@example.com`, name: 'Out', isAdmin: false });
+      expect((await get(`/api/spaces/${s.slug}/files`, await cookie(outsider))).status).toBe(404);
       expect((await get(`/api/spaces/no-such-space-${Date.now()}/files`, ownerAuth)).status).toBe(404);
     });
 

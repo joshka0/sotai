@@ -10,7 +10,7 @@
  * so comments are found with the code ranges of the page's own parse.
  */
 import type { Root } from 'mdast';
-import { scanOfm } from './scan.js';
+import { tokenizeOfm } from './tokenize.js';
 import { rangesOf } from './tree.js';
 
 const CODE_TYPES = new Set(['code', 'inlineCode', 'html', 'yaml', 'definition']);
@@ -18,13 +18,15 @@ const CODE_TYPES = new Set(['code', 'inlineCode', 'html', 'yaml', 'definition'])
 /** `text` without its `%%comments%%`. `parse` is the mdast of `text` (only called when a comment can be there at all). */
 export function stripOfmComments(text: string, parse: (text: string) => Root): string {
   if (!text.includes('%%')) return text;
-  const tokens = scanOfm(text, { exclude: rangesOf(parse(text), CODE_TYPES) });
+  const tokens = tokenizeOfm(text, { exclude: rangesOf(parse(text), CODE_TYPES) });
   let out = '';
   let cursor = 0;
+
   for (const token of tokens) {
     if (token.kind !== 'comment') continue;
     out += text.slice(cursor, token.from);
     cursor = token.to;
   }
+
   return out + text.slice(cursor);
 }

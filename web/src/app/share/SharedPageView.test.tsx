@@ -10,9 +10,10 @@
  * mocked — they have their own suites; this one is about the share shell's
  * routing/fetch/navigation behavior around them.
  */
+import { TestRouteProvider } from '../fk/root/testRoute';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { MemoryRouter, Route, Routes, useParams } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import i18next from 'i18next';
 import type { SharedPagePayload } from '@shared/contracts';
@@ -20,6 +21,7 @@ import type { SharedPagePayload } from '@shared/contracts';
 vi.mock('../../markdown', () => ({
   Markdown: ({ markdown }: { markdown: string }) => <div data-testid="markdown-body">{markdown}</div>,
 }));
+
 vi.mock('../../editor', () => ({
   // data-readonly exposes the prop the fix/doc-share-role tests below assert
   // on — every other existing test only checks for the testid's presence.
@@ -27,6 +29,7 @@ vi.mock('../../editor', () => ({
     <div data-testid="page-editor" data-readonly={readOnly ? 'true' : 'false'} />
   ),
 }));
+
 vi.mock('../../diagrams', () => ({
   BoardEditor: () => <div data-testid="board-editor" />,
 }));
@@ -79,24 +82,37 @@ function stubFetchByUrl(payloads: Record<string, SharedPagePayload>) {
   const fetchMock = vi.fn((input: unknown) => {
     const url = String(input);
     const payload = payloads[url];
+
     if (!payload) {
       return Promise.resolve({ ok: false, status: 404, statusText: '', json: () => Promise.resolve({ error: 'share link not found' }) });
     }
+
     return Promise.resolve({ ok: true, status: 200, statusText: '', json: () => Promise.resolve(payload) });
   });
+
   vi.stubGlobal('fetch', fetchMock);
+
   return fetchMock;
+}
+
+function RoutedSharedPageView() {
+  const { token = '', pageId } = useParams<{ token: string; pageId?: string }>();
+
+  return <SharedPageView token={token} pageId={pageId} />;
 }
 
 function renderShare(initialPath: string) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
   return render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={[initialPath]}>
-        <Routes>
-          <Route path="/share/:token" element={<SharedPageView />} />
-          <Route path="/share/:token/p/:pageId" element={<SharedPageView />} />
-        </Routes>
+        <TestRouteProvider>
+          <Routes>
+            <Route path="/share/:token" element={<RoutedSharedPageView />} />
+            <Route path="/share/:token/p/:pageId" element={<RoutedSharedPageView />} />
+          </Routes>
+        </TestRouteProvider>
       </MemoryRouter>
     </QueryClientProvider>,
   );
@@ -132,6 +148,7 @@ describe('SharedPageView — subtree navigation', () => {
         WITH_TREE,
       ),
     });
+
     renderShare('/share/t1');
     await waitFor(() => expect(screen.getByTestId('markdown-body')).toBeTruthy());
 
@@ -198,56 +215,15 @@ describe('SharedPageView — subtree navigation', () => {
 function stubFetch(routes: Record<string, unknown>) {
   const fetchMock = vi.fn((input: unknown) => {
     const url = String(input);
+
     if (!(url in routes)) {
       return Promise.resolve({ ok: false, status: 404, statusText: '', json: () => Promise.resolve({ error: 'not found' }) });
     }
+
     return Promise.resolve({ ok: true, status: 200, statusText: '', json: () => Promise.resolve(routes[url]) });
   });
+
   vi.stubGlobal('fetch', fetchMock);
+
   return fetchMock;
 }
-
-function editPayload(overrides: Partial<SharedPagePayload['page']> = {}): SharedPagePayload {
-  return docPayload(overrides, { mode: 'edit' });
-}
-
-function authStatePayload(user: unknown) {
-  return { needsSetup: false, user, memberships: {}, google: false };
-}
-
-describe('SharedPageView — doc edit link resolves the REAL role, not the link\'s own static mode', () => {
-  it('a session that only grants viewer access forces the doc editor read-only, even though the share link itself says edit', async () => {
-    stubFetch({
-      '/api/share/t1': editPayload(),
-      '/api/auth/state': authStatePayload({ id: 'u1', email: 'viewer@example.com', name: 'Maria', isAdmin: false, createdAt: '2026-01-01T00:00:00Z' }),
-      '/api/pages/root1/my-role': { role: 'viewer' },
-    });
-    renderShare('/share/t1');
-
-    await waitFor(() => expect(screen.getByTestId('page-editor')).toBeTruthy());
-    expect(screen.getByTestId('page-editor').getAttribute('data-readonly')).toBe('true');
-  });
-
-  it('a logged-in user with real EDITOR access keeps their own session role — the share link\'s edit mode still works', async () => {
-    stubFetch({
-      '/api/share/t1': editPayload(),
-      '/api/auth/state': authStatePayload({ id: 'u2', email: 'editor@example.com', name: 'Oleh', isAdmin: false, createdAt: '2026-01-01T00:00:00Z' }),
-      '/api/pages/root1/my-role': { role: 'editor' },
-    });
-    renderShare('/share/t1');
-
-    await waitFor(() => expect(screen.getByTestId('page-editor')).toBeTruthy());
-    await waitFor(() => expect(screen.getByTestId('page-editor').getAttribute('data-readonly')).toBe('false'));
-  });
-
-  it('a genuinely anonymous guest (no session) keeps working exactly as before — no session role to ask for, the link\'s own edit mode wins', async () => {
-    stubFetch({
-      '/api/share/t1': editPayload(),
-      '/api/auth/state': authStatePayload(null),
-    });
-    renderShare('/share/t1');
-
-    await waitFor(() => expect(screen.getByTestId('page-editor')).toBeTruthy());
-    expect(screen.getByTestId('page-editor').getAttribute('data-readonly')).toBe('false');
-  });
-});

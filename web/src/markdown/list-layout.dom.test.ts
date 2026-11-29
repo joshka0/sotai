@@ -22,9 +22,10 @@ afterEach(() => document.body.replaceChildren());
 
 function mount(markdown: string): HTMLElement {
   const host = document.createElement('div');
-  host.className = 'folio-markdown';
+  host.className = 'sotai-markdown';
   host.innerHTML = renderMarkdownToHtml(markdown, { space: 's', pagePath: 'a.md' });
   document.body.appendChild(host);
+
   return host;
 }
 
@@ -48,6 +49,7 @@ describe('reading-mode list layout', () => {
   it('keeps that at every nesting level and when the list starts at 3', () => {
     const host = mount('3. a\n\n   - b\n\n     - c\n\n4. d\n');
     expect(host.querySelector('ol')!.getAttribute('start')).toBe('3');
+
     for (const list of host.querySelectorAll('ol, ul')) expect(position(list)).toBe('outside');
   });
 

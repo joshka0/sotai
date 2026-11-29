@@ -1,0 +1,9 @@
+{
+  "pasteProps": {
+    "offer": "粘贴的文本包含属性：{{keys}}。",
+    "add": "添加到页面",
+    "added": "属性已添加到页面。",
+    "failed": "无法添加属性：{{message}}",
+    "noRights": "您无法编辑此页面的属性。"
+  }
+}

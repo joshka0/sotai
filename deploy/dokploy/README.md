@@ -1,4 +1,4 @@
-# Folio on Dokploy
+# Sotai on Dokploy
 
 [Dokploy](https://dokploy.com/) is a self-hosted PaaS. Its templates are three
 files: a Compose file, a `template.toml` that says which service gets a domain
@@ -19,13 +19,12 @@ and which values to generate, and a `meta.json` for the catalog.
    FOLIO_SECRET=<run: openssl rand -hex 32>
    ```
 
-   `PUBLIC_URL` is the address people open; `FOLIO_SECRET` encrypts saved Git
-   tokens and AI keys and must never change afterwards. Google and Cursor
-   settings are optional: add `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
-   `GOOGLE_ALLOWED_DOMAINS`, `CURSOR_API_KEY` if you use them.
-4. In **Domains** add `wiki.example.com`, service `folio`, port `4870`, HTTPS
+   `PUBLIC_URL` is the address people open; `FOLIO_SECRET` encrypts saved AI keys and must never change afterwards. set `FOLIO_BOOTSTRAP_ADMIN_EMAIL` to your address. Microsoft and Cursor
+   settings are optional: add `ENTRA_TENANT_ID`, `ENTRA_CLIENT_ID`, `ENTRA_CLIENT_SECRET`,
+   `CURSOR_API_KEY` if you use them.
+4. In **Domains** add `wiki.example.com`, service `sotai`, port `4870`, HTTPS
    on. Point the DNS record at the server.
-5. **Deploy**. Open the address; the first account is the administrator.
+5. **Deploy**. Open the address; the account you create with the address in `FOLIO_BOOTSTRAP_ADMIN_EMAIL` is the administrator.
 
 ## Using the template
 
@@ -39,8 +38,8 @@ explains the preview that every pull request gets).
 ### Submitting to the catalog
 
 Open a pull request to [Dokploy/templates](https://github.com/Dokploy/templates)
-with a folder `blueprints/folio/` containing `docker-compose.yml`,
-`template.toml`, `meta.json` and `folio.svg` from this directory. Run
+with a folder `blueprints/sotai/` containing `docker-compose.yml`,
+`template.toml`, `meta.json` and `sotai.svg` from this directory. Run
 `node build-scripts/generate-meta.js --check` first, as their guide asks.
 Before submitting, replace `latest` in the compose file with the released
 version tag (they ask for pinned versions) and set the same in `meta.json`.
@@ -54,11 +53,11 @@ Compose file, use the commands below.
 
 ## Backup
 
-On the server, with the container names from `docker ps | grep folio`:
+On the server, with the container names from `docker ps | grep sotai`:
 
 ```bash
-docker exec <postgres-container> pg_dump -U folio folio > folio-db.sql
-docker exec <folio-container> tar czf - -C /app/data . > folio-data.tgz
+docker exec <postgres-container> pg_dump -U sotai sotai > sotai-db.sql
+docker exec <sotai-container> tar czf - -C /app/data . > sotai-data.tgz
 ```
 
 ## Limits
@@ -66,3 +65,11 @@ docker exec <folio-container> tar czf - -C /app/data . > folio-data.tgz
 - One instance of the app (the disk is local).
 - The Compose file was run locally with the same variables Dokploy would
   provide; it has not been deployed on a live Dokploy instance.
+
+## Asset storage
+
+This kit uses `ASSET_BACKEND=local` and persists `/app/data/assets` on its
+`/app/data` volume. Text and versions live in Postgres. For S3, set the six
+variables in [the storage reference](../README.md#asset-configuration).
+Keep the volume for the secret and assistant state. Back up Postgres, the
+volume and, for S3, the bucket together. Switching does not migrate blobs.

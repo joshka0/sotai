@@ -35,6 +35,7 @@ function tagAt(view: EditorView, pos: number): { from: number; to: number; raw: 
   const doc = view.state.doc;
   const text = doc.sliceString(pos, Math.min(doc.length, pos + 400));
   const parsed = parseStatusAt(text);
+
   return parsed ? { from: pos, to: pos + parsed.length, raw: text.slice(0, parsed.length) } : null;
 }
 
@@ -68,10 +69,13 @@ export class StatusWidget extends WidgetType {
       // Whether or not it can be edited, the press is the badge's own: leaving
       // it to the editor would drop the caret beside it and scroll the page.
       event.preventDefault();
+
       if (!isEditable(view)) return;
       const tag = tagAt(view, view.posAtDOM(dom));
+
       if (tag) openStatusPopover(view, tag.from);
     });
+
     return dom;
   }
 
@@ -106,6 +110,7 @@ function place(dom: HTMLElement, rect: { left: number; top: number; bottom: numb
 export function openStatusPopover(view: EditorView, from: number): void {
   openPopover?.dispose();
   const initial = tagAt(view, from);
+
   if (!initial) return;
   const parsed = parseStatusAt(initial.raw)!;
 
@@ -118,17 +123,20 @@ export function openStatusPopover(view: EditorView, from: number): void {
 
   const locate = (): { from: number; to: number } | null => {
     const doc = view.state.doc;
+
     if (doc.sliceString(at, at + raw.length) === raw) return { from: at, to: at + raw.length };
     // Shifted by someone else's edit: look for the same text on its line, then anywhere.
     const line = doc.lineAt(Math.min(at, doc.length));
     const inLine = line.text.indexOf(raw);
+
     if (inLine >= 0) return { from: line.from + inLine, to: line.from + inLine + raw.length };
     const anywhere = doc.toString().indexOf(raw);
+
     return anywhere >= 0 ? { from: anywhere, to: anywhere + raw.length } : null;
   };
 
   const dom = document.createElement('div');
-  dom.className = 'folio-status-pop';
+  dom.className = 'sotai-status-pop';
   dom.setAttribute('role', 'dialog');
   dom.setAttribute('aria-label', t('statusTag.edit'));
   dom.style.position = 'fixed';
@@ -136,7 +144,7 @@ export function openStatusPopover(view: EditorView, from: number): void {
 
   const input = document.createElement('input');
   input.type = 'text';
-  input.className = 'folio-status-pop__input';
+  input.className = 'sotai-status-pop__input';
   input.value = label;
   input.maxLength = 60;
   input.spellcheck = false;
@@ -144,15 +152,16 @@ export function openStatusPopover(view: EditorView, from: number): void {
   input.autocomplete = 'off';
 
   const swatches = document.createElement('div');
-  swatches.className = 'folio-status-pop__swatches';
+  swatches.className = 'sotai-status-pop__swatches';
   swatches.setAttribute('role', 'radiogroup');
   swatches.setAttribute('aria-label', t('statusTag.color'));
   const buttons = new Map<StatusColor, HTMLButtonElement>();
+
   for (const name of STATUS_COLORS) {
     const button = document.createElement('button');
     button.type = 'button';
-    // Only the colour class: the base `.folio-status` would turn the dot into a lozenge.
-    button.className = `folio-status-pop__swatch folio-status--${name}`;
+    // Only the colour class: the base `.sotai-status` would turn the dot into a lozenge.
+    button.className = `sotai-status-pop__swatch sotai-status--${name}`;
     button.title = t(`statusTag.colors.${name}`);
     button.setAttribute('role', 'radio');
     button.setAttribute('aria-label', t(`statusTag.colors.${name}`));
@@ -167,12 +176,14 @@ export function openStatusPopover(view: EditorView, from: number): void {
     buttons.set(name, button);
     swatches.appendChild(button);
   }
+
   const markSelected = () => {
     for (const [name, button] of buttons) {
       button.setAttribute('aria-checked', String(name === color));
       button.dataset.selected = name === color ? 'true' : 'false';
     }
   };
+
   markSelected();
 
   dom.append(input, swatches);
@@ -180,16 +191,20 @@ export function openStatusPopover(view: EditorView, from: number): void {
   /** Writes label + colour to the document; a transiently empty label waits. */
   const write = () => {
     const clean = cleanStatusLabel(label);
+
     if (clean === '') return;
     const range = locate();
+
     if (!range) return dispose();
     const next = serializeStatus(clean, color);
+
     if (next !== raw) {
       view.dispatch({
         changes: { from: range.from, to: range.to, insert: next },
         userEvent: 'input.status',
       });
     }
+
     at = range.from;
     raw = next;
   };
@@ -198,11 +213,13 @@ export function openStatusPopover(view: EditorView, from: number): void {
   const removeIfEmpty = () => {
     if (cleanStatusLabel(label) !== '') return;
     const range = locate();
+
     if (range) view.dispatch({ changes: { from: range.from, to: range.to }, userEvent: 'delete.status' });
   };
 
   const reposition = () => {
     const rect = anchorRect();
+
     if (rect) place(dom, rect);
   };
 
@@ -215,26 +232,33 @@ export function openStatusPopover(view: EditorView, from: number): void {
         /* a badge being torn down */
       }
     }
+
     const coords = view.coordsAtPos(at);
+
     return coords ? { left: coords.left, top: coords.top, bottom: coords.bottom } : null;
   };
 
   let disposed = false;
+
   function dispose(refocus = false): void {
     if (disposed) return;
     disposed = true;
+
     if (openPopover === handle) openPopover = null;
     document.removeEventListener('mousedown', onOutside, true);
     window.removeEventListener('resize', reposition);
     window.removeEventListener('scroll', reposition, true);
     removeIfEmpty();
     dom.remove();
+
     if (refocus) {
       const range = locate();
       view.focus();
+
       if (range) view.dispatch({ selection: { anchor: range.to } });
     }
   }
+
   const handle = { dispose: () => dispose() };
 
   function onOutside(event: MouseEvent): void {
@@ -251,11 +275,13 @@ export function openStatusPopover(view: EditorView, from: number): void {
   });
   input.addEventListener('input', () => {
     label = input.value;
+
     if (!composing) write();
   });
   dom.addEventListener('keydown', (event) => {
     // 229 / isComposing: the Enter that confirms an IME candidate is not ours.
     if (event.isComposing || event.keyCode === 229) return;
+
     if (event.key === 'Escape') {
       event.preventDefault();
       event.stopPropagation();
@@ -303,6 +329,7 @@ export function insertStatus(view: EditorView, from?: number, to?: number): bool
   // Padding stays outside the tag, like every other inline format; a selection
   // of nothing but blanks has nothing to tag.
   const picked = view.state.doc.sliceString(from ?? range.from, to ?? range.to);
+
   if (picked !== '' && !/\S/.test(picked)) return false;
   const lead = picked.length - picked.trimStart().length;
   const start = (from ?? range.from) + lead;
@@ -318,5 +345,6 @@ export function insertStatus(view: EditorView, from?: number, to?: number): bool
   });
   view.focus();
   openStatusPopover(view, start);
+
   return true;
 }

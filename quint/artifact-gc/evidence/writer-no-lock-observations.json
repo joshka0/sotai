@@ -1,0 +1,116 @@
+[
+  {
+    "action": "initStorage",
+    "refs": [
+      {
+        "owner": 1,
+        "rev": 0,
+        "hash": 1
+      },
+      {
+        "owner": 1,
+        "rev": 1,
+        "hash": 1
+      }
+    ],
+    "blobs": [
+      1
+    ]
+  },
+  {
+    "action": "BeginA",
+    "refs": [
+      {
+        "owner": 1,
+        "rev": 0,
+        "hash": 1
+      },
+      {
+        "owner": 1,
+        "rev": 1,
+        "hash": 1
+      }
+    ],
+    "blobs": [
+      1
+    ]
+  },
+  {
+    "action": "RowA",
+    "refs": [
+      {
+        "owner": 1,
+        "rev": 0,
+        "hash": 1
+      },
+      {
+        "owner": 1,
+        "rev": 1,
+        "hash": 1
+      }
+    ],
+    "blobs": [
+      1
+    ]
+  },
+  {
+    "action": "LinkA",
+    "refs": [
+      {
+        "owner": 1,
+        "rev": 0,
+        "hash": 1
+      },
+      {
+        "owner": 1,
+        "rev": 1,
+        "hash": 1
+      }
+    ],
+    "blobs": [
+      1
+    ]
+  },
+  {
+    "action": "BeginB",
+    "refs": [
+      {
+        "owner": 1,
+        "rev": 0,
+        "hash": 1
+      },
+      {
+        "owner": 1,
+        "rev": 1,
+        "hash": 1
+      }
+    ],
+    "blobs": [
+      1
+    ]
+  },
+  {
+    "action": "UpsertB",
+    "refs": [
+      {
+        "owner": 1,
+        "rev": 0,
+        "hash": 1
+      },
+      {
+        "owner": 1,
+        "rev": 1,
+        "hash": 1
+      }
+    ],
+    "blobs": [
+      1
+    ]
+  },
+  {
+    "action": "request-gc",
+    "key": "A",
+    "blocked": false,
+    "settled": true
+  }
+]

@@ -1,3 +1,5 @@
+import { sweepIndex } from './testWait.js';
+import { textPage, readStoredText } from './content/fixture.js';
 /**
  * Index v2 (Obsidian brief wave 1b), real PG + real files: the two-phase link
  * index (raw rows, then resolution per space), fragments, the meta_version
@@ -13,18 +15,20 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { User } from '../shared/contracts.js';
 import { INDEX_META_VERSION } from '../shared/contracts.js';
-import * as authStore from './auth/store.js';
+import * as authStore from './fixture.js';
 import * as session from './auth/session.js';
 import * as collab from './collab.js';
 import { query } from './db/pool.js';
 import { deleteTestSpace, setUpTestSchema } from './db/testSchema.js';
 import { HttpError } from './errors.js';
-import { buildFolioMcpServer, type McpActor } from './mcp.js';
-import * as pageAccess from './pageAccess.js';
+import { buildSotaiMcpServer, type McpActor } from './mcp.js';
+import * as pageAccess from './fixture.js';
 import { findTrashItemId } from './pageChanges.js';
 import { registerRoutes } from './routes.js';
-import * as storage from './storage.js';
+import * as storage from './fixture.js';
 import { restoreTrashItem } from './trash/service.js';
+import { sessionCookieFor } from './auth/testSessions.js';
+import { requireIdentity } from './auth/identity.js';
 
 const AUTHOR = { name: 'Tester', email: 't@example.test' };
 
@@ -33,14 +37,16 @@ async function buildApp(): Promise<FastifyInstance> {
   app.decorateRequest('authUser', null);
   app.setErrorHandler((err, _request, reply) => {
     if (err instanceof HttpError) return reply.status(err.status).send({ error: err.message });
+
     return reply.status(500).send({ error: err instanceof Error ? err.message : 'internal error' });
   });
   await app.register(fastifyCookieModule.default);
   await app.register(async (scope) => {
-    scope.addHook('onRequest', session.requireSession);
+    scope.addHook('onRequest', requireIdentity);
     registerRoutes(scope);
   });
   await app.ready();
+
   return app;
 }
 
@@ -54,11 +60,12 @@ interface LinkRow {
 }
 
 async function linksOf(sourceId: string): Promise<LinkRow[]> {
-  return query<LinkRow>('SELECT syntax, kind, target_path, target_page_id, fragment, fragment_resolved FROM page_links WHERE source_page_id = $1 ORDER BY line, id', [sourceId]);
+  return query<LinkRow>(`SELECT syntax, kind, target_path, target_page_id, fragment, CASE WHEN fragment_key IS NULL OR target_page_id IS NULL OR kind <> 'page' THEN NULL WHEN fragment_kind = 'block' THEN EXISTS (SELECT 1 FROM page_blocks b WHERE b.page_id = target_page_id AND lower(b.block_id) = fragment_key) ELSE EXISTS (SELECT 1 FROM page_headings h WHERE h.page_id = target_page_id AND h.slug = fragment_key) END AS fragment_resolved FROM page_links WHERE source_page_id = $1 ORDER BY line, id`, [sourceId]);
 }
 
 async function unresolvedCount(space: string): Promise<number> {
   const rows = await query<{ n: number }>(`SELECT COUNT(*)::int AS n FROM page_links l JOIN pages_index p ON p.id = l.source_page_id WHERE p.space_slug = $1 AND l.kind = 'unresolved'`, [space]);
+
   return rows[0].n;
 }
 
@@ -71,30 +78,30 @@ describe('index v2: two-phase link index, fragments, re-parse, ACL-filtered read
   beforeAll(async () => {
     teardownSchema = await setUpTestSchema();
     const stamp = Date.now();
-    owner = await authStore.createUser({ email: `idx-owner-${stamp}@example.com`, name: 'Owner', passwordHash: 'x', isAdmin: false });
-    member = await authStore.createUser({ email: `idx-member-${stamp}@example.com`, name: 'Member', passwordHash: 'x', isAdmin: false });
+    owner = await authStore.createUser({ email: `idx-owner-${stamp}@example.com`, name: 'Owner', isAdmin: false });
+    member = await authStore.createUser({ email: `idx-member-${stamp}@example.com`, name: 'Member', isAdmin: false });
   });
   afterAll(async () => {
     for (const slug of spaces) await deleteTestSpace(slug);
     await teardownSchema();
   });
 
-  async function newSpace(name: string): Promise<{ slug: string; dir: string; put: (rel: string, text: string) => Promise<void>; id: (rel: string) => Promise<string> }> {
+  async function newSpace(name: string): Promise<{ slug: string; put: (rel: string, text: string) => Promise<void>; id: (rel: string) => Promise<string> }> {
     const slug = (await storage.createSpace(`${name} ${Date.now()}`, owner.id)).slug;
     spaces.push(slug);
     await authStore.setMembership(slug, owner.id, 'admin');
     await authStore.setMembership(slug, member.id, 'editor');
-    const dir = storage.getSpaceDir(slug);
+
     return {
       slug,
-      dir,
       put: async (rel, text) => {
-        await fs.mkdir(path.dirname(path.join(dir, rel)), { recursive: true });
-        await fs.writeFile(path.join(dir, rel), text, 'utf8');
+        await textPage(slug,rel,text);
       },
       id: async (rel) => {
         const found = await storage.getEntryIdByExactPath(slug, rel);
+
         if (!found) throw new Error(`no page ${rel}`);
+
         return found;
       },
     };
@@ -107,6 +114,7 @@ describe('index v2: two-phase link index, fragments, re-parse, ACL-filtered read
     expect((await linksOf(source.id)).map((l) => `${l.syntax}:${l.kind}:${l.target_path}`)).toEqual(['md:unresolved:later.md', 'wikilink:unresolved:Later.md']);
 
     const later = await storage.createPage({ space: slug, parentPath: '', title: 'Later', kind: 'doc' });
+    await sweepIndex(); // the create moved the space's generation on: Source's links resolve again (ADR 0025 R3)
     let rows = await linksOf(source.id);
     expect(rows.map((l) => [l.kind, l.target_page_id, l.target_path])).toEqual([
       ['page', later.id, 'later.md'],
@@ -117,6 +125,7 @@ describe('index v2: two-phase link index, fragments, re-parse, ACL-filtered read
     expect((await linksOf(source.id)).map((l) => l.fragment_resolved)).toEqual([true, true]);
 
     await storage.deletePage(later.id, owner.id);
+    await sweepIndex();
     rows = await linksOf(source.id);
     expect(rows.map((l) => [l.kind, l.target_page_id, l.fragment_resolved])).toEqual([
       ['unresolved', null, null],
@@ -126,11 +135,12 @@ describe('index v2: two-phase link index, fragments, re-parse, ACL-filtered read
 
     const trashId = await findTrashItemId(later.id);
     expect(trashId).toBeTruthy();
-    await restoreTrashItem(owner, trashId!); // a space admin restores
+    const restored = await restoreTrashItem(owner, trashId!); // a space manager restores
+    await sweepIndex();
     rows = await linksOf(source.id);
     expect(rows.map((l) => [l.kind, l.target_page_id, l.fragment_resolved])).toEqual([
-      ['page', later.id, true],
-      ['page', later.id, true],
+      ['page', restored.pageId, true],
+      ['page', restored.pageId, true],
     ]);
   });
 
@@ -139,23 +149,26 @@ describe('index v2: two-phase link index, fragments, re-parse, ACL-filtered read
     await s.put('docs/target.md', '# Target\n\n## Intro\n\nBody ^blk\n');
     await s.put('docs/a.md', '# A\n\n[t](target.md#intro) and [[target#Intro]] and [[target#^blk|b]] and [[ghost]]\n');
     await s.put('elsewhere/b.md', '# B\n\n[[target]] and [t](../docs/target.md)\n');
-    await storage.scanSpace(s.slug);
     const targetId = await s.id('docs/target.md');
     const before = await unresolvedCount(s.slug);
     expect(before).toBe(1); // [[ghost]]
+
     const intoTarget = async () =>
       query<{ n: number; frag: number }>(
-        `SELECT COUNT(*)::int AS n, COUNT(*) FILTER (WHERE fragment_resolved)::int AS frag FROM page_links WHERE target_page_id = $1 AND kind = 'page'`,
+        `SELECT COUNT(*)::int AS n, COUNT(*) FILTER (WHERE CASE WHEN fragment_key IS NULL OR target_page_id IS NULL OR kind <> 'page' THEN NULL WHEN fragment_kind = 'block' THEN EXISTS (SELECT 1 FROM page_blocks b WHERE b.page_id = target_page_id AND lower(b.block_id) = fragment_key) ELSE EXISTS (SELECT 1 FROM page_headings h WHERE h.page_id = target_page_id AND h.slug = fragment_key) END)::int AS frag FROM page_links WHERE target_page_id = $1 AND kind = 'page'`,
         [targetId],
       );
+
     expect(await intoTarget()).toEqual([{ n: 5, frag: 3 }]);
 
-    await collab.renamePageSlug(targetId, 'renamed', AUTHOR);
+    await collab.renamePageSlug(targetId, 'renamed');
+    await sweepIndex();
     expect(await unresolvedCount(s.slug)).toBe(before);
     expect(await intoTarget()).toEqual([{ n: 5, frag: 3 }]);
-    expect(await fs.readFile(path.join(s.dir, 'elsewhere/b.md'), 'utf8')).toContain('[[renamed]] and [t](../docs/renamed.md)');
+    expect(await readStoredText(s.slug,'elsewhere/b.md')).toContain('[[renamed]] and [t](../docs/renamed.md)');
 
     await collab.movePage(targetId, 'archive', AUTHOR);
+    await sweepIndex();
     expect(await unresolvedCount(s.slug)).toBe(before);
     expect(await intoTarget()).toEqual([{ n: 5, frag: 3 }]);
 
@@ -164,25 +177,7 @@ describe('index v2: two-phase link index, fragments, re-parse, ACL-filtered read
     expect(await intoTarget()).toEqual([{ n: 5, frag: 1 }]);
   });
 
-  it('meta_version: a document indexed by an older parser is re-parsed by the scan although its file did not change', async () => {
-    const s = await newSpace('Index Reparse');
-    await s.put('one.md', '# One\n\n## Section\n\n#tagged text\n');
-    await s.put('two.md', '# Two\n');
-    await storage.scanSpace(s.slug);
-    await storage.scanSpace(s.slug); // settles the files the first scan stamped an id into
-    const oneId = await s.id('one.md');
-    expect((await query<{ meta_version: number }>('SELECT meta_version FROM pages_index WHERE id = $1', [oneId]))[0].meta_version).toBe(INDEX_META_VERSION);
 
-    await query('UPDATE pages_index SET meta_version = 0 WHERE id = $1', [oneId]);
-    await query('DELETE FROM page_headings WHERE page_id = $1', [oneId]);
-    await query('DELETE FROM page_tags WHERE page_id = $1', [oneId]);
-    const stats = await storage.scanSpace(s.slug);
-    expect(stats.filesRead).toBe(1); // only the stale row; two.md stays skipped
-    expect((await query<{ slug: string }>('SELECT slug FROM page_headings WHERE page_id = $1 ORDER BY position', [oneId])).map((r) => r.slug)).toEqual(['one', 'section']);
-    expect((await query<{ tag: string }>('SELECT tag FROM page_tags WHERE page_id = $1', [oneId])).map((r) => r.tag)).toEqual(['tagged']);
-    expect((await query<{ meta_version: number }>('SELECT meta_version FROM pages_index WHERE id = $1', [oneId]))[0].meta_version).toBe(INDEX_META_VERSION);
-    expect((await storage.scanSpace(s.slug)).filesRead).toBe(0);
-  });
 
   describe('reads filtered to what the caller may see (REST and MCP)', () => {
     let app: FastifyInstance;
@@ -199,10 +194,11 @@ describe('index v2: two-phase link index, fragments, re-parse, ACL-filtered read
       await s.put('restricted.md', '# Restricted\n\nAlso [[target]] and [[Ghost secret]]. #secret\n');
       await s.put('lonely.md', '# Lonely\n');
       await s.put('_templates/tpl.md', '# Template\n\n[[target]] [[Ghost template]] #tpl\n');
-      await storage.scanSpace(s.slug);
-      for (const rel of ['target.md', 'open.md', 'restricted.md', 'lonely.md']) ids[rel] = await s.id(rel);
+
+        for (const rel of ['target.md', 'open.md', 'restricted.md', 'lonely.md']) ids[rel] = await s.id(rel);
+      await sweepIndex(); // links to pages created after their source resolve through the sweeper (ADR 0025 R3)
       await pageAccess.setAccess(owner, (await storage.getEntry(ids['restricted.md']))!, 'restricted', []);
-      const cookie = async (user: User) => ({ cookie: `${session.SESSION_COOKIE_NAME}=${(await authStore.createSession(user.id)).token}` });
+      const cookie = async (user: User) => ({ cookie: await sessionCookieFor(user.id) });
       ownerAuth = await cookie(owner);
       memberAuth = await cookie(member);
     });
@@ -212,6 +208,7 @@ describe('index v2: two-phase link index, fragments, re-parse, ACL-filtered read
 
     const get = async (url: string, headers: Record<string, string>) => {
       const res = await app.inject({ method: 'GET', url, headers });
+
       return { status: res.statusCode, body: res.json() as any };
     };
 
@@ -245,7 +242,7 @@ describe('index v2: two-phase link index, fragments, re-parse, ACL-filtered read
       expect(linkTo((await get(`/api/pages/${ids['open.md']}/meta`, memberAuth)).body, 'restricted.md')).toMatchObject({ kind: 'unresolved', targetPageId: null });
       expect(linkTo((await get(`/api/pages/${ids['open.md']}/meta`, ownerAuth)).body, 'restricted.md')).toMatchObject({ kind: 'page', targetPageId: ids['restricted.md'] });
       expect(linkTo((await get(`/api/pages/${ids['open.md']}/meta`, ownerAuth)).body, 'target.md')).toMatchObject({ syntax: 'md', fragment: 'usage', fragmentKind: 'heading', fragmentResolved: true });
-      expect((await get(`/api/pages/${ids['restricted.md']}/meta`, memberAuth)).status).toBe(403);
+      expect((await get(`/api/pages/${ids['restricted.md']}/meta`, memberAuth)).status).toBe(404);
 
       expect((await get(`/api/spaces/${s.slug}/tags`, memberAuth)).body.tags).toEqual([
         { tag: 'open', pages: 1 },
@@ -254,7 +251,11 @@ describe('index v2: two-phase link index, fragments, re-parse, ACL-filtered read
       expect((await get(`/api/spaces/${s.slug}/tags`, ownerAuth)).body.tags.map((x: any) => x.tag)).toEqual(['open', 'secret', 'spec']);
 
       const memberUnresolved = (await get(`/api/spaces/${s.slug}/unresolved-links`, memberAuth)).body;
-      expect(memberUnresolved).toMatchObject({ total: 1, links: [{ sourceId: ids['open.md'], sourcePath: 'open.md', sourceTitle: 'Open', targetPath: 'Ghost open.md', syntax: 'wikilink', line: 3 }] });
+      // A link to a page the member cannot open is listed like a link to nothing, as its page meta says (line 225).
+      expect(memberUnresolved).toMatchObject({ total: 2, links: [
+        { sourceId: ids['open.md'], sourcePath: 'open.md', sourceTitle: 'Open', targetPath: 'Ghost open.md', syntax: 'wikilink', line: 3 },
+        { sourceId: ids['open.md'], sourcePath: 'open.md', sourceTitle: 'Open', targetPath: 'restricted.md', syntax: 'md', line: 3 },
+      ] });
       const ownerPage = (await get(`/api/spaces/${s.slug}/unresolved-links?limit=1&offset=1`, ownerAuth)).body;
       expect(ownerPage.total).toBe(2);
       expect(ownerPage.links.map((l: any) => l.targetPath)).toEqual(['Ghost secret.md']);
@@ -262,47 +263,51 @@ describe('index v2: two-phase link index, fragments, re-parse, ACL-filtered read
       expect((await get(`/api/spaces/${s.slug}/orphans`, memberAuth)).body.pages.map((p: any) => p.path)).toEqual(['lonely.md', 'open.md']);
       expect((await get(`/api/spaces/${s.slug}/orphans`, ownerAuth)).body.pages.map((p: any) => p.path)).toEqual(['lonely.md', 'open.md']);
 
-      const outsider = await authStore.createUser({ email: `idx-out-${Date.now()}@example.com`, name: 'Out', passwordHash: 'x', isAdmin: false });
-      const outsiderAuth = { cookie: `${session.SESSION_COOKIE_NAME}=${(await authStore.createSession(outsider.id)).token}` };
+      const outsider = await authStore.createUser({ email: `idx-out-${Date.now()}@example.com`, name: 'Out', isAdmin: false });
+      const outsiderAuth = { cookie: await sessionCookieFor(outsider.id) };
+
       for (const url of [`/api/spaces/${s.slug}/tags`, `/api/spaces/${s.slug}/unresolved-links`, `/api/spaces/${s.slug}/orphans`, `/api/pages/${t}/meta`]) {
-        expect((await get(url, outsiderAuth)).status, url).toBe(403);
+        expect((await get(url, outsiderAuth)).status, url).toBe(404);
       }
     });
 
-    it('MCP: get_page_metadata, list_unresolved_links, list_orphans and get_backlinks answer with the same rules; a public-site actor sees only the public page set', async () => {
+    it('MCP: sotai_get_page_metadata, sotai_list_unresolved_links, sotai_list_orphans and sotai_get_backlinks answer with the same rules; a public-site actor sees only the public page set', async () => {
       const call = async (actor: McpActor, name: string, args: Record<string, unknown>) => {
-        const server = buildFolioMcpServer(actor);
+        const server = buildSotaiMcpServer(actor);
         const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
         const client = new Client({ name: 'test', version: '1.0.0' });
         await Promise.all([client.connect(clientTransport), server.connect(serverTransport)]);
+
         try {
           return await client.callTool({ name, arguments: args });
         } finally {
           await client.close();
         }
       };
+
       const memberActor: McpActor = { user: member, scopes: ['read'], tokenId: 'idx-member' };
       const t = ids['target.md'];
-      const meta = await call(memberActor, 'get_page_metadata', { id: t });
+      const meta = await call(memberActor, 'sotai_get_page_metadata', { id: t });
       expect(meta.isError).toBeFalsy();
       expect(meta.structuredContent).toMatchObject({ id: t, backlinkCount: 1, headings: [{ slug: 'target' }, { slug: 'usage' }] });
-      const hidden = await call(memberActor, 'get_page_metadata', { id: ids['restricted.md'] });
+      const hidden = await call(memberActor, 'sotai_get_page_metadata', { id: ids['restricted.md'] });
       expect(hidden.isError).toBe(true);
       expect((hidden.content as Array<{ text: string }>)[0].text).toBe('page not found');
-      expect((await call(memberActor, 'list_unresolved_links', { space: s.slug, limit: 10 })).structuredContent).toMatchObject({ total: 1 });
-      expect(((await call(memberActor, 'list_orphans', { space: s.slug })).structuredContent as any).pages.map((p: any) => p.path)).toEqual(['lonely.md', 'open.md']);
-      const backlinks = (await call(memberActor, 'get_backlinks', { id: t })).structuredContent as any;
+      expect((await call(memberActor, 'sotai_list_unresolved_links', { space: s.slug, limit: 10 })).structuredContent).toMatchObject({ total: 2 });
+      expect(((await call(memberActor, 'sotai_list_orphans', { space: s.slug })).structuredContent as any).pages.map((p: any) => p.path)).toEqual(['lonely.md', 'open.md']);
+      const backlinks = (await call(memberActor, 'sotai_get_backlinks', { id: t })).structuredContent as any;
       expect(backlinks.backlinks).toEqual([expect.objectContaining({ id: ids['open.md'], syntax: 'md', fragment: 'usage', line: 3, context: expect.stringContaining('[the target]') })]);
 
-      await query(`UPDATE spaces SET visibility = 'public' WHERE slug = $1`, [s.slug]);
+      await authStore.setSpaceVisibility(s.slug, 'public');
+
       try {
         const visitor = await authStore.findUserById(authStore.PUBLIC_VISITOR_USER_ID);
         const publicActor: McpActor = { user: visitor!, scopes: ['read'], tokenId: 'idx-public', publicSpace: s.slug };
-        expect((await call(publicActor, 'list_unresolved_links', { space: s.slug })).structuredContent).toMatchObject({ total: 1, links: [{ targetPath: 'Ghost open.md' }] });
-        expect(((await call(publicActor, 'get_backlinks', { id: t })).structuredContent as any).backlinks.map((b: any) => b.id)).toEqual([ids['open.md']]);
-        expect((await call(publicActor, 'list_orphans', { space: 'some-other-space' })).isError).toBe(true);
+        expect((await call(publicActor, 'sotai_list_unresolved_links', { space: s.slug })).structuredContent).toMatchObject({ total: 2, links: [{ targetPath: 'Ghost open.md' }, { targetPath: 'restricted.md' }] });
+        expect(((await call(publicActor, 'sotai_get_backlinks', { id: t })).structuredContent as any).backlinks.map((b: any) => b.id)).toEqual([ids['open.md']]);
+        expect((await call(publicActor, 'sotai_list_orphans', { space: 'some-other-space' })).isError).toBe(true);
       } finally {
-        await query(`UPDATE spaces SET visibility = 'private' WHERE slug = $1`, [s.slug]);
+        await authStore.setSpaceVisibility(s.slug, 'private');
       }
     });
   });

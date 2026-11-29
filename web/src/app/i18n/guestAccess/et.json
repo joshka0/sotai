@@ -1,0 +1,17 @@
+{
+  "guestAccess": {
+    "notice": {
+      "title": "Teiega jagatud",
+      "body": "Teil on juurdepääs selle ruumi mõnele kaustale ja lehele, mida on teiega jagatud.",
+      "entries": "Mida saate avada"
+    },
+    "role": {
+      "viewer": "Vaatamine",
+      "commenter": "Kommenteerimine",
+      "editor": "Muutmine",
+      "manager": "Haldamine"
+    },
+    "roleLabel": "Teie juurdepääs: {{role}}",
+    "newPageIn": "Uus leht kaustas „{{folder}}“"
+  }
+}

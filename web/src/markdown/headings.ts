@@ -20,7 +20,7 @@ export interface HeadingInfo {
 /**
  * rehype-sanitize's default schema treats `id` as a DOM-clobbering risk and
  * unconditionally prefixes every one it sees with this string (a deliberate
- * security default folioSanitizeSchema doesn't override — see pipeline.ts).
+ * security default sotaiSanitizeSchema doesn't override — see pipeline.ts).
  * `HeadingInfo.slug` stays the clean, semantic value everywhere it's used
  * for display/dedup/comparison; anything that needs to find the actual
  * rendered element (the outline panel's scrollIntoView/IntersectionObserver)

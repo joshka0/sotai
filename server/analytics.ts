@@ -11,38 +11,46 @@
  *  - GET /api/auth/state hands the key and host to the web app, which then loads posthog-js (web/src/analytics).
  *  - The two OAuth consent steps (/oauth/authorize is a server-rendered page without scripts) are reported from
  *    here, with the same anonymous visitor id the browser uses. The browser sends that id in the
- *    `x-folio-visitor` header on the sign-in and auth-state calls; it is kept in memory next to the session
+ *    `x-sotai-visitor` header on the sign-in and auth-state calls; it is kept in memory next to the session
  *    token and never written to disk or logged.
  *
  * Never sent: page content, titles, search text, emails, names. Only event names, kinds and slugs.
  */
 import type { AnalyticsConfig } from '../shared/contracts.js';
 
-export const VISITOR_HEADER = 'x-folio-visitor';
+export const VISITOR_HEADER = 'x-sotai-visitor';
 
 const DEFAULT_HOST = 'https://us.i.posthog.com';
+
 const SEND_TIMEOUT_MS = 3000;
+
 const MAX_VISITORS = 5000;
 
 /** The configuration, or undefined when analytics is not switched on. */
 export function analyticsConfig(): AnalyticsConfig | undefined {
   const key = (process.env.FOLIO_POSTHOG_KEY ?? '').trim();
+
   if (!key) return undefined;
   const rawHost = (process.env.FOLIO_POSTHOG_HOST ?? '').trim() || DEFAULT_HOST;
   let host: URL;
+
   try {
     host = new URL(rawHost);
   } catch {
     return undefined;
   }
+
   if (host.protocol !== 'https:' && host.protocol !== 'http:') return undefined;
+
   return { key, host: host.origin };
 }
 
 /** A distinct id as posthog-js makes it (a UUID) or any short token; anything else is ignored. */
 export function cleanVisitorId(raw: unknown): string | null {
   const v = Array.isArray(raw) ? raw[0] : raw;
+
   if (typeof v !== 'string') return null;
+
   return /^[A-Za-z0-9_-]{8,64}$/.test(v) ? v : null;
 }
 
@@ -52,11 +60,14 @@ const visitors = new Map<string, string>();
 export function rememberVisitor(sessionToken: string | undefined, raw: unknown): void {
   if (!analyticsConfig() || !sessionToken) return;
   const id = cleanVisitorId(raw);
+
   if (!id) return;
   visitors.delete(sessionToken);
   visitors.set(sessionToken, id);
+
   while (visitors.size > MAX_VISITORS) {
     const oldest = visitors.keys().next().value;
+
     if (oldest === undefined) break;
     visitors.delete(oldest);
   }
@@ -78,21 +89,24 @@ type Props = Record<string, string | number | boolean | null>;
  */
 export function captureServerEvent(event: string, sessionToken: string | undefined, props: Props = {}): void {
   const cfg = analyticsConfig();
+
   if (!cfg) return;
   const distinctId = visitorFor(sessionToken);
+
   const body = {
     api_key: cfg.key,
     event,
-    distinct_id: distinctId ?? 'folio-server',
+    distinct_id: distinctId ?? 'sotai-server',
     timestamp: new Date().toISOString(),
     properties: {
       ...props,
-      $lib: 'folio-server',
+      $lib: 'sotai-server',
       // The server's own address must not be taken for the visitor's location, and nobody gets a person profile.
       $geoip_disable: true,
       $process_person_profile: false,
     },
   };
+
   void fetch(`${cfg.host}/i/v0/e/`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },

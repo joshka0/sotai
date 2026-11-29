@@ -1,0 +1,4 @@
+ Container ingest-mcp-94996-local-app2-1 Creating
+ Container ingest-mcp-94996-local-app2-1 Created
+ Container ingest-mcp-94996-local-app2-1 Starting
+ Container ingest-mcp-94996-local-app2-1 Started

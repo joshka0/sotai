@@ -1,0 +1,16 @@
+{
+  "spaceSettings": {
+    "bar": {
+      "unsaved_one": "{{count}} osparad ändring",
+      "unsaved_other": "{{count}} osparade ändringar",
+      "saving_one": "Sparar {{count}} ändring…",
+      "saving_other": "Sparar {{count}} ändringar…",
+      "notSaved": "Inte sparad. Dina ändringar finns kvar. {{reason}}",
+      "savedAt": "Sparad {{time}}",
+      "clean": "Inga osparade ändringar",
+      "discard": "Kasta",
+      "savingButton": "Sparar…",
+      "tryAgain": "Försök igen"
+    }
+  }
+}

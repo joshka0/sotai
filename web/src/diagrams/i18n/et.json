@@ -1,0 +1,82 @@
+{
+  "mermaid": {
+    "rendering": "Diagrammi renderdamine…",
+    "errorTitle": "Diagrammi renderdamine ebaõnnestus",
+    "staleVersion": "Saadaval on {{productName}} uus versioon — palun laadi leht uuesti (⌘R)",
+    "copySource": "Kopeeri diagrammi lähtekood",
+    "copied": "Kopeeritud"
+  },
+  "board": {
+    "loading": "Tahvli laadimine…",
+    "loadingEditor": "Tahvli redaktori laadimine…",
+    "unavailableOffline": "See tahvel pole võrguühenduseta saadaval: seda pole selles seadmes veel avatud. See laadib end ise, kui ühendus taastub.",
+    "editorUnavailableOffline": "Tahvli redaktorit pole sellesse seadmesse veel alla laaditud ja ühendust selle toomiseks pole. Tahvel ise on siin salvestatud ja avaneb kohe, kui ühendus taastub.",
+    "editorFailed": "Tahvli redaktorit ei saanud laadida.",
+    "retry": "Proovi uuesti",
+    "mode": {
+      "view": "Vaata",
+      "edit": "Muuda",
+      "aria": "Tahvli režiim"
+    },
+    "menu": {
+      "aria": "Tahvli menüü"
+    },
+    "newBoardHint": "Uus tahvel — alusta joonistamist",
+    "fitToScreen": "Sobita ekraanile",
+    "stickyNotes": {
+      "aria": "Kleepmärkmed",
+      "colors": {
+        "yellow": "Kollane kleepmärge",
+        "pink": "Roosa kleepmärge",
+        "blue": "Sinine kleepmärge",
+        "green": "Roheline kleepmärge",
+        "violet": "Violetne kleepmärge",
+        "orange": "Oranž kleepmärge"
+      }
+    },
+    "heading": {
+      "make": "Tee pealkirjaks"
+    },
+    "reactions": {
+      "add": "Lisa reaktsioon",
+      "pick": "Vali reaktsioon",
+      "you": "Sina",
+      "labels": {
+        "yes": "Jah",
+        "no": "Ei",
+        "inProgress": "Pooleli",
+        "thumbsUp": "Meeldib",
+        "heart": "Armastus",
+        "laugh": "Naljakas",
+        "party": "Tähista",
+        "thinking": "Mõtlemine",
+        "eyes": "Vaatamine",
+        "fire": "Kuum",
+        "clap": "Aplaus"
+      }
+    },
+    "reload": "Proovi uuesti",
+    "loadFailed": "Tahvlit ei saanud laadida — salvestamine on keelatud",
+    "sessionExpired": "Sessioon aegus — palun logi uuesti sisse",
+    "invalidLink": "See link ei ole enam kehtiv",
+    "save": {
+      "saving": "Salvestamine…",
+      "saved": "Salvestatud",
+      "savedAt": "Salvestatud {{time}}",
+      "failed": "Salvestamine ebaõnnestus",
+      "retry": "Proovi uuesti",
+      "connecting": "Ühendamine…",
+      "connected": "Otseühenduses",
+      "offline": "Ühendus puudub"
+    },
+    "export": {
+      "button": "Eksport",
+      "aria": "Ekspordi menüü",
+      "png": "PNG",
+      "svg": "SVG",
+      "copyToClipboard": "Kopeeri lõikepuhvrisse",
+      "copied": "Kopeeritud",
+      "failed": "Eksport ebaõnnestus"
+    }
+  }
+}

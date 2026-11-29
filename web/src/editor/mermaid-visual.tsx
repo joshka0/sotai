@@ -31,15 +31,16 @@ import {
 } from './mermaid-ops';
 import { DebouncedMermaid } from './mermaid-widgets';
 
-/** Kept in step with the app's own mermaid config (diagrams/mermaidSetup.ts):
- *  visimer calls `mermaid.initialize()` on the shared singleton, so anything
- *  different here would leak out into the page's other diagrams. */
+/** visimer calls `mermaid.initialize()` on the shared singleton. Page diagrams
+ *  render with Pele (diagrams/MermaidBlock.tsx), so this config reaches only
+ *  this editor. */
 function mermaidConfigFor(dark: boolean): Record<string, unknown> {
   return { startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'neutral' };
 }
 
 const VisimerCanvas = lazy(async () => {
   const mod = await import('@visimer/react');
+
   return { default: mod.MermaidWysiwyg };
 });
 
@@ -50,8 +51,11 @@ const VisimerCanvas = lazy(async () => {
 export function isDarkTheme(): boolean {
   if (typeof document === 'undefined') return false;
   const chosen = document.documentElement.getAttribute('data-theme');
+
   if (chosen === 'dark') return true;
+
   if (chosen === 'light') return false;
+
   return typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches === true;
 }
 
@@ -62,8 +66,10 @@ function useDarkTheme(): boolean {
     const query = window.matchMedia('(prefers-color-scheme: dark)');
     const sync = () => setDark(isDarkTheme());
     query.addEventListener('change', sync);
+
     return () => query.removeEventListener('change', sync);
   }, []);
+
   return dark;
 }
 
@@ -155,6 +161,7 @@ export function MermaidVisualPane({ code, onCodeChange }: MermaidVisualPaneProps
     title: () => '',
     text: () => '',
   });
+
   strings.current = {
     // `mermaid.thing.*` is the accusative name of the kind, so every language
     // gets a grammatical sentence without adjective agreement games.
@@ -187,16 +194,17 @@ export function MermaidVisualPane({ code, onCodeChange }: MermaidVisualPaneProps
 
   const onAdd = () => {
     const current = canvas.current;
+
     if (current && support.add) addEntity(current.editor, current.view, t(`mermaid.new.${support.add}`));
   };
 
   return (
     <MermaidVisualBoundary fallback={<MermaidVisualFallback code={code} notice={t('mermaid.visualFailed')} />}>
       {support.add && (
-        <div className="folio-modal__canvasbar">
+        <div className="sotai-modal__canvasbar">
           <button
             type="button"
-            className="folio-modal__chip"
+            className="sotai-modal__chip"
             onClick={onAdd}
             title={t('mermaid.addTitle', { thing: t(`mermaid.thing.${support.add}`) })}
           >
@@ -209,7 +217,7 @@ export function MermaidVisualPane({ code, onCodeChange }: MermaidVisualPaneProps
           {support.connect && (
             <button
               type="button"
-              className="folio-modal__chip"
+              className="sotai-modal__chip"
               aria-pressed={connecting}
               onClick={() => setConnecting((on) => !on)}
               title={t('mermaid.connectTitle')}
@@ -217,10 +225,10 @@ export function MermaidVisualPane({ code, onCodeChange }: MermaidVisualPaneProps
               {t('mermaid.connect')}
             </button>
           )}
-          <span className="folio-modal__canvashint">{t(HINT_KEY[support.hint])}</span>
+          <span className="sotai-modal__canvashint">{t(HINT_KEY[support.hint])}</span>
         </div>
       )}
-      <Suspense fallback={<p className="folio-modal__notice">{t('mermaid.visualLoading')}</p>}>
+      <Suspense fallback={<p className="sotai-modal__notice">{t('mermaid.visualLoading')}</p>}>
         <VisimerCanvas
           code={code}
           onCodeChange={onCodeChange}
@@ -229,7 +237,7 @@ export function MermaidVisualPane({ code, onCodeChange }: MermaidVisualPaneProps
           panZoom
           tool={connecting ? 'connect' : 'select'}
           onReady={onReady}
-          className="folio-modal__canvas"
+          className="sotai-modal__canvas"
         />
       </Suspense>
     </MermaidVisualBoundary>
@@ -239,11 +247,11 @@ export function MermaidVisualPane({ code, onCodeChange }: MermaidVisualPaneProps
 /** The pre-round-20 right-hand pane: a plain, read-only rendering of the code. */
 export function MermaidVisualFallback({ code, notice }: { code: string; notice: string }) {
   return (
-    <div className="folio-modal__fallback">
-      <p className="folio-modal__notice" role="status">
+    <div className="sotai-modal__fallback">
+      <p className="sotai-modal__notice" role="status">
         {notice}
       </p>
-      <div className="folio-modal__fallback-preview">
+      <div className="sotai-modal__fallback-preview">
         <DebouncedMermaid code={code} delay={300} />
       </div>
     </div>

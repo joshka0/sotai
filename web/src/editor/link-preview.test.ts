@@ -1,6 +1,7 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import i18next from 'i18next';
 import { UI_LANGUAGES } from '../i18n/languages';
+import { loadLanguage } from '../i18n/load';
 import { t } from './i18n';
 import {
   LruCache,
@@ -9,6 +10,9 @@ import {
   linkTargetPath,
   stripLeadingHeading,
 } from './link-preview';
+
+// Every language is under test, and only English ships in the entry bundle.
+beforeAll(() => Promise.all(UI_LANGUAGES.map(loadLanguage)));
 
 describe('linkTargetPath', () => {
   it('resolves a sibling link', () => {
@@ -63,6 +67,7 @@ describe('hoverPreviewsSupported', () => {
     vi.stubGlobal('window', {
       matchMedia: (query: string) => (asked.push(query), { media: query, matches }),
     });
+
     return asked;
   }
 
@@ -178,6 +183,7 @@ describe('LruCache', () => {
 
   it('holds the documented 50 previews before evicting', () => {
     const cache = new LruCache<number>(50);
+
     for (let i = 0; i < 60; i++) cache.set(`k${i}`, i);
     expect(cache.size).toBe(50);
     expect(cache.has('k9')).toBe(false);

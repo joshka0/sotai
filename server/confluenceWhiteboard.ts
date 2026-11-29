@@ -1,5 +1,5 @@
 /**
- * Round 24: Confluence Cloud whiteboards -> Folio boards (.excalidraw.svg).
+ * Round 24: Confluence Cloud whiteboards -> Sotai boards (.excalidraw.svg).
  *
  * A 1:1 TypeScript port of a Python prototype that was verified against
  * three real boards, plus the network half of its export script. Every
@@ -551,7 +551,7 @@ export function adfText(value: unknown): string {
  * The href of the first ADF `link` mark in a node's text. excalidraw has no
  * per-run links inside bound text, so the URL used to be dropped outright;
  * hoisted onto the element it at least stays clickable (and resolvable back
- * into Folio) instead of vanishing.
+ * into Sotai) instead of vanishing.
  */
 export function adfFirstLink(value: unknown): string | null {
   const parsed = parseAdf(value);
@@ -793,7 +793,7 @@ export function fixedPointOf(elbow: boolean, anchor: unknown): { fixedPoint?: [n
 export interface WhiteboardConvertOptions {
   /**
    * Round 24 point 4: a smartLink node pointing at a page that is ALSO being
-   * imported gets rewritten to the relative Folio path, exactly like an
+   * imported gets rewritten to the relative Sotai path, exactly like an
    * in-body link in an imported markdown page. Returning undefined leaves the
    * raw Confluence URL in place (the correct answer for an external link).
    */
@@ -802,7 +802,7 @@ export interface WhiteboardConvertOptions {
    * Optional companion to resolveLink: a human title for a RESOLVED url, used
    * as the visible label when the smartLink node has no text of its own
    * (otherwise the label stays the raw URL — misleading once the link itself
-   * points inside Folio). Only consulted when resolveLink returned a value;
+   * points inside Sotai). Only consulted when resolveLink returned a value;
    * label layout is computed at conversion time, so changing it here is safe.
    */
   resolveLinkLabel?: (url: string) => string | undefined;
@@ -1005,7 +1005,7 @@ export function convertWhiteboardDocument(doc: unknown, options: WhiteboardConve
     // A node whose whole text is one ADF link keeps that link on the element:
     // excalidraw has no per-run links inside bound text, but it does draw a
     // badge on any element carrying `link` — and resolveLink can point it back
-    // into Folio, exactly like a smartLink.
+    // into Sotai, exactly like a smartLink.
     const inlineHref = adfFirstLink(n.text);
     const nodeLink = inlineHref ? (options.resolveLink?.(inlineHref) ?? inlineHref) : null;
 
@@ -1326,7 +1326,7 @@ export function convertWhiteboardDocument(doc: unknown, options: WhiteboardConve
   const scene: ExcalidrawScene = {
     type: 'excalidraw',
     version: 2,
-    source: 'folio-confluence-import',
+    source: 'sotai-confluence-import',
     elements,
     appState,
     files: {},

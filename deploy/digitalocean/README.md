@@ -1,14 +1,25 @@
-# Folio on DigitalOcean
+# Sotai on DigitalOcean
 
-## Not App Platform
+This kit runs the app, Postgres and Redis on a Droplet. The default local
+asset store persists in the app volume. Text and versions persist in Postgres.
+This kit does not configure App Platform.
 
-DigitalOcean's App Platform has no persistent volumes: "App Platform does not
-currently support volumes", and a service's local filesystem is wiped on every
-deploy ([DigitalOcean docs](https://docs.digitalocean.com/products/app-platform/how-to/store-data/)).
-Folio stores the Git repositories of your spaces on disk, so it cannot run
-there, and a `.do/deploy.template.yaml` ("Deploy to DO" button) would give you
-an instance that loses its pages at the next deploy. There is no such button
-for that reason.
+## Spaces object storage
+
+To use [Spaces](https://docs.digitalocean.com/reference/api/spaces/), create a
+private bucket. Add these values to `/opt/sotai/.env`, then recreate the app:
+
+```dotenv
+ASSET_BACKEND=s3
+S3_ENDPOINT=https://ams3.digitaloceanspaces.com
+S3_REGION=us-east-1
+S3_BUCKET=<bucket-name>
+S3_ACCESS_KEY=<spaces-key>
+S3_SECRET_KEY=<spaces-secret>
+```
+
+Use your bucket's regional endpoint. Keep the volume for the secret and
+assistant state. Back up the bucket as well as Postgres and the volume.
 
 ## Droplet with one script
 
@@ -31,7 +42,7 @@ comfortable for a team. The 25 GB disk is enough to start. Pick the Ubuntu 24.04
    (Caddy gets the certificate as soon as DNS answers).
 4. Open `https://your.domain` (or `http://<droplet-ip>:4870`).
 
-Without a domain the address is plain http: use it to try Folio, not to host a
+Without a domain the address is plain http: use it to try Sotai, not to host a
 team on the open internet.
 
 ### Or by hand
@@ -39,7 +50,7 @@ team on the open internet.
 ```bash
 ssh root@<droplet-ip>
 curl -fsSL https://get.docker.com | sh
-FOLIO_DOMAIN=wiki.example.com bash -c "$(curl -fsSL https://raw.githubusercontent.com/evergreen-it-dev/folio/main/deploy/vps/install.sh)"
+FOLIO_DOMAIN=wiki.example.com bash -c "$(curl -fsSL https://raw.githubusercontent.com/joshka0/sotai/main/deploy/vps/install.sh)"
 ```
 
 Everything else (settings, update, backup) is in [`../vps/`](../vps/README.md).
@@ -53,5 +64,5 @@ separate process, not a file in this repository: you become a vendor, build a
 Droplet snapshot with Packer using DigitalOcean's
 [marketplace-partners](https://github.com/digitalocean/marketplace-partners)
 scripts (which clean and security-check the image), and submit it for review in
-the vendor portal. It is worth doing once Folio has users who ask for it. The
+the vendor portal. It is worth doing once Sotai has users who ask for it. The
 install script here is what the Packer provisioner would run.

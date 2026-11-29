@@ -12,14 +12,14 @@ describe('getBoardEndpoints', () => {
   it('uses the public per-token share routes when a share token is given', () => {
     expect(getBoardEndpoints({ pageId: 'abc123', shareToken: 'tok_xyz' })).toEqual({
       loadUrl: '/api/share/tok_xyz',
-      saveUrl: '/api/share/tok_xyz/board',
+      saveUrl: null,
     });
   });
 
   it('prefers the share token over pageId even when both are present', () => {
     const { loadUrl, saveUrl } = getBoardEndpoints({ pageId: 'abc123', shareToken: 'tok_xyz' });
     expect(loadUrl).not.toContain('abc123');
-    expect(saveUrl).not.toContain('abc123');
+    expect(saveUrl).toBeNull();
   });
 
   it('falls back to the per-page routes for an empty-string share token', () => {
@@ -46,7 +46,7 @@ describe('getBoardEndpoints', () => {
     });
     expect(getBoardEndpoints({ pageId: 'x', shareToken: 'tok/with spaces' })).toEqual({
       loadUrl: '/api/share/tok%2Fwith%20spaces',
-      saveUrl: '/api/share/tok%2Fwith%20spaces/board',
+      saveUrl: null,
     });
   });
 });

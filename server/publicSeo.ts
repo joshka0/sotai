@@ -47,9 +47,11 @@ function xmlEscape(s: string): string {
 /** robots.txt for a request to `hostname` (`requestOrigin` = its scheme://host, the PUBLIC_URL fallback). */
 export async function robotsTxt(hostname: string | undefined, requestOrigin: string): Promise<string> {
   const site = await resolvePublicSiteByHost(hostname);
+
   if (site) {
     if (!siteIndexable(site)) return 'User-agent: *\nDisallow: /\n';
     const base = canonicalSiteBase(site, requestOrigin);
+
     return [
       'User-agent: *',
       'Allow: /api/public/',
@@ -69,6 +71,7 @@ export async function robotsTxt(hostname: string | undefined, requestOrigin: str
   lines.push(demo ? `Disallow: ${PUBLIC_SITE_PATH_PREFIX}/` : `Allow: ${PUBLIC_SITE_PATH_PREFIX}/`);
   lines.push('Allow: /api/public/', 'Disallow: /s/', 'Disallow: /share/', 'Disallow: /api/');
   const sitemaps: string[] = [];
+
   if (!demo) {
     for (const space of await listPublicSpaces()) {
       if (!siteIndexable(space)) {
@@ -78,6 +81,7 @@ export async function robotsTxt(hostname: string | undefined, requestOrigin: str
       }
     }
   }
+
   return [...lines, ...(sitemaps.length ? ['', ...sitemaps] : []), ''].join('\n');
 }
 
@@ -92,16 +96,19 @@ interface SitemapRow {
 export async function sitemapXml(record: PublicSpace, originFallback: string): Promise<string | null> {
   if (!siteIndexable(record)) return null;
   const base = canonicalSiteBase(record, originFallback);
+
   const [rows, readable, homePageId] = await Promise.all([
     query<SitemapRow>('SELECT id, path, kind, updated_at FROM pages_index WHERE space_slug = $1 ORDER BY path', [record.slug]),
     publicReadablePageIds(record.slug),
     publicHomePageId(record.slug),
   ]);
-  const contentDir = storage.getSpaceDir(record.slug);
+
   const urls: Array<{ loc: string; lastmod: string; home: boolean }> = [];
+
   for (const row of rows) {
     if (!readable.has(row.id) || isAgentPath(row.path)) continue;
-    const fields = await pageSeoFields({ kind: row.kind, absPath: `${contentDir}/${row.path}` });
+    const fields = await pageSeoFields({ id: row.id, kind: row.kind });
+
     if (fields.unlisted) continue;
     const updated = new Date(row.updated_at);
     urls.push({
@@ -110,10 +117,13 @@ export async function sitemapXml(record: PublicSpace, originFallback: string): P
       home: row.id === homePageId,
     });
   }
+
   urls.sort((a, b) => Number(b.home) - Number(a.home));
+
   const body = urls
     .map((u) => `  <url>\n    <loc>${xmlEscape(u.loc)}</loc>\n${u.lastmod ? `    <lastmod>${u.lastmod}</lastmod>\n` : ''}  </url>`)
     .join('\n');
+
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}${body ? '\n' : ''}</urlset>\n`;
 }
 
@@ -121,10 +131,13 @@ export async function sitemapXml(record: PublicSpace, originFallback: string): P
 export async function sitemapIndexXml(requestOrigin: string): Promise<string | null> {
   if (isDemoMode()) return null;
   const main = publicUrlOrOrigin(requestOrigin);
+
   const entries = (await listPublicSpaces())
     .filter((space) => siteIndexable(space) && isPathCanonical(space, requestOrigin))
     .map((space) => `  <sitemap>\n    <loc>${xmlEscape(`${main}${PUBLIC_SITE_PATH_PREFIX}/${space.slug}/sitemap.xml`)}</loc>\n  </sitemap>`);
+
   if (entries.length === 0) return null;
+
   return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join('\n')}\n</sitemapindex>\n`;
 }
 
@@ -135,22 +148,28 @@ function requestOrigin(request: FastifyRequest): string {
 export function registerPublicSeoRoutes(app: FastifyInstance): void {
   app.get('/robots.txt', async (request, reply) => {
     const body = await robotsTxt(request.hostname, requestOrigin(request));
+
     return reply.header('Cache-Control', 'public, max-age=300').type('text/plain; charset=utf-8').send(body);
   });
 
   app.get('/sitemap.xml', async (request, reply) => {
     const site = await resolvePublicSiteByHost(request.hostname);
     const xml = site ? await sitemapXml(site, requestOrigin(request)) : await sitemapIndexXml(requestOrigin(request));
+
     if (!xml) throw notFound('sitemap');
+
     return reply.header('Cache-Control', 'public, max-age=300').type('application/xml; charset=utf-8').send(xml);
   });
 
   app.get(`${PUBLIC_SITE_PATH_PREFIX}/:slug/sitemap.xml`, async (request, reply) => {
     const { slug } = request.params as { slug: string };
     const site = await getPublicSpace(slug);
+
     if (!site) throw notFound('sitemap');
     const xml = await sitemapXml(site, requestOrigin(request));
+
     if (!xml) throw notFound('sitemap');
+
     return reply.header('Cache-Control', 'public, max-age=300').type('application/xml; charset=utf-8').send(xml);
   });
 }

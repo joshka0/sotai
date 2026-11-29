@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, KeyRound, Loader2 } from 'lucide-react';
+import { CheckCircle2, KeyRound } from 'lucide-react';
 import type { SharedAssistantKeyInfo } from '@shared/contracts';
 import { api, ApiError } from '../api';
 import { useApiErrorText } from '../errorText';
@@ -11,6 +11,8 @@ import { useToast } from '../ui/Toast';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { LabeledInput } from '../ui/LabeledInput';
 import '../i18n/register';
+import { Checkbox } from '../ui/Checkbox';
+import { Spinner } from '../ui/Spinner';
 
 export type SharedKeyPanelProps = { scope: 'instance' } | { scope: 'space'; space: string };
 
@@ -20,10 +22,11 @@ export type SharedKeyPanelProps = { scope: 'instance' } | { scope: 'space'; spac
  * open (their keys are `['assistant', 'settings', <space | null>]`).
  */
 const SETTINGS_PREFIX_KEY = ['assistant', 'settings'] as const;
+
 const MODELS_PREFIX_KEY = ['assistant', 'models'] as const;
 
 const ALERT_CLASS =
-  'rounded-lg border border-amber-300 bg-amber-50 p-2.5 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300';
+  'rounded-lg border border-warning bg-warning-muted p-2.5 text-sm text-warning dark:border-warning dark:bg-warning-muted dark:text-warning';
 
 /**
  * The shared Cursor key of the whole instance (instance admins, the "Shared key"
@@ -48,6 +51,7 @@ export function SharedKeyPanel(props: SharedKeyPanelProps) {
     queryKey: infoKey,
     queryFn: () => (space ? api.getSpaceAssistantKey(space) : api.getInstanceAssistantKey()),
   });
+
   const current = info.data;
 
   // The key (or the policy) changed: the info card, every cached assistant settings
@@ -98,13 +102,15 @@ export function SharedKeyPanel(props: SharedKeyPanelProps) {
 
   function submit(event: FormEvent) {
     event.preventDefault();
+
     if (apiKey.trim() && !busy && canStore) saveKey.mutate(apiKey.trim());
   }
 
-  if (info.isLoading) return <p className="text-sm text-neutral-400">{t('ui.loading')}</p>;
+  if (info.isLoading) return <p className="text-sm text-muted">{t('ui.loading')}</p>;
+
   if (info.isError || !current) {
     return (
-      <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+      <p role="alert" className="text-sm text-danger dark:text-danger">
         {errorText(info.error, 'assistant.sharedKey.loadFailed')}
       </p>
     );
@@ -112,19 +118,19 @@ export function SharedKeyPanel(props: SharedKeyPanelProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-neutral-600 dark:text-neutral-300">
+      <p className="text-sm text-muted dark:text-muted">
         {t(props.scope === 'instance' ? 'assistant.sharedKey.introInstance' : 'assistant.sharedKey.introSpace')}
       </p>
 
       {current.configured ? (
         <div className="flex flex-col gap-0.5 text-sm">
-          <p className="flex items-center gap-1.5 font-medium text-green-700 dark:text-green-400">
+          <p className="flex items-center gap-1.5 font-medium text-success dark:text-success">
             <CheckCircle2 size={14} />
             {t('assistant.sharedKey.connected', { name: current.apiKeyName ?? '' })}
           </p>
-          {current.email && <p className="text-neutral-600 dark:text-neutral-300">{t('assistant.sharedKey.account', { email: current.email })}</p>}
+          {current.email && <p className="text-muted dark:text-muted">{t('assistant.sharedKey.account', { email: current.email })}</p>}
           {current.updatedAt && (
-            <p className="text-xs text-neutral-500 dark:text-neutral-400">
+            <p className="text-xs text-muted dark:text-muted">
               {current.updatedBy
                 ? t('assistant.sharedKey.updatedBy', { name: current.updatedBy.name, date: formatDateTime(current.updatedAt, i18n.language) })
                 : t('assistant.sharedKey.updatedAt', { date: formatDateTime(current.updatedAt, i18n.language) })}
@@ -132,7 +138,7 @@ export function SharedKeyPanel(props: SharedKeyPanelProps) {
           )}
         </div>
       ) : (
-        <p className="text-sm text-neutral-500 dark:text-neutral-400">{t('assistant.sharedKey.notConfigured')}</p>
+        <p className="text-sm text-muted dark:text-muted">{t('assistant.sharedKey.notConfigured')}</p>
       )}
 
       {!current.runtimeAvailable && (
@@ -157,16 +163,16 @@ export function SharedKeyPanel(props: SharedKeyPanelProps) {
             placeholder={t('assistant.settings.keyPlaceholder')}
             disabled={busy || !canStore}
           />
-          <p className="mt-1 text-xs text-neutral-400">{t('assistant.settings.keyHint')}</p>
+          <p className="mt-1 text-xs text-muted">{t('assistant.settings.keyHint')}</p>
         </div>
 
         <div className="flex flex-wrap gap-2">
           <button
             type="submit"
             disabled={!apiKey.trim() || busy || !canStore}
-            className="flex items-center gap-1.5 rounded-md bg-neutral-900 px-3 py-1.5 text-sm text-white disabled:opacity-50 dark:bg-white dark:text-neutral-900"
+            className="flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-sm text-accent-foreground disabled:opacity-50 dark:bg-accent dark:text-accent-foreground"
           >
-            {saveKey.isPending ? <Loader2 size={14} className="animate-spin" /> : <KeyRound size={14} />}
+            {saveKey.isPending ? <Spinner size="sm" /> : <KeyRound size={14} />}
             {t('assistant.settings.save')}
           </button>
           {current.configured && (
@@ -174,7 +180,7 @@ export function SharedKeyPanel(props: SharedKeyPanelProps) {
               type="button"
               onClick={() => setConfirmingRemove(true)}
               disabled={busy}
-              className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm text-red-600 hover:bg-red-50 disabled:opacity-50 dark:border-neutral-700 dark:text-red-400 dark:hover:bg-red-950/30"
+              className="rounded-md border border-border px-3 py-1.5 text-sm text-danger hover:bg-danger-muted disabled:opacity-50 dark:border-border dark:text-danger dark:hover:bg-danger-muted"
             >
               {t('assistant.sharedKey.remove')}
             </button>
@@ -183,18 +189,9 @@ export function SharedKeyPanel(props: SharedKeyPanelProps) {
       </form>
 
       {props.scope === 'instance' && (
-        <div className="border-t border-neutral-200 pt-3 dark:border-neutral-800">
-          <label className="flex items-start gap-2 text-sm text-neutral-800 dark:text-neutral-100">
-            <input
-              type="checkbox"
-              checked={personalKeysAllowed}
-              disabled={busy}
-              onChange={(event) => updatePolicy.mutate(event.target.checked)}
-              className="mt-0.5"
-            />
-            <span>{t('assistant.sharedKey.policyLabel')}</span>
-          </label>
-          <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">{t('assistant.sharedKey.policyHint')}</p>
+        <div className="border-t border-border pt-3 dark:border-border">
+          <Checkbox checked={personalKeysAllowed} disabled={busy} onChange={(allowed) => updatePolicy.mutate(allowed)} label={t('assistant.sharedKey.policyLabel')} />
+          <p className="mt-1 text-xs text-muted dark:text-muted">{t('assistant.sharedKey.policyHint')}</p>
           {!personalKeysAllowed && !current.configured && (
             <div role="alert" className={`mt-2 ${ALERT_CLASS}`}>
               {t('assistant.sharedKey.policyNoKey')}

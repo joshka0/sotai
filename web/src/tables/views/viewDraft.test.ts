@@ -54,7 +54,7 @@ describe('saveDraft / loadDraft', () => {
     saveDraft('page1', base, { ...base, rowHeight: 'tall' });
     expect(loadDraft('page2', base)).toBeNull();
     expect(loadDraft('page1', { ...base, id: 'other' })).toBeNull();
-    expect(draftKey('p', 'v')).toBe('folio:table-draft:p:v');
+    expect(draftKey('p', 'v')).toBe('sotai:table-draft:p:v');
   });
 
   it('clears the entry when the draft matches the saved view', () => {
@@ -110,6 +110,7 @@ describe('makeView', () => {
       filter: { op: 'and', rules: [{ column: 'status', operator: 'is_any_of', value: ['DONE'] }] },
       columns: { hidden: ['x'], order: [], width: {} },
     };
+
     const copy = makeView('v2', 'Copy', source);
     copy.sort.push({ column: 'other', dir: 'desc' });
     copy.columns.hidden.push('y');

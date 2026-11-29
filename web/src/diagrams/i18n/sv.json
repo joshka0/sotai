@@ -1,0 +1,82 @@
+{
+  "mermaid": {
+    "rendering": "Renderar diagram…",
+    "errorTitle": "Diagrammet kunde inte renderas",
+    "staleVersion": "En ny version av {{productName}} är tillgänglig — ladda om sidan (⌘R)",
+    "copySource": "Kopiera diagramkälla",
+    "copied": "Kopierad"
+  },
+  "board": {
+    "loading": "Läser in tavla…",
+    "loadingEditor": "Läser in tavlaredigerare…",
+    "unavailableOffline": "Denna tavla är inte tillgänglig offline: den har inte öppnats på denna enhet än. Den laddas automatiskt så snart anslutningen är tillbaka.",
+    "editorUnavailableOffline": "Tavlaredigeraren har inte laddats ner till denna enhet än, och det finns ingen anslutning att hämta den över. Själva tavlan är sparad här och öppnas så snart anslutningen är tillbaka.",
+    "editorFailed": "Tavlaredigeraren kunde inte läsas in.",
+    "retry": "Försök igen",
+    "mode": {
+      "view": "Visning",
+      "edit": "Redigera",
+      "aria": "Tavelläge"
+    },
+    "menu": {
+      "aria": "Tavlameny"
+    },
+    "newBoardHint": "Ny tavla — börja rita",
+    "fitToScreen": "Anpassa till skärmen",
+    "stickyNotes": {
+      "aria": "Post-it-lappar",
+      "colors": {
+        "yellow": "Gul post-it-lapp",
+        "pink": "Rosa post-it-lapp",
+        "blue": "Blå post-it-lapp",
+        "green": "Grön post-it-lapp",
+        "violet": "Lila post-it-lapp",
+        "orange": "Orange post-it-lapp"
+      }
+    },
+    "heading": {
+      "make": "Skapa rubrik"
+    },
+    "reactions": {
+      "add": "Lägg till reaktion",
+      "pick": "Välj en reaktion",
+      "you": "Du",
+      "labels": {
+        "yes": "Ja",
+        "no": "Nej",
+        "inProgress": "Pågående",
+        "thumbsUp": "Gilla",
+        "heart": "Älska",
+        "laugh": "Roligt",
+        "party": "Fira",
+        "thinking": "Tänker",
+        "eyes": "Tittar",
+        "fire": "Hett",
+        "clap": "Applåder"
+      }
+    },
+    "reload": "Försök igen",
+    "loadFailed": "Kunde inte läsa in tavlan — sparande är inaktiverat",
+    "sessionExpired": "Sessionen har gått ut — logga in igen",
+    "invalidLink": "Denna länk är inte längre giltig",
+    "save": {
+      "saving": "Sparar…",
+      "saved": "Sparad",
+      "savedAt": "Sparad {{time}}",
+      "failed": "Sparandet misslyckades",
+      "retry": "Försök igen",
+      "connecting": "Ansluter…",
+      "connected": "Live",
+      "offline": "Ingen anslutning"
+    },
+    "export": {
+      "button": "Exportera",
+      "aria": "Exportmeny",
+      "png": "PNG",
+      "svg": "SVG",
+      "copyToClipboard": "Kopiera till urklipp",
+      "copied": "Kopierad",
+      "failed": "Exporten misslyckades"
+    }
+  }
+}

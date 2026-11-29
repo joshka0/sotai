@@ -1,11 +1,12 @@
 /**
- * A base answer in the compact shape agents get (MCP query_base, fetch): plain
+ * A base answer in the compact shape agents get (MCP sotai_query_base, fetch): plain
  * values by column id instead of the UI's typed cells.
  */
 import type { BaseCell, BaseQueryResponse } from '../../shared/bases/types.js';
 
 export function plainCell(c: BaseCell): unknown {
   if (c === null) return null;
+
   switch (c.t) {
     case 'list':
       return c.v.map(plainCell);
@@ -35,7 +36,9 @@ export interface CompactBase {
 
 export function compactBase(r: BaseQueryResponse): CompactBase {
   const summaries: Record<string, unknown> = {};
+
   for (const c of r.columns) if (c.summary) summaries[c.id] = { [c.summary.name]: plainCell(c.summary.value) };
+
   return {
     view: r.view,
     views: r.views,
@@ -60,13 +63,19 @@ export function compactBase(r: BaseQueryResponse): CompactBase {
 export function baseAsMarkdown(c: CompactBase): string {
   if (c.error) return `(${c.error})`;
   const cols = c.columns;
+
   const text = (v: unknown): string => {
     if (v === null || v === undefined) return '';
+
     if (Array.isArray(v)) return v.map(text).join(', ');
+
     if (typeof v === 'object') return String((v as { link?: unknown }).link ?? JSON.stringify(v));
+
     return String(v).replace(/\|/g, '\\|').replace(/\n/g, ' ');
   };
+
   const head = `| ${cols.map((x) => x.label).join(' | ')} |\n| ${cols.map(() => '---').join(' | ')} |`;
   const body = c.rows.map((r) => `| ${cols.map((x) => text(r.values[x.id])).join(' | ')} |`).join('\n');
+
   return `${head}\n${body}\n\n(${c.rows.length} of ${c.total} row(s) shown${c.view ? `, view "${c.view}"` : ''})`;
 }

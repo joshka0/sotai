@@ -1,0 +1,244 @@
+{
+  "results": [
+    {
+      "id": "L01",
+      "name": "fragmented Unicode text reaches ordered deltas and persisted answer",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "L02",
+      "name": "indexed reasoning, tool JSON and answer text stay separate",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "L03.split",
+      "name": "split JSON executes real read_page and preserves tool-use ID",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "L03.malformed",
+      "name": "invalid or excessive tool input never dispatches",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "L03.array",
+      "name": "invalid or excessive tool input never dispatches",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "L03.scalar",
+      "name": "invalid or excessive tool input never dispatches",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "L03.oversized",
+      "name": "invalid or excessive tool input never dispatches",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "L04.missing-id",
+      "name": "ambiguous stream cannot imply success or execute tools",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "L04.missing-name",
+      "name": "ambiguous stream cannot imply success or execute tools",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "L04.missing-index",
+      "name": "ambiguous stream cannot imply success or execute tools",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "L04.missing-block-stop",
+      "name": "ambiguous stream cannot imply success or execute tools",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "L04.unknown-event",
+      "name": "ambiguous stream cannot imply success or execute tools",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "L05",
+      "name": "duplicate tool-use IDs fail before a next model round",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "L06",
+      "name": "multiple read_page results retain request order and IDs",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "L07",
+      "name": "MCP not-found error is returned with error status",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "L08",
+      "name": "read_page result keeps the 120000-character cap and truncation marker",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "L09.text",
+      "name": "premature EOF keeps partial text and never completes pending tools",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "L09.tool",
+      "name": "premature EOF keeps partial text and never completes pending tools",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "L10",
+      "name": "HTTP 200 exception event is an error with no raw payload",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "L11.no-stop",
+      "name": "invalid message termination fails safely",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "L11.unknown-stop",
+      "name": "invalid message termination fails safely",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "L11.unresolved-tools",
+      "name": "invalid message termination fails safely",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "L12.max_tokens",
+      "name": "non-final stop is an explicit failure",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "L12.content_filtered",
+      "name": "non-final stop is an explicit failure",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "L12.guardrail_intervened",
+      "name": "non-final stop is an explicit failure",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "L12.model_context_window_exceeded",
+      "name": "non-final stop is an explicit failure",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "L12.refusal",
+      "name": "non-final stop is an explicit failure",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "L13.empty",
+      "name": "empty final answer cannot complete a turn",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "L13.narration",
+      "name": "empty final answer cannot complete a turn",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "L16",
+      "name": "request has no remote MCP, server-side tools, binary inputs or auxiliary provider",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    }
+  ]
+}

@@ -39,16 +39,18 @@ describe('parseFormFile / serializeFormFile (round-trip)', () => {
     expect(isFormParseError(parsed)).toBe(true);
   });
 
-  it('rejects frontmatter missing `folio: form`', () => {
+  it('rejects frontmatter missing `sotai: form`', () => {
     const parsed = parseFormFile('---\nid: x\n---\nbody\n');
     expect(isFormParseError(parsed)).toBe(true);
-    if (isFormParseError(parsed)) expect(parsed.message).toMatch(/folio: form/);
+
+    if (isFormParseError(parsed)) expect(parsed.message).toMatch(/sotai: form/);
   });
 
   it('rejects a missing `table` reference', () => {
-    const raw = '---\nfolio: form\nversion: 1\nid: x\ntitle: T\n---\n';
+    const raw = '---\nsotai: form\nversion: 1\nid: x\ntitle: T\n---\n';
     const parsed = parseFormFile(raw);
     expect(isFormParseError(parsed)).toBe(true);
+
     if (isFormParseError(parsed)) expect(parsed.message).toMatch(/table/);
   });
 
@@ -67,6 +69,7 @@ describe('parseFormFile / serializeFormFile (round-trip)', () => {
       fields: [],
       body: '',
     };
+
     const parsed = parseFormFile(serializeFormFile(minimal));
     expect(isFormParseError(parsed)).toBe(false);
     expect(parsed).toEqual({ ...minimal, body: '\n' });
@@ -102,12 +105,12 @@ describe('parseFormFile / serializeFormFile (round-trip)', () => {
     it('serializeFormFile does not touch Buffer', () => {
       vi.stubGlobal('Buffer', undefined);
       const raw = serializeFormFile(SAMPLE);
-      expect(raw).toContain('folio: form');
+      expect(raw).toContain('sotai: form');
     });
   });
 
   it('treats a missing closing delimiter as "rest of file is frontmatter, empty body" (gray-matter parity, hand-edited files)', () => {
-    const raw = '---\nfolio: form\nversion: 1\nid: x\ntable: t.table.md\ntitle: T\npublic: false\nfields: []\n';
+    const raw = '---\nsotai: form\nversion: 1\nid: x\ntable: t.table.md\ntitle: T\npublic: false\nfields: []\n';
     const parsed = parseFormFile(raw);
     expect(isFormParseError(parsed)).toBe(false);
     expect((parsed as FormDoc).body).toBe('');

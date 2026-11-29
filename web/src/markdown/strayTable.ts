@@ -22,7 +22,7 @@ import { splitPipeRow, isDelimiterRow } from './tableSyntax';
  * to a single space and the whole "table" runs together into one unreadable
  * line. This plugin doesn't try to render a table (that would just be the
  * wrong verdict with extra steps) — it only makes the mis-typed table
- * VISIBLE as raw lines again, with a `folio-stray-table` marker paragraph
+ * VISIBLE as raw lines again, with a `sotai-stray-table` marker paragraph
  * gets so markdown.css can set it apart (monospace, preformatted, dashed
  * border) instead of letting it blend into normal prose.
  *
@@ -41,39 +41,46 @@ export function rehypeFlagStrayTables() {
       // makes a soft break a real <br>, so the lines no longer lie in one text
       // node — this is exactly what the plugin tripped over after the merge.
       const isBreak = (child: Element['children'][number]): boolean => child.type === 'element' && child.tagName === 'br';
+
       if (node.children.length === 0 || !node.children.every((child) => child.type === 'text' || isBreak(child))) return;
 
       const lines: string[] = [''];
       const pushLine = () => lines.push('');
+
       for (const child of node.children) {
         if (child.type === 'text') {
           const parts = (child as Text).value.split('\n');
           lines[lines.length - 1] += parts[0];
+
           for (const part of parts.slice(1)) lines.push(part);
         } else if (lines[lines.length - 1] !== '') {
           // A <br> immediately followed by text with \n would give an extra empty line.
           pushLine();
         }
       }
+
       // Empty lines are an artifact of <br> + \n: for finding the
       // "header/delimiter" pair only meaningful lines matter, and an exact
       // reconstruction is not needed here (we rewrite nothing, only hang a
       // class on the paragraph).
       const meaningful = lines.map((line) => line.trim()).filter((line) => line !== '');
+
       if (!meaningful.some((line) => line.includes('|'))) return;
 
       const hasTablePair = meaningful.some((line, i) => {
         if (i === 0 || !meaningful[i - 1].includes('|')) return false;
         const headerCells = splitPipeRow(meaningful[i - 1]).cells;
+
         return headerCells.length > 0 && isDelimiterRow(splitPipeRow(line).cells);
       });
+
       if (!hasTablePair) return;
 
       // We mark the paragraph ITSELF without rewriting its children: so the
       // markup inside (links, <br>) stays as it is, and css shows the block monospaced.
       const existing = node.properties?.className;
       const classes = Array.isArray(existing) ? existing.map(String) : existing ? [String(existing)] : [];
-      node.properties = { ...node.properties, className: [...classes, 'folio-stray-table'] };
+      node.properties = { ...node.properties, className: [...classes, 'sotai-stray-table'] };
     });
   };
 }

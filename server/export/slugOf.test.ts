@@ -10,7 +10,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { slugOf } from './routes.js';
-import type { PageIndexEntry } from '../storage.js';
+import type { PageIndexEntry } from '../fixture.js';
 
 function entry(relPath: string, kind: PageIndexEntry['kind'], isIndex: boolean): PageIndexEntry {
   return { relPath, kind, isIndex, space: 'wiki' } as unknown as PageIndexEntry;

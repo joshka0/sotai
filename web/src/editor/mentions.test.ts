@@ -21,10 +21,12 @@ const KNOWN: Record<string, string> = {
   ann: 'Ann Lee',
   'bob.smith': 'Bob Smith',
 };
+
 const lookup = (handle: string): string | undefined => KNOWN[handle];
 
 function specsOf(source: string) {
   const doc = Text.of(source.split('\n'));
+
   return computeMentionSpecs({
     doc,
     tree: md.parse(source),
@@ -58,7 +60,7 @@ describe('findMentionTokens', () => {
   });
 
   it('leaves e-mail addresses alone', () => {
-    expect(findMentionTokens('write to ann@folio.dev')).toEqual([]);
+    expect(findMentionTokens('write to ann@sotai.dev')).toEqual([]);
     expect(findMentionTokens('a.b@ann')).toEqual([]);
     expect(findMentionTokens('x-1@ann')).toEqual([]);
     expect(findMentionTokens('me+tag@ann')).toEqual([]);
@@ -141,6 +143,7 @@ describe('computeMentionSpecs', () => {
   it('reports a mention once even when the scan ranges overlap', () => {
     const source = 'ping @ann';
     const doc = Text.of([source]);
+
     const specs = computeMentionSpecs({
       doc,
       tree: md.parse(source),
@@ -150,6 +153,7 @@ describe('computeMentionSpecs', () => {
       ],
       lookup,
     });
+
     expect(specs).toHaveLength(1);
   });
 });
@@ -228,9 +232,11 @@ function stubFetch(payload: unknown = { users: USERS }) {
     'fetch',
     vi.fn(async (url: string) => {
       calls.push(url);
+
       return { ok: true, json: async () => payload } as unknown as Response;
     }),
   );
+
   return calls;
 }
 
@@ -240,6 +246,7 @@ function contextAt(text: string, space = 'eng'): CompletionContext {
     selection: { anchor: text.length },
     extensions: [pageContextFacet.of({ space, pagePath: 'a.md', pageId: 'P1' })],
   });
+
   return new CompletionContext(state, text.length, false);
 }
 

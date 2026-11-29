@@ -21,12 +21,15 @@ export type LimitCheck =
 
 function checkAgainst(kind: TableLimitKind, count: number, label: string): LimitCheck {
   const { soft, hard } = TABLE_LIMITS[kind];
+
   if (count > hard) {
     return { level: 'error', message: `${label}: ${count} exceeds the hard limit of ${hard}` };
   }
+
   if (count > soft) {
     return { level: 'warn', message: `${label}: ${count} exceeds the soft limit of ${soft}` };
   }
+
   return { level: 'ok' };
 }
 

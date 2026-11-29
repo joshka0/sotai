@@ -1,0 +1,14 @@
+[
+  {
+    "check": "baseline",
+    "exit": 0
+  },
+  {
+    "check": "plant",
+    "exit": 1
+  },
+  {
+    "check": "restored",
+    "exit": 0
+  }
+]

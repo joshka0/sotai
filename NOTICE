@@ -1,0 +1,40 @@
+Sotai
+Copyright (c) 2026 Sotai contributors
+
+Sotai began as a fork of Folio (https://github.com/evergreen-it-dev/folio)
+by Evergreen (Sergii Kravtsov and contributors), released under the MIT
+License. The upstream copyright notice is kept in LICENSE:
+
+  Copyright (c) 2026 Evergreen and Folio contributors
+
+Sotai is distributed under the MIT License; see LICENSE.
+
+Third-party components
+----------------------
+
+@cursor/sdk
+  Sotai's AI assistant can run on the Cursor SDK, installed from npm as a
+  runtime dependency (package.json). It is proprietary software,
+  (c) Anysphere Inc., All rights reserved, and is not covered by Sotai's
+  MIT License. Its own terms apply to anyone who installs or runs it.
+
+Board fonts
+  The fonts bundled for whiteboard display and export, and their licenses
+  (SIL Open Font License 1.1 and MIT), are listed in
+  web/public/board-font-licenses/NOTICE.md.
+
+Board shape libraries
+  The Excalidraw community shape libraries bundled with the board, and their
+  credits, are listed in web/src/diagrams/libraries/NOTICE.md.
+
+Excalidraw
+  Parts of the board restore code (web/src/diagrams/boardRestore/) are
+  adapted from Excalidraw, Copyright (c) 2020 Excalidraw, MIT License; see
+  web/src/diagrams/boardRestore/LICENSE.
+
+eslint-stylistic (vendored lint rules)
+  tools/oxlint/anti-slop/vendor/eslint-stylistic/ is a development-only copy
+  under its own license; see the LICENSE file in that directory.
+
+Other npm dependencies are installed from the npm registry under their own
+licenses, recorded in package-lock.json.

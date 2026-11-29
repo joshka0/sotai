@@ -1,0 +1,18 @@
+{
+  "errors": {
+    "writeOutcomeUnknown": "Se perdió la respuesta del servidor. Es posible que el cambio se haya aplicado. Verifica el estado actual antes de intentarlo de nuevo.",
+    "expectedPrincipal": "Tu inicio de sesión ha cambiado. Esta solicitud no se aplicó. Recarga para continuar."
+  },
+  "auth": {
+    "principalChanged": "Tu inicio de sesión ha cambiado. Recarga para continuar.",
+    "reload": "Recargar"
+  },
+  "offlineOwnership": {
+    "retained": "Trabajo sin conexión conservado",
+    "foreign": "El trabajo sin conexión de otra cuenta se conserva en este dispositivo (registros: {{count}}). Inicia sesión con esa cuenta para sincronizarlo.",
+    "unowned": "El trabajo sin conexión antiguo no tiene una cuenta propietaria (registros: {{count}}). Se conserva en este dispositivo y no se sincronizará automáticamente.",
+    "legacy": "Los datos antiguos del editor se conservan en este dispositivo (bases de datos: {{count}}). No se cargarán ni se sincronizarán automáticamente.",
+    "unavailable": "No se pudo comprobar el almacenamiento sin conexión conservado. No se ha cargado ni enviado el trabajo antiguo.",
+    "signedOut": "Tienes trabajo sin sincronizar de la cuenta de la que cerraste sesión (registros: {{count}}). Permanece en esta pestaña. Iniciar sesión abre una página nueva y puede descartar el trabajo guardado solo en memoria."
+  }
+}

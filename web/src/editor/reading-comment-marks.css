@@ -1,0 +1,12 @@
+/* Page comment threads in Reading mode (ReadingCommentMarks.tsx): the same look as
+   `.cm-sotai-comment` in comment-anchors.css. A custom highlight paints only
+   colour and text decoration, so the bottom line is an underline. */
+.sotai-editor ::highlight(sotai-comment) {
+  background-color: var(--sotai-ed-selection);
+  text-decoration: underline 2px var(--sotai-ed-warn);
+}
+
+.sotai-editor ::highlight(sotai-comment-active) {
+  background-color: var(--sotai-ed-selection);
+  text-decoration: underline 4px var(--sotai-ed-warn);
+}

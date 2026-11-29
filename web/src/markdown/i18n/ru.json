@@ -1,0 +1,75 @@
+{
+  "pagetree": {
+    "loading": "Загрузка дерева страниц…",
+    "empty": "Нет дочерних страниц",
+    "fallback": "дерево страниц"
+  },
+  "base": {
+    "unavailable": "Базовое представление показывается только вошедшим читателям в {{productName}}"
+  },
+  "form": {
+    "loading": "Загрузка формы…",
+    "notFound": "Форма не найдена",
+    "fallback": "форма",
+    "publicUnavailable": "Форму можно заполнить только внутри {{productName}}"
+  },
+  "alerts": {
+    "note": "Примечание",
+    "tip": "Совет",
+    "important": "Важно",
+    "warning": "Предупреждение",
+    "caution": "Осторожно",
+    "info": "Информация",
+    "todo": "Задача",
+    "abstract": "Аннотация",
+    "success": "Успех",
+    "question": "Вопрос",
+    "failure": "Неудача",
+    "danger": "Опасность",
+    "bug": "Ошибка",
+    "example": "Пример",
+    "quote": "Цитата"
+  },
+  "table": {
+    "switchToScroll": "Показать исходную ширину столбцов (прокрутка)",
+    "switchToFit": "Подогнать таблицу под ширину контейнера"
+  },
+  "backlinks": {
+    "title": "Обратные ссылки"
+  },
+  "collapsible": {
+    "toggleLabel": "Свернуть раздел",
+    "hiddenBlocks_one": "{{count}} скрытый блок",
+    "hiddenBlocks_few": "{{count}} скрытых блока",
+    "hiddenBlocks_many": "{{count}} скрытых блоков",
+    "hiddenBlocks_other": "{{count}} скрытых блоков"
+  },
+  "link": {
+    "shareUnavailable": "Эта страница недоступна по этой ссылке",
+    "notFound": "Страница не найдена: {{path}}"
+  },
+  "image": {
+    "viewer": "Просмотр изображений",
+    "zoomOut": "Уменьшить",
+    "zoomIn": "Увеличить",
+    "resetZoom": "Сбросить масштаб",
+    "close": "Закрыть"
+  },
+  "embed": {
+    "loading": "Загрузка «{{title}}»…",
+    "cycle": "«{{title}}» уже показана выше, поэтому повторно не встраивается",
+    "depth": "Встроенные заметки показываются на глубину до {{max}} уровней",
+    "missing": "«{{title}}» не найдена",
+    "fragment": "Встроенный раздел «{{title}}» не найден",
+    "forbidden": "У вас нет доступа к «{{title}}»",
+    "unsupported": "«{{title}}» нельзя встроить здесь",
+    "failed": "Не удалось загрузить «{{title}}»",
+    "open": "Открыть «{{title}}»"
+  },
+  "wikilink": {
+    "notFound": "Страница «{{name}}» не существует",
+    "create": "Создать страницу «{{name}}»",
+    "creating": "Создание…",
+    "createFailed": "Не удалось создать страницу"
+  }
+}

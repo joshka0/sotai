@@ -3,8 +3,8 @@
  * reads that drive them. Indexing lives in server/indexV2 (index v2, Obsidian
  * brief wave 1b): one mdast parse per page writes typed rows into
  * `page_links` (md, wikilink, embed, image, html, reference — with fragment,
- * line and context), and a second, set-based phase per space resolves them
- * (indexV2/store.ts resolveLinks). The legacy `links` relation is a VIEW over
+ * line and context), resolved by the page's index writer
+ * (indexV2/store.ts resolveOwnLinks). The legacy `links` relation is a VIEW over
  * `page_links` (migration 042) kept for old readers; nothing writes it.
  *
  * The rewriters keep their `[text](href)` regex and wikilinks.ts's parser, but
@@ -46,9 +46,11 @@ function relativeHref(fromDir: string, toPath: string): string {
   const fromParts = fromDir ? fromDir.split('/').filter(Boolean) : [];
   const toParts = toPath.split('/').filter(Boolean);
   let common = 0;
+
   while (common < fromParts.length && common < toParts.length - 1 && fromParts[common] === toParts[common]) common++;
   const ups = fromParts.length - common;
   const downParts = toParts.slice(common);
+
   return [...Array(ups).fill('..'), ...downParts].join('/');
 }
 
@@ -58,6 +60,7 @@ function relativeHref(fromDir: string, toPath: string): string {
  */
 function escapeHrefLike(href: string, like: string): string {
   const full = /%[89a-f][0-9a-f]/i.test(like);
+
   return href
     .split('/')
     .map((seg) => (seg === '..' || seg === '.' ? seg : full ? encodeURIComponent(seg) : seg.replace(/[%\s()#?<>]/g, (c) => encodeURIComponent(c).replace(/\(/g, '%28').replace(/\)/g, '%29'))))
@@ -81,14 +84,17 @@ function mapMarkdownLinks(body: string, fn: (full: string, bracketText: string, 
   let cursor = 0;
   let changed = false;
   let m: RegExpExecArray | null;
+
   while ((m = re.exec(masked)) !== null) {
     const full = body.slice(m.index, m.index + m[0].length);
-    const replaced = fn(full, body.slice(m.indices![1][0], m.indices![1][1]), body.slice(m.indices![2][0], m.indices![2][1]));
+    const replaced = fn(full, body.slice(m.indices![1]![0], m.indices![1]![1]), body.slice(m.indices![2]![0], m.indices![2]![1]));
+
     if (replaced === full) continue;
     out += body.slice(cursor, m.index) + replaced;
     cursor = m.index + m[0].length;
     changed = true;
   }
+
   return changed ? out + body.slice(cursor) : body;
 }
 
@@ -116,6 +122,7 @@ export async function loadWikiMoveContext(
   const reverseDirs = new Map([...movedDirs].map(([from, to]) => [to, from] as const));
   const oldPathOf = (newPath: string) => mapMovedPath(newPath, reverseFiles, reverseDirs);
   const paths = rows.map((r) => r.path);
+
   return { newIndex: buildPagePathIndex(paths), oldIndex: buildPagePathIndex(paths.map(oldPathOf)), oldPathOf };
 }
 
@@ -127,7 +134,7 @@ export async function loadWikiMoveContext(
  * working. Obsidian wikilinks (`[[old-name]]`, `[[folder/old-name|alias]]`,
  * `![[old-name]]`) are rewritten too when `wiki` is given — resolved the way
  * wikilinks.ts resolves them, and re-aimed in their own form with the
- * `#heading` / `#^block` / `|alias` tail kept. Folio itself never writes
+ * `#heading` / `#^block` / `|alias` tail kept. Sotai itself never writes
  * `[[`; they come from files written elsewhere. Mirrors the index's own
  * resolution rules exactly, including its asymmetric "an implicit bare-
  * directory link only ever resolves to `<dir>/index.md`, never README.md"
@@ -157,7 +164,7 @@ export function rewriteRelativeLinks(
 ): string {
   const oldIsIndexMd = /(^|\/)index\.md$/i.test(oldTargetRelPath);
   const oldDirForImplicit = oldIsIndexMd ? oldTargetRelPath.slice(0, -'/index.md'.length) : null;
-  const newDirForImplicit = oldIsIndexMd ? newTargetRelPath.slice(0, -'/index.md'.length) : null;
+  const newDirForImplicit = oldIsIndexMd ? (/(^|\/)index\.md$/i.test(newTargetRelPath) ? newTargetRelPath.slice(0, -'/index.md'.length) : newTargetRelPath) : null;
 
   const rewritten = mapMarkdownLinks(body, (full: string, bracketText: string, hrefRaw: string) => {
     const trimmed = hrefRaw.trim();
@@ -173,24 +180,30 @@ export function rewriteRelativeLinks(
     let p = pathPart;
     let hash = '';
     const hashIdx = p.indexOf('#');
+
     if (hashIdx !== -1) {
       hash = p.slice(hashIdx);
       p = p.slice(0, hashIdx);
     }
+
     let queryStr = '';
     const qIdx = p.indexOf('?');
+
     if (qIdx !== -1) {
       queryStr = p.slice(qIdx);
       p = p.slice(0, qIdx);
     }
+
     if (!p) return full; // pure #fragment link within the same page
 
     const hadTrailingSlash = p.endsWith('/');
     const resolved = resolveRelative(sourceDir, p);
+
     if (resolved === null) return full;
     // `My%20base.base`: the same file as `My base.base` (what the index resolves too).
     let escaped = false;
     let resolvedTarget = resolved;
+
     if (resolved !== oldTargetRelPath && p.includes('%')) {
       try {
         resolvedTarget = resolveRelative(sourceDir, decodeURIComponent(p)) ?? resolved;
@@ -201,20 +214,24 @@ export function rewriteRelativeLinks(
     }
 
     let newHrefPath: string | null = null;
+
     if (resolvedTarget === oldTargetRelPath) {
       newHrefPath = relativeHref(sourceDir, newTargetRelPath);
+
       if (escaped) newHrefPath = escapeHrefLike(newHrefPath, p);
       else if (angle) newHrefPath = `<${newHrefPath}>`;
       else if (/[\s()]/.test(newHrefPath)) newHrefPath = newHrefPath.replace(/ /g, '%20').replace(/\(/g, '%28').replace(/\)/g, '%29');
     } else if (oldDirForImplicit !== null && newDirForImplicit !== null && resolved === oldDirForImplicit) {
-      newHrefPath = relativeHref(sourceDir, newDirForImplicit) + (hadTrailingSlash ? '/' : '');
+      newHrefPath = relativeHref(sourceDir, newDirForImplicit) + (hadTrailingSlash && /(^|\/)index\.md$/i.test(newTargetRelPath) ? '/' : '');
     }
+
     if (newHrefPath === null) return full;
 
     return `${bracketText}(${newHrefPath}${queryStr}${hash}${titleSuffix})`;
   });
 
   if (!wiki) return rewritten;
+
   return rewriteWikilinks(rewritten, {
     oldDir: wiki.sourceOldDir ?? sourceDir,
     newDir: sourceDir,
@@ -228,11 +245,15 @@ export function rewriteRelativeLinks(
 /** Where a path ends up after a move: an exact file match, or anything under a moved directory (its prefix swapped). Unmoved paths come back as-is. */
 function mapMovedPath(p: string, movedFiles: ReadonlyMap<string, string>, movedDirs: ReadonlyMap<string, string>): string {
   const file = movedFiles.get(p);
+
   if (file !== undefined) return file;
+
   for (const [from, to] of movedDirs) {
     if (p === from) return to;
+
     if (p.startsWith(`${from}/`)) return `${to}${p.slice(from.length)}`;
   }
+
   return p;
 }
 
@@ -272,28 +293,38 @@ export function rebaseRelativeLinks(
     let p = pathPart;
     let hash = '';
     const hashIdx = p.indexOf('#');
+
     if (hashIdx !== -1) {
       hash = p.slice(hashIdx);
       p = p.slice(0, hashIdx);
     }
+
     let queryStr = '';
     const qIdx = p.indexOf('?');
+
     if (qIdx !== -1) {
       queryStr = p.slice(qIdx);
       p = p.slice(0, qIdx);
     }
+
     if (!p) return full; // pure #fragment link within the same page
 
     const resolvedOld = resolveRelative(oldDir, p);
+
     if (resolvedOld === null) return full; // already escaped the space: broken before the move, leave it
     const target = mapMovedPath(resolvedOld, movedFiles, movedDirs);
+
     if (resolveRelative(newDir, p) === target) return full; // still resolves to the right place as written
 
     let newHref = relativeHref(newDir, target) || '.';
+
     if (p.endsWith('/') && !newHref.endsWith('/')) newHref += '/';
+
     return `${bracketText}(${newHref}${queryStr}${hash}${titleSuffix})`;
   });
+
   if (!wiki) return rewritten;
+
   // A wikilink needs no change when its text still resolves to the target's new place (a bare `[[page]]` after a move almost always does); a path-style one follows its target or its moving source.
   return rewriteWikilinks(rewritten, {
     oldDir,
@@ -316,27 +347,34 @@ export async function findDocsMentioning(space: string, relPaths: string[], dirs
   const names = new Set<string>(dirs.map((d) => d.split('/').pop() ?? '').filter(Boolean));
   // A wikilink names a page without its extension (`[[Old name]]`): candidates for those must also hold a `[[`, so a short stem does not drag in the whole space.
   const stems = new Set<string>();
+
   for (const rel of relPaths) {
     const parts = rel.split('/');
     const file = parts[parts.length - 1];
+
     if (file) names.add(file);
+
     if (/^(index|readme)\.md$/i.test(file) && parts.length > 1) names.add(parts[parts.length - 2]);
     else if (/\.md$/i.test(file) && file.length > '.md'.length) stems.add(file.slice(0, -'.md'.length));
   }
+
   if (names.size === 0 && stems.size === 0) return [];
   const like = (n: string) => `%${n.replace(/[\\%_]/g, '\\$&')}%`;
+
   const rows = await query<{ id: string }>(
     `SELECT id FROM pages_index
       WHERE space_slug = $1 AND kind = 'doc'
         AND (plain_text ILIKE ANY($2::text[]) OR (plain_text LIKE '%[[%' AND plain_text ILIKE ANY($3::text[])))`,
     [space, [...names].map(like), [...stems].map(like)],
   );
+
   return rows.map((r) => r.id);
 }
 
 /** Ids of docs in `space` with a non-page (asset) link resolving to `dir` or anything under it — the sources a directory move leaves dangling beyond the page backlinks. Read before the move: the index is stale-by-design after it. */
 export async function getAssetLinkSources(space: string, dir: string): Promise<string[]> {
   if (!dir) return [];
+
   const rows = await query<{ id: string }>(
     `SELECT DISTINCT p.id
        FROM page_links l
@@ -345,6 +383,7 @@ export async function getAssetLinkSources(space: string, dir: string): Promise<s
         AND (l.target_path = $2 OR left(l.target_path, length($2) + 1) = $2 || '/')`,
     [space, dir],
   );
+
   return rows.map((r) => r.id);
 }
 
@@ -367,6 +406,7 @@ export async function getBacklinks(targetPageId: string): Promise<PageMeta[]> {
       ORDER BY p.title`,
     [targetPageId],
   );
+
   return rows.map((r) => ({
     id: r.id,
     space: r.space_slug,

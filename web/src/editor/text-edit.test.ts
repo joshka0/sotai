@@ -4,7 +4,9 @@ import { minimalReplace } from './text-edit';
 /** Apply the replacement the way CodeMirror would, to check it round-trips. */
 const apply = (from: string, to: string): string => {
   const change = minimalReplace(from, to);
+
   if (!change) return from;
+
   return from.slice(0, change.from) + change.insert + from.slice(change.to);
 };
 

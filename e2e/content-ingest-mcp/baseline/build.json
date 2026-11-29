@@ -1,0 +1,12 @@
+{
+  "commands": [
+    {
+      "label": "build",
+      "attempt": 1,
+      "code": 0,
+      "timedOut": false,
+      "elapsedMs": 33816,
+      "uptime": "15:09  up 15 days, 20:36, 2 users, load averages: 34.46 57.45 69.37"
+    }
+  ]
+}

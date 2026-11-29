@@ -9,7 +9,6 @@ import { TablePageView } from '../routes/TablePageView';
 import { FormPageView } from '../routes/FormPageView';
 import { PdfView } from '../routes/PdfView';
 import { OfficeView } from '../routes/OfficeView';
-import { CanvasPane } from '../../canvas';
 import { publicFileUrl, publicHomeUrl, publicPageUrl } from './publicSite';
 import '../i18n/register';
 
@@ -20,8 +19,10 @@ import '../i18n/register';
  */
 export function useMarkdownPublicSite(site: PublicSiteInfo): MarkdownPublicSite {
   const { space, mode, instanceUrl } = site;
+
   return useMemo(() => {
     const ref = { space, mode };
+
     return {
       space,
       pageUrl: (pageId: string) => publicPageUrl(ref, pageId),
@@ -40,7 +41,7 @@ export interface PublicPageBodyProps {
 /**
  * One page of a public site, by kind, built from the same leaf components the share view uses
  * (never Shell/Sidebar/Header — those need a session). Always read-only:
- *   doc    <Markdown> with the `publicSite` option (relative links, images and Folio URLs resolve
+ *   doc    <Markdown> with the `publicSite` option (relative links, images and Sotai URLs resolve
  *          to the site; no backlinks, mentions, page tree or form embeds)
  *   table  the live grid as a viewer — the collab socket admits an anonymous viewer of a public
  *          page on its own, so no extra connection parameter
@@ -64,7 +65,7 @@ export function PublicPageBody({ site, page }: PublicPageBodyProps) {
   if (page.kind === 'form') {
     return (
       <div className="mx-auto w-full max-w-xl">
-        <p className="mx-6 mt-6 rounded-md bg-neutral-100 px-3 py-2 text-xs text-neutral-600 dark:bg-neutral-900 dark:text-neutral-400">
+        <p className="mx-6 mt-6 rounded-md bg-surface-muted px-3 py-2 text-xs text-muted dark:bg-surface dark:text-muted">
           {t('publicSite.formReadOnly')}
         </p>
         <FormPageView pageId={page.id} markdown={page.markdown ?? ''} choices={page.formChoices} canEdit={false} submitDisabled />
@@ -86,25 +87,10 @@ export function PublicPageBody({ site, page }: PublicPageBodyProps) {
 
   if (page.kind === 'base') {
     // A base shows page properties, which a public site does not publish.
-    return <div className="p-8 text-sm text-neutral-500 dark:text-neutral-400">{page.title}</div>;
+    return <div className="p-8 text-sm text-muted dark:text-muted">{page.title}</div>;
   }
 
-  if (page.kind === 'canvas' && page.canvas) {
-    return (
-      <div className="h-[calc(100dvh-4rem)] min-h-[24rem]">
-        <CanvasPane
-          payload={page.canvas}
-          pageId={page.id}
-          space={page.space}
-          pagePath={page.path}
-          publicSite={markdownSite}
-          pageHref={(id) => markdownSite.pageUrl(id)}
-          fileUrl={(p) => publicFileUrl(page.space, p)}
-          pdfUrl={(_id, p) => publicFileUrl(page.space, p)}
-        />
-      </div>
-    );
-  }
+
 
   if (page.kind === 'office') {
     return (

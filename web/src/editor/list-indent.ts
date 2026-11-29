@@ -28,7 +28,9 @@ interface ListLine {
 function listLineAt(state: EditorState, lineNumber: number): ListLine | null {
   const line = state.doc.line(lineNumber);
   const { carry, marker } = lineLead(line.text);
+
   if (!LIST_MARKER.test(marker)) return null;
+
   return { line, carry, marker };
 }
 
@@ -49,16 +51,22 @@ function leadingIndentWidth(carry: string): number {
  */
 function levelWidth(state: EditorState, lineNumber: number): number {
   const self = listLineAt(state, lineNumber);
+
   if (!self) return 0;
   const selfIndent = self.carry.length;
+
   for (let n = lineNumber - 1; n >= 1; n--) {
     const candidate = listLineAt(state, n);
+
     if (candidate && candidate.carry.length < selfIndent) {
       return candidate.carry.length + candidate.marker.length;
     }
   }
+
   const bullet = /^[-*+][ \t]+/.exec(self.marker);
+
   if (bullet && /\[[ xX]\]/.test(self.marker)) return bullet[0].length;
+
   return self.marker.length;
 }
 
@@ -73,13 +81,18 @@ function levelWidth(state: EditorState, lineNumber: number): number {
  */
 function renumberChange(state: EditorState, item: ListLine, indentAfter: number, lineNumber: number): ChangeSpec | null {
   const ordered = /^(\d+)([.)])([ \t]+)$/.exec(item.marker);
+
   if (!ordered) return null;
 
   let previous = 0;
+
   for (let n = lineNumber - 1; n >= 1; n--) {
     const candidate = listLineAt(state, n);
+
     if (!candidate) break; // an empty line or text — the list has ended here
+
     if (candidate.carry.length < indentAfter) break; // this is already the parent
+
     if (candidate.carry.length > indentAfter) continue; // nested deeper — not a sibling
     const siblingNumber = /^(\d+)[.)]/.exec(candidate.marker);
     previous = siblingNumber ? Number.parseInt(siblingNumber[1], 10) : 0;
@@ -87,8 +100,10 @@ function renumberChange(state: EditorState, item: ListLine, indentAfter: number,
   }
 
   const next = `${previous + 1}${ordered[2]}${ordered[3]}`;
+
   if (next === item.marker) return null;
   const from = item.line.from + item.carry.length;
+
   return { from, to: from + item.marker.length, insert: next };
 }
 
@@ -99,11 +114,14 @@ function selectedListLines(state: EditorState): ListLine[] | null {
   const first = state.doc.lineAt(range.from).number;
   const last = state.doc.lineAt(range.to).number;
   const lines: ListLine[] = [];
+
   for (let n = first; n <= last; n++) {
     const item = listLineAt(state, n);
+
     if (!item) return null;
     lines.push(item);
   }
+
   return lines;
 }
 
@@ -118,17 +136,22 @@ function selectedListLines(state: EditorState): ListLine[] | null {
 export const listIndent: Command = (view) => {
   if (completionStatus(view.state) === 'active') return false;
   const lines = selectedListLines(view.state);
+
   if (!lines || lines.length === 0) return false;
 
   const width = levelWidth(view.state, lines[0].line.number);
   const pad = ' '.repeat(width);
   const changes: ChangeSpec[] = [];
+
   for (const item of lines) {
     changes.push({ from: item.line.from, insert: pad });
     const renumber = renumberChange(view.state, item, item.carry.length + width, item.line.number);
+
     if (renumber) changes.push(renumber);
   }
+
   view.dispatch({ changes, scrollIntoView: true, userEvent: 'input.indent' });
+
   return true;
 };
 
@@ -138,17 +161,23 @@ export const listIndent: Command = (view) => {
 export const listDedent: Command = (view) => {
   if (completionStatus(view.state) === 'active') return false;
   const lines = selectedListLines(view.state);
+
   if (!lines || lines.length === 0) return false;
 
   const width = levelWidth(view.state, lines[0].line.number);
   const changes: ChangeSpec[] = [];
+
   for (const item of lines) {
     const removable = Math.min(width, leadingIndentWidth(item.carry));
+
     if (removable > 0) changes.push({ from: item.line.from, to: item.line.from + removable, insert: '' });
     const renumber = renumberChange(view.state, item, item.carry.length - removable, item.line.number);
+
     if (renumber) changes.push(renumber);
   }
+
   if (changes.length > 0) view.dispatch({ changes, scrollIntoView: true, userEvent: 'input.dedent' });
+
   return true;
 };
 
@@ -157,6 +186,7 @@ export const listDedent: Command = (view) => {
  *  decide enabled vs. disabled without duplicating the list-line logic. */
 export function listIndentAvailable(state: EditorState): boolean {
   const lines = selectedListLines(state);
+
   return lines !== null && lines.length > 0;
 }
 

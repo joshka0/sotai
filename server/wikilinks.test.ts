@@ -20,6 +20,7 @@ describe('findWikilinks', () => {
       [true, 'pic.png', '|300'],
       [false, 'Note', '#H|shown'],
     ]);
+
     for (const r of refs) expect(body.slice(r.start, r.end)).toMatch(/^!?\[\[.*\]\]$/);
   });
 
@@ -112,6 +113,7 @@ describe('rewriteWikilinks through rewriteRelativeLinks / rebaseRelativeLinks', 
     const files = new Map(moves);
     const after = before.map((p) => files.get(p) ?? p);
     const ctx: WikiMoveContext = { oldIndex: buildPagePathIndex(before), newIndex: buildPagePathIndex(after) };
+
     return { ctx, files };
   }
 
@@ -146,10 +148,12 @@ describe('rewriteWikilinks through rewriteRelativeLinks / rebaseRelativeLinks', 
 
   it('a renamed directory carries wikilinks into it: [[dir/page]] and a bare name that stays unique', () => {
     const before = ['old-dir/index.md', 'old-dir/page.md'];
+
     const { ctx } = world(before, [
       ['old-dir/index.md', 'new-dir/index.md'],
       ['old-dir/page.md', 'new-dir/page.md'],
     ]);
+
     let body = '[[old-dir/page]] [[page]] [[old-dir/page#H|t]]\n';
     body = rewriteRelativeLinks(body, '', 'old-dir/index.md', 'new-dir/index.md', ctx);
     body = rewriteRelativeLinks(body, '', 'old-dir/page.md', 'new-dir/page.md', ctx);

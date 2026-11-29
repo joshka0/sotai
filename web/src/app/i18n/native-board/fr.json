@@ -1,0 +1,121 @@
+{
+  "routes": {
+    "nativeBoard": {
+      "preview": "Aperçu du tableau",
+      "newBoardHint": "Nouveau tableau — commencez à dessiner",
+      "loading": "Chargement du tableau…",
+      "fontsLoading": "Chargement des polices du tableau…",
+      "failed": "Cet aperçu du tableau n'a pas pu être ouvert.",
+      "retry": "Réessayer",
+      "openEditor": "Ouvrir l'éditeur de tableau",
+      "canvas": "Aperçu du tableau",
+      "canvasKeys": "Appuyez sur Entrée pour créer la forme, la ligne, la flèche, le cadre ou le texte sélectionné au centre. Utilisez les touches fléchées pour déplacer l'élément sélectionné.",
+      "view": "Afficher",
+      "edit": "Modifier",
+      "tools": "Outils du tableau",
+      "help": {
+        "title": "Aide du tableau",
+        "shortcuts": "Raccourcis clavier",
+        "documentation": "Documentation",
+        "pan": "Panoramique",
+        "panKeys": "Espace + glisser",
+        "move": "Déplacer l'élément sélectionné",
+        "create": "Créer une forme, une ligne, une flèche, un cadre ou du texte",
+        "cancel": "Annuler le dessin",
+        "finishText": "Terminer l'édition du texte",
+        "open": "Ouvrir l'aide du tableau"
+      },
+      "sticky": {
+        "label": "Notes autocollantes",
+        "yellow": "Note autocollante jaune",
+        "pink": "Note autocollante rose",
+        "blue": "Note autocollante bleue",
+        "green": "Note autocollante verte",
+        "violet": "Note autocollante violette",
+        "orange": "Note autocollante orange"
+      },
+      "elements": {
+        "label": "Éléments",
+        "empty": "Ce tableau n'a aucun élément.",
+        "locked": "verrouillé",
+        "openLink": "Ouvrir le lien pour {{name}}",
+        "connect": "Connecter",
+        "connectTo": "Connecter à {{name}}",
+        "cancelConnection": "Annuler la connexion",
+        "kinds": {
+          "rectangle": "Rectangle",
+          "diamond": "Losange",
+          "ellipse": "Ellipse",
+          "line": "Ligne",
+          "arrow": "Flèche",
+          "freedraw": "Dessin",
+          "text": "Texte",
+          "image": "Image",
+          "frame": "Cadre",
+          "magicframe": "Cadre",
+          "iframe": "Intégration",
+          "embeddable": "Intégration",
+          "other": "Élément"
+        }
+      },
+      "select": "Sélectionner",
+      "laser": "Laser",
+      "hand": "Main",
+      "eraser": "Gomme",
+      "rectangle": "Rectangle",
+      "diamond": "Losange",
+      "ellipse": "Ellipse",
+      "delete": "Supprimer",
+      "duplicate": "Dupliquer",
+      "undo": "Annuler",
+      "redo": "Rétablir",
+      "permissionUnavailable": "Modification indisponible jusqu'à ce que la permission de la page puisse être vérifiée.",
+      "connection": {
+        "connecting": "Connexion…",
+        "connected": "En direct",
+        "offline": "Pas de connexion"
+      },
+      "export": {
+        "svg": "Télécharger le SVG",
+        "excalidraw": "Télécharger l'Excalidraw",
+        "png": "Télécharger le PNG",
+        "pending": "Exportation du tableau…"
+      },
+      "notice": {
+        "retiredConflict": "Une modification du tableau n'a pas pu être appliquée car le tableau a changé.",
+        "exportFailed": "Le tableau n'a pas pu être exporté.",
+        "missingGlyphs": "Exporté avec des caractères manquants : {{characters}}.",
+        "conflict": "Certains éléments n'ont pas été restaurés car quelqu'un d'autre les a modifiés.",
+        "unsupported": "Cette modification ne peut pas être appliquée à l'élément.",
+        "linkNotFound": "L'élément de tableau lié n'a pas été trouvé.",
+        "failed": "La modification du tableau n'a pas pu être appliquée.",
+        "imageFailed": "Les images n'ont pas pu être ajoutées.",
+        "imageTooLarge": "L'image dépasse 4 Mio.",
+        "imageBusy": "Attendez la fin de l'importation d'image en cours."
+      },
+      "image": {
+        "pending": "Ajout d'images…",
+        "pick": "Ajouter des images"
+      },
+      "line": "Ligne",
+      "arrow": "Flèche",
+      "freedraw": "Dessiner",
+      "frame": "Cadre",
+      "text": "Texte",
+      "textEditor": {
+        "label": "Texte du tableau",
+        "done": "Terminé",
+        "retry": "Réessayer",
+        "failed": "Le texte n'a pas pu être enregistré. Réessayez.",
+        "composition": "Terminez la composition du texte, puis réessayez."
+      },
+      "camera": {
+        "label": "Zoom du tableau",
+        "zoomOut": "Zoom arrière",
+        "zoomIn": "Zoom avant",
+        "resetZoom": "Réinitialiser le zoom",
+        "fit": "Ajuster à l'écran"
+      }
+    }
+  }
+}

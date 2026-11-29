@@ -1,139 +1,127 @@
+import { AccessMatrix } from './AccessMatrix';
 import { useState } from 'react';
+import { RemoveUserDialog } from '../RemoveUserDialog';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router';
-import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Link2, Plus } from 'lucide-react';
+import type { AccessMatrix as MatrixData } from '@shared/accessBatch';
+import { request } from '../../api-request';
+import { Tabs } from '../../ui/Tabs';
+import { SpacesTab, PersonSpaces } from './SpacesTab';
+import { accessMatrixKey, useAccessSave } from './useAccessSave';
+import type { User } from '@shared/contracts';
 import { api } from '../../api';
 import { useAuth } from '../../auth/AuthProvider';
-import { useDocumentTitle } from '../../hooks';
-import { Tabs } from '../../ui/Tabs';
+import { EditUserDialog } from '../EditUserDialog';
 import { InviteDialog } from '../../invites/InviteDialog';
 import { AddPersonDialog } from './AddPersonDialog';
-import { PeopleTab } from './PeopleTab';
-import { MatrixTab } from './MatrixTab';
-import { SpacesTab } from './SpacesTab';
-import '../../i18n/register';
+import { PeopleList } from './PeopleList';
+import { EntraSyncBlock } from './EntraSyncBlock';
+import { IntegrationChecksHost } from '../integrationHealth/IntegrationChecksHost';
+import { AccessFileDialog } from './AccessFileDialog';
+import { Button } from '../../ui/Button';
 
-type TabKey = 'people' | 'matrix' | 'spaces';
-const TAB_KEYS: TabKey[] = ['people', 'matrix', 'spaces'];
-
-/**
- * `/admin/access` (round 27, docs/spec-access.md §6) — instance-admin only.
- * Consolidates the old `/admin/users` + `/admin/spaces` pages into one
- * section with three tabs, per spec §6's "one section instead of the present
- * scattered /admin/users and /admin/spaces" — see this round's report for
- * why UsersAdmin/SpacesAdmin/CreateUserDialog were retired rather than kept
- * alongside this page. Client-guarded the same way those pages were (the
- * server independently enforces the same restriction on every endpoint this
- * page calls); the ?tab= search param keeps deep links (and the old routes'
- * redirect targets) working.
- */
 export function AccessAdmin() {
-  const { t } = useTranslation('app');
   const { user } = useAuth();
-  useDocumentTitle(t('access.title'));
 
-  if (!user.isAdmin) {
+  if (!user.isAdmin)
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center">
-        <p className="text-sm text-neutral-500 dark:text-neutral-400">{t('admin.noAccess')}</p>
-        <Link to="/" className="text-sm text-blue-600 underline underline-offset-2 dark:text-blue-400">
-          {t('admin.backHome')}
-        </Link>
+      <div className="p-8">
+        <p>You don't have access to this page.</p>
+        <Link to="/">Back home</Link>
       </div>
     );
-  }
 
   return <AccessAdminContent />;
 }
 
+type AccessTab = 'spaces' | 'people' | 'grid';
+
+const TABS: readonly AccessTab[] = ['spaces', 'people', 'grid'];
+
+/** Access, in three tabs: Spaces (default) and People change roles where they are listed; Grid is the whole matrix. The tab is in the URL (?tab=). */
 function AccessAdminContent() {
-  const { t } = useTranslation('app');
+  const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [adding, setAdding] = useState(false);
-  const [inviting, setInviting] = useState(false);
+  const tab: AccessTab = TABS.find((t) => t === searchParams.get('tab')) ?? 'spaces';
+  const [removing, setRemoving] = useState<User | null>(null);
+  const users = useQuery({ queryKey: ['users'], queryFn: api.listUsers });
+  const matrix = useQuery({ queryKey: accessMatrixKey, queryFn: () => request<MatrixData>('/api/admin/access/matrix'), enabled: tab !== 'grid' });
+  const { cells, save } = useAccessSave();
 
-  const rawTab = searchParams.get('tab');
-  const tab: TabKey = TAB_KEYS.includes(rawTab as TabKey) ? (rawTab as TabKey) : 'people';
+  const [editing, setEditing] = useState<User | null>(null),
+    [adding, setAdding] = useState(false),
+    [inviting, setInviting] = useState(false),
+    [applyingFile, setApplyingFile] = useState(false);
 
-  function selectTab(key: string) {
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      next.set('tab', key);
-      return next;
-    });
-  }
-
-  const { data, isLoading, isError, refetch } = useQuery({ queryKey: ['access', 'matrix'], queryFn: api.getAccessMatrix });
+  const [openPerson, setOpenPerson] = useState<string | null>(null);
+  const people = users.data?.users;
 
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-hidden bg-white dark:bg-neutral-950">
-      <header className="flex h-14 shrink-0 items-center gap-2 border-b border-neutral-200 px-3 dark:border-neutral-800 md:gap-3 md:px-4">
-        <Link
-          to="/"
-          aria-label={t('ui.back')}
-          className="inline-flex shrink-0 items-center justify-center rounded-md p-1.5 text-neutral-500 hover:bg-neutral-100 max-md:min-h-10 max-md:min-w-10 dark:hover:bg-neutral-800"
-        >
-          <ArrowLeft size={17} />
-        </Link>
-        <h1 className="truncate text-sm font-semibold text-neutral-900 dark:text-neutral-100">{t('access.title')}</h1>
-        <div className="ml-auto flex shrink-0 items-center gap-2">
-          {/* Round 27: standalone invite management (view/revoke every invite,
-              create a free-form multi-space one) — the entry point UsersAdmin.tsx
-              used to own before this page consolidated it, see this round's report. */}
-          <button
-            type="button"
-            onClick={() => setInviting(true)}
-            aria-label={t('invites.createLink')}
-            title={t('invites.createLink')}
-            className="flex items-center gap-1.5 rounded-md border border-neutral-300 px-2 py-1.5 text-sm text-neutral-700 hover:bg-neutral-100 max-md:min-h-10 max-md:min-w-10 max-md:justify-center dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800 md:px-3"
-          >
-            <Link2 size={14} className="shrink-0" /> <span className="hidden md:inline">{t('invites.createLink')}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setAdding(true)}
-            aria-label={t('access.addPerson.title')}
-            title={t('access.addPerson.title')}
-            className="flex items-center gap-1.5 rounded-md bg-neutral-900 px-2 py-1.5 text-sm text-white hover:bg-neutral-700 max-md:min-h-10 max-md:min-w-10 max-md:justify-center dark:bg-white dark:text-neutral-900 md:px-3"
-          >
-            <Plus size={14} className="shrink-0" /> <span className="hidden md:inline">{t('access.addPerson.title')}</span>
-          </button>
-        </div>
-      </header>
-
-      <main className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col overflow-hidden p-4 md:p-6">
+    <main className="h-full overflow-auto bg-page p-6">
+      <div className="mx-auto flex max-w-7xl flex-col gap-5">
+        <header className="flex flex-wrap items-center gap-2">
+          <nav aria-label="Breadcrumb" className="flex flex-1 items-center gap-2 text-body">
+            <Link to="/" className="text-accent underline-offset-2 hover:underline">
+              Back home
+            </Link>
+            <span aria-hidden className="text-muted">
+              /
+            </span>
+            <h1 className="font-semibold text-foreground">Access</h1>
+          </nav>
+          <Button onPress={() => setApplyingFile(true)}>Apply access file</Button>
+          <Button onPress={() => setInviting(true)}>Invitations</Button>
+          <Button variant="primary" onPress={() => setAdding(true)}>
+            Add a person
+          </Button>
+        </header>
         <Tabs
-          className="mb-4 shrink-0"
           active={tab}
-          onSelect={selectTab}
+          onSelect={(key) =>
+            setSearchParams((prev) => {
+              const next = new URLSearchParams(prev);
+
+              if (key === 'spaces') next.delete('tab');
+              else next.set('tab', key);
+
+              return next;
+            })
+          }
           items={[
-            { key: 'people', label: t('access.tabs.people') },
-            { key: 'matrix', label: t('access.tabs.matrix') },
-            { key: 'spaces', label: t('access.tabs.spaces') },
+            { key: 'spaces', label: 'Spaces', count: matrix.data?.spaces.length },
+            { key: 'people', label: 'People', count: people?.length },
+            { key: 'grid', label: 'Grid' },
           ]}
         />
-
-        {isLoading && <p className="text-sm text-neutral-400">{t('ui.loading')}</p>}
-
-        {isError && (
-          <p className="text-sm text-red-600 dark:text-red-400">
-            {t('access.loadFailed')}{' '}
-            <button type="button" onClick={() => refetch()} className="underline underline-offset-2">
-              {t('auth.retry')}
-            </button>
-          </p>
+        {(users.isError || matrix.isError) && <p role="alert">Could not load access administration.</p>}
+        {(users.isPending || (tab !== 'grid' && matrix.isPending)) && <p>Loading…</p>}
+        {tab === 'spaces' && people && matrix.data && (
+          <div className="max-w-4xl">
+            <SpacesTab matrix={matrix.data} users={people} cells={cells} save={save} />
+          </div>
         )}
-
-        <div className="min-h-0 flex-1 overflow-hidden">
-          {data && tab === 'people' && <PeopleTab matrix={data} />}
-          {data && tab === 'matrix' && <MatrixTab matrix={data} />}
-          {data && tab === 'spaces' && <SpacesTab matrix={data} />}
-        </div>
-      </main>
-
+        {tab === 'people' && people && (
+          <div className="max-w-4xl">
+            <EntraSyncBlock users={people} />
+            <IntegrationChecksHost />
+            <PeopleList
+              users={people}
+              currentUserId={user.id}
+              openId={openPerson}
+              onToggle={(id) => setOpenPerson((current) => (current === id ? null : id))}
+              onEdit={setEditing}
+              onRemove={setRemoving}
+              details={(person) => matrix.data && <PersonSpaces user={person} matrix={matrix.data} cells={cells} save={save} />}
+            />
+          </div>
+        )}
+        {tab === 'grid' && people && <AccessMatrix users={people} />}
+      </div>
+      {removing && <RemoveUserDialog user={removing} onClose={() => setRemoving(null)} />}
+      {editing && <EditUserDialog user={editing} onClose={() => setEditing(null)} />}
       {adding && <AddPersonDialog onClose={() => setAdding(false)} />}
       {inviting && <InviteDialog onClose={() => setInviting(false)} />}
-    </div>
+      {applyingFile && <AccessFileDialog onClose={() => setApplyingFile(false)} />}
+    </main>
   );
 }

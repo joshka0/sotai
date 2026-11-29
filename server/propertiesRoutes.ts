@@ -1,3 +1,5 @@
+import { recordContentRead } from './authorization/readAudit.js';
+import { requestFrom as auditRequest } from './authorization/identity.js';
 /**
  * Properties (front matter) and property types (Obsidian brief, wave 3) — the
  * HTTP surface of server/properties.ts and server/propertyTypes.ts. Registered
@@ -19,7 +21,7 @@
  */
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { updatePagePropertiesBodySchema, updatePropertyTypesBodySchema } from '../shared/contracts.js';
-import { userViewer } from './accessSql.js';
+import { userViewer } from './authorization/visibility.js';
 import { recordAudit } from './audit.js';
 import * as session from './auth/session.js';
 import { assertNotDemoAccount } from './demo.js';
@@ -33,6 +35,7 @@ import { parseBody } from './validate.js';
 async function mayEdit(request: FastifyRequest, entry: PageIndexEntry): Promise<boolean> {
   const role = await session.effectivePageRole(request.authUser!, entry);
   const tokenMayWrite = request.tokenScopes === undefined || request.tokenScopes.includes('write');
+
   return session.roleAtLeast(role, 'editor') && tokenMayWrite;
 }
 
@@ -40,7 +43,10 @@ export function registerPropertiesRoutes(app: FastifyInstance): void {
   app.get('/api/pages/:id/properties', async (request) => {
     const { id } = request.params as { id: string };
     const entry = await session.requirePageRole(request, id, 'viewer');
-    return readPageProperties(entry, await mayEdit(request, entry));
+    const properties = await readPageProperties(entry, await mayEdit(request, entry));
+    await recordContentRead(await auditRequest(request), [id]);
+
+    return properties;
   });
 
   app.put('/api/pages/:id/properties', async (request, reply) => {
@@ -48,9 +54,12 @@ export function registerPropertiesRoutes(app: FastifyInstance): void {
     const body = parseBody(updatePagePropertiesBodySchema, request.body);
     const entry = await session.requirePageRole(request, id, 'editor');
     session.requireWriteScope(request);
+
     if (propertiesStoreOf(entry.kind) === 'none') throw badRequest('this page has no properties');
+
     try {
       const result = await savePageProperties(entry, request.authUser!, body);
+
       return result.response;
     } catch (err) {
       if (err instanceof PropertiesConflictError) return reply.status(409).send({ error: err.message, ...err.current });
@@ -61,6 +70,7 @@ export function registerPropertiesRoutes(app: FastifyInstance): void {
   app.get('/api/spaces/:space/property-types', async (request) => {
     const { space } = request.params as { space: string };
     await session.requireSpaceRole(request, space, 'viewer');
+
     return readSpacePropertyTypes(space, userViewer(request.authUser!));
   });
 
@@ -73,7 +83,9 @@ export function registerPropertiesRoutes(app: FastifyInstance): void {
     session.requireWriteScope(request);
     const body = parseBody(updatePropertyTypesBodySchema, request.body);
     const written = await writeSpacePropertyTypes(space, { name: user.name, email: user.email }, body.types);
+
     if (written) recordAudit(user.id, 'space.property-types', space, { keys: Object.keys(body.types).sort() });
+
     return readSpacePropertyTypes(space, userViewer(user));
   });
 }

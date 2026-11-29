@@ -14,14 +14,18 @@ interface Item {
 /** A transport that keeps the envelopes instead of sending them. */
 function recorder() {
   const items: Item[] = [];
+
   const transport = () => ({
     send: async (envelope: unknown[]) => {
       const list = (envelope[1] as Array<[Record<string, unknown>, Record<string, any>]>) ?? [];
+
       for (const [header, payload] of list) items.push({ header, payload });
+
       return {};
     },
     flush: async () => true,
   });
+
   return { items, transport: transport as never };
 }
 
@@ -94,7 +98,11 @@ describe('initSentry', () => {
     const opts = Sentry.getClient()?.getOptions();
     expect(opts?.environment).toBe('test');
     expect(opts?.release).toBe('abc1234');
-    expect(opts?.tracesSampleRate).toBe(0.1);
+    // OpenTelemetry owns spans (server/telemetry.ts): Sentry gets no sample rate, so it sends no spans of its own,
+    // and it joins the OpenTelemetry trace through openTelemetryIntegration.
+    expect(opts?.tracesSampleRate).toBeUndefined();
+    expect(opts?.tracesSampler).toBeUndefined();
+    expect(opts?.integrations.map((i) => i.name)).toContain('OpenTelemetry');
   });
 });
 
@@ -113,8 +121,8 @@ describe('what leaves the process', () => {
           method: 'POST',
           url: 'https://wiki.example.com/share/SECRET-TOKEN/p/1?share=SECRET-TOKEN&q=my+search',
           query_string: 'q=my+search',
-          cookies: { folio_session: 'cookie-secret' },
-          headers: { authorization: 'Bearer pat-secret', cookie: 'folio_session=cookie-secret', 'user-agent': 'UA/1' },
+          cookies: { sotai_session: 'cookie-secret' },
+          headers: { authorization: 'Bearer pat-secret', cookie: 'sotai_session=cookie-secret', 'user-agent': 'UA/1' },
           data: '{"title":"private page"}',
         },
       });
@@ -127,6 +135,7 @@ describe('what leaves the process', () => {
     expect(ev).toBeDefined();
     // the stack's source lines are this test file itself, so look at everything but the frames
     const json = JSON.stringify({ ...ev, exception: ev?.exception?.values?.map((v: { value: string }) => v.value) });
+
     for (const secret of ['SECRET-TOKEN', 'cookie-secret', 'pat-secret', 'private page', 'my+search', 'a@b.c', 'alice', '1.2.3.4']) expect(json).not.toContain(secret);
     expect(ev?.user).toEqual({ id: 'u-1' });
     expect(ev?.request?.headers?.authorization).toBeUndefined();
@@ -173,6 +182,7 @@ describe('shouldCaptureStatus', () => {
   it('reports server faults only', () => {
     expect(shouldCaptureStatus(500)).toBe(true);
     expect(shouldCaptureStatus(503)).toBe(true);
+
     for (const s of [200, 301, 400, 401, 403, 404, 409, 410, 429]) expect(shouldCaptureStatus(s)).toBe(false);
   });
 });

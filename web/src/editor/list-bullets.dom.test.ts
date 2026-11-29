@@ -25,7 +25,9 @@ function mount(doc: string, pos = 0, live = true): EditorView {
     }),
     parent: document.body,
   });
+
   views.push(view);
+
   return view;
 }
 
@@ -70,10 +72,12 @@ describe('bullet widget', () => {
 
   it('keeps Tab / Shift+Tab nesting the item, text-wise', () => {
     const view = mount('- a\n- b\n', 7);
+
     const tab = (shiftKey: boolean) =>
       view.contentDOM.dispatchEvent(
         new KeyboardEvent('keydown', { key: 'Tab', code: 'Tab', keyCode: 9, shiftKey, bubbles: true, cancelable: true }),
       );
+
     tab(false);
     expect(view.state.doc.toString()).toBe('- a\n  - b\n');
     expect(glyphs(view)).toEqual(['\u2022', '\u25E6']);

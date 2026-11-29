@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { ApiError } from './api';
+import { WriteOutcomeUnknownError } from './api-transport';
+import { ExpectedPrincipalError } from './expectedPrincipal';
 import './i18n/register';
 
 /**
@@ -49,7 +51,7 @@ const RULES: { test: RegExp; key: string; values?: (m: RegExpMatchArray) => Reco
   { test: /^invalid email or password$/i, key: 'errors.invalidCredentials' },
   { test: /^authentication required$/i, key: 'errors.authRequired' },
   { test: /^too many attempts/i, key: 'errors.tooManyAttempts' },
-  { test: /^setup has already been completed$/i, key: 'errors.setupDone' },
+  { test: /^accounts are created by invitation only/i, key: 'errors.invitationRequired' },
 
   // --- roles / scopes -----------------------------------------------------
   { test: /^requires (\w+)\+ role in this space$/i, key: 'errors.requiresRole', values: (m) => ({ role: m[1] }) },
@@ -91,7 +93,7 @@ const RULES: { test: RegExp; key: string; values?: (m: RegExpMatchArray) => Reco
   { test: /^domain is already in use$/i, key: 'errors.domainInUse' },
   { test: /^not a public site$/i, key: 'errors.notPublicSite' },
   // The visitors' Ask AI on a public site (server/assistant/publicRoutes.ts).
-  { test: /^folio ai is not configured for this site$/i, key: 'publicSite.ask.notConfigured' },
+  { test: /^sotai ai is not configured for this site$/i, key: 'publicSite.ask.notConfigured' },
   { test: /^too many questions/i, key: 'publicSite.ask.rateLimited' },
   { test: /^page changed after this action; undo is no longer safe$/i, key: 'errors.undoUnsafe' },
   { test: /^this change cannot be undone$/i, key: 'errors.undoUnavailable' },
@@ -124,11 +126,7 @@ const STATUS_KEYS: Record<number, string> = {
   410: 'errors.status.gone',
   413: 'errors.status.tooLarge',
   429: 'errors.status.tooManyRequests',
-  // 502/503/504: api.ts's request() already retries these a few times (PaaS
-  // proxy hiccups during a redeploy restart window) before ever surfacing
-  // one here, so by the time a caller sees this the retries were exhausted
-  // — still worth a specific, reassuring message rather than the generic
-  // 5xx "server error" bucket below.
+  // Reads retry proxy failures before reaching here; writes surface them immediately.
   502: 'errors.unavailable',
   503: 'errors.unavailable',
   504: 'errors.unavailable',
@@ -137,16 +135,20 @@ const STATUS_KEYS: Record<number, string> = {
 /** The rule (if any) that names this server message. Exported for tests. */
 export function matchApiErrorRule(message: string): ApiErrorMessage | null {
   const text = message.trim();
+
   for (const rule of RULES) {
     const m = text.match(rule.test);
+
     if (m) return { key: rule.key, values: rule.values?.(m) };
   }
+
   return null;
 }
 
 /** A matched rule, rendered. A role name inside the message is itself UI vocabulary the app already translates. */
 function renderRule(t: Translate, named: ApiErrorMessage): string {
   const values = named.values?.role ? { ...named.values, role: t(`roles.${named.values.role}`) } : named.values;
+
   return t(named.key, values);
 }
 
@@ -163,8 +165,13 @@ function renderRule(t: Translate, named: ApiErrorMessage): string {
  * had `: t('some.key')`.
  */
 export function apiErrorText(t: Translate, error: unknown, fallbackKey?: string): string {
+  if (error instanceof ExpectedPrincipalError) return t('errors.expectedPrincipal');
+
+  if (error instanceof WriteOutcomeUnknownError) return t('errors.writeOutcomeUnknown');
+
   if (typeof error === 'string') {
     const named = matchApiErrorRule(error);
+
     // No status to generalize from — a message this module has never seen is
     // shown as the server wrote it rather than replaced by something vaguer.
     return named ? renderRule(t, named) : error;
@@ -172,21 +179,26 @@ export function apiErrorText(t: Translate, error: unknown, fallbackKey?: string)
 
   if (!(error instanceof ApiError)) {
     if (fallbackKey) return t(fallbackKey);
+
     return error instanceof Error && error.message ? error.message : t('errors.status.unknown');
   }
 
   const named = matchApiErrorRule(error.message);
+
   if (named) return renderRule(t, named);
 
   const statusKey = STATUS_KEYS[error.status] ?? (error.status >= 500 ? 'errors.status.server' : undefined);
+
   if (statusKey) return t(statusKey, { detail: error.message });
 
   if (fallbackKey) return t(fallbackKey);
+
   return error.message;
 }
 
 /** Hook form — `const errorText = useApiErrorText();` then `errorText(err, 'some.key')`. */
 export function useApiErrorText(): (error: unknown, fallbackKey?: string) => string {
   const { t } = useTranslation('app');
+
   return (error, fallbackKey) => apiErrorText(t as Translate, error, fallbackKey);
 }

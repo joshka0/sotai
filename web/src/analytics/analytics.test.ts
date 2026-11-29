@@ -7,12 +7,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { __resetAnalyticsForTests, captureHandoff, initAnalytics, posthogOptions, track, trackEdit, trackPageOpen, visitorHeaders } from './index';
 
 const DID = '01a10fdf-134a-7692-9992-0db75ffa855a';
+
 const SID = '01a10fdf-134a-7692-9992-0db8a042b399';
 
 beforeEach(() => {
   __resetAnalyticsForTests();
   window.history.replaceState(null, '', '/');
 });
+
 afterEach(() => {
   vi.doUnmock('posthog-js');
   vi.resetModules();
@@ -74,13 +76,23 @@ describe('off without a key', () => {
 });
 
 describe('with a key', () => {
-  it('initialises once, flushes what was queued and offers the visitor header', async () => {
+  async function loadFixture() {
     const capture = vi.fn();
+
     const init = vi.fn((_k: string, c: { loaded: (p: unknown) => void }) =>
       c.loaded({ capture, debug: () => {}, get_distinct_id: () => DID, get_session_id: () => SID }),
     );
+
     vi.doMock('posthog-js', () => ({ default: { init } }));
     const m = await import('./index');
+
+    return { capture, init, m };
+  }
+
+  let fixture: Awaited<ReturnType<typeof loadFixture>>;
+  beforeEach(async () => { fixture = await loadFixture(); });
+  it('initialises once, flushes what was queued and offers the visitor header', async () => {
+    const { capture, init, m } = fixture;
     m.initAnalytics({ key: 'phc_x', host: 'https://eu.i.posthog.com' });
     m.initAnalytics({ key: 'phc_x', host: 'https://eu.i.posthog.com' });
     m.trackPageOpen('table', 'acme-handbook');
@@ -89,6 +101,6 @@ describe('with a key', () => {
     m.trackEdit('doc', 'p1', 'acme');
     m.trackEdit('doc', 'p1', 'acme');
     expect(capture.mock.calls.filter((c) => c[0] === 'page_edit')).toHaveLength(1);
-    expect(m.visitorHeaders()).toEqual({ 'x-folio-visitor': DID });
+    expect(m.visitorHeaders()).toEqual({ 'x-sotai-visitor': DID });
   });
 });

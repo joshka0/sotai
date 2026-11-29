@@ -28,11 +28,11 @@ afterEach(() => {
 });
 
 describe('Modal', () => {
-  it('portals its dialog to document.body instead of rendering inline at the call site', () => {
+  it('portals its dialog out of the caller\'s subtree to a node of document.body', () => {
     const { container } = render(
       // Stands in for a real caller nested under <header>'s backdrop-blur
       // (HistoryButton/ShareButton) — the exact ancestor shape doesn't
-      // matter here since createPortal bypasses ANY ancestor unconditionally;
+      // matter here since a portal bypasses ANY ancestor unconditionally;
       // this is just "some wrapper the dialog must escape".
       <div data-testid="caller-subtree">
         <Modal title="Heading" onClose={vi.fn()}>
@@ -41,15 +41,31 @@ describe('Modal', () => {
       </div>,
     );
 
-    expect(container.querySelector('[role="dialog"]')).toBeNull();
-
-    const dialog = screen.getByRole('dialog');
-    // Portal target is document.body directly; the dialog itself is one
-    // level deeper, inside Modal's own backdrop div.
-    expect(dialog.parentElement?.parentElement).toBe(document.body);
+    const dialog = screen.getByRole('dialog', { name: 'Heading' });
+    expect(container.contains(dialog)).toBe(false);
+    expect(document.body.contains(dialog)).toBe(true);
+    // The dialog is not a descendant of any element the caller rendered, so no caller ancestor can contain its fixed overlay.
+    expect(screen.getByTestId('caller-subtree').contains(dialog)).toBe(false);
   });
 
-  it('still closes on Escape and on a backdrop click once portaled', () => {
+  it('closes on Escape pressed in the dialog, and not on other keys', () => {
+    const onClose = vi.fn();
+    render(
+      <Modal title="Heading" onClose={onClose}>
+        <p>Content</p>
+      </Modal>,
+    );
+    const dialog = screen.getByRole('dialog', { name: 'Heading' });
+    dialog.focus();
+
+    fireEvent.keyDown(dialog, { key: 'a' });
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(dialog, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes from the Close button', () => {
     const onClose = vi.fn();
     render(
       <Modal title="Heading" onClose={onClose}>
@@ -57,12 +73,26 @@ describe('Modal', () => {
       </Modal>,
     );
 
-    fireEvent.keyDown(document, { key: 'Escape' });
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
 
-    const dialog = screen.getByRole('dialog');
-    // The backdrop is the dialog's own parent (see the portal-depth check above).
-    fireEvent.click(dialog.parentElement!);
-    expect(onClose).toHaveBeenCalledTimes(2);
+  it('closes on a press outside the dialog, on the backdrop', () => {
+    const onClose = vi.fn();
+    render(
+      <Modal title="Heading" onClose={onClose}>
+        <p>Content</p>
+      </Modal>,
+    );
+    const dialog = screen.getByRole('dialog', { name: 'Heading' });
+
+    const press = (target: Element) => { fireEvent.pointerDown(target, { button: 0, pointerType: 'mouse' }); fireEvent.pointerUp(target, { button: 0, pointerType: 'mouse' }); fireEvent.click(target); };
+
+    press(dialog);
+    expect(onClose).not.toHaveBeenCalled();
+
+    // The backdrop is the dim area around the dialog: a press there is a press outside it.
+    press(dialog.closest('[data-slot="modal-backdrop"]')!);
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

@@ -4,7 +4,7 @@
  * for the rename/move rewriters in links.ts (Obsidian vault compatibility,
  * wave 1a). Pure functions, no database: links.ts feeds them page paths.
  *
- * What Folio does with `[[`:
+ * What Sotai does with `[[`:
  *  - READ: every wikilink outside code is indexed in `page_links` (index v2,
  *    server/indexV2) as syntax 'wikilink' / 'embed', kind 'page' / 'unresolved'
  *    / 'asset', with its `#heading` / `#^block` fragment and `|alias`;
@@ -13,7 +13,7 @@
  *    wikilink, keeping its form — `[[Old|alias]]` becomes `[[New|alias]]`, the
  *    `#heading` / `#^block` / `|alias` tail and the `!` of an embed stay as
  *    written, and so does everything around the link.
- *  - NEVER WRITE: Folio does not create wikilinks (the editor's `[[` picker
+ *  - NEVER WRITE: Sotai does not create wikilinks (the editor's `[[` picker
  *    still inserts relative markdown links) and never rewrites a file "while it
  *    is at it".
  *
@@ -70,13 +70,15 @@ export interface WikiRef {
 /** The wikilinks of `body` outside code, in order. `masked` is `body` with its code already blanked (maskCode / markdownAst.maskRanges), when the caller has parsed it anyway. */
 export function findWikilinks(body: string, masked?: string): WikiRef[] {
   if (!body.includes('[[')) return [];
+
   if (masked === undefined) masked = maskCode(body);
   const refs: WikiRef[] = [];
   const re = wikilinkRegExp();
   let m: RegExpExecArray | null;
+
   while ((m = re.exec(masked)) !== null) {
     // Offsets of group 2 in the original: same length as the masked copy. The grammar of the inside is shared/ofm/wikilink.ts.
-    const { pathRaw, fragmentPart, aliasPart } = splitWikilinkInner(body.slice(m.indices![2][0], m.indices![2][1]));
+    const { pathRaw, fragmentPart, aliasPart } = splitWikilinkInner(body.slice(m.indices![2]![0], m.indices![2]![1]));
     const trimmed = pathRaw.trim();
     const lead = trimmed ? pathRaw.slice(0, pathRaw.indexOf(trimmed)) : '';
     const trail = trimmed ? pathRaw.slice(pathRaw.indexOf(trimmed) + trimmed.length) : '';
@@ -90,6 +92,7 @@ export function findWikilinks(body: string, masked?: string): WikiRef[] {
       rest: fragmentPart + aliasPart,
     });
   }
+
   return refs;
 }
 
@@ -99,11 +102,12 @@ const ASSET_EXTENSIONS = new Set([
   'mp3', 'wav', 'm4a', 'ogg', 'oga', 'flac', 'aac', 'webm', 'mp4', 'ogv', 'mov', 'mkv', 'avi', '3gp',
   'pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'odt', 'ods', 'odp', 'rtf', 'epub',
   'zip', 'gz', 'tar', '7z', 'csv', 'tsv', 'txt', 'json', 'xml', 'yaml', 'yml', 'html', 'css', 'js',
-  'canvas', 'base', 'excalidraw',
+  'base', 'excalidraw',
 ]);
 
 export function isAssetLinkPath(linkPath: string): boolean {
   const m = /\.([a-z0-9]+)$/i.exec(linkPath);
+
   return m !== null && ASSET_EXTENSIONS.has(m[1].toLowerCase());
 }
 
@@ -122,6 +126,7 @@ export interface PagePathIndex {
 
 function lastSegment(p: string): string {
   const i = p.lastIndexOf('/');
+
   return i === -1 ? p : p.slice(i + 1);
 }
 
@@ -129,25 +134,31 @@ export function buildPagePathIndex(paths: Iterable<string>): PagePathIndex {
   const all = new Set<string>();
   const byLower = new Map<string, string[]>();
   const byBase = new Map<string, string[]>();
+
   const push = (map: Map<string, string[]>, key: string, value: string) => {
     const list = map.get(key);
+
     if (list) list.push(value);
     else map.set(key, [value]);
   };
+
   for (const p of paths) {
     if (all.has(p)) continue;
     all.add(p);
     push(byLower, p.toLowerCase(), p);
     push(byBase, lastSegment(p).toLowerCase(), p);
   }
+
   return { paths: all, byLower, byBase };
 }
 
 /** Collapses `.` / `..` / empty segments against `baseDir`; null when `..` climbs out of the space. */
 function joinNormalized(baseDir: string, rel: string): string | null {
   const segments = baseDir ? baseDir.split('/') : [];
+
   for (const seg of rel.split('/')) {
     if (seg === '' || seg === '.') continue;
+
     if (seg === '..') {
       if (segments.length === 0) return null;
       segments.pop();
@@ -155,12 +166,14 @@ function joinNormalized(baseDir: string, rel: string): string | null {
       segments.push(seg);
     }
   }
+
   return segments.join('/');
 }
 
 function lookupExact(index: PagePathIndex, p: string): string | null {
   if (index.paths.has(p)) return p;
   const folded = index.byLower.get(p.toLowerCase());
+
   return folded && folded.length > 0 ? [...folded].sort()[0] : null;
 }
 
@@ -168,40 +181,54 @@ function sharedLeadingFolders(a: string, b: string): number {
   const x = a ? a.split('/') : [];
   const y = b ? b.split('/') : [];
   let n = 0;
+
   while (n < x.length && n < y.length && x[n] === y[n]) n++;
+
   return n;
 }
 
 function lookupBySuffix(index: PagePathIndex, sourceDir: string, name: string): string | null {
   const wanted = joinNormalized('', name);
+
   if (!wanted || name.split('/').includes('..')) return null;
   const lowered = wanted.toLowerCase();
+
   const candidates = (index.byBase.get(lastSegment(lowered)) ?? []).filter((p) => {
     const lp = p.toLowerCase();
+
     return lp === lowered || lp.endsWith(`/${lowered}`);
   });
+
   if (candidates.length === 0) return null;
+
   if (candidates.length === 1) return candidates[0];
   const dirOf = (p: string) => (p.includes('/') ? p.slice(0, p.lastIndexOf('/')) : '');
+
   return [...candidates].sort((a, b) => {
     const near = sharedLeadingFolders(dirOf(b), sourceDir) - sharedLeadingFolders(dirOf(a), sourceDir);
+
     if (near !== 0) return near;
     const depth = a.split('/').length - b.split('/').length;
+
     if (depth !== 0) return depth;
+
     return a < b ? -1 : a > b ? 1 : 0;
   })[0];
 }
 
 function decodedVariants(linkPath: string): string[] {
   const out = [linkPath];
+
   if (linkPath.includes('%')) {
     try {
       const decoded = decodeURIComponent(linkPath);
+
       if (decoded !== linkPath) out.push(decoded);
     } catch {
       /* a malformed escape: the path stays as written */
     }
   }
+
   return out;
 }
 
@@ -210,30 +237,40 @@ export function resolveWikilinkPath(index: PagePathIndex, sourceDir: string, lin
   for (const variant of decodedVariants(linkPath)) {
     const names = /\.md$/i.test(variant) ? [variant] : [`${variant}.md`, variant];
     const explicitRelative = variant.startsWith('./') || variant.startsWith('../');
+
     for (const name of names) {
       const relative = joinNormalized(sourceDir, name);
       const fromRelative = relative !== null ? lookupExact(index, relative) : null;
+
       if (fromRelative) return fromRelative;
+
       if (explicitRelative) continue; // `./x` / `../x` mean exactly that folder, never "somewhere in the space"
       const fromRoot = joinNormalized('', name);
       const hitRoot = fromRoot !== null && fromRoot !== relative ? lookupExact(index, fromRoot) : null;
+
       if (hitRoot) return hitRoot;
       const hitSuffix = lookupBySuffix(index, sourceDir, name);
+
       if (hitSuffix) return hitSuffix;
     }
   }
+
   return null;
 }
 
 /** The last path segments of `linkPath` (lower-cased, with and without `.md`, decoded too) — what a database lookup needs to load just the candidate pages. */
 export function wikilinkBasenames(linkPath: string): string[] {
   const out = new Set<string>();
+
   for (const variant of decodedVariants(linkPath)) {
     const base = lastSegment(variant).toLowerCase();
+
     if (!base) continue;
     out.add(base);
+
     if (!base.endsWith('.md')) out.add(`${base}.md`);
   }
+
   return [...out];
 }
 
@@ -246,7 +283,9 @@ function relativePath(fromDir: string, toPath: string): string {
   const fromParts = fromDir ? fromDir.split('/').filter(Boolean) : [];
   const toParts = toPath.split('/').filter(Boolean);
   let common = 0;
+
   while (common < fromParts.length && common < toParts.length - 1 && fromParts[common] === toParts[common]) common++;
+
   return [...Array(fromParts.length - common).fill('..'), ...toParts.slice(common)].join('/');
 }
 
@@ -268,23 +307,30 @@ function composeLinkPath(orig: string, oldTarget: string, target: string, newDir
   const style = orig.startsWith('./') || orig.startsWith('../') ? 'relative' : orig.includes('/') ? 'path' : 'name';
 
   const candidates: string[] = [];
+
   if (style === 'name') candidates.push(strip(lastSegment(target)));
+
   if (style === 'relative') {
     const rel = relativePath(newDir, target);
     candidates.push(strip(orig.startsWith('./') && !rel.startsWith('../') ? `./${rel}` : rel));
   }
+
   if (style === 'path' && dirOf(oldTarget) === dirOf(target)) {
     // Only the name changed: keep the trailing path as long as it was (`b/x` stays `b/y`, not `a/b/y`). A target that changed folder gets the full path below.
     const segments = orig.replace(/^\/+/, '').split('/').length;
     const targetSegments = target.split('/');
+
     if (targetSegments.length >= segments) candidates.push(strip(`${orig.startsWith('/') ? '/' : ''}${targetSegments.slice(-segments).join('/')}`));
   }
+
   candidates.push(strip(target), strip(relativePath(newDir, target)));
 
   for (const candidate of candidates) {
     const written = encodeLike(candidate);
+
     if (resolveWikilinkPath(newIndex, newDir, written) === target) return written;
   }
+
   return null;
 }
 
@@ -310,31 +356,41 @@ export interface WikiRewriteArgs {
  */
 export function rewriteWikilinks(body: string, args: WikiRewriteArgs): string {
   const refs = findWikilinks(body);
+
   if (refs.length === 0) return body;
   let out = '';
   let cursor = 0;
   let changed = false;
+
   for (const ref of refs) {
     if (!ref.path) continue;
     const oldTarget = resolveWikilinkPath(args.oldIndex, args.oldDir, ref.path);
+
     if (oldTarget === null) continue; // unresolved before: not ours to fix
+
     if (args.onlyTarget !== undefined && oldTarget !== args.onlyTarget) continue;
     const newTarget = args.mapTarget(oldTarget);
+
     if (newTarget === oldTarget && args.oldDir === args.newDir) continue; // neither end moved
+
     if (resolveWikilinkPath(args.newIndex, args.newDir, ref.path) === newTarget) continue; // the text still points where it should
     const newPath = composeLinkPath(ref.path, oldTarget, newTarget, args.newDir, args.newIndex);
+
     if (newPath === null || newPath === ref.path) continue;
     out += body.slice(cursor, ref.start);
     out += `${ref.embed ? '!' : ''}[[${ref.lead}${newPath}${ref.trail}${ref.rest}]]`;
     cursor = ref.end;
     changed = true;
   }
+
   if (!changed) return body;
+
   return out + body.slice(cursor);
 }
 
 /** Posix dirname that maps '.' to ''. */
 export function dirOf(p: string): string {
   const d = pathPosix.dirname(p);
+
   return d === '.' ? '' : d;
 }

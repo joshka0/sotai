@@ -29,7 +29,9 @@ import { MOCK_COLUMNS, STATUS_OPTIONS } from './fixtures';
  */
 
 const statusColumn: TableColumn = { id: 'status', name: 'Status', type: 'status', options: STATUS_OPTIONS };
+
 const textColumn: TableColumn = { id: 'task', name: 'Task', type: 'text' };
+
 const numberColumn: TableColumn = { id: 'n', name: 'N', type: 'number' };
 
 function rows(...values: Record<string, unknown>[]): TableRow[] {
@@ -49,10 +51,12 @@ describe('applyFilters', () => {
     // The table must not blank out between picking an operator and typing
     // the value — that reads as data loss.
     const data = rows({ task: 'alpha' }, { task: 'beta' });
+
     const result = applyFilters(data, [textColumn], {
       op: 'and',
       rules: [{ column: 'task', operator: 'contains', value: '' }],
     });
+
     expect(result).toHaveLength(2);
   });
 
@@ -68,12 +72,14 @@ describe('applyFilters', () => {
 
   it('honours the and/or joiner across rules', () => {
     const data = rows({ task: 'alpha', n: 1 }, { task: 'beta', n: 5 });
+
     const both = {
       rules: [
         { column: 'task', operator: 'contains' as const, value: 'alpha' },
         { column: 'n', operator: 'gt' as const, value: 3 },
       ],
     };
+
     expect(applyFilters(data, [textColumn, numberColumn], { op: 'and', ...both })).toHaveLength(0);
     expect(applyFilters(data, [textColumn, numberColumn], { op: 'or', ...both })).toHaveLength(2);
   });
@@ -102,11 +108,13 @@ describe('applyFilters', () => {
 
   it('ignores an unknown operator rather than emptying the table', () => {
     const data = rows({ task: 'alpha' }, { task: 'beta' });
+
     const result = applyFilters(data, [textColumn], {
       op: 'and',
       // A view written by a newer client, or hand-edited frontmatter.
       rules: [{ column: 'task', operator: 'no_such_operator' as never, value: 'x' }],
     });
+
     expect(result).toHaveLength(2);
   });
 
@@ -152,10 +160,12 @@ describe('applySort', () => {
 
   it('falls through to the next sort level on a tie', () => {
     const data = rows({ n: 1, task: 'b' }, { n: 1, task: 'a' });
+
     const sorted = applySort(data, [numberColumn, textColumn], [
       { column: 'n', dir: 'asc' },
       { column: 'task', dir: 'asc' },
     ]);
+
     expect(sorted.map((row) => row.values.task)).toEqual(['a', 'b']);
   });
 });
@@ -190,6 +200,7 @@ describe('inferColumns (spec §10.1)', () => {
       ['@sk', '2026-08-21', '3'],
       ['@va', '2026-08-28', '5.5'],
     ]);
+
     expect(result.map((column) => column.type)).toEqual(['user', 'date', 'number']);
     // WAVE 3 ADJUDICATION (SHELL-TABLES): the wave-1 stand-in also inferred
     // `precision` from the longest fractional part in the sample; CORE's

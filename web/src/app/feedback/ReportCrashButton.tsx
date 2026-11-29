@@ -9,13 +9,15 @@ import '../i18n/register';
  */
 export function ReportCrashButton({ eventId, className }: { eventId?: string; className?: string }) {
   const { t } = useTranslation('app');
+
   if (!isSentryEnabled()) return null;
+
   return (
     <button
       type="button"
       onClick={() => requestReportProblem({ eventId: eventId || lastSentryEventId() })}
       className={
-        className ?? 'rounded-md border border-neutral-300 px-2.5 py-1 text-xs hover:bg-neutral-100 dark:border-neutral-600 dark:hover:bg-neutral-800'
+        className ?? 'rounded-md border border-border px-2.5 py-1 text-xs hover:bg-surface-muted dark:border-border dark:hover:bg-surface-muted'
       }
     >
       {t('feedback.reportCrash')}

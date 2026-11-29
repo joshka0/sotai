@@ -50,6 +50,7 @@ export function splitMermaidFences(rawMarkdown: string): MarkdownSegment[] {
 
   while (i < lines.length) {
     const match = lines[i].match(FENCE_OPEN_RE);
+
     if (!match) {
       textLines.push(lines[i]);
       i++;
@@ -68,10 +69,12 @@ export function splitMermaidFences(rawMarkdown: string): MarkdownSegment[] {
 
     let j = i + 1;
     const body: string[] = [];
+
     while (j < lines.length && !closeRe.test(lines[j])) {
       body.push(lines[j]);
       j++;
     }
+
     const closed = j < lines.length; // false = unterminated fence, ran to EOF
 
     if (isMermaid) {
@@ -84,15 +87,18 @@ export function splitMermaidFences(rawMarkdown: string): MarkdownSegment[] {
       // Not mermaid: keep the fence verbatim as text so any ```mermaid
       // written *inside* it (e.g. a doc explaining the syntax) is not split.
       textLines.push(lines[i], ...body);
+
       if (closed) textLines.push(lines[j]);
     }
 
     i = closed ? j + 1 : lines.length;
   }
+
   flushText();
 
   // Drop blank text segments introduced by splitting, but never collapse a
   // plain (no mermaid) document down to nothing.
   if (segments.length === 1) return segments;
+
   return segments.filter((s) => s.type !== 'text' || s.value.trim() !== '');
 }

@@ -1,0 +1,44 @@
+{
+  "host": "mbpjk.local",
+  "platform": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
+  "bend": "2.0.39",
+  "threads": 2,
+  "command": "./formula-order/time-200 +RTS --threads 2",
+  "runs": [
+    {
+      "run": 1,
+      "seconds": 0.5424480830552056,
+      "exit": 0,
+      "stdout": "200 columns: 100 values, 100 #CYCLE outcomes, 100 evaluations",
+      "stderr": ""
+    },
+    {
+      "run": 2,
+      "seconds": 0.2733593749580905,
+      "exit": 0,
+      "stdout": "200 columns: 100 values, 100 #CYCLE outcomes, 100 evaluations",
+      "stderr": ""
+    },
+    {
+      "run": 3,
+      "seconds": 0.2731360000325367,
+      "exit": 0,
+      "stdout": "200 columns: 100 values, 100 #CYCLE outcomes, 100 evaluations",
+      "stderr": ""
+    },
+    {
+      "run": 4,
+      "seconds": 0.27497462497558445,
+      "exit": 0,
+      "stdout": "200 columns: 100 values, 100 #CYCLE outcomes, 100 evaluations",
+      "stderr": ""
+    },
+    {
+      "run": 5,
+      "seconds": 0.27569029096048325,
+      "exit": 0,
+      "stdout": "200 columns: 100 values, 100 #CYCLE outcomes, 100 evaluations",
+      "stderr": ""
+    }
+  ]
+}

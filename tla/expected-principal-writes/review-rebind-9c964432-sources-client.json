@@ -1,0 +1,212 @@
+{
+  "shared/expectedPrincipal.ts": {
+    "sourceSha256": "142213465f77ff836e93c60e2abb653e25e11a5e749e9871d5dc98bc59ef6604",
+    "oldSyncSha256": "d8ad9efd55ed5c9a12e3f8240e28d520c220e56106fbbc010c9ea4fbb400cd3b",
+    "preparedSyncSha256": "142213465f77ff836e93c60e2abb653e25e11a5e749e9871d5dc98bc59ef6604"
+  },
+  "web/src/app/expectedPrincipal.ts": {
+    "sourceSha256": "6a87c19d3cecb75ae24b388f0ebc1925d1f3ebc98e9f476f2add0fa1635020f7",
+    "oldSyncSha256": "bdddc7037e394f822ea52e0c828aebd19b5b1af7165f60d736473906b8fd99eb",
+    "preparedSyncSha256": "6a87c19d3cecb75ae24b388f0ebc1925d1f3ebc98e9f476f2add0fa1635020f7"
+  },
+  "web/src/app/principalFetch.ts": {
+    "sourceSha256": "6197123d60bb85cebc607b2c82282ec9c73e90264b11391d9ba4714be53a9a0e",
+    "oldSyncSha256": "a7813e363517094cf5c5632a0715359827f78d098c2cefdb19bc7b1d373cefef",
+    "preparedSyncSha256": "6197123d60bb85cebc607b2c82282ec9c73e90264b11391d9ba4714be53a9a0e"
+  },
+  "web/src/app/PrincipalWebsocketProvider.ts": {
+    "sourceSha256": "fb4223ad4dd435d67f23f2ba47436d0a83c1b0165302dc2120ca78a4f3a4594e",
+    "oldSyncSha256": "0c031046f05e25558e265fe673c7760a2d3a1cf85cb8baf9ce80f137e928f840",
+    "preparedSyncSha256": "fb4223ad4dd435d67f23f2ba47436d0a83c1b0165302dc2120ca78a4f3a4594e"
+  },
+  "web/src/app/api.ts": {
+    "sourceSha256": "ba0863f4f3bdd8c4bf8256a3bd703137f66eb3af32bc7823954cd9ea358fe2d0",
+    "oldSyncSha256": "528755c2cfd4e327d2f58b2302c37c066557aae706f4536914286cf6dd08933e",
+    "preparedSyncSha256": "ba0863f4f3bdd8c4bf8256a3bd703137f66eb3af32bc7823954cd9ea358fe2d0"
+  },
+  "web/src/app/api-auth.ts": {
+    "sourceSha256": "5529e85525ada5b3d1cc99c29665a3bfb5ba27514c60b4a9f0bce81e05e1f055",
+    "oldSyncSha256": "e2755e96fa223210800197a8f3e057c4723618eb7b75c69e8b3199810dc17775",
+    "preparedSyncSha256": "5529e85525ada5b3d1cc99c29665a3bfb5ba27514c60b4a9f0bce81e05e1f055"
+  },
+  "web/src/app/api-transport.ts": {
+    "sourceSha256": "097e7eca3493e2c8298f429c9e5ea43946e66f73373188aa4f23838f34708d77",
+    "oldSyncSha256": "4298c3ccbc105ca3510806c8aff1e683ef915bf0a5d277455b2554a91e54ff08",
+    "preparedSyncSha256": "097e7eca3493e2c8298f429c9e5ea43946e66f73373188aa4f23838f34708d77"
+  },
+  "web/src/app/auth/authClient.ts": {
+    "sourceSha256": "b72fcba4c6fb49b810bd9dac9cadf5297d18ec909f8a5b4e302598ebaef02383",
+    "oldSyncSha256": "99647509923042314fd110259d6a8b67997c474a1a0241b51c59582403f67ee3",
+    "preparedSyncSha256": "b72fcba4c6fb49b810bd9dac9cadf5297d18ec909f8a5b4e302598ebaef02383"
+  },
+  "web/src/app/notifications/socket.ts": {
+    "sourceSha256": "6ead0bf37a0e075073ced465afd188b4eca3adac08407d21b88ebb6c6ed6dc44",
+    "oldSyncSha256": "6ead0bf37a0e075073ced465afd188b4eca3adac08407d21b88ebb6c6ed6dc44",
+    "preparedSyncSha256": "6ead0bf37a0e075073ced465afd188b4eca3adac08407d21b88ebb6c6ed6dc44"
+  },
+  "web/src/app/offline/createPage.ts": {
+    "sourceSha256": "dc1aeee1a44a20eca8f7e831a06e1a448ebd2926da9f2fdd43e5ce3d3ac8401a",
+    "oldSyncSha256": "8be03839f470e45a49ac119d76aa18f4fcc305c822a8e4d3d4b5049586d3efca",
+    "preparedSyncSha256": "dc1aeee1a44a20eca8f7e831a06e1a448ebd2926da9f2fdd43e5ce3d3ac8401a"
+  },
+  "web/src/app/offline/syncEngine.ts": {
+    "sourceSha256": "f5a757fd064001d3e2f482033d9236b6732e8c196f68a937cba5d712ee30e4a1",
+    "oldSyncSha256": "ce1c40f033f5aba6dd6513e1bfbe1ef16ac73714319b2f7a117a8348f11e21bb",
+    "preparedSyncSha256": "f5a757fd064001d3e2f482033d9236b6732e8c196f68a937cba5d712ee30e4a1"
+  },
+  "web/src/app/offline/localPages.ts": {
+    "sourceSha256": "63e4650d6fa3b1abf80e0941010862dcbb4f87ff1bf95a2165412a51a512db29",
+    "oldSyncSha256": "ad9c3300e827a0b3bdcb59402bf4342c783376c1795e974cdd621e7c30aa80aa",
+    "preparedSyncSha256": "63e4650d6fa3b1abf80e0941010862dcbb4f87ff1bf95a2165412a51a512db29"
+  },
+  "web/src/app/offline/ydocPersistence.ts": {
+    "sourceSha256": "7cca79b31897959c28a74fb34d8df8fee3dfff07a4c6eda273b777ba9a3bf17e",
+    "oldSyncSha256": "370dc207896999c190de85ea29bf87acb72eedfc4d9d13eeefa1fa95d6a2eb47",
+    "preparedSyncSha256": "7cca79b31897959c28a74fb34d8df8fee3dfff07a4c6eda273b777ba9a3bf17e"
+  },
+  "web/src/app/auth/AuthProvider.tsx": {
+    "sourceSha256": "f13f1111306a25f98da146d9c44ef6983bcb4ad2d0bfe6e9ae001c1f2135da69",
+    "oldSyncSha256": "3396462a1c75a58b5b6255a1cc14f1fccf88a21392484cdd810d5eda4540689e",
+    "preparedSyncSha256": "f13f1111306a25f98da146d9c44ef6983bcb4ad2d0bfe6e9ae001c1f2135da69"
+  },
+  "web/src/app/collabIdentity.ts": {
+    "sourceSha256": "a9dca8d80363fd4ebc779d85a533286e33a1a6e5294aeedbecffe2c66be1e60e",
+    "oldSyncSha256": "5cc5d11e2abc76cd44a0a67eb838edc5a494a7a842475c3be82295d47ee11e9a",
+    "preparedSyncSha256": "a9dca8d80363fd4ebc779d85a533286e33a1a6e5294aeedbecffe2c66be1e60e"
+  },
+  "web/src/editor/collab.ts": {
+    "sourceSha256": "6c991ed5ec86a576f4943e561ccabcad03158c1d810c87426e59d316b78918f4",
+    "oldSyncSha256": "edfa9f569cbc9df6312ad15261daae5a1307e5f837454a4d9bf6073d45ac2c87",
+    "preparedSyncSha256": "6c991ed5ec86a576f4943e561ccabcad03158c1d810c87426e59d316b78918f4"
+  },
+  "web/src/diagrams/boardCollab.ts": {
+    "sourceSha256": "8e8fb7c6bc76db35ba15382add13108c0288d4017a993c40c019ea4c84de99b4",
+    "oldSyncSha256": "bc2d8692bd780a9c2d54eee247c760da163c337710df364055a33ab70f8625b5",
+    "preparedSyncSha256": "8e8fb7c6bc76db35ba15382add13108c0288d4017a993c40c019ea4c84de99b4"
+  },
+  "web/src/editor/attachments.ts": {
+    "sourceSha256": "293a6f7a6a3028f3dcf0df865fca3d934fceb44c743f230b4f3167979ef58b2e",
+    "oldSyncSha256": "41b9dacf8320e70ddc3bbe236312079eea2a967d04b890ed6f573dd06d574a9f",
+    "preparedSyncSha256": "293a6f7a6a3028f3dcf0df865fca3d934fceb44c743f230b4f3167979ef58b2e"
+  },
+  "web/src/markdown/FormEmbed.tsx": {
+    "sourceSha256": "ade302ba0451d3ce24a52d64a3af136a6bee02c606c6a9af463fdaf550446204",
+    "oldSyncSha256": "1d5e74893c3337f249fd65b4d6d89bad7f5be517ecbf0ec938d38b7b1d51afec",
+    "preparedSyncSha256": "ade302ba0451d3ce24a52d64a3af136a6bee02c606c6a9af463fdaf550446204"
+  },
+  "web/src/diagrams/BoardCanvas.tsx": {
+    "sourceSha256": "cf2f13f0a596cd845dafecad494f7cb202120ad4bee0674616f406994fee81e7",
+    "oldSyncSha256": "17f8b592a13b54d6a52b8a3f9e60f99f06661a0f9341fac9f0fa41dd3df6890f",
+    "preparedSyncSha256": "cf2f13f0a596cd845dafecad494f7cb202120ad4bee0674616f406994fee81e7"
+  },
+  "web/src/app/offline/db.ts": {
+    "sourceSha256": "5eb89394d5c06428ad37a52244541111982590ce03d9e88ab25e92d6d0dca34a",
+    "oldSyncSha256": "f67aee9ebdcfbb438c6126c2fc948b96a1836007dd8bd7e4ec5916e09594ffda",
+    "preparedSyncSha256": "5eb89394d5c06428ad37a52244541111982590ce03d9e88ab25e92d6d0dca34a"
+  },
+  "web/src/app/offline/dirtyDocs.ts": {
+    "sourceSha256": "498d9551eef9f6f3b3cf8b3092559e17946ccbba8bca9fc3885d6dd4f78ff580",
+    "oldSyncSha256": "8c98d067e093ae8864490d4261bd003cc12a45f279e4312c5e91ec39b1b4fd6f",
+    "preparedSyncSha256": "498d9551eef9f6f3b3cf8b3092559e17946ccbba8bca9fc3885d6dd4f78ff580"
+  },
+  "web/src/app/offline/ownership.ts": {
+    "sourceSha256": "38a0bfc08f5710468566cfd4510e8e194cd194dc080ae775ca40b6b15a736c30",
+    "oldSyncSha256": "5693b3f0212d97479e215b99d7dba558f23d50a8baccf698de857302831d53e2",
+    "preparedSyncSha256": "38a0bfc08f5710468566cfd4510e8e194cd194dc080ae775ca40b6b15a736c30"
+  },
+  "web/src/app/offline/retainedWork.ts": {
+    "sourceSha256": "c9645dc853a9230b91ed1933c29d70e6fd89d44e541c7d93c07d2cb762ac125a",
+    "oldSyncSha256": "28d55a1cc6d2e3859a91a979697571c41700412da7a2cfc194f261ed548b1f67",
+    "preparedSyncSha256": "c9645dc853a9230b91ed1933c29d70e6fd89d44e541c7d93c07d2cb762ac125a"
+  },
+  "web/src/app/api-pageCreation.ts": {
+    "sourceSha256": "4931a68f07ee27ed9ddccc4b29dafb1caa5abd2098a136e6f19844ebdbd7a5ee",
+    "oldSyncSha256": "82289b54e63b83cbbdad7a65e110f6ef95c7f41d1965e35b3e81dd6ac8003ca9",
+    "preparedSyncSha256": "4931a68f07ee27ed9ddccc4b29dafb1caa5abd2098a136e6f19844ebdbd7a5ee"
+  },
+  "web/src/app/collabOffline.ts": {
+    "sourceSha256": "d140d74a1c3816bdb9ad3c231aa5fc32ddfc9c40a9c462a081ef683ca50d09be",
+    "oldSyncSha256": "4b0bda6dd753b3dba96e3bd9d60ec581528b3eee2a3c14c41edb8812693bfe30",
+    "preparedSyncSha256": "d140d74a1c3816bdb9ad3c231aa5fc32ddfc9c40a9c462a081ef683ca50d09be"
+  },
+  "web/src/app/fk/session/acceptance.story.test.ts": {
+    "sourceSha256": "9c910be300569b3c67d065c002dc921df4d63141363ffca747e721cf78bb1292",
+    "oldSyncSha256": "a407a7eeac7427508025156dee859df38539d7319167ee8aa75176c011216887",
+    "preparedSyncSha256": "9c910be300569b3c67d065c002dc921df4d63141363ffca747e721cf78bb1292"
+  },
+  "web/src/app/fk/session/command.ts": {
+    "sourceSha256": "6b6083bb45041a997d2c13d3e383005a766daefcc35cb188dc243349c24ec2aa",
+    "oldSyncSha256": "aba6423d11a4a596307e95498c5b449e50427ecf316a2021effb630c450b25b3",
+    "preparedSyncSha256": "6b6083bb45041a997d2c13d3e383005a766daefcc35cb188dc243349c24ec2aa"
+  },
+  "web/src/app/fk/session/logout.ts": {
+    "sourceSha256": "43a013e7c7c1d216ae331e64f197cf52f8f7c049da2f490fe78a7d527fc2857d",
+    "oldSyncSha256": "173ffd0ac12faa02009d0bdeb596706a774f1ef8d7ca53f82b24f078d6713462",
+    "preparedSyncSha256": "43a013e7c7c1d216ae331e64f197cf52f8f7c049da2f490fe78a7d527fc2857d"
+  },
+  "web/src/app/fk/session/message.ts": {
+    "sourceSha256": "0ff07b24cc6585e0a3200474f119445047f7407ca9b770ca009c100fe9763ce0",
+    "oldSyncSha256": "3cb0c3ad8d76775e3df7234ad30dce04104c29c79ee7ab1457dc81c99100043f",
+    "preparedSyncSha256": "0ff07b24cc6585e0a3200474f119445047f7407ca9b770ca009c100fe9763ce0"
+  },
+  "web/src/app/fk/session/model.ts": {
+    "sourceSha256": "6766b6867748c262010dfab7d17c9eb4827a4a6946a281b4c07a4738b7f8ec8d",
+    "oldSyncSha256": "6b52467001215db753557178187acf65b537c79a1869ab03160969d036f6a435",
+    "preparedSyncSha256": "6766b6867748c262010dfab7d17c9eb4827a4a6946a281b4c07a4738b7f8ec8d"
+  },
+  "web/src/app/fk/session/network.acceptance.test.ts": {
+    "sourceSha256": "5b638c8940413303c11b9ddf242d1acbd74871f60c2d5ddd26744d9fd3aacd38",
+    "oldSyncSha256": "6711c8864cc14b8b82396ab4c3ffdef86f57de0731e25a6a0517946cd8424d22",
+    "preparedSyncSha256": "5b638c8940413303c11b9ddf242d1acbd74871f60c2d5ddd26744d9fd3aacd38"
+  },
+  "web/src/app/fk/session/privateSubscriptions.ts": {
+    "sourceSha256": "08355028baa588b4c91622ae5c5eff668ceebe82af9ba8f64bf8b9d7c22b304f",
+    "oldSyncSha256": "8a27b575f646456df505e8cbf377a35f6e05bf2a6857dfa3a0c8c64d8abac408",
+    "preparedSyncSha256": "08355028baa588b4c91622ae5c5eff668ceebe82af9ba8f64bf8b9d7c22b304f"
+  },
+  "web/src/app/fk/session/releaseError.ts": {
+    "sourceSha256": "446347651e94ccb43b55f1bb4b0715168745baab8363be8260f1df21304d9c91",
+    "oldSyncSha256": "d1508c5af8654b3e568e4ea712fcebf99f064616ca75ee4cd58878cf68b00a87",
+    "preparedSyncSha256": "446347651e94ccb43b55f1bb4b0715168745baab8363be8260f1df21304d9c91"
+  },
+  "web/src/app/fk/session/resources.ts": {
+    "sourceSha256": "dc611491097e3c7301e9374a6da91548e513fbcde55b85de50521a5a989241b4",
+    "oldSyncSha256": "dc611491097e3c7301e9374a6da91548e513fbcde55b85de50521a5a989241b4",
+    "preparedSyncSha256": "dc611491097e3c7301e9374a6da91548e513fbcde55b85de50521a5a989241b4"
+  },
+  "web/src/app/fk/session/subscriptions.ts": {
+    "sourceSha256": "c7f3944bd37eb3f7330dcdd2371a2a6eaa93e8d51135bc281dda6d58d5aa27da",
+    "oldSyncSha256": "e612507772e1055ca17c8545291a82f4fc6cd1c4a8b4443a6d9d7dfcf0ffb9f3",
+    "preparedSyncSha256": "c7f3944bd37eb3f7330dcdd2371a2a6eaa93e8d51135bc281dda6d58d5aa27da"
+  },
+  "web/src/app/fk/session/unauthorized.ts": {
+    "sourceSha256": "3a0574969844f8e54ae2b7710906bf798266bcd55da3439392e883d51c29d1f1",
+    "oldSyncSha256": "94d0154085177b8b1c91020067dda3d2aea64c380f15187c537bb81d5ad6c948",
+    "preparedSyncSha256": "3a0574969844f8e54ae2b7710906bf798266bcd55da3439392e883d51c29d1f1"
+  },
+  "web/src/app/fk/session/update.ts": {
+    "sourceSha256": "cc119ac8b9c81dd1e738dd70534d59722ceb6b352579e6c32d0e8ff52f9e7ea7",
+    "oldSyncSha256": "284e876f20a585c1097508ddbe6394b01bc10fd2136e29536208d1f7b30c4064",
+    "preparedSyncSha256": "cc119ac8b9c81dd1e738dd70534d59722ceb6b352579e6c32d0e8ff52f9e7ea7"
+  },
+  "web/src/app/fk/root/program.tsx": {
+    "sourceSha256": "2a4faf5fecdad07a69d0c18b9a9029baf39289aa594524774beb0cd0ac228df8",
+    "oldSyncSha256": "197ca14aebbd768fe374a5aa35f86980ab9e949d23dda7d85b25b7568aae8113",
+    "preparedSyncSha256": "2a4faf5fecdad07a69d0c18b9a9029baf39289aa594524774beb0cd0ac228df8"
+  },
+  "web/src/app/fk/api/session.ts": {
+    "sourceSha256": "3e78235346b91494138776cce6876519fc517129089913bbe7bdd47a578d1af3",
+    "oldSyncSha256": "8f7d9be4a549535406a25df6c77fab3810f3463ec353c776de773754f59ce810",
+    "preparedSyncSha256": "3e78235346b91494138776cce6876519fc517129089913bbe7bdd47a578d1af3"
+  },
+  "web/src/app/offline/retirementRecovery.ts": {
+    "sourceSha256": "48af3936de69cb281119314f476d31faea3a318cbe26da36f31955b15a233b4f",
+    "oldSyncSha256": "b505e13530afc874d839f33fe0970f0d194ba2af3d0345ce87bb37811216671a",
+    "preparedSyncSha256": "48af3936de69cb281119314f476d31faea3a318cbe26da36f31955b15a233b4f"
+  },
+  "web/src/app/offline/flushDirtyDoc.ts": {
+    "sourceSha256": "46e0981c7ce8cfb026023fbafa51a126df7d142d249890ed426aa51b4e0f80d9",
+    "oldSyncSha256": null,
+    "preparedSyncSha256": "46e0981c7ce8cfb026023fbafa51a126df7d142d249890ed426aa51b4e0f80d9"
+  }
+}

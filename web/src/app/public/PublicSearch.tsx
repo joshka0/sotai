@@ -3,11 +3,13 @@ import type { KeyboardEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Search, X } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { api } from '../api';
 import { useDebouncedValue } from '../hooks';
 import { PUBLIC_SITE_QUERY_KEY, publicPageUrl, type PublicSiteRef } from './publicSite';
 import '../i18n/register';
+import { Kbd } from '../ui/Kbd';
+import { SearchField } from '../ui/SearchField';
 
 /** Shorter queries match half the space; the server has nothing useful to say to them either. */
 const MIN_QUERY_LENGTH = 2;
@@ -36,7 +38,6 @@ export function PublicSearch({ site }: PublicSearchProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const trimmed = useDebouncedValue(query.trim(), 200);
   const active = trimmed.length >= MIN_QUERY_LENGTH;
-  const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform ?? navigator.userAgent);
 
   const { data, isFetching, isError } = useQuery({
     queryKey: [PUBLIC_SITE_QUERY_KEY, site.space, 'search', trimmed],
@@ -67,7 +68,9 @@ export function PublicSearch({ site }: PublicSearchProps) {
         setOpen(true);
       }
     };
+
     document.addEventListener('keydown', onKey);
+
     return () => document.removeEventListener('keydown', onKey);
   }, []);
 
@@ -105,18 +108,16 @@ export function PublicSearch({ site }: PublicSearchProps) {
         aria-haspopup="dialog"
         // The app's own header search pill (header/SearchBox.tsx): a bare 40px icon button below md,
         // the pill with its text and shortcut hint from md up, narrowing a little more on tight headers.
-        className="flex h-9 items-center gap-2 rounded-md border border-neutral-300 bg-white px-2.5 text-left text-sm text-neutral-400 hover:border-neutral-400 dark:border-neutral-700 dark:bg-neutral-900 dark:hover:border-neutral-600 max-md:min-h-10 max-md:min-w-10 max-md:shrink-0 max-md:justify-center md:w-full md:min-w-0 md:max-w-[11rem] lg:max-w-[14rem] xl:max-w-[18rem]"
+        className="flex h-9 items-center gap-2 rounded-md border border-border bg-surface px-2.5 text-left text-sm text-muted hover:border-border dark:border-border dark:bg-surface dark:hover:border-border max-md:min-h-10 max-md:min-w-10 max-md:shrink-0 max-md:justify-center md:w-full md:min-w-0 md:max-w-[11rem] lg:max-w-[14rem] xl:max-w-[18rem]"
       >
         <Search size={14} className="shrink-0" aria-hidden="true" />
         <span className="hidden min-w-0 flex-1 truncate md:inline">{t('publicSite.search.button')}</span>
-        <kbd className="hidden shrink-0 rounded border border-neutral-300 bg-neutral-50 px-1.5 py-0.5 font-sans text-xs text-neutral-400 md:inline dark:border-neutral-700 dark:bg-neutral-800">
-          {isMac ? '⌘K' : 'Ctrl K'}
-        </kbd>
+        <Kbd mod="K" className="hidden shrink-0 md:inline-flex" />
       </button>
 
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 p-4 pt-[6vh] md:pt-[12vh]"
+          className="fixed inset-0 z-50 flex items-start justify-center bg-scrim p-4 pt-[6vh] md:pt-[12vh]"
           onClick={(e) => {
             if (e.target === e.currentTarget) close();
           }}
@@ -132,50 +133,33 @@ export function PublicSearch({ site }: PublicSearchProps) {
             role="dialog"
             aria-modal="true"
             aria-label={t('publicSite.search.label')}
-            className="flex max-h-[70vh] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white text-neutral-900 shadow-2xl dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
+            className="flex max-h-[70vh] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-border bg-surface text-foreground shadow-2xl dark:border-border dark:bg-surface dark:text-foreground"
           >
-            <div className="flex items-center gap-2 border-b border-neutral-200 px-3.5 py-2.5 dark:border-neutral-700">
-              <Search size={16} className="shrink-0 text-neutral-400" aria-hidden="true" />
-              <input
-                ref={inputRef}
-                type="search"
-                role="searchbox"
+            <div className="flex items-center gap-2 border-b border-border px-3.5 py-2.5 dark:border-border">
+              <SearchField
+                inputRef={inputRef}
                 value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value);
+                onChange={(next) => {
+                  setQuery(next);
                   setActiveIndex(0);
                 }}
                 onKeyDown={onInputKeyDown}
                 placeholder={t('publicSite.search.placeholder')}
                 aria-label={t('publicSite.search.label')}
-                className="w-full min-w-0 bg-transparent text-sm text-neutral-900 outline-none placeholder:text-neutral-400 dark:text-neutral-100 [&::-webkit-search-cancel-button]:hidden"
+                clearLabel={t('publicSite.search.clear')}
               />
-              {query && (
-                <button
-                  type="button"
-                  aria-label={t('publicSite.search.clear')}
-                  onClick={() => {
-                    setQuery('');
-                    setActiveIndex(0);
-                    inputRef.current?.focus();
-                  }}
-                  className="shrink-0 rounded p-0.5 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
-                >
-                  <X size={14} aria-hidden="true" />
-                </button>
-              )}
             </div>
 
             <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto p-1.5" aria-live="polite">
-              {!showResults && <p className="px-2.5 py-2 text-sm text-neutral-400">{t('publicSite.search.hint')}</p>}
+              {!showResults && <p className="px-2.5 py-2 text-sm text-muted">{t('publicSite.search.hint')}</p>}
               {showResults && (
                 <>
                   {(isFetching || !active) && hits.length === 0 && (
-                    <p className="px-2.5 py-2 text-sm text-neutral-400">{t('publicSite.search.searching')}</p>
+                    <p className="px-2.5 py-2 text-sm text-muted">{t('publicSite.search.searching')}</p>
                   )}
-                  {isError && <p className="px-2.5 py-2 text-sm text-red-600 dark:text-red-400">{t('publicSite.search.failed')}</p>}
+                  {isError && <p className="px-2.5 py-2 text-sm text-danger dark:text-danger">{t('publicSite.search.failed')}</p>}
                   {active && !isFetching && !isError && hits.length === 0 && (
-                    <p className="px-2.5 py-2 text-sm text-neutral-500 dark:text-neutral-400">{t('publicSite.search.noResults', { query: trimmed })}</p>
+                    <p className="px-2.5 py-2 text-sm text-muted dark:text-muted">{t('publicSite.search.noResults', { query: trimmed })}</p>
                   )}
                   {hits.length > 0 && (
                     <ul>
@@ -186,12 +170,12 @@ export function PublicSearch({ site }: PublicSearchProps) {
                             onClick={close}
                             onMouseMove={() => setActiveIndex(index)}
                             data-active={index === current}
-                            className={`block rounded-md px-2.5 py-1.5 text-sm text-neutral-800 dark:text-neutral-200 ${
-                              index === current ? 'bg-neutral-100 dark:bg-neutral-800' : ''
+                            className={`block rounded-md px-2.5 py-1.5 text-sm text-foreground dark:text-foreground ${
+                              index === current ? 'bg-surface-muted dark:bg-surface-muted' : ''
                             }`}
                           >
                             <span className="block truncate">{hit.title}</span>
-                            {hit.snippet && <span className="block truncate text-xs text-neutral-500 dark:text-neutral-400">{hit.snippet}</span>}
+                            {hit.snippet && <span className="block truncate text-xs text-muted dark:text-muted">{hit.snippet}</span>}
                           </Link>
                         </li>
                       ))}

@@ -1,0 +1,51 @@
+{
+  "ingest": {
+    "markdown": {
+      "menu": "Importera Markdown",
+      "title": "Importera Markdown",
+      "destination": "Målutrymme",
+      "destinationFolder": "Målmapp",
+      "spaceRoot": "Utrymmesrot",
+      "chooseFolder": "Välj mapp",
+      "chooseZip": "Välj ZIP",
+      "dropHint": "Släpp en mapp eller en ZIP-fil här, eller välj en",
+      "dropInvalid": "Släpp en mapp eller en ZIP-fil.",
+      "selected": "{{name}}, {{size}}",
+      "noInput": "Välj en mapp eller en ZIP-fil med Markdown-anteckningar.",
+      "import": "Importera",
+      "cancel": "Avbryt",
+      "importing": "Startar…",
+      "policy": "Alla med länken till en importerad bilaga kan läsa den. Bilagor behålls på obestämd tid, och deras länkar fortsätter att fungera efter att en sida har begränsats eller tagits bort.",
+      "mapping": "Importen skapar en ny mapp, namngiven efter din mapp eller ZIP, i målmappen. Filer behåller sina relativa sökvägar. index.md och README.md förblir vanliga sidor; plan.md och en mapp plan/ blir en sida med undersidor. Dolda filer, mallar, tomma mappar, tabeller, formulär, baser, tavlor och filer som ingen sida länkar till hoppas över och listas i rapporten.",
+      "limitsTitle": "Begränsningar",
+      "limits": [
+        "ZIP-fil: 50 MiB",
+        "Alla filer tillsammans: 250 MiB",
+        "Poster, inklusive mappar: 5 000",
+        "Markdown-sidor: 2 000",
+        "En Markdown-fil: 1 MiB",
+        "En bilaga: 50 MiB",
+        "En sökväg: 1 024 byte och 32 nivåer",
+        "ZIP-expansion: 100:1"
+      ],
+      "errors": {
+        "invalid_path": "En sökväg i indatan är absolut, lämnar den valda mappen eller innehåller ett otillåtet tecken.",
+        "path_collision": "Två filer i indatan har samma namn när skiftläge och Unicode-form ignoreras, eller en fil och en mapp delar namn.",
+        "invalid_archive": "ZIP-filen är skadad, krypterad, delad, använder ett format som inte stöds eller innehåller en länk.",
+        "limit_exceeded": "Indatan är större än importbegränsningarna.",
+        "invalid_manifest": "Uppladdningen var ofullständig. Välj indatan igen.",
+        "reserved_destination": "Du kan inte importera till den mappen.",
+        "busy": "En annan Markdown-import pågår. Försök igen när den är klar.",
+        "other": "Importen kunde inte startas.",
+        "invalid_destination": "Välj utrymmesroten eller en mapp där du kan skapa sidor.",
+        "destination_missing": "Målmappen har tagits bort eller flyttats till ett annat utrymme."
+      }
+    }
+  },
+  "importReport": {
+    "skipped": "Överhoppade filer",
+    "failed": "Misslyckade sidor",
+    "warnings": "Varningar",
+    "error": "Importen stoppades: {{error}}"
+  }
+}

@@ -1,36 +1,12 @@
-/**
- * Round 23 (EXPORT), R23 addendum 2 points 2 and 3 — what one share token
- * actually grants once `includeChildren` exists.
- *
- * Before this round a token meant exactly one page id. It can now mean "this
- * page AND its subtree", and the spec is emphatic about how that membership
- * is decided: "membership in the subtree by the index, not by a prefix of the
- * path string (otherwise `foo-bar.md` slips under a share of `foo`)". Everything here therefore
- * goes through collect.ts, which goes through storage.getSubtree — no path
- * string is ever compared.
- *
- * Security review F-02: `resolveShareScope` is the ONE place that decides a
- * share's page set, and every public consumer reads `collected` from it
- * rather than walking the tree again — the JSON payload and its `?page=`
- * (server/routes.ts), the Markdown link (./routes.ts), the link-preview meta
- * (server/shareMeta.ts), the collab WebSocket admission (server/collab.ts,
- * via `shareGrantsPage`) and the raw-file route (server/fileAccess.ts, which
- * serves a guest only these pages' files and what they reference).
- *
- * The policy: a subtree share never includes a page that is not open to the
- * whole space (pageAccess.restrictedPageIds — a `page_access` row, or a
- * `.agent/**` page), nor anything below such a page. A restricted page can
- * be shared only by its own explicit link: the token's root is always in the
- * set (creating the link already required editor rights on it). Nothing is
- * stored with the token, so the set follows the page-access state at every
- * request — restricting a page after the link was created removes it, and
- * its subtree, at the next request.
- */
+/** Share contents use the kernel request for this token at the current time. */
 import * as shares from '../shares.js';
 import type { ResolvedShare } from '../shares.js';
 import * as storage from '../storage.js';
 import type { PageIndexEntry } from '../storage.js';
-import * as pageAccess from '../pageAccess.js';
+import * as K from '../authz/kernel.js';
+import * as S from '../authorization/store.js';
+import { requestFor } from '../authorization/identity.js';
+import { isAgentPath } from '../agentPath.js';
 import { collectForExport, type CollectedSubtree } from './collect.js';
 
 export interface ShareScope {
@@ -48,15 +24,30 @@ export interface ShareScope {
  */
 export async function resolveShareScope(token: string): Promise<ShareScope | undefined> {
   const share = await shares.resolveShareToken(token);
+
   if (!share) return undefined;
   const root = await storage.getEntry(share.pageId);
-  if (!root) return undefined;
-  const pruned = share.includeChildren ? await pageAccess.restrictedPageIds(root.space) : undefined;
-  return { share, root, collected: await collectForExport(root, share.includeChildren, undefined, undefined, pruned) };
+
+  if (!root || root.kind === 'artifact') return undefined;
+  // The state that resolveShareToken refreshed for this anonymous request.
+  const {state,nodes}=await S.current(), request=await requestFor(null,token);
+  const answer=K.lookup(state,request,{$:'Read'},{$:'PageType'},{$:'None'});
+
+  if(answer.$!=='Results')return undefined;
+  const visible=new Set(await Promise.all(answer.resources.map(n=>S.external('node',n))));
+  const entries=await storage.listEntries(root.space);
+  // Matched by id, as a page role is (auth/session.ts): a move between the index read and this state is no reason to refuse.
+  // `.agent/**` never rides along with a shared parent page: only a link to that very page opens it.
+  const allowed=new Set(entries.filter(e=>e.kind !== 'artifact'&&visible.has(e.id)&&nodes.some(n=>!n.deleted&&n.id===e.id&&(e.id===root.id||!isAgentPath(n.path)))).map(e=>e.id));
+
+  if(!allowed.has(root.id))return undefined;
+
+  return { share, root, collected: await collectForExport(root, true, undefined, allowed) };
 }
 
 /** True when `pageId` is the token's own page, or — with includeChildren — an unrestricted descendant of it per the index (see the module doc). */
 export async function shareGrantsPage(token: string, pageId: string): Promise<boolean> {
   const scope = await resolveShareScope(token);
+
   return scope ? scope.collected.ids.has(pageId) : false;
 }

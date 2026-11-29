@@ -8,7 +8,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { cleanup, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import i18next from 'i18next';
-import type { AssistantSettings } from '@shared/contracts';
+import type { AssistantSettings, CursorAssistantSettings } from '@shared/contracts';
 import { ToastProvider } from '../ui/Toast';
 import '../i18n/register';
 import { AssistantSettingsModal } from './AssistantSettingsModal';
@@ -17,8 +17,8 @@ beforeAll(async () => {
   await i18next.changeLanguage('en');
 });
 
-const SETTINGS: AssistantSettings = {
-  provider: 'CURSOR',
+const SETTINGS: CursorAssistantSettings = {
+  runtime: 'cursor',
   model: 'auto',
   apiKeyConfigured: true,
   apiKeySource: 'instance',
@@ -37,8 +37,11 @@ let fetchMock: ReturnType<typeof vi.fn>;
 function stubSettings(settings: AssistantSettings) {
   fetchMock = vi.fn(async (input: RequestInfo | URL) => {
     const url = typeof input === 'string' ? input : input.toString();
+
     if (url.startsWith('/api/assistant/settings')) return jsonResponse(settings);
+
     if (url.startsWith('/api/assistant/models')) return jsonResponse({ items: [{ id: 'auto', label: 'Auto', description: null }] });
+
     return jsonResponse({});
   });
   vi.stubGlobal('fetch', fetchMock);
@@ -69,7 +72,7 @@ describe('AssistantSettingsModal under the personal-key policy', () => {
     stubSettings(SETTINGS);
     renderModal('docs');
 
-    expect(await screen.findByText('This instance uses a shared Folio AI key managed by an administrator.')).toBeTruthy();
+    expect(await screen.findByText('This instance uses a shared Sotai AI key managed by an administrator.')).toBeTruthy();
     expect(screen.getByText('Shared key of this instance')).toBeTruthy();
     expect(screen.queryByPlaceholderText('Paste a Cursor API key')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Check & connect' })).toBeNull();
@@ -86,7 +89,7 @@ describe('AssistantSettingsModal under the personal-key policy', () => {
 
     expect(await screen.findByPlaceholderText('Paste a Cursor API key')).toBeTruthy();
     expect(screen.getByText('Shared key of this space')).toBeTruthy();
-    expect(screen.queryByText('This instance uses a shared Folio AI key managed by an administrator.')).toBeNull();
+    expect(screen.queryByText('This instance uses a shared Sotai AI key managed by an administrator.')).toBeNull();
     expect(fetchMock.mock.calls.some(([url]) => String(url) === '/api/assistant/settings')).toBe(true);
   });
 });

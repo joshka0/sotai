@@ -1,0 +1,1978 @@
+{
+  "_language": "Svenska",
+  "newVersion": {
+    "reload": "Ladda om",
+    "dismiss": "Avfärda"
+  },
+  "auth": {
+    "loading": "Läser in…",
+    "retry": "Försök igen",
+    "name": "Namn",
+    "password": "Lösenord",
+    "demo": {
+      "heading": "Offentlig demo — logga in som…",
+      "hint": "Välj ett konto för att logga in med ett klick.",
+      "note_one": "Data återställs varje timme; lagra inget privat.",
+      "note_other": "Data återställs var {{count}} timme; lagra inget privat.",
+      "noteNoInterval": "Data återställs regelbundet; lagra inget privat.",
+      "signInAs": "Logga in som {{name}}",
+      "banner_one": "Offentlig demo · delad inloggning · data återställs varje timme · ange inga personuppgifter eller API-nycklar",
+      "banner_other": "Offentlig demo · delad inloggning · data återställs var {{count}} timme · ange inga personuppgifter eller API-nycklar",
+      "bannerNoInterval": "Offentlig demo · delad inloggning · data återställs regelbundet · ange inga personuppgifter eller API-nycklar"
+    },
+    "setup": {
+      "title": "Skapa det första kontot",
+      "passwordLabel": "Lösenord (minst 8 tecken)",
+      "failed": "Kunde inte skapa kontot",
+      "creating": "Skapar…",
+      "submit": "Skapa och logga in",
+      "back": "Tillbaka till inloggning"
+    },
+    "userMenu": {
+      "label": "Användarmeny",
+      "settings": "Inställningar",
+      "users": "Användare",
+      "spaces": "Utrymmen",
+      "assistantAnalytics": "Assistentanalys",
+      "help": "Tips",
+      "signOut": "Logga ut",
+      "reportProblem": "Rapportera ett problem",
+      "sections": {
+        "tools": "Verktyg",
+        "admin": "Administration"
+      }
+    }
+  },
+  "settings": {
+    "title": "Personliga inställningar",
+    "name": {
+      "label": "Namn",
+      "placeholder": "ditt namn",
+      "required": "Namn får inte vara tomt",
+      "saveFailed": "Kunde inte spara namnet"
+    },
+    "width": {
+      "label": "Bredd",
+      "narrow": "Smal",
+      "wide": "Bred"
+    },
+    "theme": {
+      "label": "Tema",
+      "light": "Ljust",
+      "dark": "Mörkt",
+      "system": "System"
+    },
+    "language": {
+      "label": "Språk"
+    },
+    "username": {
+      "label": "Användarnamn (@…)",
+      "placeholder": "användarnamn",
+      "taken": "Det användarnamnet är redan upptaget",
+      "saveFailed": "Kunde inte spara användarnamnet",
+      "willBeSaved": "Kommer att sparas som @{{username}}"
+    }
+  },
+  "history": {
+    "justNow": "nyss",
+    "minutesAgo_one": "{{count}} minut sedan",
+    "minutesAgo_other": "{{count}} minuter sedan",
+    "hoursAgo_one": "{{count}} timme sedan",
+    "hoursAgo_other": "{{count}} timmar sedan",
+    "daysAgo_one": "{{count}} dag sedan",
+    "daysAgo_other": "{{count}} dagar sedan",
+    "panel": {
+      "title": "Sidhistorik",
+      "loadFailed": "Kunde inte läsa in historiken.",
+      "empty": "Ingen historik ännu.",
+      "selectVersion": "Välj en version till vänster.",
+      "selectVersionRight": "Välj en version till höger.",
+      "showDiff": "Visa ändringar",
+      "hideDiff": "Dölj ändringar",
+      "loadingDiff": "Jämför versioner…",
+      "restored": "Version återställd",
+      "restoreFailed": "Kunde inte återställa versionen",
+      "versionFrom": "Version från {{date}}",
+      "restoreThisVersion": "Återställ denna version",
+      "loadingVersion": "Läser in version…",
+      "contentLoadFailed": "Kunde inte läsa in versionens innehåll.",
+      "versionEmpty": "Denna version är tom.",
+      "restoreConfirmTitle": "Återställ denna version?",
+      "restoreConfirmAction": "Återställ",
+      "restoreConfirmBody": "Sidans nuvarande innehåll kommer att ersättas av versionen från {{date}}. Detta blir en ny redigering (via livedokumentet), inte en historikåterställning.",
+      "boardVersionAlt": "Tavelversion",
+      "fileName": "Filnamn vid den tidpunkten: {{name}}",
+      "fileSize": "Filstorlek: {{size}}",
+      "downloadVersion": "Ladda ner denna version",
+      "restoreConfirmBodyFile": "Sidans fil kommer att ersättas av versionen från {{date}}. Detta blir en ny version i historiken, och den nuvarande filen finns också kvar i historiken.",
+      "revision": "Revision {{rev}}"
+    }
+  },
+  "header": {
+    "showSidebar": "Visa sidopanel",
+    "hideSidebar": "Dölj sidopanel",
+    "history": "Historik",
+    "moreActions": "Fler åtgärder",
+    "searchAndGo": "Sök och hoppa till…",
+    "breadcrumbs": {
+      "label": "Brödsmulor",
+      "navigateFailed": "Kunde inte navigera",
+      "renameFailed": "Kunde inte byta namn på sidan",
+      "rename": "Byt namn"
+    },
+    "presence": {
+      "you": "du",
+      "summary": "{{count}} personer här nu: {{names}}"
+    }
+  },
+  "pageAccess": {
+    "button": "Sidåtkomst",
+    "title": "Sidåtkomst",
+    "description": "Välj vilka faktiska utrymmesmedlemmar som får visa och redigera denna sida.",
+    "spaceWide": "Tillgänglig för alla utrymmesmedlemmar",
+    "restricted": "Åtkomsten är begränsad",
+    "everyone": "Alla utrymmesmedlemmar",
+    "everyoneHint": "Behörigheter ärvs från utrymmet.",
+    "onlyMe": "Endast jag",
+    "onlyMeHint": "Endast du kan se denna sida.",
+    "custom": "Valda personer",
+    "customHint": "Ge specifika personer visnings- eller redigeringsåtkomst.",
+    "owner": "ägare",
+    "roleFor": "Roll för {{name}}",
+    "noAccess": "Ingen åtkomst",
+    "viewer": "Kan visa",
+    "editor": "Kan redigera",
+    "save": "Spara",
+    "saving": "Sparar…",
+    "saved": "Sidåtkomst uppdaterad",
+    "saveFailed": "Kunde inte uppdatera sidåtkomst"
+  },
+  "star": {
+    "noun": {
+      "space": "utrymme",
+      "page": "sida"
+    },
+    "add": "Stjärnmärk detta {{noun}}",
+    "remove": "Ta bort stjärnmärkning från detta {{noun}}"
+  },
+  "roles": {
+    "viewer": "Visare",
+    "editor": "Redigerare",
+    "admin": "Admin"
+  },
+  "errors": {
+    "invalidCredentials": "Fel e-post eller lösenord.",
+    "authRequired": "Logga in – din session har avslutats.",
+    "tooManyAttempts": "För många försök. Försök igen om en minut.",
+    "requiresRole": "Kräver rollen ”{{role}}” eller högre i detta utrymme.",
+    "requiresRolePage": "Kräver rollen ”{{role}}” eller högre i denna sidas utrymme.",
+    "requiresSpaceAdmin": "Kräver admin-rollen i detta utrymme.",
+    "tokenWriteScope": "Denna åtkomsttoken är skrivskyddad.",
+    "demoDisabled": "Inaktiverat i den offentliga demon.",
+    "notViaToken": "Den här åtgärden är inte tillgänglig för en API-token — logga in i appen.",
+    "onlyCreator": "Endast dess skapare eller en utrymmesadministratör kan ändra eller återkalla detta.",
+    "spaceNotFound": "Inget sådant utrymme.",
+    "pageNotFound": "Ingen sådan sida.",
+    "formTableNotFound": "Tabellen som är kopplad till detta formulär hittades inte (letade efter sökvägen \"{{path}}\").",
+    "userNotFound": "Ingen sådan användare.",
+    "shareNotFound": "Delningslänk hittades inte — den kan ha återkallats.",
+    "inviteNotFound": "Inbjudan hittades inte.",
+    "revisionNotFound": "Den versionen finns inte längre i historiken.",
+    "assetNotFound": "Filen hittades inte.",
+    "trashItemNotFound": "Det objektet finns inte längre i papperskorgen.",
+    "inviteInvalid": "Denna inbjudan är inte längre giltig — förbrukad, återkallad eller utgången.",
+    "lastSpaceAdmin": "Det är den sista administratören för detta utrymme — utse en annan först.",
+    "pageSlugTaken": "En sida med denna adress finns redan i denna mapp.",
+    "pageExistsAtDestination": "Destinationsmappen har redan en sida med detta namn.",
+    "emailTaken": "En användare med denna e-postadress finns redan.",
+    "usernameTaken": "Det användarnamnet är redan upptaget.",
+    "spaceSlugTaken": "Ett utrymme med denna adress finns redan.",
+    "undoUnsafe": "Sidan ändrades efter denna åtgärd. Automatisk ångring kan radera nyare ändringar.",
+    "undoUnavailable": "Denna ändring kan inte längre ångras på ett säkert sätt.",
+    "invalidRepoUrl": "Ogiltig URL till repository.",
+    "repoUrlRequired": "Ange en URL till repository.",
+    "titleRequired": "Ange en titel.",
+    "spaceNameRequired": "Ange ett utrymmesnamn.",
+    "invalidSlug": "Ogiltig adress: endast latinska bokstäver, siffror och bindestreck.",
+    "pathEscapes": "Sökvägen pekar utanför utrymmet.",
+    "notAPageId": "Det är en mapp, inte en sida — denna åtgärd gäller inte den.",
+    "unavailable": "Servern är tillfälligt otillgänglig (den kan uppdateras). Försök igen om en minut.",
+    "status": {
+      "badRequest": "Servern avvisade begäran: {{detail}}",
+      "unauthorized": "Logga in — din session har avslutats.",
+      "forbidden": "Du har inte behörighet att göra det.",
+      "notFound": "Hittades inte.",
+      "conflict": "Det kan inte göras — det står i konflikt med det aktuella tillståndet.",
+      "gone": "Denna länk är inte längre giltig.",
+      "tooLarge": "Filen är för stor.",
+      "tooManyRequests": "För många förfrågningar. Vänta en stund och försök igen.",
+      "server": "Serverfel: {{detail}}",
+      "unknown": "Något gick fel."
+    },
+    "gitBranchesFailed": "Kunde inte lista repositoryts grenar — kontrollera URL:en och din åtkomst.",
+    "gitDirsFailed": "Kunde inte lista mapparna — kontrollera grenen och din åtkomst.",
+    "spaceAlreadyConnected": "Detta utrymme är redan anslutet till ett git-repository.",
+    "repoNotEmpty": "Repositoryt är inte tomt. Utrymmet har redan sitt eget innehåll och sin egen git-historik, och två historiker kan inte slås samman automatiskt. Skapa ett nytt utrymme från det repositoryt istället.",
+    "emptyBoardOverwrite": "En tom scen kan inte ersätta en icke-tom tavla. Ladda om tavlan.",
+    "subdomainTaken": "Denna underdomän är redan upptagen — välj en annan.",
+    "domainInUse": "Denna domän används redan av ett annat utrymme.",
+    "notPublicSite": "Detta är inte en offentlig webbplats.",
+    "invitationRequired": "Konton skapas endast via inbjudan."
+  },
+  "admin": {
+    "noAccess": "Du har inte åtkomst till denna sida.",
+    "backHome": "Gå hem",
+    "role": "Roll",
+    "isAdmin": "Administratör",
+    "editUser": {
+      "title": "Användare: {{name}}",
+      "saving": "Sparar…",
+      "save": "Spara",
+      "newPassword": "Nytt lösenord",
+      "newPasswordPlaceholder": "Lämna tomt för att behålla det oförändrat",
+      "disabled": "Inaktiverad",
+      "failed": "Kunde inte spara ändringarna"
+    },
+    "spaces": {
+      "notLive": "Servern har inte uppdaterats än — utrymmessektionen kommer snart.",
+      "empty": "Inga utrymmen än.",
+      "name": "Namn",
+      "slug": "Slug",
+      "pages": "Sidor",
+      "git": "Git-arkiv",
+      "local": "Lokalt utrymme",
+      "actions": "Åtgärder för utrymme",
+      "exportZip": "ZIP",
+      "syncNow": "Synkronisera nu",
+      "syncComplete": "Git-synkronisering klar",
+      "syncFailed": "Kunde inte synkronisera med Git",
+      "rename": "Byt namn",
+      "renameTitle": "Byt namn på ”{{name}}”",
+      "renameLabel": "Nytt utrymmesnamn",
+      "renamed": "Utrymmet har bytt namn",
+      "renameFailed": "Kunde inte byta namn på utrymmet",
+      "delete": "Ta bort utrymme",
+      "deleteTitle": "Ta bort ”{{name}}”?",
+      "deleteBody": "Utrymmet och dess {{count}} sidor flyttas till papperskorgen och kan återställas.",
+      "deleted": "Utrymmet flyttat till papperskorgen",
+      "deleteFailed": "Kunde inte ta bort utrymmet",
+      "lastSync": "{{date}} · {{name}}",
+      "neverSynced": "Inte synkroniserat än",
+      "members_one": "{{count}} medlem",
+      "members_other": "{{count}} medlemmar"
+    }
+  },
+  "routes": {
+    "notFound": {
+      "generic": "Den här sidan finns inte.",
+      "title": "Hittades inte",
+      "pageNotFound": "Sidan hittades inte."
+    },
+    "noAccess": {
+      "title": "Ingen åtkomst",
+      "space": "Du har inte åtkomst till utrymmet ”{{space}}”.",
+      "restrictedPage": "Den här sidan är begränsad till specifika personer. Be sidans ägare eller en admin för utrymmet att lägga till dig.",
+      "generic": "Du har inte åtkomst till den här sidan."
+    },
+    "root": {
+      "noSpacesYet": "Inga utrymmen än. Skapa det första för att starta din wiki – från grunden eller från ett befintligt git-arkiv.",
+      "createSpace": "Skapa ett utrymme"
+    },
+    "spaceHome": {
+      "loading": "Läser in utrymmet…",
+      "notFound": "Utrymmet ”{{space}}” hittades inte.",
+      "openFailed": "Kunde inte öppna utrymmet"
+    },
+    "board": {
+      "empty": "Den här tavlan är tom för tillfället.",
+      "readOnly": "Endast visning – du har inte behörighet att redigera den här tavlan."
+    },
+    "pdf": {
+      "openInNewTab": "Öppna i en ny flik",
+      "download": "Ladda ner"
+    },
+    "office": {
+      "loading": "Läser in dokument…",
+      "renderFailed": "Den här filen kunde inte visas i webbläsaren."
+    },
+    "table": {
+      "connecting": "Ansluter till tabellen…"
+    },
+    "form": {
+      "invalid": "Den här formulärfilen kunde inte läsas: {{message}}",
+      "createFromTable": "Skapa ett formulär",
+      "createFromTableFailed": "Kunde inte skapa formuläret: {{message}}",
+      "viewTable": "Visa tabell",
+      "editDefinition": "Redigera formulär",
+      "fieldTitle": "Formulärtitel",
+      "fieldDescription": "Beskrivning",
+      "fieldSubmitButton": "Text på skicka-knapp",
+      "submitButtonPlaceholder": "Skicka",
+      "fieldPublic": "Tillåt anonyma svar via en delningslänk",
+      "publicHint": "Fungerar tillsammans med den här sidans egen ”Dela”-länk – aktivera båda för att formuläret ska ta emot svar utan inloggning.",
+      "fieldsHeading": "Fält",
+      "fieldHelpPlaceholder": "Hjälptext (valfritt)",
+      "fieldRequired": "Obligatoriskt fält",
+      "addField": "Lägg till fält",
+      "newFieldNamePlaceholder": "Fältnamn",
+      "deleteField": "Ta bort fält",
+      "deleteFieldHint": "Tar endast bort fältet från formuläret — kolumnen och eventuella redan insamlade svar finns kvar i tabellen.",
+      "tableNotReady": "Väntar på att den länkade tabellen ska läsas in — försök igen om en stund.",
+      "tableNotFound": "Kunde inte spara: {{message}}",
+      "save": "Spara",
+      "saving": "Sparar…",
+      "draftBanner": "Det finns ett osparat utkast av detta formulär från {{time}}.",
+      "draftStale": "Formuläret ändrades efter att detta utkast påbörjades — återställning ersätter dessa ändringar.",
+      "draftRestore": "Återställ",
+      "draftDiscard": "Kasta",
+      "draftSaved": "Utkast sparat på denna enhet",
+      "closeTitle": "Kasta ändringar?",
+      "closeBody": "Du har osparade ändringar i detta formulär. De sparas som ett utkast på denna enhet tills du sparar eller kastar dem.",
+      "closeKeepEditing": "Fortsätt redigera",
+      "closeKeepDraft": "Stäng, behåll utkast",
+      "closeDiscard": "Kasta ändringar"
+    },
+    "folder": {
+      "loadFailed": "Kunde inte läsa in mappen.",
+      "notFound": "Ingen sådan mapp — den kan nu ha en index.md/README.md och ha blivit en vanlig sida.",
+      "empty": "Sidor och mappar i detta utrymme visas här."
+    },
+    "page": {
+      "crashed": "Denna sida kunde inte visas.",
+      "chunkFailed": "En del av appen kunde inte läsas in. Ladda om sidan.",
+      "loading": "Läser in sidan…",
+      "notFound": "Denna sida hittades inte — den kan ha tagits bort eller flyttats.",
+      "loadFailed": "Kunde inte läsa in sidan"
+    }
+  },
+  "outline": {
+    "show": "Visa disposition",
+    "hide": "Dölj disposition",
+    "label": "Disposition"
+  },
+  "notes": {
+    "label": "Anteckningar",
+    "hide": "Dölj anteckningarna",
+    "show": "Visa anteckningar",
+    "tasksDone": "{{done}} av {{total}} markerade"
+  },
+  "pageChrome": {
+    "saveFailed": "Kunde inte spara",
+    "uploadFailed": "Kunde inte ladda upp bilden",
+    "change": "Ändra",
+    "remove": "Ta bort",
+    "icon": "Sidikon",
+    "favoritesFailed": "Kunde inte spara några av dina favoritemojis",
+    "addCover": "Lägg till omslag",
+    "emojiPicker": {
+      "search": "Sök emoji…",
+      "favorites": "Favoriter",
+      "nothingFound": "Inget hittades",
+      "custom": "Anpassad ikon (emoji)…",
+      "clear": "Ta bort ikon",
+      "addFavorite": "Lägg till {{emoji}} i favoriter",
+      "removeFavorite": "Ta bort {{emoji}} från favoriter",
+      "categories": {
+        "business": "Affärer",
+        "smileys": "Smileys & känslor",
+        "people": "Människor & gester",
+        "nature": "Djur & natur",
+        "food": "Mat & dryck",
+        "activity": "Aktiviteter",
+        "travel": "Resor & platser",
+        "symbols": "Symboler"
+      }
+    }
+  },
+  "help": {
+    "title": "Redigerarkommandon",
+    "shortcuts": {
+      "slash": {
+        "trigger": "/",
+        "desc": "blockinfogningsmeny (tabell, Mermaid-diagram, bild, callout…)"
+      },
+      "pageLink": {
+        "trigger": "[[",
+        "desc": "länka till en sida (sök efter titel)"
+      },
+      "emojiPicker": {
+        "trigger": "((",
+        "desc": "snabbt emoji-inlägg (favoriter först)"
+      },
+      "emojiName": {
+        "trigger": ":namn",
+        "desc": "emoji efter namn (t.ex. :plus)"
+      },
+      "quickSwitcher": {
+        "trigger": "⌘K",
+        "desc": "sök och hoppa till"
+      },
+      "pageSearch": {
+        "trigger": "⌘F",
+        "desc": "sök på sidan"
+      },
+      "sidebarToggle": {
+        "trigger": "⌘B / Ctrl+B · ⌥T / Alt+T",
+        "desc": "visa eller dölj sidopanelen"
+      },
+      "dragDrop": {
+        "trigger": "Dra en fil till texten",
+        "desc": "ladda upp och infoga"
+      },
+      "diagram": {
+        "trigger": "Klicka på ett diagram",
+        "desc": "källa + förhandsvisning; \"Redigera\" öppnar hela redigeraren"
+      },
+      "toolbar": {
+        "trigger": "⌥⇧P / Alt+Skift+P",
+        "desc": "visa eller dölj kommandoverktygsfältet"
+      },
+      "tableMerge": {
+        "trigger": "||| och ^^",
+        "desc": "sammanfoga celler: ||| spänner över kolumner, ^^ ärver cellen ovanför (github visar tomma celler och bokstavliga ^^)"
+      },
+      "tableMeta": {
+        "trigger": "[//]: # (sotai-table: …)",
+        "desc": "osynlig tabellmetadata: cellbakgrunder och kolumnbredder"
+      }
+    }
+  },
+  "switcher": {
+    "createPage": "Skapa en sida",
+    "createTable": "Skapa en datatabell",
+    "createForm": "Skapa ett formulär",
+    "createBase": "Ny bas",
+    "saveAsBase": "Spara som bas…",
+    "cycleTheme": "Växla tema (nu: {{theme}})",
+    "syncSpace": "Synkronisera utrymmet",
+    "label": "Snabbväxlare",
+    "placeholder": "Sidnamn eller en åtgärd…",
+    "recent": "Senaste",
+    "searching": "Söker…",
+    "searchResults": "Sökresultat",
+    "noResults": "Inga sidor matchar din sökning.",
+    "actions": "Åtgärder",
+    "emptyHint": "Börja skriva för att hitta en sida eller en åtgärd."
+  },
+  "share": {
+    "button": "Dela",
+    "mode": {
+      "view": "Visning",
+      "edit": "Redigera"
+    },
+    "linkCopied": "Länk kopierad",
+    "linkCreatedNoCopy": "Länk skapad — kopiera den från listan",
+    "createFailed": "Kunde inte skapa länken",
+    "revokeFailed": "Kunde inte återkalla länken",
+    "revokeConfirmTitle": "Återkalla denna länk?",
+    "revokeConfirmBody": "\"{{mode}}\"-länken slutar fungera omedelbart — alla som redan öppnat den förlorar åtkomst.",
+    "copyLink": "Kopiera länk",
+    "revokeLink": "Återkalla länk",
+    "creating": "Skapar…",
+    "createLink": "Skapa länk",
+    "public": {
+      "pill": "Öppnad via länk · {{mode}}",
+      "editMode": "Redigera",
+      "viewMode": "Endast visning",
+      "invalid": "Denna länk är ogiltig — den har återkallats eller har aldrig funnits.",
+      "loadFailed": "Kunde inte läsa in sidan via denna länk.",
+      "navLabel": "Sidor",
+      "navRoot": "Rotsida"
+    },
+    "mdCopied": "MD-länk kopierad",
+    "mdCopyFailed": "Kunde inte kopiera MD-länken — kopiera den manuellt",
+    "copyFailed": "Kunde inte kopiera — kopiera länken manuellt",
+    "includeChildren": "Inkludera undersidor",
+    "includeChildrenHint": "Länken visar också undersidorna, och i exporter och MD-länken sammanställs de till ett enda dokument.",
+    "asMarkdown": "Markdown för en agent",
+    "asMarkdownHint": "Visar och kopierar en länk till denna sidans råa markdown — för att mata den till en AI-agent eller ett skript i ett kommando."
+  },
+  "export": {
+    "button": "Exportera",
+    "exporting": "Exporterar…",
+    "format": {
+      "md": "Markdown (.md)",
+      "pdf": "PDF (.pdf)",
+      "docx": "Word (.docx)",
+      "yaml": "YAML (.yaml)"
+    },
+    "includeChildren": "Inkludera undersidor",
+    "includeChildrenHint": "Sidan och alla dess undersidor sammanställs till ett enda dokument.",
+    "failed": "Kunde inte exportera sidan",
+    "pdfUnavailable": "PDF-export är inte tillgänglig: servern har ingen chromium. Fråga en administratör — Markdown och DOCX fungerar fortfarande.",
+    "truncated": {
+      "pages": "Dokumentet beskars: sidgränsen överskreds. Sparade sidor: {{pages}}.",
+      "bytes": "Dokumentet beskars: storleksgränsen överskreds. Sparade sidor: {{pages}}.",
+      "rows": "Dokumentet beskars: en tabell hade för många rader. Sparade sidor: {{pages}}.",
+      "generic": "Dokumentet beskars av sammanställningsgränserna. Sparade sidor: {{pages}}."
+    },
+    "tableView": "Tabellvy"
+  },
+  "members": {
+    "menuLabel": "Medlemmar",
+    "setRoleFailed": "Kunde inte ändra rollen",
+    "removeFailed": "Kunde inte ta bort medlemmen",
+    "title": "Medlemmar i \"{{space}}\"",
+    "loadFailed": "Kunde inte läsa in medlemmar.",
+    "empty": "Inga medlemmar i detta utrymme ännu.",
+    "removeNamed": "Ta bort {{name}}",
+    "removeConfirmTitle": "Ta bort denna medlem?",
+    "removeConfirmBody": "\"{{name}}\" kommer att förlora åtkomst till \"{{space}}\".",
+    "user": "Användare",
+    "noCandidates": "Inga tillgängliga användare",
+    "selectUser": "Välj…",
+    "add": "Lägg till",
+    "instanceAdminAccess": "åtkomst som instans-administratör",
+    "accessLogLink": "Åtkomständringar",
+    "visibility": {
+      "label": "Synlighet",
+      "changed": "Utrymmets synlighet uppdaterades.",
+      "confirmInstanceTitle": "Gör \"{{space}}\" synligt för hela instansen?",
+      "confirmPrivateTitle": "Gör \"{{space}}\" privat?",
+      "confirmPrivateBody": "Endast de uttryckliga medlemmarna som listas ovan kommer att se utrymmet.",
+      "confirmPublicTitle": "Publicera \"{{space}}\" på internet?",
+      "confirmPublicBody": "Vem som helst på internet kommer att kunna läsa detta utrymme utan att logga in. Begränsade sidor och .agent-regler förblir dolda."
+    }
+  },
+  "invites": {
+    "title": "Dela inbjudningar",
+    "notLive": "Servern har inte uppdaterats ännu — inbjudningar kommer snart.",
+    "accept": {
+      "continue": "Fortsätt",
+      "continuing": "Fortsätter…",
+      "continueFailed": "Kunde inte acceptera inbjudan för detta konto",
+      "signingOut": "Loggar ut…",
+      "loadFailed": "Kunde inte läsa in inbjudan.",
+      "reasonExpired": "Denna inbjudningslänk har gått ut.",
+      "reasonRevoked": "Denna inbjudningslänk återkallades.",
+      "reasonExhausted": "Denna inbjudningslänk har redan använts.",
+      "reasonNotFound": "Denna inbjudan hittades inte.",
+      "title": "{{name}} bjöd in dig",
+      "spacesIntro": "till:",
+      "subtitle": "Skapa ett konto för att acceptera inbjudan.",
+      "emailPinnedHint": "Denna e-post är kopplad till inbjudan",
+      "failed": "Kunde inte acceptera inbjudan",
+      "accepting": "Accepterar…"
+    },
+    "empty": "Inga aktiva inbjudningar ännu.",
+    "createLink": "Bjud in via länk",
+    "linkCreated": "Länken skapades och kopierades redan till urklipp.",
+    "linkCopied": "Länk kopierad",
+    "revokeFailed": "Kunde inte återkalla inbjudan",
+    "revokeConfirmTitle": "Återkalla denna inbjudan?",
+    "revokeConfirmBody": "Länken slutar fungera omedelbart — alla som redan har accepterat den behåller sin åtkomst; detta kan inte ångras.",
+    "instanceAdmin": "instansadministratör",
+    "expiresAt": "till {{date}}",
+    "presetSpace": "Utrymme \"{{space}}\", roll:",
+    "grantInstanceAdmin": "Bevilja instansadministratör",
+    "expiresInDays": "Giltighetstid, dagar",
+    "createFailed": "Kunde inte skapa inbjudan",
+    "creating": "Skapar…",
+    "email": "E-post (endast denna adress kan acceptera inbjudan)",
+    "accepted": "accepterad"
+  },
+  "import": {
+    "title": "Importera från Confluence",
+    "pageUrl": "Confluence-sidans URL",
+    "authKind": {
+      "label": "Auktoriseringstyp",
+      "pat": "Lokal installation (PAT)",
+      "basic": "Moln (e-post + token)"
+    },
+    "email": "E-post",
+    "pat": "Personlig åtkomsttoken",
+    "apiToken": "API-token",
+    "target": {
+      "label": "Importera till",
+      "new": "Nytt utrymme",
+      "existing": "Befintligt utrymme"
+    },
+    "newSpaceName": "Nytt utrymmesnamn",
+    "existingSpace": "Utrymme",
+    "targetPath": "Sökväg inuti utrymmet",
+    "includeChildren": "Inkludera undersidor",
+    "start": "Starta import",
+    "starting": "Startar…",
+    "progress": "Importerade {{done}} av {{total}}",
+    "doneCount_one": "Importerade {{count}} sida",
+    "doneCount_other": "Importerade {{count}} sidor",
+    "openSpace": "Öppna utrymmet",
+    "runInBackground": "Fortsätt köra i bakgrunden",
+    "savedCredential": {
+      "using": "Använd den sparade tokenen ({{label}})",
+      "useManual": "Ange en annan"
+    },
+    "saveForNextTime": "Spara för framtida importer",
+    "errors": {
+      "requiredUrl": "Ange en Confluence-sidlänk",
+      "required": "Fyll i sidans URL och åtkomsttoken",
+      "spaceName": "Ange ett namn för det nya utrymmet",
+      "generic": "Importen misslyckades",
+      "confluence": {
+        "unauthorized": "Tokenen är ogiltig eller har gått ut",
+        "forbidden": "Tokenen är giltig men har inte åtkomst till denna sida eller detta utrymme",
+        "notFound": "Sidan hittades inte — kontrollera länken (Confluence döljer en saknad sida och saknad åtkomst till den på samma sätt)",
+        "rateLimited": "För många förfrågningar till Confluence — försök igen senare",
+        "unavailable": "Confluence är för närvarande otillgängligt"
+      }
+    }
+  },
+  "git": {
+    "repos": {
+      "errors": {
+        "tokenInvalid": "Den sparade tokenen för {{host}} avvisades: den är ogiltig eller har gått ut. Spara en ny token och försök igen.",
+        "rateLimited": "{{host}} begränsar förfrågningar från denna token. Vänta några minuter och försök igen.",
+        "ssoRequired": "Organisationen bakom vissa arkiv kräver SAML-enkel inloggning. Auktorisera tokenen för den organisationen i dina {{host}} tokeninställningar och försök sedan igen.",
+        "forbidden": "{{host}} avvisade förfrågan. Tokenen kan sakna behörighet att lista arkiv.",
+        "unreachable": "Kunde inte nå {{host}}. Kontrollera adressen och ditt nätverk och försök sedan igen.",
+        "failed": "{{host}} returnerade ett oväntat svar."
+      }
+    },
+    "conflictBanner": {
+      "intro": "Detta utrymme har olösta git-konflikter — öppna sidorna med",
+      "outro": "markörer och lös dem som vanlig text.",
+      "affectedPages": "Berörda sidor:"
+    },
+    "status": {
+      "local": "lokal",
+      "synced": "Synkroniserad",
+      "syncing": "Synkroniserar…",
+      "pendingChanges": "Det finns opushade/opullade ändringar",
+      "conflict": "Konflikt",
+      "syncError": "Synkroniseringsfel"
+    },
+    "resetToRemote": {
+      "menuLabel": "Ta versionen från git",
+      "confirmTitle": "Ta versionen från git?",
+      "confirmBody": "Lokala ändringar som ännu inte finns i git kommer att ersättas av git-versionen. En säkerhetskopia av det aktuella tillståndet sparas på servern.",
+      "confirmButton": "Ta versionen från git",
+      "success": "Tog versionen från git — filer ändrade: {{count}}",
+      "failed": "Kunde inte ta versionen från git"
+    },
+    "pageConflictBanner": {
+      "text": "Denna sida har en olöst git-sammanslagningskonflikt."
+    },
+    "confluenceCredentials": {
+      "intro": "Sparade Confluence-tokens fylls i automatiskt när länkens värd matchar.",
+      "notLive": "Denna funktion är inte tillgänglig ännu.",
+      "empty": "Inga sparade Confluence-inloggningsuppgifter ännu.",
+      "deleteNamed": "Ta bort inloggningsuppgiften \"{{name}}\"",
+      "deleteFailed": "Kunde inte ta bort inloggningsuppgiften",
+      "deleteConfirmTitle": "Ta bort inloggningsuppgift?",
+      "deleteConfirmBody": "Nästa import från denna värd måste auktoriseras manuellt.",
+      "kind": {
+        "pat": "Lokalt (PAT)",
+        "cloud": "Moln (e-post + token)"
+      }
+    },
+    "credentials": {
+      "title": "Git-åtkomst",
+      "intro": "Sparade tokens används automatiskt när ett utrymme skapas från ett arkiv på samma värd — ingen anledning att ange det igen.",
+      "loadFailed": "Kunde inte läsa in sparade inloggningsuppgifter.",
+      "empty": "Inga sparade inloggningsuppgifter ännu.",
+      "deleteFailed": "Kunde inte ta bort inloggningsuppgiften",
+      "deleteNamed": "Ta bort inloggningsuppgiften \"{{name}}\"",
+      "saved": "Inloggningsuppgift sparad",
+      "connectPrompt": "Anslut GitLab/GitHub",
+      "deleteConfirmTitle": "Ta bort denna inloggningsuppgift?",
+      "deleteConfirmBody": "Utrymmen som redan skapats med den fortsätter att fungera — ett nytt utrymme kräver att token anges manuellt.",
+      "provider": "Leverantör",
+      "host": "Värd",
+      "token": "Åtkomsttoken (PAT)",
+      "label": "Etikett",
+      "labelPlaceholder": "valfritt, t.ex. \"personlig\"",
+      "saveFailed": "Kunde inte spara inloggningsuppgiften",
+      "connecting": "Ansluter…",
+      "connect": "Anslut",
+      "github": {
+        "oauthBadge": "OAuth",
+        "oauthBadgeTitle": "Ansluten till GitHub som @{{login}}"
+      },
+      "tokenHelp": {
+        "github": "GitHub: en klassisk token behöver repo-omfånget; en finkornig token behöver Innehåll (läs och skriv) och Metadata (läs).",
+        "gitlab": "GitLab: token behöver omfången read_api och write_repository.",
+        "createLink": "Skapa en token"
+      }
+    }
+  },
+  "sidebar": {
+    "graphHint": "En karta över detta utrymme: sidor som punkter, länkar mellan dem som linjer. Klicka på en punkt för att öppna sidan. Endast sidor du kan öppna visas.",
+    "branchField": {
+      "emptyRepo": "arkivet är tomt — en huvudgren kommer att skapas",
+      "fetchError": "kunde inte hämta grenar — ange en manuellt"
+    },
+    "templates": {
+      "createFailed": "Kunde inte skapa en sida från mallen"
+    },
+    "resizeHandle": {
+      "label": "Ändra storlek på sidopanelen",
+      "title": "Dra för att ändra storlek — dubbelklicka för att återställa"
+    },
+    "changes": {
+      "title": "Mina senaste ändringar",
+      "undoLatest": "Ångra",
+      "undoing": "Ångrar…",
+      "undoThis": "Ångra denna ändring",
+      "undoNewerFirst": "Ångra nyare ändringar först",
+      "loading": "Läser in ändringar…",
+      "empty": "Inga strukturella ändringar att ångra ännu.",
+      "undone": "Senaste ändringen ångrad",
+      "undoFailed": "Kunde inte ångra ändringen",
+      "rename": "{{before}} → {{after}}",
+      "move": "Flyttad: {{before}} → {{after}}",
+      "slug": "Adress: {{before}} → {{after}}",
+      "create": "Sida skapad",
+      "copy": "Sidkopia skapad",
+      "delete": "Tog bort \"{{title}}\""
+    },
+    "newTable": "Ny datatabell",
+    "newForm": "Nytt formulär",
+    "newBase": "Ny bas",
+    "newPage": "Ny sida",
+    "uploadFile": "Ladda upp fil",
+    "createPageFailed": "Kunde inte skapa sidan",
+    "uploadPdfFailed": "Kunde inte ladda upp filen",
+    "syncFailed": "Kunde inte synkronisera utrymmet",
+    "fromTemplate": "Från mall: \"{{title}}\"",
+    "spaceHome": "Utrymmets startsida",
+    "scanSettings": {
+      "title": "Indexering och filer",
+      "ignoreLabel": "Indexera inte",
+      "defaultsLabel": "Alltid överhoppade:",
+      "ignorePlaceholder": "Mallar/\nutkast-*",
+      "invalid": "Inte en giltig post: {{entry}}. Använd namnet på en fil eller mapp på toppnivå, utan \"..\" eller \"/\" inuti.",
+      "tooMany": "Högst {{max}} poster.",
+      "lightLabel": "Lätt fotavtryck (inga id:n i filer)",
+      "lightAlways": "Ett utrymme som är bundet till en undermapp i ett arkiv är alltid lätt.",
+      "rescanNote": "Utrymmet indexeras om när du sparar.",
+      "save": "Spara",
+      "saving": "Sparar…",
+      "saveFailed": "Kunde inte spara inställningarna"
+    },
+    "imageStorage": {
+      "title": "Bildlagring",
+      "label": "Länka bilder från sidträdet",
+      "hint": "Nya bilder får en relativ sökväg under assets/. Befintliga bildlänkar förblir oförändrade.",
+      "save": "Spara",
+      "saving": "Sparar…",
+      "saveFailed": "Kunde inte spara inställningen"
+    },
+    "spaceMenu": {
+      "label": "Utrymmesmeny",
+      "sync": "Synkronisera",
+      "siteSettings": "Webbplats- och PDF-inställningar…",
+      "imageStorage": "Bildlagring",
+      "scanSettings": "Indexering och filer…",
+      "openRepo": "Öppna arkiv",
+      "connectGit": "Anslut git",
+      "publish": "Publicera som webbplats"
+    },
+    "newPageMenu": {
+      "label": "Ny sida i utrymmets rot"
+    },
+    "spaceSwitcher": {
+      "label": "Byt utrymme",
+      "searchLabel": "Sök utrymmen",
+      "searchPlaceholder": "Sök utrymmen…",
+      "noMatches": "Inga matchande utrymmen",
+      "noSpaces": "Inga utrymmen",
+      "newSpace": "Nytt utrymme",
+      "personal": "Personlig"
+    },
+    "starred": {
+      "title": "Stjärnmärkta",
+      "unavailable": "Otillgänglig",
+      "deleted": "Sidan borttagen",
+      "deletedHint": "Den här sidan är borta. Om den togs bort kan den återställas från papperskorgen.",
+      "noAccess": "Ingen åtkomst",
+      "noAccessHint": "Sidan finns, men du har ingen åtkomst till dess utrymme.",
+      "remove": "Ta bort från favoriter"
+    },
+    "tree": {
+      "loading": "Läser in trädet…",
+      "loadFailed": "Kunde inte läsa in sidträdet.",
+      "empty": "Inga andra sidor i det här utrymmet än.",
+      "label": "Sidträd",
+      "collapse": "Fäll ihop",
+      "expand": "Expandera",
+      "addPage": "Lägg till en sida",
+      "conflictMarker": "Den här sidan har en olöst git-sammanslagningskonflikt",
+      "moreActions": "Fler åtgärder",
+      "copyLink": "Kopiera länk",
+      "linkCopied": "Länk kopierad",
+      "move": "Flytta",
+      "copyTo": "Kopiera till…",
+      "duplicate": "Duplicera",
+      "duplicateTitle": "{{title}} (kopia)",
+      "duplicateFailed": "Kunde inte duplicera sidan",
+      "moveUp": "Flytta upp",
+      "moveDown": "Flytta ner",
+      "reorderFailed": "Kunde inte ändra ordning på sidorna",
+      "deleteFailed": "Kunde inte ta bort sidan",
+      "deleteConfirmTitle": "Ta bort denna sida?",
+      "deleteConfirmBody": "\"{{title}}\" flyttas till",
+      "deleteConfirmBodyWithChildren": "\"{{title}}\" och alla dess undersidor flyttas till"
+    },
+    "agent": {
+      "empty": "Inga regelsidor än — lägg till den första med «+».",
+      "about": "Dessa sidor läggs till i AI-assistentens kontext vid varje förfrågan i detta utrymme. Endast synligt för administratörer.",
+      "hint": "Regler för detta utrymmes AI-assistent: läggs till i kontexten för varje förfrågan. Endast administratörer.",
+      "demoNote": "Delad demo: vem som helst kan redigera dessa regler; de återställs dagligen."
+    },
+    "move": {
+      "failed": "Kunde inte flytta sidan",
+      "title": "Flytta \"{{title}}\"",
+      "moving": "Flyttar…",
+      "action": "Flytta",
+      "subtitle": "Välj en ny mapp i \"{{space}}\".",
+      "spaceRoot": "Utrymmesrot",
+      "current": "aktuell"
+    },
+    "copy": {
+      "failed": "Kunde inte kopiera sidan",
+      "title": "Kopiera \"{{title}}\"",
+      "copying": "Kopierar…",
+      "action": "Kopiera",
+      "space": "Utrymme",
+      "destination": "Destination",
+      "spaceRoot": "Utrymmesrot",
+      "includeChildren": "Kopiera även undersidor",
+      "hint": "Välj en sida att skapa kopian under."
+    },
+    "slug": {
+      "menuLabel": "Ändra slug",
+      "title": "Ändra slug — \"{{title}}\"",
+      "current": "Nuvarande slug: {{slug}}",
+      "label": "Ny slug",
+      "hint": "gemener, siffror, bindestreck",
+      "invalid": "Endast gemena latinska bokstäver, siffror och bindestreck är tillåtna (inget inledande bindestreck)",
+      "preview": "Ny sökväg: {{path}}",
+      "warning": "Inkommande länkar uppdateras automatiskt",
+      "conflict": "Den sluggen är redan upptagen",
+      "notLive": "Servern har inte uppdaterats än — att ändra slug kommer snart",
+      "failed": "Kunde inte ändra slug",
+      "changing": "Ändrar…",
+      "action": "Ändra",
+      "renameTitle": "Byt namn — \"{{title}}\"",
+      "currentName": "Nuvarande namn: {{name}}",
+      "nameLabel": "Nytt namn",
+      "nameHint": "Alla bokstäver, siffror och mellanslag; filändelsen {{ext}} behålls",
+      "nameInvalid": "Namnet får inte vara tomt, börja eller sluta med en punkt, eller innehålla / \\ : * ? \" < > |",
+      "nameConflict": "En fil med detta namn finns redan i denna mapp",
+      "nameFailed": "Kunde inte byta namn på filen",
+      "renameWarning": "Länkar till den i anteckningar och canvases uppdateras automatiskt"
+    },
+    "createSpace": {
+      "title": "Nytt utrymme",
+      "creating": "Skapar…",
+      "tabEmpty": "Tomt utrymme",
+      "tabGit": "Från ett git-arkiv",
+      "name": "Namn",
+      "credential": "Inloggningsuppgift",
+      "repository": "Arkiv",
+      "loadingRepos": "Läser in arkiv…",
+      "reposFailed": "Kunde inte hämta listan — ange URL:en manuellt nedan",
+      "selectRepo": "Välj ett arkiv…",
+      "noRepos": "Inga arkiv hittades",
+      "repoUrl": "Arkiv-URL",
+      "branch": "Gren",
+      "rootPath": "Rotsökväg inuti arkivet",
+      "rootPathPlaceholder": "tom = arkivets rot",
+      "rootPathHint": "Lämna tomt för att använda hela arkivet. Ange en undermapp när ett arkiv innehåller flera utrymmen.",
+      "rootPathTreeLabel": "Eller välj från arkivets mappträd:",
+      "rootPathTreeRoot": "Arkivets rot",
+      "rootPathTreeToggle": "Expandera / minimera mapp",
+      "rootPathTreeEmpty": "Inga undermappar",
+      "usingSavedToken": "Använder den sparade token",
+      "enterManually": "Ange manuellt",
+      "tokenPlaceholder": "för privata https-arkiv",
+      "multiSpaceHint": "Flera utrymmen kan peka på samma arkiv med olika rötter.",
+      "lightFootprint": "Lätt fotavtryck (inga id:n i filer)",
+      "failed": "Kunde inte skapa utrymmet",
+      "progress": {
+        "preparing": "Förbereder import…",
+        "checking": "Kontrollerar arkiv…",
+        "cloning": "Laddar ner arkiv…",
+        "scanning": "Indexerar sidor…",
+        "finalizing": "Slutför installation…",
+        "done": "Import klar",
+        "error": "Import misslyckades",
+        "files": "{{done}} av {{total}} filer",
+        "waiting": "Räknar filer…"
+      }
+    },
+    "connectGit": {
+      "title": "Anslut ett git-arkiv",
+      "description": "Detta utrymme har redan sina egna filer och sin egen git-historik. Anslutning är endast möjlig till ett TOMT arkiv — allt befintligt innehåll i utrymmet kommer att pushas till det som den första commiten.",
+      "connecting": "Ansluter…",
+      "action": "Anslut",
+      "notEmptyWarning": "Detta arkiv är inte tomt — en anslutning skulle skapa en konflikt mellan två orelaterade historiker. Skapa ett nytt utrymme från detta arkiv istället för att ansluta detta.",
+      "tokenPlaceholder": "för ett privat https-arkiv",
+      "savedTokenHint": "Om en token för denna värd redan är sparad kan du lämna detta tomt.",
+      "failed": "Kunde inte ansluta arkivet",
+      "probeFailed": "Kunde inte kontrollera om detta arkiv är tomt. Du kan försöka ansluta ändå — servern kontrollerar igen och nekar om det redan har en egen historik."
+    },
+    "layout": {
+      "menu": "Anpassa sidopanel",
+      "title": "Sidopanelens layout",
+      "done": "Klar",
+      "reset": "Återställ",
+      "moveUp": "Flytta upp {{section}}",
+      "moveDown": "Flytta ner {{section}}",
+      "show": "Visa {{section}}",
+      "hide": "Dölj {{section}}",
+      "pinned": "{{section}} visas alltid",
+      "density": "Radavstånd",
+      "comfortable": "Bekväm",
+      "compact": "Kompakt",
+      "sections": {
+        "starred": "Stjärnmärkta",
+        "tree": "Sidor",
+        "agent": ".agent",
+        "tags": "Taggar",
+        "graph": "Graf"
+      }
+    }
+  },
+  "tokens": {
+    "title": "API-tokens",
+    "notLive": "Servern har inte uppdaterats än — API-token-sektionen kommer snart.",
+    "empty": "Inga tokens än.",
+    "createToken": "Skapa token",
+    "revealOnce": "Kopiera den nu — vi visar den inte igen.",
+    "copiedDismiss": "Jag har kopierat den, dölj",
+    "createdAt": "skapad {{date}}",
+    "lastUsedAt": "använd {{date}}",
+    "neverUsed": "aldrig använd",
+    "revokeNamed": "Återkalla {{name}}",
+    "revoke": "Återkalla",
+    "name": "Namn",
+    "namePlaceholder": "t.ex. MCP på min bärbara dator",
+    "creating": "Skapar…",
+    "createFailed": "Kunde inte skapa token",
+    "revokeFailed": "Kunde inte återkalla token",
+    "revokeConfirmTitle": "Återkalla denna token?",
+    "revokeConfirmBody": "Token \"{{name}}\" kommer att sluta fungera omedelbart — detta kan inte ångras.",
+    "scope": {
+      "read": "Läs",
+      "write": "Skriv"
+    },
+    "connected": {
+      "title": "Anslutna appar",
+      "disconnect": "Koppla från",
+      "disconnectNamed": "Koppla från {{name}}",
+      "confirmTitle": "Koppla bort den här appen?",
+      "failed": "Kunde inte koppla bort appen",
+      "from": "via {{host}}",
+      "demoNote": "Delat demokonto: anslutningar från andra besökare syns här och återställs dagligen."
+    },
+    "tokenPlaceholder": "<din token>",
+    "mcp": {
+      "title": "Anslut MCP",
+      "tabOther": "Annat",
+      "cursorHint": "Klistra in i ~/.cursor/mcp.json",
+      "replaceHint": "Ersätt token-platshållaren med en riktig – skapa en ny ovan eller klistra in en befintlig."
+    }
+  },
+  "feedback": {
+    "title": "Rapportera ett problem",
+    "messageLabel": "Vad gick fel?",
+    "messagePlaceholder": "Beskriv vad du gjorde och vad som hände istället. Du kan klistra in en skärmbild här.",
+    "attach": "Bifoga en skärmbild",
+    "removeImage": "Ta bort skärmbilden",
+    "tooLarge": "Bilden är större än 5 MB.",
+    "send": "Skicka",
+    "sending": "Skickar…",
+    "thanks": "Tack, rapporten har skickats.",
+    "failed": "Kunde inte skicka rapporten. Försök igen om en stund.",
+    "attachReplay": "Bifoga en inspelning av senaste åtgärder (text dold)",
+    "replayWhat": "Vad spelas in?",
+    "replayInfo": "Ungefär den senaste minuten av vad du gjorde i den här fliken: klick, rullning och vilka skärmar som öppnades. All text, formulärfält och bilder ersätts av platshållare och ritningar på tavlor spelas inte in, så det du skrev och läste stannar på din enhet. Avmarkera för att skicka rapporten utan den.",
+    "forError": "Rapporten är kopplad till felet du just såg.",
+    "reportCrash": "Rapportera ett problem"
+  },
+  "oauth": {
+    "consent": {
+      "title": "Tillåt åtkomst",
+      "signedInAs": "Inloggad som {{name}} ({{email}}).",
+      "scopesIntro": "Den begär att:",
+      "scope": {
+        "read": "Läsa sidorna du kan läsa",
+        "write": "Skapa och ändra sidorna du kan redigera",
+        "offlineAccess": "Förbli ansluten tills du kopplar bort den"
+      },
+      "revokeHint": "Du kan koppla bort appen när som helst under API-tokens → Anslutna appar.",
+      "allow": "Tillåt",
+      "deny": "Neka",
+      "failed": "Kunde inte spara ditt svar",
+      "invalid": "Den här auktoriseringslänken är inte giltig. Starta anslutningen igen från appen."
+    }
+  },
+  "ui": {
+    "clear": "Rensa",
+    "cancel": "Avbryt",
+    "confirm": "Bekräfta",
+    "pleaseWait": "Vänta…",
+    "close": "Stäng",
+    "loading": "Läser in…",
+    "pagination": {
+      "range": "{{from}}–{{to}} av {{total}}",
+      "prev": "Föregående",
+      "next": "Nästa"
+    },
+    "create": "Skapa",
+    "copy": "Kopiera",
+    "delete": "Ta bort",
+    "back": "Tillbaka",
+    "revoke": "Återkalla",
+    "remove": "Ta bort"
+  },
+  "access": {
+    "title": "Åtkomst",
+    "loadFailed": "Kunde inte läsa in åtkomstmatrisen.",
+    "tabs": {
+      "people": "Personer",
+      "matrix": "Matris",
+      "spaces": "Utrymmen"
+    },
+    "addPerson": {
+      "title": "Lägg till en person",
+      "save": "Spara",
+      "failed": "Kunde inte spara personen",
+      "adminWarning": "Hanterar användare och åtkomst; får inte åtkomst till något utrymmes innehåll."
+    },
+    "block": {
+      "title": "Åtkomst",
+      "spaceLabel": "Utrymme",
+      "roleLabel": "Roll",
+      "selectSpace": "Välj ett utrymme…",
+      "addSpace": "Lägg till ett utrymme",
+      "copyFrom": "Kopiera åtkomst från",
+      "selectUser": "Välj en person…",
+      "copyApply": "Kopiera"
+    },
+    "people": {
+      "searchPlaceholder": "Sök efter namn eller e-post…",
+      "filterAll": "Alla",
+      "filterNoAccess": "Ingen åtkomst",
+      "filterAdmins": "Instansadministratörer",
+      "filterDisabled": "Inaktiverade",
+      "empty": "Inga matchande personer.",
+      "toggleNamed": "Växla {{name}}s åtkomst",
+      "editAccount": "Redigera konto",
+      "noMemberships": "Ingen uttrycklig åtkomst ännu.",
+      "addSpace": "Lägg till",
+      "recentChanges": "Senaste ändringar",
+      "changeFailed": "Kunde inte ändra åtkomsten",
+      "person": "Person",
+      "access": "Åtkomst",
+      "status": "Status",
+      "actions": "Åtgärder",
+      "active": "Aktiv",
+      "disabled": "Inaktiverad",
+      "activate": "Aktivera",
+      "deactivate": "Inaktivera",
+      "deactivateTitle": "Inaktivera {{name}}?",
+      "deactivateBody": "De kommer att loggas ut och kan inte logga in förrän de återaktiveras."
+    },
+    "matrix": {
+      "searchUsers": "Sök personer…",
+      "searchSpaces": "Sök utrymmen…",
+      "person": "Person",
+      "implicitViewer": "visare (alla)",
+      "selectedCount": "{{count}} valda",
+      "revoke": "— återkalla —",
+      "applyBulk": "Ange rollen",
+      "undo": "Ångra",
+      "undone": "Återställd",
+      "bulkApplied": "Ändrade åtkomst för {{count}} personer",
+      "bulkPartialFailure": "{{count}} ändringar misslyckades — se raderna",
+      "changeFailed": "Kunde inte ändra åtkomsten",
+      "spaceActions": "Åtgärder för \"{{name}}\"",
+      "goToSpace": "Öppna utrymmet",
+      "copyMembersFrom": "Lägg till alla medlemmar från…"
+    },
+    "spaces": {
+      "visibility": "Synlighet",
+      "visibilityPrivate": "Privat",
+      "visibilityInstance": "Instansövergripande",
+      "members": "Medlemmar",
+      "addMember": "Lägg till en medlem",
+      "oneAdminWarning": "Detta utrymme har endast en administratör",
+      "toggleLog": "Åtkomstlogg för \"{{name}}\"",
+      "logTitle": "Åtkomständringar",
+      "logEmpty": "Inga åtkomständringar ännu.",
+      "logFailed": "Kunde inte läsa in åtkomstloggen.",
+      "visibilityFailed": "Kunde inte ändra synligheten",
+      "makePrivate": "Gör privat",
+      "makeInstance": "Gör instansövergripande",
+      "visibilityPublic": "Offentlig",
+      "makePublic": "Gör offentlig"
+    },
+    "visibility": {
+      "toInstanceTitle": "Gör \"{{space}}\" instansövergripande?",
+      "toInstanceBody": "\"{{space}}\" blir synligt för alla {{count}} användare av instansen, som skrivskyddade visare.",
+      "toPrivateTitle": "Gör \"{{space}}\" privat?",
+      "toPrivateBody": "\"{{space}}\" blir endast synligt för sina explicita medlemmar. Dessa personer förlorar åtkomst:",
+      "toPrivateNoneLost": "Ingen förlorar åtkomst — alla som kan se detta utrymme är redan explicita medlemmar.",
+      "toPublicTitle": "Publicera \"{{space}}\" på internet?",
+      "toPublicBody": "Alla på internet kommer att kunna läsa detta utrymme utan att logga in. Begränsade sidor och .agent-regler förblir dolda.",
+      "toInstanceFromPublicBody": "\"{{space}}\" slutar vara offentligt. Det förblir synligt för alla {{count}} användare av instansen, som skrivskyddade visare."
+    },
+    "log": {
+      "access_grant": "beviljade åtkomst",
+      "access_revoke": "återkallade åtkomst",
+      "access_self_grant": "beviljade sig själv åtkomst",
+      "space_visibility": "ändrade synlighet",
+      "space_public_settings": "ändrade publiceringsinställningar",
+      "settingOn": "på",
+      "settingOff": "av",
+      "settingDownload": "ladda ner: {{state}}",
+      "settingAssistant": "assistent: {{state}}",
+      "settingSubdomain": "subdomän: {{value}}",
+      "settingDomain": "domän: {{value}}"
+    }
+  },
+  "trash": {
+    "title": "Papperskorg",
+    "empty": "Borttagna sidor visas här tills du återställer eller tar bort dem permanent.",
+    "loadFailed": "Misslyckades med att läsa in papperskorgen.",
+    "columns": {
+      "what": "Vad",
+      "kind": "Typ",
+      "where": "Ursprunglig plats",
+      "who": "Borttagen av",
+      "when": "När"
+    },
+    "kinds": {
+      "doc": "Sida",
+      "table": "Tabell",
+      "pdf": "PDF",
+      "office": "Office-fil",
+      "form": "Formulär",
+      "canvas": "Canvas",
+      "base": "Bas",
+      "folder": "Mapp",
+      "space": "Utrymme"
+    },
+    "childrenCount": "+{{count}} sidor",
+    "unknownUser": "okänd",
+    "filters": {
+      "space": "Utrymme",
+      "kind": "Typ",
+      "dates": "Datum",
+      "allSpaces": "Alla utrymmen",
+      "allKinds": "Alla typer"
+    },
+    "restore": "Återställ",
+    "restoreFailed": "Misslyckades med att återställa.",
+    "restored": "Återställd: {{path}}",
+    "restoredConflict": "Sökvägen var upptagen — återställd bredvid som: {{path}}",
+    "restoredSpace": "Utrymme återställt: {{space}}",
+    "restrictedItem": "Begränsad sida",
+    "restoredRestricted": "Återställd. Sidan förblir begränsad till samma personer.",
+    "open": "Öppna",
+    "deleteForever": "Ta bort permanent",
+    "deleteForeverTitle": "Ta bort permanent?",
+    "deleteForeverText": "\"{{title}}\" kommer att tas bort permanent, utan möjlighet att återställa.",
+    "deleteFailed": "Misslyckades med att ta bort.",
+    "emptyTrash": "Töm papperskorgen",
+    "emptyTrashTitle": "Töm papperskorgen?",
+    "emptyTrashText": "Allt innehåll i papperskorgen kommer att tas bort permanent.",
+    "emptyTrashTextSpace": "Allt innehåll i papperskorgen för utrymmet \"{{space}}\" kommer att tas bort permanent.",
+    "emptied": "Papperskorgen tömd: {{count}}",
+    "retention": {
+      "label": "Behåll borttagna objekt (dagar)",
+      "hint": "Lämna tomt för ingen automatisk rensning: som standard rensas papperskorgen aldrig automatiskt.",
+      "save": "Spara",
+      "saved": "Inställningen sparades.",
+      "failed": "Det gick inte att spara inställningen."
+    }
+  },
+  "assistant": {
+    "settings": {
+      "source": "Nyckelkälla",
+      "sources": {
+        "personal": "Min nyckel",
+        "space": "Delad nyckel för detta utrymme",
+        "instance": "Delad nyckel för denna instans",
+        "environment": "Servernyckel",
+        "none": "Inte konfigurerad"
+      },
+      "keyName": "Nyckelnamn",
+      "connected": "Ansluten",
+      "personalIgnored": "Din sparade personliga nyckel ignoreras: personliga nycklar är avstängda på denna instans.",
+      "sharedInUse": "En delad nyckel används. En nyckel du ansluter här har företräde framför den.",
+      "runtimeUnavailable": "Cursor SDK kräver Node.js 22.13 eller nyare. Uppdatera serverkörningsmiljön.",
+      "encryptionUnavailable": "FOLIO_SECRET är inte konfigurerad på servern, så en personlig nyckel kan inte lagras säkert.",
+      "keyLabel": "Cursor API-nyckel",
+      "keyPlaceholder": "Klistra in en Cursor API-nyckel",
+      "keyHint": "Nyckeln kontrolleras mot Cursor och lagras krypterat.",
+      "save": "Kontrollera och anslut",
+      "savedAs": "Nyckel ansluten: {{name}}",
+      "check": "Kontrollera sparad nyckel",
+      "checkOk": "Cursor bekräftade nyckeln: {{name}}",
+      "checkFailed": "Cursor bekräftade inte nyckeln. Kontrollera den eller skapa en ny.",
+      "saveFailed": "Det gick inte att kontrollera och spara nyckeln.",
+      "disconnect": "Glöm min nyckel",
+      "forgetConfirmBody": "Nyckeln kommer att tas bort från servern. Fortsätt?",
+      "forgetFailed": "Det gick inte att ta bort nyckeln.",
+      "model": "Modell",
+      "autoModel": "Auto",
+      "modelHint": "Cursor väljer modell automatiskt. Denna inställning gäller för nya konversationer.",
+      "modelsFailed": "Cursor modellkatalog är inte tillgänglig",
+      "modelSaveFailed": "Det gick inte att spara modellen."
+    },
+    "sharedKey": {
+      "introInstance": "En Cursor-nyckel för hela instansen. Den används där en medlem inte har någon personlig nyckel och utrymmet inte har en egen nyckel.",
+      "introSpace": "En Cursor-nyckel för detta utrymme. Medlemmar som chattar med assistenten här använder den om de inte har anslutit en personlig nyckel.",
+      "connected": "Ansluten: {{name}}",
+      "account": "Cursor-konto: {{email}}",
+      "updatedBy": "Satt av {{name}} den {{date}}",
+      "updatedAt": "Satt den {{date}}",
+      "notConfigured": "Ingen delad nyckel än. Klistra in en Cursor API-nyckel nedan för att aktivera assistenten.",
+      "replaceLabel": "Ersätt med en ny Cursor API-nyckel",
+      "saved": "Delad nyckel ansluten: {{name}}",
+      "remove": "Ta bort nyckel",
+      "removeTitle": "Ta bort den delade nyckeln?",
+      "removeConfirmBody": "Nyckeln kommer att tas bort från servern. Assistenten slutar fungera för alla som förlitar sig på den tills en ny nyckel sätts. Fortsätt?",
+      "removeFailed": "Det gick inte att ta bort nyckeln.",
+      "encryptionUnavailable": "FOLIO_SECRET är inte konfigurerad på servern, så nyckeln kan inte lagras säkert.",
+      "policyLabel": "Tillåt medlemmar att använda sina egna personliga nycklar",
+      "policyHint": "När avstängt används den delade nyckeln för alla och personliga nycklar ignoreras.",
+      "policyNoKey": "Personliga nycklar är avstängda, men ingen delad nyckel är satt. Assistenten fungerar inte för medlemmar förrän du lägger till en.",
+      "policyFailed": "Det gick inte att ändra policyn.",
+      "loadFailed": "Det gick inte att läsa in den delade nyckeln."
+    },
+    "chat": {
+      "shortTitle": "Fråga AI",
+      "close": "Stäng chatt",
+      "minimize": "Minimera",
+      "expand": "Expandera",
+      "new": "Ny konversation",
+      "history": "Historik",
+      "noHistory": "Inga konversationer än.",
+      "untitled": "Namnlös konversation",
+      "notConfiguredTitle": "Anslut Cursor först",
+      "notConfiguredDescription": "Agenten behöver din Cursor API-nyckel och en kompatibel serverkörtid.",
+      "openSettings": "Öppna inställningar",
+      "emptyTitle": "Hur kan jag hjälpa till?",
+      "status": {
+        "starting": "Startar agenten…",
+        "thinking": "Agenten analyserar förfrågan…",
+        "tool": "Arbetar med {{tool}}…",
+        "writing": "Agenten skriver ett svar…"
+      },
+      "stop": "Stopp",
+      "finished": "Agenten är klar",
+      "reconnecting": "Återansluter…",
+      "sendFailed": "Kunde inte skicka meddelandet. Försök igen eller kontrollera din Cursor-nyckel i inställningarna.",
+      "send": "Skicka",
+      "modes": {
+        "ask": "Fråga",
+        "agent": "Agent"
+      },
+      "modeHints": {
+        "ask": "Skrivskyddad",
+        "agent": "Kan göra tillåtna ändringar"
+      },
+      "agentRules": ".agent-regler ({{count}})",
+      "agentRulesHint": "Regler för AI-assistenten i detta utrymme — administratörer underhåller dem.",
+      "privacyNote": "Administratörer kan granska konversationer med assistenten.",
+      "feedback": {
+        "group": "Betygsätt detta svar",
+        "up": "Hjälpsamt svar",
+        "down": "Inte hjälpsamt",
+        "failed": "Kunde inte spara ditt betyg."
+      },
+      "survey": {
+        "question": "Löste assistenten din fråga?",
+        "solved": "Ja",
+        "partly": "Delvis",
+        "notSolved": "Nej",
+        "skip": "Inte nu",
+        "commentPlaceholder": "Vad saknades? (valfritt)",
+        "send": "Skicka",
+        "skipComment": "Hoppa över kommentar",
+        "thanks": "Tack för din feedback!",
+        "failed": "Kunde inte spara ditt svar."
+      },
+      "errors": {
+        "keyRequired": "Anslut din Cursor-nyckel i inställningarna först.",
+        "busy": "Vänta, den föregående förfrågan körs fortfarande.",
+        "generic": "Kunde inte få ett svar. Försök igen."
+      }
+    }
+  },
+  "assistantAdmin": {
+    "title": "Assistentanalys",
+    "loadFailed": "Kunde inte läsa in assistentanalys.",
+    "scopeNote": "Du ser konversationer från de utrymmen du administrerar: {{spaces}}.",
+    "empty": "Inga konversationer ännu.",
+    "emptyUnanswered": "Inga obesvarade frågor.",
+    "restatedByAssistant": "Assistentens formulering",
+    "spaceDeleted": "borttagen",
+    "spaceDeletedHint": "Utrymmet \"{{slug}}\" finns inte längre",
+    "openConversation": "Öppna konversation",
+    "likes": "Hjälpsamma svar (👍)",
+    "dislikes": "Inte hjälpsamma svar (👎)",
+    "tabs": {
+      "conversations": "Konversationer",
+      "unanswered": "Frågor utan svar",
+      "key": "Körtid"
+    },
+    "filters": {
+      "space": "Utrymme",
+      "allSpaces": "Alla utrymmen",
+      "user": "Användare",
+      "allUsers": "Alla användare",
+      "reason": "Anledning",
+      "allReasons": "Valfri anledning",
+      "dates": "Datum"
+    },
+    "columns": {
+      "date": "Datum",
+      "user": "Användare",
+      "space": "Utrymme",
+      "firstQuestion": "Första frågan",
+      "questions": "Frågor",
+      "ratings": "Betyg",
+      "survey": "Enkät",
+      "unanswered": "Obesvarade",
+      "question": "Fråga",
+      "reason": "Anledning",
+      "missing": "Vad som saknas"
+    },
+    "reasons": {
+      "no_answer": "Inget svar",
+      "low_confidence": "Inte säker"
+    },
+    "surveyShort": {
+      "solved": "Löst",
+      "partly": "Delvis",
+      "notSolved": "Inte löst"
+    },
+    "surveyAnswers": {
+      "solved": "Löst",
+      "partly": "Delvis löst",
+      "not_solved": "Inte löst",
+      "skipped": "Hoppade över"
+    },
+    "conversation": {
+      "back": "Tillbaka",
+      "notFound": "Denna konversation hittades inte.",
+      "started": "Startad",
+      "updated": "Senaste aktivitet",
+      "title": "Titel",
+      "survey": "Enkät: {{answer}}",
+      "unanswered": "Fråga utan svar",
+      "missing": "Saknas",
+      "ratedUp": "Hjälpsam",
+      "ratedDown": "Inte hjälpsam",
+      "hiddenMessages_one": "{{count}} meddelande utanför dina utrymmen är dolt.",
+      "hiddenMessages_other": "{{count}} meddelanden utanför dina utrymmen är dolda.",
+      "views": {
+        "title": "Vem öppnade denna konversation",
+        "hint": "Varje öppning av en konversation i analysen registreras.",
+        "empty": "Inga öppningar registrerade ännu.",
+        "loadFailed": "Kunde inte läsa in listan över öppningar.",
+        "deletedUser": "Borttagen användare",
+        "earlier_one": "och {{count}} tidigare öppning",
+        "earlier_other": "och {{count}} tidigare öppningar"
+      }
+    }
+  },
+  "timer": {
+    "button": "Timer",
+    "buttonTitle": "Timer — delad med alla på denna sida",
+    "buttonTitleSpace": "Timer — delad med alla som visar en mapp i detta utrymme",
+    "title": "Timer",
+    "sharedPage": "Alla som har denna sida öppen ser och hör den.",
+    "sharedSpace": "Alla som tittar på en mapp i detta utrymme ser och hör den.",
+    "presets": "Förinställningar",
+    "minutesShort": "{{count}} min",
+    "custom": "Anpassad",
+    "minutes": "Minuter",
+    "seconds": "Sekunder",
+    "start": "Starta",
+    "invalid": "Ange en tid mellan 1 sekund och 3 timmar.",
+    "pause": "Pausa",
+    "resume": "Återuppta",
+    "addMinute": "+1 min",
+    "reset": "Återställ",
+    "paused": "Pausad, {{time}} kvar",
+    "finished": "Tiden är ute",
+    "timeUp": "Tiden är ute",
+    "startedBy": "Startad av {{name}}",
+    "pill": "Timer: {{time}}",
+    "pillPaused": "Timer pausad: {{time}}",
+    "pillFinished": "Timer: tiden är ute",
+    "muteLabel": "Spela ett ljud när tiden är ute",
+    "soundLocked": "Ljudet blockeras av webbläsaren — klicka var som helst på sidan för att aktivera det.",
+    "enableSound": "Aktivera ljud",
+    "soundLockedToast": "Klicka var som helst för att aktivera ljudet.",
+    "failed": "Kunde inte ändra timern"
+  },
+  "notifications": {
+    "bell": "Aviseringar",
+    "bellUnread": "Aviseringar ({{count}} olästa)",
+    "empty": "Inga aviseringar ännu.",
+    "decideFailed": "Kunde inte spara beslutet",
+    "request": {
+      "asks": "{{name}} ber om åtkomst till ”{{space}}”",
+      "roleLabel": "Roll",
+      "approve": "Bevilja åtkomst",
+      "deny": "Neka",
+      "someone": "En administratör",
+      "approvedBy": "{{name}} beviljade åtkomst — {{role}}",
+      "deniedBy": "{{name}} nekade begäran"
+    },
+    "decision": {
+      "approved": "Åtkomst till ”{{space}}” beviljad — {{role}}",
+      "denied": "Åtkomst till ”{{space}}” nekades"
+    },
+    "requestAccess": {
+      "action": "Begär åtkomst",
+      "sending": "Skickar…",
+      "sent": "Begäran skickad — utrymmets administratörer kommer att se den.",
+      "already": "Du har redan åtkomst till detta utrymme — prova att ladda om sidan.",
+      "failed": "Kunde inte skicka begäran"
+    }
+  },
+  "onboarding": {
+    "title": "Konfigurera din arbetsyta",
+    "choice": {
+      "import": "Importera från Confluence",
+      "blank": "Börja tomt",
+      "starter": "Använd en mall"
+    },
+    "continue": "Fortsätt",
+    "back": "Tillbaka",
+    "spaceName": "Utrymmesnamn",
+    "spaceNameDefault": "Team-wiki",
+    "createSpace": "Skapa utrymme",
+    "pageUrl": "Confluence-sidans URL",
+    "token": "Personlig åtkomsttoken",
+    "startImport": "Starta import",
+    "working": "Arbetar…",
+    "template": {
+      "home": "Hem",
+      "work": "Hur vi arbetar",
+      "runbooks": "Instruktionsböcker",
+      "meeting": "Mötesanteckningar"
+    },
+    "noSpace": {
+      "title": "Be din administratör om åtkomst",
+      "body": "Din administratör kan ge dig åtkomst till ett utrymme."
+    },
+    "report": {
+      "title": "Importrapport",
+      "imported": "Importerade",
+      "skipped": "Överhoppade",
+      "failed": "Misslyckades",
+      "back": "Tillbaka till arbetsytan"
+    },
+    "dismiss": "Avfärda tips",
+    "hint": {
+      "ask-ai": "Ställ en fråga om dina sidor för att hitta svar med källor.",
+      "graph": "Följ en koppling för att utforska relaterade sidor.",
+      "table": "Använd kolumner för att organisera dina poster och visningar för att utforska dem."
+    }
+  },
+  "files": {
+    "replace": {
+      "action": "Ersätt med ny version…",
+      "done": "Filen ersatt.",
+      "undo": "Ångra",
+      "same": "Den nya filen är identisk med den nuvarande, inget ändrades.",
+      "undone": "Tidigare version återställd",
+      "failed": "Kunde inte ersätta filen",
+      "undoFailed": "Kunde inte återställa den tidigare versionen",
+      "unsupportedType": "Endast .pdf-, .docx-, .xlsx- och .pptx-filer kan ersätta denna sidas fil.",
+      "dropOne": "Släpp en enskild fil för att ersätta sidans fil.",
+      "dropHint": "Släpp för att ersätta filen",
+      "dropTitle": "Ersätt med \"{{name}}\"?",
+      "dropConfirm": "Ersätt",
+      "dropBody": "Sidans fil ersätts av den nya versionen. Sidan behåller sin länk, plats i trädet och åtkomst; den gamla versionen finns kvar i sidans historik.",
+      "dropBodyExt": "Filtypen ändras från {{from}} till {{to}}: filnamnet ändras också, och länkar till den från andra sidor uppdateras."
+    }
+  },
+  "offline": {
+    "pageUnavailable": "Denna sida är inte tillgänglig offline: den har ännu inte öppnats på denna enhet. Den laddas automatiskt så snart anslutningen är tillbaka.",
+    "status": {
+      "offline": "Offline",
+      "degraded": "Dålig anslutning",
+      "syncing": "Synkroniserar…",
+      "pending": "Inte synkroniserad: {{count}}"
+    },
+    "title": {
+      "offline": "Servern kan inte nås. Nya sidor och redigeringar sparas på denna enhet och skickas så snart anslutningen är tillbaka.",
+      "degraded": "Anslutningen är långsam eller instabil. Spara kan fördröjas; inget går förlorat."
+    },
+    "panel": {
+      "heading": "Väntar på synkronisering",
+      "empty": "Allt är synkroniserat.",
+      "unsyncedEdits": "Sidor med oskickade redigeringar: {{count}}",
+      "syncNow": "Synkronisera nu",
+      "retry": "Försök igen",
+      "state": {
+        "pending": "väntar på anslutning",
+        "syncing": "skickar",
+        "failed": "nekad av servern"
+      }
+    },
+    "toast": {
+      "offline": "Du är offline. Ändringar sparas på denna enhet.",
+      "online": "Anslutning återställd.",
+      "synced": "Synkroniserad med servern: {{count}}"
+    },
+    "createdLocally": "Skapad på denna enhet. Den når servern när anslutningen är tillbaka.",
+    "unsupportedKind": "Endast sidor och tavlor kan skapas utan anslutning.",
+    "tree": {
+      "localMarker": "Ännu inte synkroniserad med servern",
+      "discard": "Kasta utkast",
+      "discardConfirmTitle": "Kasta detta utkast?",
+      "discardConfirmBody": "\"{{title}}\" finns endast på denna enhet. När det har kastats kan det inte återställas."
+    }
+  },
+  "publicSite": {
+    "loadFailed": "Kunde inte ladda denna sida.",
+    "treeFailed": "Kunde inte ladda sidlistan.",
+    "pageNotFound": "Denna sida finns inte på denna webbplats.",
+    "backHome": "Tillbaka till startsidan",
+    "empty": "Denna webbplats har inga sidor ännu.",
+    "openMenu": "Öppna sidmenyn",
+    "closeMenu": "Stäng menyn",
+    "breadcrumbs": "Brödsmulor",
+    "signIn": "Logga in",
+    "notPublic": {
+      "title": "Detta utrymme är inte offentligt"
+    },
+    "nav": {
+      "home": "Utrymmets startsida"
+    },
+    "tree": {
+      "label": "Sidor",
+      "expand": "Expandera \"{{title}}\"",
+      "collapse": "Minimera \"{{title}}\""
+    },
+    "index": {
+      "label": "Alla sidor"
+    },
+    "search": {
+      "placeholder": "Sök på denna webbplats…",
+      "label": "Sök på denna webbplats",
+      "button": "Sök",
+      "hint": "Skriv för att söka på webbplatsens sidor.",
+      "clear": "Rensa sökning",
+      "searching": "Söker…",
+      "noResults": "Inget hittades för \"{{query}}\"",
+      "failed": "Sökningen misslyckades. Försök igen."
+    },
+    "download": {
+      "button": "Ladda ner",
+      "disabled": "Nedladdningar är avstängda för denna webbplats.",
+      "pdfUnavailable": "PDF-nedladdning är inte tillgänglig just nu. Markdown och DOCX fungerar fortfarande.",
+      "truncated": "Filen klipptes av eftersom sidan är för stor."
+    },
+    "ask": {
+      "button": "Fråga AI om detta utrymme",
+      "buttonShort": "Fråga AI",
+      "title": "Fråga AI",
+      "intro": "Svaren kommer endast från sidorna i {{space}}.",
+      "placeholder": "Ställ en fråga om denna webbplats…",
+      "send": "Skicka",
+      "stop": "Stopp",
+      "newConversation": "Ny konversation",
+      "rateLimited": "För många frågor just nu, försök igen om några minuter.",
+      "rateLimitedIn_one": "För många frågor just nu, försök igen om {{count}} minut.",
+      "rateLimitedIn_other": "För många frågor just nu, försök igen om {{count}} minuter."
+    }
+  },
+  "publish": {
+    "indexing": "Tillåt sökmotorer att indexera denna webbplats",
+    "indexingHint": "När avstängt markeras varje sida med noindex och robots.txt blockerar webbplatsen.",
+    "primaryHost": "Primär adress",
+    "primaryHostHint": "Den kanoniska adressen som sökmotorer pekas mot.",
+    "primaryHostSubdomain": "Underdomän",
+    "primaryHostDomain": "Anpassad domän",
+    "appearanceLink": "Utseende, SEO och CSS för webbplatsen →",
+    "title": "Publicera \"{{space}}\" som en webbplats",
+    "save": "Spara",
+    "saved": "Webbplatsinställningar sparade.",
+    "saveFailed": "Kunde inte spara webbplatsinställningarna",
+    "loadFailed": "Kunde inte läsa in webbplatsinställningarna",
+    "visibility": {
+      "heading": "Vem kan läsa detta utrymme",
+      "privateHint": "Endast de personer du lägger till som medlemmar.",
+      "publicHint": "Alla på internet kan läsa det som en webbplats, utan att logga in. Begränsade sidor och .agent-regler förblir dolda."
+    },
+    "site": {
+      "heading": "Webbplats",
+      "needsPublic": "Gör utrymmet offentligt för att aktivera webbplatsen.",
+      "subdomain": "Underdomän",
+      "subdomainPlaceholder": "mina-dokument",
+      "subdomainInvalid": "Små bokstäver, siffror och bindestreck (inte i början eller slutet).",
+      "domain": "Anpassad domän",
+      "domainInvalid": "Ange ett värdnamn som docs.example.com.",
+      "allowDownload": "Tillåt besökare att ladda ner sidor (Markdown, PDF, DOCX)"
+    }
+  },
+  "spaceSettings": {
+    "title": "Webbplats- och PDF-inställningar",
+    "noAccess": "Endast utrymmesadministratörer kan ändra webbplats- och PDF-inställningarna.",
+    "backToSpace": "Tillbaka till utrymmet",
+    "loadFailed": "Kunde inte läsa in inställningarna",
+    "filesForbidden": "Endast utrymmesadministratörer kan redigera webbplats- och PDF-inställningar.",
+    "tabs": {
+      "site": "Webbplats",
+      "appearance": "Webbplatsens utseende",
+      "pdf": "PDF"
+    },
+    "unsaved": "Osparade ändringar",
+    "save": "Spara",
+    "saved": "Inställningar sparade",
+    "saveFailed": "Kunde inte spara inställningarna",
+    "repoFile": {
+      "open": "Öppna i arkiv",
+      "notCreated": "Inte i arkivet än — skapas vid sparande",
+      "legacy": "Äldre plats, flyttas till .folio/ vid sparande"
+    },
+    "conflict": {
+      "title": "Ändrad på annat håll",
+      "body": "{{files}} ändrades efter att du öppnade denna sida. Ditt utkast behålls.",
+      "reload": "Läs in igen",
+      "showDiff": "Visa skillnad",
+      "hideDiff": "Dölj skillnad",
+      "keepMine": "Behåll min",
+      "noDiff": "Den sparade versionen är inte tillgänglig här. Använd Ladda om.",
+      "diffLabel": "Skillnader",
+      "legend": "- sparad version   + ditt utkast",
+      "unchanged": "… {{count}} oförändrade rader …"
+    },
+    "publication": {
+      "title": "Publicering",
+      "change": "Ändra…",
+      "visibility": "Synlighet",
+      "addresses": "Adresser",
+      "needsPublic": "Gör utrymmet offentligt för att aktivera webbplatsen."
+    },
+    "seo": {
+      "title": "Sökning och delning",
+      "intro": "Hur webbplatsen visas i sökresultat och länkförhandsvisningar.",
+      "siteTitle": "Webbplatsens titel",
+      "tagline": "Slagord",
+      "description": "Beskrivning",
+      "descriptionCount": "{{count}} / {{limit}}",
+      "descriptionHint": "sökmotorer visar ungefär 160 tecken",
+      "lang": "Språk",
+      "langDefault": "Instansstandard",
+      "langOther": "Annat…",
+      "langCustom": "Språkkod",
+      "langInvalid": "Använd en kod som sv, uk eller en-GB.",
+      "ogImage": "Social bild",
+      "favicon": "Favicon",
+      "logo": "Logotyp",
+      "noImage": "Ingen",
+      "missingFile": "{{name}} (inte i tillgångar)",
+      "upload": "Ladda upp…",
+      "remove": "Ta bort",
+      "invalidJson": "De sparade webbplatsinställningarna innehåller ogiltig JSON. Korrigera inställningarna och ladda om sidan.",
+      "invalidFields": "Några värden är inte giltiga: {{fields}}.",
+      "previewSearch": "I sökresultat",
+      "previewSocial": "Som ett länkkort",
+      "previewNoDescription": "Ingen beskrivning — sökmotorer visar ett utdrag av sidan.",
+      "previewNoImage": "Ingen bild",
+      "pageDescriptionHint": "En sidas egen beskrivning: ange `description` i sidans front matter."
+    },
+    "appearance": {
+      "title": "Webbplatsens stilmall",
+      "intro": "CSS som endast tillämpas på den offentliga webbplatsen (aldrig inuti appen). Sparas i .folio/site.css.",
+      "editorLabel": "Webbplatsens stilmall (CSS)",
+      "warnings": "Dessa delar kommer inte att tillämpas som skrivet:",
+      "hooks": "Stabila selektorer",
+      "preview": "Förhandsvisning",
+      "previewTitle": "Förhandsvisning av den publicerade webbplatsen",
+      "previewHint": "Visar ditt utkast medan du skriver, utan att spara. Den sparade stilmallen är avstängd i förhandsvisningen.",
+      "previewNeedsPublic": "Publicera utrymmet för att förhandsvisa webbplatsen."
+    },
+    "assets": {
+      "title": "Tillgångar",
+      "hint": "Filer i .folio/assets/ är offentliga medan utrymmet är offentligt. Referera till dem med namn i stilmallen (typsnitt, bilder) och i PDF-huvudet.",
+      "empty": "Inga filer än.",
+      "upload": "Ladda upp…",
+      "uploaded": "Laddade upp {{name}}",
+      "uploadFailed": "Kunde inte ladda upp filen",
+      "tooBig": "Filen är större än 1 MB.",
+      "badName": "Använd en png-, jpg-, webp-, gif-, svg-, ico-, woff- eller woff2-fil med ett enkelt namn.",
+      "replaceTitle": "Ersätt {{name}}?",
+      "replaceBody": "En fil med detta namn finns redan i tillgångsmappen. Sidor och stilar som använder den kommer att visa den nya filen.",
+      "replace": "Ersätt",
+      "deleteLabel": "Ta bort {{name}}",
+      "deleteTitle": "Ta bort {{name}}?",
+      "deleteBody": "Ta bort denna tillgång från webbplatsinställningarna. Referenser till detta namn slutar fungera.",
+      "deleted": "Tog bort {{name}}",
+      "deleteFailed": "Kunde inte ta bort filen"
+    },
+    "pdf": {
+      "legacyBanner": "PDF-inställningar flyttas till .folio/ vid sparande.",
+      "separateDocs": "Sidhuvudet och sidfoten är separata dokument: endast inline-stilar gäller, CSS nedan når dem inte. Ett tomt fält behåller standardsidfoten med sidnumret.",
+      "header": "Sidhuvud",
+      "footer": "Sidfot",
+      "placeholders": "{{field}}: platshållare",
+      "insert": "Infoga:",
+      "uploadLogo": "Ladda upp logotyp…",
+      "css": "Utskriftsstilmall",
+      "cssHint": "CSS för sidornas brödtext i PDF:en (export.css).",
+      "test": "Testa PDF",
+      "noPages": "Utrymmet har inga sidor att skriva ut än."
+    }
+  },
+  "tags": {
+    "title": "Taggar",
+    "search": "Sök sidor taggade #{{tag}}",
+    "menu": "Åtgärder för #{{tag}}",
+    "expand": "Expandera #{{tag}}",
+    "collapse": "Minimera #{{tag}}",
+    "rename": {
+      "menu": "Byt namn på tagg…",
+      "title": "Byt namn på #{{tag}}",
+      "hint": "Byter namn på #{{tag}} och dess undertaggar (#{{tag}}/…) i sidtext och front matter, i en commit. Sidor du inte kan redigera hoppas över.",
+      "label": "Nytt namn",
+      "invalid": "En tagg har endast bokstäver, siffror, _ - och /, och minst en bokstav.",
+      "action": "Byt namn",
+      "done": "Tagg omdöpt. Ändrade sidor: {{changed}}.",
+      "doneSkipped": "Tagg omdöpt. Ändrade sidor: {{changed}}, överhoppade (saknar redigeringsåtkomst): {{skipped}}.",
+      "failed": "Kunde inte byta namn på taggen"
+    }
+  },
+  "search": {
+    "operators": {
+      "title": "Operatorer",
+      "label": "Sökoperatorer",
+      "tag": "Sidor med en tagg, inklusive undertaggar: tag:projekt/alfa",
+      "kind": "Sidtyp: doc, table, board, form, pdf, office",
+      "status": "Status: draft, published, archived",
+      "in": "Inuti en mapp: in:guider/",
+      "prop": "Front matter-egenskap: prop:ägare=anna, eller prop:ägare för vilket värde som helst",
+      "phrase": "Exakt fras: \"versionsinformation\"",
+      "exclude": "Utelämna ett ord: -utkast"
+    },
+    "saved": {
+      "title": "Sparade sökningar",
+      "save": "Spara denna sökning…",
+      "dialogTitle": "Spara denna sökning",
+      "nameLabel": "Namn",
+      "onlyThisSpace": "Endast i utrymmet {{space}}",
+      "allSpaces": "Alla utrymmen",
+      "resetScope": "Sök i alla utrymmen",
+      "saved": "Sökning sparad",
+      "saveAction": "Spara",
+      "saveFailed": "Kunde inte spara sökningen",
+      "delete": "Ta bort sparad sökning {{name}}",
+      "deleteTitle": "Ta bort sparad sökning?",
+      "deleteBody": "\"{{name}}\" tas bort från dina sparade sökningar. Sidorna den hittar påverkas inte.",
+      "deleteFailed": "Kunde inte ta bort sökningen"
+    }
+  },
+  "graph": {
+    "title": "Graf",
+    "settings": "Grafinställningar",
+    "reset": "Återställ standardvärden",
+    "counts": "Sidor: {{pages}} · länkar: {{links}}",
+    "truncated": "Visar de {{shown}} senast ändrade sidorna av {{total}}. Öppna en sidas lokala graf för att se dess närområde.",
+    "error": "Kunde inte läsa in grafen.",
+    "empty": "Inget att visa: inga sidor matchar filtren.",
+    "aria": "Länkgraf: {{nodes}} noder, {{links}} länkar. Använd + och - för att zooma, piltangenterna för att panorera, 0 för att anpassa.",
+    "zoomIn": "Zooma in",
+    "zoomOut": "Zooma ut",
+    "fit": "Anpassa till skärm",
+    "legendFilter": "Visa endast {{query}} (klicka igen för att visa allt)",
+    "open": "Öppna",
+    "searchTag": "Sök",
+    "local": {
+      "title": "Lokal graf",
+      "of": "Graf: {{title}}",
+      "wholeSpace": "Hela utrymmet",
+      "short": "Grannar",
+      "depth": "Djup",
+      "depthN": "Djup {{depth}}",
+      "direction": "Länkar",
+      "both": "Båda hållen",
+      "out": "Utgående",
+      "in": "Inkommande",
+      "expand": "Öppna i full storlek",
+      "hide": "Dölj lokal graf",
+      "show": "Visa lokal graf",
+      "none": "Länka sidor till varandra – de kommer att visas här.",
+      "depthHint1": "1 – direkta länkar",
+      "depthHint2": "2 – via en sida",
+      "depthHint3": "3 – via två sidor",
+      "collapse": "Fäll ihop lokal graf",
+      "expandSection": "Expandera lokal graf"
+    },
+    "filters": {
+      "title": "Filter",
+      "search": "Sök: ord, tag:, kind:, in:, status:",
+      "hint": "Samma syntax som sökning; filtrerar sidor, och taggar, filer och olösta länkar följer de sidor de hänger på.",
+      "tags": "Taggar",
+      "files": "Bilagor",
+      "unresolved": "Olösta länkar",
+      "orphans": "Föräldralösa sidor",
+      "tree": "Trädstruktur",
+      "treeHint": "Förälder → barn-linjer i sidträdet (streckade), så att nästlade sidor visar sin plats även utan länkar."
+    },
+    "groups": {
+      "title": "Grupper",
+      "colorBy": "Färglägg efter",
+      "byKind": "Sidtyp",
+      "byFolder": "Toppmapp",
+      "byTag": "Tagg",
+      "none": "Inget",
+      "color": "Gruppfärg",
+      "query": "Fråga, t.ex. tag:projekt eller in:dokument/",
+      "remove": "Ta bort grupp",
+      "add": "Ny grupp",
+      "rootFolder": "Utrymmets rot",
+      "otherSpace": "Andra utrymmen"
+    },
+    "display": {
+      "title": "Visning",
+      "arrows": "Pilar",
+      "sizeByDegree": "Storlek efter antal länkar",
+      "labelZoom": "Tröskel för texttoning",
+      "nodeSize": "Nodstorlek",
+      "linkThickness": "Länktjocklek"
+    },
+    "forces": {
+      "title": "Krafter",
+      "center": "Centrumkraft",
+      "repel": "Frånstötande kraft",
+      "link": "Länkkraft",
+      "distance": "Länkavstånd"
+    },
+    "kinds": {
+      "doc": "Dokument",
+      "folder": "Mappar",
+      "table": "Tabeller",
+      "pdf": "PDF",
+      "office": "Office-filer",
+      "form": "Formulär",
+      "tag": "Taggar",
+      "file": "Bilagor",
+      "unresolved": "Olösta"
+    }
+  },
+  "agentSurface": {
+    "tour": {
+      "title": "Guidad tur",
+      "step": "Steg {{n}} av {{total}}",
+      "type": "Typ: {{text}}",
+      "end": "Avsluta tur",
+      "done": "Det var sista steget. Du gjorde det själv.",
+      "away": "Detta steg är inte tillgängligt nu: {{reason}}",
+      "agentOnly": "Turen visar vägen. Du gör varje klick.",
+      "started": "Agenten föreslog en guidad tur.",
+      "stepOf": "Steg {{at}} av {{count}}",
+      "finished": "Turen avslutad."
+    },
+    "undo": {
+      "undone": "Ångrat",
+      "sent": "Ångra skickat till servern.",
+      "redone": "Gjort om",
+      "nothing": "Inget att ångra",
+      "nothingRedo": "Inget att göra om",
+      "barrier": "Det steget nådde servern och kan inte ångras här än. Tryck Cmd-Z igen för steget före det.",
+      "conflict": "Inte ångrat: denna del av sidopanelen ändrades sedan.",
+      "agentUndone_one": "Ångrade {{count}} ändring av agenten.",
+      "agentUndone_other": "Ångrade agentens {{count}} ändringar.",
+      "agentUndoneKept_one": "Ångrade {{count}} ändring av agenten. Agentens sparade steg förblir sparade: {{kept}}.",
+      "agentUndoneKept_other": "Ångrade agentens {{count}} ändringar. Agentens sparade steg förblir sparade: {{kept}}.",
+      "agentKeptOnly": "Inget att ångra. Agentens sparade steg förblir sparade: {{kept}}.",
+      "agentNothing": "Agenten har inte ändrat något som kan ångras här.",
+      "agentButton_one": "Ångra {{count}} ändring av agenten",
+      "agentButton_other": "Ångra agentens {{count}} ändringar"
+    },
+    "stage": {
+      "filled_one": "Agenten fyllde i {{count}} fält. Kontrollera det innan du börjar.",
+      "filled_other": "Agenten fyllde i {{count}} fält. Kontrollera dem innan du börjar.",
+      "filledSettings_one": "Agenten ändrade {{count}} fält på den här fliken. Kontrollera det innan du sparar.",
+      "filledSettings_other": "Agenten ändrade {{count}} fält på den här fliken. Kontrollera dem innan du sparar.",
+      "keep": "Behåll",
+      "revert": "Återställ",
+      "accepted": "Behöll agentens värden.",
+      "reverted_one": "Återställde {{count}} fält.",
+      "reverted_other": "Återställde {{count}} fält.",
+      "proposed_one": "Agenten fyllde i {{count}} fält för dig att kontrollera.",
+      "proposed_other": "Agenten fyllde i {{count}} fält för dig att kontrollera."
+    },
+    "cue": {
+      "chip": "Agenten kan ändra denna skärm",
+      "empty": "Inga agentändringar ännu",
+      "toolCount_one": "Agenten kan göra {{count}} sak på denna skärm:",
+      "toolCount_other": "Agenten kan göra {{count}} saker på denna skärm:"
+    }
+  },
+  "tours": {
+    "title": "Turer",
+    "menuLabel": "Turer",
+    "intro": "Varje tur visar en del av Sotai. Du gör varje klick; turen väntar på dig.",
+    "start": "Starta",
+    "running": "Pågår",
+    "unavailable": {
+      "noPages": "Behöver en mapp med en sida i denna arbetsyta.",
+      "cannotEdit": "Behöver redigeringsbehörighet i denna arbetsyta.",
+      "noSidebar": "Öppna en arbetsyta för att ta denna tur.",
+      "step": "Inte tillgänglig på denna skärm just nu.",
+      "online": "Visas medan du är offline eller ändringar väntar på att synkroniseras."
+    },
+    "offer": {
+      "text": "Ny här? Ta en kort tur i denna arbetsyta.",
+      "start": "Ta turen",
+      "later": "Inte nu"
+    },
+    "welcome": {
+      "title": "Välkommen: var saker finns",
+      "about": "Sidträdet, en sida, arbetsytans hem och din kontomeny.",
+      "openFolder": "Öppna {{title}}. En mapp innehåller sidor.",
+      "openPage": "Öppna {{title}} för att läsa den.",
+      "home": "Arbetsytans hem tar dig tillbaka till starten av arbetsytan.",
+      "account": "Din kontomeny innehåller inställningar, Turer och logga ut."
+    },
+    "findYourWay": {
+      "title": "Hitta rätt",
+      "about": "Stjärnmärkningar, taggar och grafen över länkade sidor.",
+      "star": "Stjärnmärk {{title}} för att ha den nära till hands.",
+      "tags": "Taggar grupperar sidor över mappar. Öppna tagglistan.",
+      "graph": "Grafen visar hur sidor länkar till varandra."
+    },
+    "makeItYours": {
+      "title": "Gör den till din",
+      "about": "Ordna sidopanelen och välj dess täthet.",
+      "menu": "Öppna din kontomeny.",
+      "layout": "Välj Layout för att ordna sidopanelen.",
+      "compact": "Prova den kompakta tätheten.",
+      "comfortable": "Prova den bekväma tätheten.",
+      "done": "Stäng layoutredigeraren. Ditt val sparas."
+    },
+    "stayInTouch": {
+      "title": "Håll kontakten",
+      "about": "Aviseringar och fokustimern.",
+      "bell": "Klockan visar omnämnanden, kommentarer och uppgifter för dig.",
+      "bellClose": "Stäng aviseringarna med klockan.",
+      "timer": "Fokustimern håller ett block av arbetstid."
+    },
+    "workOffline": {
+      "title": "Arbeta offline",
+      "about": "Se om du är online och vad som väntar på att synkroniseras.",
+      "status": "Detta visar om du är online och vad som väntar på att synkroniseras.",
+      "close": "Stäng den igen."
+    },
+    "bringContentIn": {
+      "title": "Ta in innehåll",
+      "about": "Importera sidor från Confluence.",
+      "menu": "Öppna din kontomeny.",
+      "open": "Välj Importera från Confluence. Du fyller i formuläret och startar importen själv."
+    }
+  }
+}

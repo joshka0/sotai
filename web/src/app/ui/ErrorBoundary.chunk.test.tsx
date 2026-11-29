@@ -14,12 +14,14 @@ import { resetConnectivityForTests } from '../offline/connectivity';
 import '../i18n/register';
 
 const captureError = vi.hoisted(() => vi.fn<(e: unknown) => string | undefined>(() => 'evt-1'));
+
 vi.mock('../../sentry', async (orig) => ({ ...(await orig<typeof import('../../sentry')>()), captureError, isSentryEnabled: () => true }));
 
-const missing = () => new Error('Failed to fetch dynamically imported module: https://folio.example/assets/Graph-abc12345.js');
+const missing = () => new Error('Failed to fetch dynamically imported module: https://sotai.example/assets/Graph-abc12345.js');
 
 function Page() {
   const Lazy = lazy(() => Promise.reject(missing()));
+
   return (
     <ErrorBoundary fallback={(error, reset, eventId) => <PageCrashed onRetry={reset} eventId={eventId} error={error} />}>
       <Suspense fallback={<p>loading</p>}>
@@ -57,9 +59,9 @@ describe('a missing lazy chunk under ErrorBoundary', () => {
     await screen.findByText(/could not be loaded/);
     expect(reload).toHaveBeenCalledTimes(1);
     cleanup();
-    const stored = sessionStorage.getItem('folio:stale-chunk-reloads');
+    const stored = sessionStorage.getItem('sotai:stale-chunk-reloads');
     resetStaleChunkStateForTests(); // the new page: module state is gone, sessionStorage is not
-    sessionStorage.setItem('folio:stale-chunk-reloads', stored!);
+    sessionStorage.setItem('sotai:stale-chunk-reloads', stored!);
 
     render(<Page />);
     expect(await screen.findByText('Part of the app could not be loaded. Reload the page.')).toBeTruthy();

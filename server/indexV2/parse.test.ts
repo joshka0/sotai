@@ -45,6 +45,7 @@ describe('index v2 parser', () => {
       '',
       '## Heading with #heading-tag',
     ].join('\n');
+
     const { tags } = parsePageMeta(body, { tags: ['Fm', '#todo'], labels: 'release, q4 draft', title: 'x' });
     expect(tags.filter((t) => t.source === 'body').map((t) => `${t.tag}@${t.line}`)).toEqual(['project/alpha@1', 'todo@1', 'cafe@1', 'y1984@1', 'heading-tag@6']);
     expect(tags.filter((t) => t.source === 'frontmatter').map((t) => t.tag)).toEqual(['fm', 'todo', 'release', 'q4', 'draft']);
@@ -70,6 +71,7 @@ describe('index v2 parser', () => {
       '', // 13
       '    [i](indented.md) [[Indented]]', // 14
     ].join('\n');
+
     const { links } = parsePageMeta(body);
     expect(links.map((l) => [l.syntax, l.linkPath, l.fragment, l.fragmentKind, l.fragmentKey, l.displayText, l.line])).toEqual([
       ['md', '../guide/doc.md', 'Install%20Steps', 'heading', 'install-steps', 'the doc', 3],

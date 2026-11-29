@@ -1,5 +1,6 @@
 import type { AssistantRunEvent } from '@shared/contracts';
-import { ApiError, UNAUTHORIZED_EVENT } from '../api';
+import { ApiError } from '../api';
+import { captureSession, isCurrentSession, sessionSignal, signalUnauthorized, type SessionStamp } from '../fk/session/unauthorized';
 
 /** Every `AssistantRunEvent` except `ping` — pings only reset the silence timer below, callers never see them. */
 type AssistantRunDataEvent = Exclude<AssistantRunEvent, { type: 'ping' }>;
@@ -13,8 +14,8 @@ export interface AssistantEventsSource {
   /** URL of the NDJSON stream of `runId`, replaying the events with `seq` greater than `since`. */
   url: (runId: string, since: number) => string;
   /**
-   * An anonymous reader has no session to lose: a 401 must not fire UNAUTHORIZED_EVENT (which would send an
-   * AuthProvider surface to the login screen), and any 4xx answer is final (a run or token the server does
+   * An anonymous reader has no session to lose: its 401 must not retire a session. Any 4xx answer is final
+   * (a run or token the server does
    * not know will not appear by asking again) instead of being retried for ten minutes.
    */
   anonymous?: boolean;
@@ -28,8 +29,10 @@ const SIGNED_IN_SOURCE: AssistantEventsSource = {
 /** Whether a refused stream request ends the subscription (rejects) rather than backing off and reconnecting. */
 function isFinalStreamError(error: unknown, source: AssistantEventsSource): boolean {
   if (!(error instanceof ApiError)) return false;
+
   return source.anonymous ? error.status >= 400 && error.status < 500 : error.status === 401;
 }
+
 /** The three event types the NDJSON stream ends on (see shared/contracts.ts's `AssistantRunEvent` doc comment). */
 type TerminalRunEvent = Extract<AssistantRunDataEvent, { type: 'complete' | 'stopped' | 'error' }>;
 
@@ -41,16 +44,20 @@ function sleep(ms: number, signal: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
     if (signal.aborted) {
       reject(new DOMException('Aborted', 'AbortError'));
+
       return;
     }
+
     const timer = setTimeout(() => {
       signal.removeEventListener('abort', onAbort);
       resolve();
     }, ms);
+
     function onAbort() {
       clearTimeout(timer);
       reject(new DOMException('Aborted', 'AbortError'));
     }
+
     signal.addEventListener('abort', onAbort, { once: true });
   });
 }
@@ -73,6 +80,7 @@ function streamOnce(
   since: number,
   onEvent: (event: AssistantRunDataEvent) => void,
   outerSignal: AbortSignal,
+  stamp: SessionStamp | null,
 ): Promise<TerminalRunEvent | null> {
   const SILENCE_TIMEOUT_MS = 45_000; // 3x the server's ~15s ping cadence
 
@@ -85,13 +93,16 @@ function streamOnce(
       if (silenceTimer) clearTimeout(silenceTimer);
       silenceTimer = setTimeout(() => internalController.abort(), SILENCE_TIMEOUT_MS);
     }
+
     function onOuterAbort() {
       internalController.abort();
     }
+
     function cleanup() {
       if (silenceTimer) clearTimeout(silenceTimer);
       outerSignal.removeEventListener('abort', onOuterAbort);
     }
+
     function finish(fn: () => void) {
       if (settled) return;
       settled = true;
@@ -100,6 +111,7 @@ function streamOnce(
     }
 
     outerSignal.addEventListener('abort', onOuterAbort);
+
     if (outerSignal.aborted) internalController.abort();
 
     (async () => {
@@ -112,15 +124,19 @@ function streamOnce(
 
       if (!response.ok) {
         let message = response.statusText || `HTTP ${response.status}`;
+
         try {
           const payload = (await response.json()) as { error?: string };
+
           if (payload?.error) message = payload.error;
         } catch {
           // Response wasn't JSON (or was empty) — keep the statusText fallback.
         }
-        if (response.status === 401 && !source.anonymous) window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+
+        if (response.status === 401 && !source.anonymous && !outerSignal.aborted) signalUnauthorized(stamp);
         throw new ApiError(response.status, message);
       }
+
       if (!response.body) throw new Error('Streaming response body is unavailable');
 
       resetSilenceTimer();
@@ -131,35 +147,46 @@ function streamOnce(
       function handleLine(line: string): TerminalRunEvent | null {
         if (!line.trim()) return null;
         const event = JSON.parse(line) as AssistantRunEvent;
+
         if (event.type === 'ping') return null; // silence timer already reset by the caller; nothing else to do
         onEvent(event);
+
         return isTerminal(event) ? event : null;
       }
 
       while (true) {
         const { done, value } = await reader.read();
+
         if (settled) return; // silence watchdog (or outer abort) fired while this read was in flight
         resetSilenceTimer();
         buffer += decoder.decode(value, { stream: !done });
         const lines = buffer.split('\n');
         buffer = lines.pop() ?? '';
+
         for (const line of lines) {
           const terminal = handleLine(line);
+
           if (terminal) {
             void reader.cancel().catch(() => undefined);
             finish(() => resolve(terminal));
+
             return;
           }
         }
+
         if (done) break;
       }
+
       if (buffer.trim()) {
         const terminal = handleLine(buffer);
+
         if (terminal) {
           finish(() => resolve(terminal));
+
           return;
         }
       }
+
       finish(() => resolve(null)); // stream closed cleanly with no terminal event — caller reconnects
     })().catch((error: unknown) => finish(() => reject(error)));
   });
@@ -178,6 +205,7 @@ export interface SubscribeAssistantRunOptions {
 }
 
 const RECONNECT_DELAYS_MS = [1500, 3000, 5000, 10_000];
+
 const MAX_RECONNECT_BUDGET_MS = 10 * 60 * 1000;
 
 /**
@@ -187,7 +215,7 @@ const MAX_RECONNECT_BUDGET_MS = 10 * 60 * 1000;
  * resuming from the last `seq` this call has actually delivered — so a
  * replay overlap from the new connection is deduped rather than re-applied.
  * Resolves with the terminal event (`complete`/`stopped`/`error`) once the
- * run actually finishes. A 401 mid-stream dispatches UNAUTHORIZED_EVENT and
+ * run actually finishes. A 401 mid-stream reports its starting session and
  * rejects immediately (no point reconnecting an unauthenticated session); an
  * `anonymous` source rejects on any 4xx instead and never dispatches it. An
  * outer `signal` abort rejects with AbortError, same as a plain fetch.
@@ -200,31 +228,40 @@ export async function subscribeAssistantRun({
   onReconnecting,
   signal,
 }: SubscribeAssistantRunOptions): Promise<TerminalRunEvent> {
+  const stamp = source.anonymous ? null : captureSession();
+  const current = () => source.anonymous || !stamp || isCurrentSession(stamp);
+  signal = stamp ? AbortSignal.any([signal, sessionSignal(stamp)]) : signal;
   let lastSeq = since;
   let reconnectBudgetMs = 0;
   let attempt = 0;
 
   for (;;) {
-    if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
+    if (signal.aborted || !current()) throw new DOMException('Aborted', 'AbortError');
+
     try {
       const terminal = await streamOnce(
         source,
         runId,
         lastSeq,
         (event) => {
-          if (event.seq <= lastSeq) return; // dedup: already delivered by a previous connection's replay
+          if (!current() || event.seq <= lastSeq) return; // dedup: already delivered by a previous connection's replay
           lastSeq = event.seq;
           onEvent(event);
         },
         signal,
+        stamp,
       );
+
+      if (!current()) throw new DOMException('Aborted', 'AbortError');
       onReconnecting?.(false);
       attempt = 0;
       reconnectBudgetMs = 0;
+
       if (terminal) return terminal;
       // Connection closed cleanly but with no terminal event — reconnect below.
     } catch (error) {
-      if (signal.aborted) throw error instanceof DOMException ? error : new DOMException('Aborted', 'AbortError');
+      if (signal.aborted || !current()) throw error instanceof DOMException ? error : new DOMException('Aborted', 'AbortError');
+
       if (isFinalStreamError(error, source)) throw error;
       // Any other failure (network drop, silence-timeout abort, transient 5xx) — reconnect.
     }
@@ -233,10 +270,12 @@ export async function subscribeAssistantRun({
     const delay = RECONNECT_DELAYS_MS[Math.min(attempt, RECONNECT_DELAYS_MS.length - 1)];
     attempt += 1;
     reconnectBudgetMs += delay;
+
     if (reconnectBudgetMs > MAX_RECONNECT_BUDGET_MS) {
       onReconnecting?.(false);
       throw new Error('Assistant run subscription gave up reconnecting');
     }
+
     await sleep(delay, signal);
   }
 }

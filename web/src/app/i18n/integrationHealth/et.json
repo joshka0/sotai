@@ -1,0 +1,13 @@
+{
+  "integrationHealth": {
+    "title": "Integratsioonide kontrollid",
+    "state": {
+      "ok": "Korras",
+      "failing": "Ebaõnnestub",
+      "unknown": "Teadmata"
+    },
+    "checkedAt": "kontrollitud {{when}}",
+    "fix": "Parandus:",
+    "emailSharingHint": "E-posti kaudu jagamine pole saadaval: Microsoft Graphi domeenikontroll ebaõnnestub. Paranduse leiad administraatori lehe Juurdepääs jaotisest Integratsioonide kontrollid."
+  }
+}

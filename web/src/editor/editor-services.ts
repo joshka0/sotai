@@ -15,6 +15,14 @@ export interface MermaidEditRequest {
   code: string;
 }
 
+/** `/task` asks for a title in a dialog (task-title-modal.tsx). Exactly one of the two callbacks runs. */
+export interface TaskTitleRequest {
+  /** The selected text, or ''. */
+  initial: string;
+  onSubmit(title: string): void;
+  onCancel(): void;
+}
+
 export interface CreateChildPageRequest {
   markdown: string;
   title: string;
@@ -29,6 +37,7 @@ export interface CreatedChildPage {
 
 export interface EditorServices {
   openMermaidEditor(request: MermaidEditRequest): void;
+  askTaskTitle(request: TaskTitleRequest): void;
   /**
    * Paste-chooser's "insert as a link" branch (paste-chooser.ts): create a
    * child of the current page, write `markdown` into it, and hand back enough
@@ -40,6 +49,7 @@ export interface EditorServices {
 
 const NO_SERVICES: EditorServices = {
   openMermaidEditor: () => {},
+  askTaskTitle: (request) => request.onCancel(),
   createChildPage: async () => null,
 };
 
@@ -69,8 +79,11 @@ export const blockAnchorField = StateField.define<number | null>({
   create: () => null,
   update(value, tr) {
     for (const effect of tr.effects) if (effect.is(setBlockAnchor)) return effect.value;
+
     if (value === null) return null;
+
     if (!tr.docChanged) return value;
+
     return tr.changes.mapPos(value, 1, MapMode.TrackDel);
   },
 });

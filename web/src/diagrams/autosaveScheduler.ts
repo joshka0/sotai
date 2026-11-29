@@ -51,12 +51,15 @@ export function createAutosaveScheduler({
 
   function notifyChange(): void {
     const version = getVersion();
+
     if (version === lastSavedVersion) {
       // Nothing structural changed (or the user undid back to the saved
       // baseline) — drop any pending save instead of writing a no-op.
       clearTimer();
+
       return;
     }
+
     clearTimer();
     timer = setTimeout(() => {
       timer = null;
@@ -67,7 +70,9 @@ export function createAutosaveScheduler({
   function flush(): void {
     const wasPending = timer !== null;
     clearTimer();
+
     if (!wasPending) return;
+
     if (getVersion() === lastSavedVersion) return;
     runSave();
   }

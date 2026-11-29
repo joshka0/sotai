@@ -9,6 +9,7 @@
  */
 import { z } from 'zod';
 import * as yamlModule from 'js-yaml';
+
 /**
  * js-yaml is a CJS package, and in ESM its named exports are determined by
  * cjs-module-lexer, whose behavior depends on the Node version. Because of
@@ -20,6 +21,7 @@ import * as yamlModule from 'js-yaml';
  * @fastify/* («this project has no esModuleInterop»).
  */
 const yaml = (yamlModule as unknown as { default?: typeof yamlModule }).default ?? yamlModule;
+
 import {
   tableColumnSchema,
   tableViewSchema,
@@ -66,16 +68,21 @@ export function dumpTableYaml(doc: TableYamlDoc): string {
 
 export function parseTableYaml(text: string): TableYamlDoc | TableParseError {
   let data: unknown;
+
   try {
     data = yaml.load(text);
   } catch (err) {
     return mkError('Malformed YAML', err);
   }
+
   const result = yamlDocSchema.safeParse(data);
+
   if (!result.success) {
     const message = result.error.issues.map((i) => `${i.path.join('.') || '(root)'}: ${i.message}`).join('; ');
+
     return mkError(`Invalid table YAML: ${message}`, result.error);
   }
+
   return result.data as TableYamlDoc;
 }
 

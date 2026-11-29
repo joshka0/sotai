@@ -18,9 +18,12 @@ const CYRILLIC_TO_LATIN: Record<string, string> = {
 export function translitSlug(input: string): string {
   const lower = input.trim().toLowerCase();
   let out = '';
+
   for (const ch of lower) {
     out += CYRILLIC_TO_LATIN[ch] ?? ch;
   }
+
   const slug = out.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
   return slug || `item-${Date.now().toString(36)}`;
 }

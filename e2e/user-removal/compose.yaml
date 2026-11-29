@@ -1,0 +1,23 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: gate
+      POSTGRES_PASSWORD: ${REMOVAL_GATE_DATABASE_PASSWORD:?runner supplies a disposable password}
+      POSTGRES_DB: live_gate
+    ports: ["127.0.0.1:${REMOVAL_GATE_PG_PORT:?runner supplies the port}:5432"]
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U gate -d live_gate"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+  redis:
+    image: redis:7-alpine
+    command: [redis-server, --save, "", --appendonly, "no"]
+    ports: ["127.0.0.1:${REMOVAL_GATE_REDIS_PORT:?runner supplies the port}:6379"]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 1s
+      timeout: 3s
+      retries: 60

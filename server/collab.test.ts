@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createDebouncedWriter } from './collab.js';
+import { createDebouncedWriter } from './content/debouncedWriter.js';
 
 describe('createDebouncedWriter', () => {
   beforeEach(() => vi.useFakeTimers());
@@ -7,6 +7,7 @@ describe('createDebouncedWriter', () => {
 
   it('collapses repeated schedule() calls into a single run after the debounce window', async () => {
     let calls = 0;
+
     const writer = createDebouncedWriter(() => {
       calls++;
     }, 800);
@@ -25,6 +26,7 @@ describe('createDebouncedWriter', () => {
 
   it('flush() cancels the pending timer and runs immediately, without a later double-fire', async () => {
     let calls = 0;
+
     const writer = createDebouncedWriter(() => {
       calls++;
     }, 800);
@@ -39,6 +41,7 @@ describe('createDebouncedWriter', () => {
 
   it('flush() with nothing scheduled still runs the writer once', async () => {
     let calls = 0;
+
     const writer = createDebouncedWriter(() => {
       calls++;
     }, 800);
@@ -50,6 +53,7 @@ describe('createDebouncedWriter', () => {
   it('settle() runs a pending write now, waits for one already running, and writes nothing when idle', async () => {
     let calls = 0;
     let release: () => void = () => {};
+
     const writer = createDebouncedWriter(async () => {
       calls++;
       await new Promise<void>((r) => (release = r));
@@ -79,6 +83,7 @@ describe('createDebouncedWriter', () => {
 
   it('awaits an async writer function', async () => {
     const order: string[] = [];
+
     const writer = createDebouncedWriter(async () => {
       order.push('start');
       await Promise.resolve();

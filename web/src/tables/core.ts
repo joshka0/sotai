@@ -16,7 +16,7 @@ import { COLUMN_ID_TRANSLIT } from './translit';
  * by design). TABLES-CORE has since landed, so the engine is gone: the
  * filter/sort/search/inference/codec implementations now come from
  * `shared/tables`, which is the SAME code the server runs for `GET /rows`,
- * MCP's `folio_table_query` and every export — one engine, no drift.
+ * MCP's `sotai_table_query` and every export — one engine, no drift.
  *
  * What is still written out below is only what `shared/tables` does not
  * export, and each one is a UI concern rather than a second engine:
@@ -40,8 +40,11 @@ import { COLUMN_ID_TRANSLIT } from './translit';
 // Re-exported verbatim — these ARE shared/tables, under the names this zone
 // already imports them by.
 export { applySort, applySearch } from '@shared/tables/query';
+
 export { inferColumns } from '@shared/tables/csv';
+
 export { decodeCell, encodeCell, isEmptyCellValue } from '@shared/tables/values';
+
 export type { QueryContext } from '@shared/tables/query';
 
 /** The shape `TableView['filter']` already has; kept as a name this zone imports by. */
@@ -70,8 +73,11 @@ export function foldText(value: string): string {
  */
 export function cellToText(value: TableCellValue): string {
   if (value === null || value === undefined) return '';
+
   if (Array.isArray(value)) return value.join(', ');
+
   if (typeof value === 'boolean') return value ? 'true' : 'false';
+
   return String(value);
 }
 
@@ -85,12 +91,16 @@ export function cellToText(value: TableCellValue): string {
  */
 export function isRuleComplete(rule: TableView['filter']['rules'][number]): boolean {
   if (!tableFilterOperatorSchema.safeParse(rule.operator).success) return false;
+
   const valueless: string[] = [
     'is_empty', 'is_not_empty', 'is_checked', 'is_unchecked', 'is_me', 'today', 'this_week',
   ];
+
   if (valueless.includes(rule.operator)) return true;
   const value = rule.value;
+
   if (Array.isArray(value)) return value.length > 0 && value.every((v) => v !== '' && v !== null && v !== undefined);
+
   return value !== '' && value !== null && value !== undefined;
 }
 
@@ -121,7 +131,9 @@ export function applyFilters(
   ctx: { now?: Date; currentUser?: string } = {},
 ): TableRow[] {
   const rules = filter.rules.filter(isRuleComplete);
+
   if (rules.length === 0) return rows;
+
   return applyFiltersCore(rows, columns, { ...filter, rules }, ctx);
 }
 
@@ -147,14 +159,18 @@ export function uniqueColumnId(name: string, index: number, used: Set<string>): 
     .replace(/[^a-z0-9]+/g, '_')
     .replace(/^_+|_+$/g, '')
     .slice(0, 32);
+
   if (base === '') base = `col_${index + 1}`;
   let candidate = base;
   let suffix = 2;
+
   while (used.has(candidate)) {
     candidate = `${base.slice(0, 30)}_${suffix}`;
     suffix += 1;
   }
+
   used.add(candidate);
+
   return candidate;
 }
 
@@ -170,6 +186,7 @@ const LABEL_LIST: TableColumn = { id: 'labels', name: 'labels', type: 'select', 
  */
 export function splitLabels(text: string): string[] {
   const value = decodeCell(LABEL_LIST, text);
+
   return Array.isArray(value) ? value : [];
 }
 
@@ -184,7 +201,7 @@ export function joinLabels(values: string[]): string {
  *
  * A deliberate superset of `decodeCell`, which is the FILE codec: what
  * arrives on the clipboard is whatever Google Sheets/Excel produced, not
- * what Folio would have written. Two tolerances are added, and only these:
+ * what Sotai would have written. Two tolerances are added, and only these:
  *
  *  - a decimal comma (`3,5`) — normal in the uk locale, `Number()` rejects it;
  *  - the checkbox vocabulary shared/tables' own column INFERENCE accepts
@@ -199,10 +216,13 @@ export function joinLabels(values: string[]): string {
  */
 export function parseCellText(column: TableColumn, raw: string): TableCellValue {
   const text = raw.trim();
+
   if (column.type === 'number') return decodeCell(column, text.replace(',', '.'));
+
   if (column.type === 'checkbox') {
     return ['[x]', 'x', 'true', '1', ...YES_WORDS].includes(text.toLowerCase());
   }
+
   return decodeCell(column, text);
 }
 
@@ -219,5 +239,6 @@ export function parseCellText(column: TableColumn, raw: string): TableCellValue 
  */
 export function formatCellText(column: TableColumn, value: TableCellValue): string {
   if (column.type === 'longtext') return value === null || value === undefined ? '' : String(value);
+
   return encodeCell(column, value);
 }

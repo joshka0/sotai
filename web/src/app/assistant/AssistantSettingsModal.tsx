@@ -1,14 +1,18 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, KeyRound, Loader2 } from 'lucide-react';
+import { CheckCircle2, KeyRound } from 'lucide-react';
 import { api, ApiError } from '../api';
 import { useApiErrorText } from '../errorText';
 import { useToast } from '../ui/Toast';
 import { Modal } from '../ui/Modal';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { LabeledInput } from '../ui/LabeledInput';
+import { RuntimeSummary } from './RuntimeSummary';
+import { cursorSettings } from './runtimeModes';
 import '../i18n/register';
+import { Select } from '../ui/Select';
+import { Spinner } from '../ui/Spinner';
 
 export interface AssistantSettingsModalProps {
   onClose: () => void;
@@ -19,10 +23,10 @@ export interface AssistantSettingsModalProps {
 const SETTINGS_PREFIX_KEY = ['assistant', 'settings'] as const;
 
 /**
- * «Folio AI (Cursor)» — personal-key connection + model choice, opened both
+ * «Sotai AI (Cursor)» — personal-key connection + model choice, opened both
  * from UserMenu's tools section and from AssistantPanel's own "not
  * configured" plate. Ported from a sibling project's account/cursor-page.tsx,
- * trimmed to Folio's slimmer contract: no system-access matrix,
+ * trimmed to Sotai's slimmer contract: no system-access matrix,
  * personalization or explain-mode toggle — those aren't in this round's
  * AssistantSettings shape (shared/contracts.ts).
  *
@@ -41,8 +45,10 @@ export function AssistantSettingsModal({ onClose, space = null }: AssistantSetti
 
   const settingsKey = [...SETTINGS_PREFIX_KEY, space] as const;
   const settings = useQuery({ queryKey: settingsKey, queryFn: () => api.getAssistantSettings(space) });
-  const models = useQuery({ queryKey: ['assistant', 'models', space], queryFn: () => api.getAssistantModels(space) });
-  const current = settings.data;
+  // Only the Cursor runtime has keys and a model choice here; Off and Bedrock are summarized instead.
+  const data = settings.data;
+  const current = cursorSettings(data);
+  const models = useQuery({ queryKey: ['assistant', 'models', space], queryFn: () => api.getAssistantModels(space), enabled: Boolean(current) });
   // The instance admin turned personal keys off: the shared key serves everyone, a personal key is not used.
   const personalDisabled = current?.personalKeysAllowed === false;
   const sharedInUse = current?.apiKeySource === 'space' || current?.apiKeySource === 'instance';
@@ -92,54 +98,56 @@ export function AssistantSettingsModal({ onClose, space = null }: AssistantSetti
   return (
     <Modal title={t('assistant.settings.title')} onClose={onClose}>
       {settings.isLoading ? (
-        <p className="text-sm text-neutral-400">{t('ui.loading')}</p>
+        <p className="text-sm text-muted">{t('ui.loading')}</p>
+      ) : data && data.runtime !== 'cursor' ? (
+        <RuntimeSummary settings={data} />
       ) : (
         <div className="flex flex-col gap-4">
           <div className="grid gap-3 text-sm sm:grid-cols-2">
             <div>
-              <span className="text-neutral-500 dark:text-neutral-400">{t('assistant.settings.source')}</span>
-              <p className="font-medium text-neutral-900 dark:text-neutral-100">{t(`assistant.settings.sources.${current?.apiKeySource ?? 'none'}`)}</p>
+              <span className="text-muted dark:text-muted">{t('assistant.settings.source')}</span>
+              <p className="font-medium text-foreground dark:text-foreground">{t(`assistant.settings.sources.${current?.apiKeySource ?? 'none'}`)}</p>
             </div>
             {current?.apiKeyName && (
               <div>
-                <span className="text-neutral-500 dark:text-neutral-400">{t('assistant.settings.keyName')}</span>
-                <p className="font-medium text-neutral-900 dark:text-neutral-100">{current.apiKeyName}</p>
+                <span className="text-muted dark:text-muted">{t('assistant.settings.keyName')}</span>
+                <p className="font-medium text-foreground dark:text-foreground">{current.apiKeyName}</p>
               </div>
             )}
           </div>
 
           {current?.apiKeyConfigured && (
-            <p className="flex items-center gap-1.5 text-sm text-green-700 dark:text-green-400">
+            <p className="flex items-center gap-1.5 text-sm text-success dark:text-success">
               <CheckCircle2 size={14} />
               {t('assistant.settings.connected')}
             </p>
           )}
 
           {current && !current.runtimeAvailable && (
-            <div role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-2.5 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+            <div role="alert" className="rounded-lg border border-warning bg-warning-muted p-2.5 text-sm text-warning dark:border-warning dark:bg-warning-muted dark:text-warning">
               {t('assistant.settings.runtimeUnavailable')}
             </div>
           )}
           {current && !current.encryptionAvailable && !personalDisabled && (
-            <div role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-2.5 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+            <div role="alert" className="rounded-lg border border-warning bg-warning-muted p-2.5 text-sm text-warning dark:border-warning dark:bg-warning-muted dark:text-warning">
               {t('assistant.settings.encryptionUnavailable')}
             </div>
           )}
 
           {personalDisabled ? (
             <>
-              <p className="rounded-lg border border-neutral-200 bg-neutral-50 p-2.5 text-sm text-neutral-700 dark:border-neutral-700 dark:bg-neutral-800/60 dark:text-neutral-200">
+              <p className="rounded-lg border border-border bg-surface-muted p-2.5 text-sm text-foreground dark:border-border dark:bg-surface-muted dark:text-foreground">
                 {t('assistant.settings.personalDisabled')}
               </p>
               {/* Not reachable with the current server (a personal key is skipped under this policy and never reported as the source), kept so a stale personal key can still be forgotten. */}
               {current?.apiKeySource === 'personal' && (
                 <div className="flex flex-col items-start gap-2">
-                  <p className="text-sm text-amber-800 dark:text-amber-300">{t('assistant.settings.personalIgnored')}</p>
+                  <p className="text-sm text-warning dark:text-warning">{t('assistant.settings.personalIgnored')}</p>
                   <button
                     type="button"
                     onClick={() => setConfirmingForget(true)}
                     disabled={busy}
-                    className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm text-red-600 hover:bg-red-50 disabled:opacity-50 dark:border-neutral-700 dark:text-red-400 dark:hover:bg-red-950/30"
+                    className="rounded-md border border-border px-3 py-1.5 text-sm text-danger hover:bg-danger-muted disabled:opacity-50 dark:border-border dark:text-danger dark:hover:bg-danger-muted"
                   >
                     {t('assistant.settings.disconnect')}
                   </button>
@@ -158,8 +166,8 @@ export function AssistantSettingsModal({ onClose, space = null }: AssistantSetti
                   placeholder={t('assistant.settings.keyPlaceholder')}
                   disabled={busy || !current?.runtimeAvailable || !current?.encryptionAvailable}
                 />
-                <p className="mt-1 text-xs text-neutral-400">{t('assistant.settings.keyHint')}</p>
-                {sharedInUse && <p className="mt-1 text-xs text-neutral-400">{t('assistant.settings.sharedInUse')}</p>}
+                <p className="mt-1 text-xs text-muted">{t('assistant.settings.keyHint')}</p>
+                {sharedInUse && <p className="mt-1 text-xs text-muted">{t('assistant.settings.sharedInUse')}</p>}
               </div>
 
               <div className="flex flex-wrap gap-2">
@@ -167,9 +175,9 @@ export function AssistantSettingsModal({ onClose, space = null }: AssistantSetti
                   type="button"
                   onClick={() => saveKey.mutate(apiKey.trim())}
                   disabled={!apiKey.trim() || busy || !current?.runtimeAvailable || !current?.encryptionAvailable}
-                  className="flex items-center gap-1.5 rounded-md bg-neutral-900 px-3 py-1.5 text-sm text-white disabled:opacity-50 dark:bg-white dark:text-neutral-900"
+                  className="flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-sm text-accent-foreground disabled:opacity-50 dark:bg-accent dark:text-accent-foreground"
                 >
-                  {saveKey.isPending ? <Loader2 size={14} className="animate-spin" /> : <KeyRound size={14} />}
+                  {saveKey.isPending ? <Spinner size="sm" /> : <KeyRound size={14} />}
                   {t('assistant.settings.save')}
                 </button>
                 {current?.apiKeyConfigured && (
@@ -177,9 +185,9 @@ export function AssistantSettingsModal({ onClose, space = null }: AssistantSetti
                     type="button"
                     onClick={() => checkKey.mutate()}
                     disabled={busy || !current.runtimeAvailable}
-                    className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm hover:bg-neutral-100 disabled:opacity-50 dark:border-neutral-700 dark:hover:bg-neutral-800"
+                    className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-surface-muted disabled:opacity-50 dark:border-border dark:hover:bg-surface-muted"
                   >
-                    {checkKey.isPending ? <Loader2 size={14} className="animate-spin" /> : t('assistant.settings.check')}
+                    {checkKey.isPending ? <Spinner size="sm" /> : t('assistant.settings.check')}
                   </button>
                 )}
                 {current?.apiKeySource === 'personal' && (
@@ -187,7 +195,7 @@ export function AssistantSettingsModal({ onClose, space = null }: AssistantSetti
                     type="button"
                     onClick={() => setConfirmingForget(true)}
                     disabled={busy}
-                    className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm text-red-600 hover:bg-red-50 disabled:opacity-50 dark:border-neutral-700 dark:text-red-400 dark:hover:bg-red-950/30"
+                    className="rounded-md border border-border px-3 py-1.5 text-sm text-danger hover:bg-danger-muted disabled:opacity-50 dark:border-border dark:text-danger dark:hover:bg-danger-muted"
                   >
                     {t('assistant.settings.disconnect')}
                   </button>
@@ -197,23 +205,22 @@ export function AssistantSettingsModal({ onClose, space = null }: AssistantSetti
           )}
 
           <div>
-            <span className="text-sm text-neutral-500 dark:text-neutral-400">{t('assistant.settings.model')}</span>
-            <select
+            <span className="text-sm text-muted dark:text-muted">{t('assistant.settings.model')}</span>
+            <Select className="mt-1 w-full"
               aria-label={t('assistant.settings.model')}
               value={current?.model ?? 'auto'}
               disabled={busy || models.isLoading || !current?.apiKeyConfigured}
               onChange={(event) => updateModel.mutate(event.target.value)}
-              className="mt-1 block w-full rounded-md border border-neutral-300 bg-white px-2.5 py-1.5 text-sm text-neutral-900 disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
             >
               {(models.data?.items ?? [{ id: 'auto', label: t('assistant.settings.autoModel'), description: null }]).map((model) => (
                 <option key={model.id} value={model.id}>
                   {model.id === 'auto' ? t('assistant.settings.autoModel') : model.label}
                 </option>
               ))}
-            </select>
-            <p className="mt-1 text-xs text-neutral-400">{t('assistant.settings.modelHint')}</p>
+            </Select>
+            <p className="mt-1 text-xs text-muted">{t('assistant.settings.modelHint')}</p>
             {models.data?.error && (
-              <p className="mt-1 text-xs text-red-600 dark:text-red-400">{t('assistant.settings.modelsFailed')}: {models.data.error}</p>
+              <p className="mt-1 text-xs text-danger dark:text-danger">{t('assistant.settings.modelsFailed')}: {models.data.error}</p>
             )}
           </div>
         </div>

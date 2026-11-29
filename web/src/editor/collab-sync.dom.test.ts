@@ -18,18 +18,21 @@ import { yCollab } from 'y-codemirror.next';
 import { Awareness } from 'y-protocols/awareness';
 import * as Y from 'yjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { differingSpan, folioCollab, FULL_CHECK_DELAY_MS, normalizeEol, normalizedToRaw } from './collab-sync';
+import { differingSpan, sotaiCollab, FULL_CHECK_DELAY_MS, normalizeEol, normalizedToRaw } from './collab-sync';
 
 const views: EditorView[] = [];
 
-function mount(doc: Y.Doc, binding: typeof folioCollab | typeof yCollab = folioCollab) {
+function mount(doc: Y.Doc, binding: typeof sotaiCollab | typeof yCollab = sotaiCollab) {
   const ytext = doc.getText('content');
   const undoManager = new Y.UndoManager(ytext);
+
   const view = new EditorView({
     state: EditorState.create({ doc: ytext.toString(), extensions: [binding(ytext, new Awareness(doc), { undoManager })] }),
     parent: document.body.appendChild(document.createElement('div')),
   });
+
   views.push(view);
+
   return { view, ytext };
 }
 
@@ -60,9 +63,11 @@ describe('the production failure: an update handler throws', () => {
     const doc = new Y.Doc();
     doc.getText('content').insert(0, '# Page\n');
     const { view, ytext } = mount(doc, yCollab);
+
     const boom = () => {
       throw new Error('The database connection is closing.');
     };
+
     doc.on('update', boom);
     typeAtEnd(view, 'a');
     doc.off('update', boom);
@@ -72,14 +77,17 @@ describe('the production failure: an update handler throws', () => {
     expect(ytext.toString()).toBe('# Page\na');
   });
 
-  it('folioCollab: every character reaches the Y.Text while the handler keeps throwing, and after', () => {
+  it('sotaiCollab: every character reaches the Y.Text while the handler keeps throwing, and after', () => {
     const doc = new Y.Doc();
     doc.getText('content').insert(0, '# Page\n');
     const { view, ytext } = mount(doc);
+
     const boom = () => {
       throw new Error('The database connection is closing.');
     };
+
     doc.on('update', boom);
+
     for (const ch of 'typed while failing ') typeAtEnd(view, ch);
     doc.off('update', boom);
     typeAtEnd(view, 'and after');
@@ -97,6 +105,7 @@ describe('repairs', () => {
     let failures = 2;
     ytext.insert = ((...args: Parameters<Y.Text['insert']>) => {
       if (failures-- > 0) throw new Error('refused');
+
       return realInsert(...args);
     }) as Y.Text['insert'];
     vi.useFakeTimers();
@@ -116,6 +125,7 @@ describe('repairs', () => {
     let failures = 1;
     ytext.insert = ((...args: Parameters<Y.Text['insert']>) => {
       if (failures-- > 0) throw new Error('refused');
+
       return realInsert(...args);
     }) as Y.Text['insert'];
     view.dispatch({ changes: { from: 6, insert: 'middle\n' }, userEvent: 'input.type' });
@@ -168,6 +178,7 @@ describe('repairs', () => {
         failOnce = false;
         throw new Error('Calls to EditorView.update are not allowed while an update is in progress');
       }
+
       return realDispatch(...args);
     }) as EditorView['dispatch'];
     const remote = new Y.Doc();
@@ -192,12 +203,14 @@ describe('carriage returns in the Y.Text (review of 54d4e76)', () => {
     const b = new Y.Doc();
     Y.applyUpdate(a, Y.encodeStateAsUpdate(server), 'relay');
     Y.applyUpdate(b, Y.encodeStateAsUpdate(server), 'relay');
+
     const sync = () => {
       for (let i = 0; i < 3; i++) {
         Y.applyUpdate(b, Y.encodeStateAsUpdate(a, Y.encodeStateVector(b)), 'relay');
         Y.applyUpdate(a, Y.encodeStateAsUpdate(b, Y.encodeStateVector(a)), 'relay');
       }
     };
+
     return { a: mount(a), b: mount(b), sync };
   }
 

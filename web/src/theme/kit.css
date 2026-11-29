@@ -1,0 +1,567 @@
+/*
+ * The UI kit's tokens (Button, Modal, ConfirmDialog, inputs, the Access page).
+ * Every color derives from a --theme-* variable, so the instance theme and the
+ * light/dark switch stay the only source of color. `light-dark()` follows the
+ * same `color-scheme` switch as styles.css (OS preference, or an explicit
+ * data-theme), so each token changes with the mode without a second copy of the
+ * palette. The deep-red danger fill is derived from the theme's danger hue:
+ * in light mode the theme danger is already deep, in dark mode it is a light
+ * tint for text, so the fill takes its hue and sets its own lightness.
+ */
+:root {
+  /* Surface levels: page < raised panel < dialog; the sunken well sits below its surface. */
+  --kit-page: var(--theme-background);
+  --kit-panel: var(--theme-surface);
+  --kit-dialog: var(--theme-surface);
+  --kit-band: light-dark(var(--theme-surface-muted), color-mix(in oklab, var(--theme-surface) 60%, var(--theme-background)));
+  --kit-well: var(--theme-background);
+  --kit-edge: color-mix(in oklab, var(--theme-border) 35%, var(--theme-background));
+  --kit-edge-control: color-mix(in oklab, var(--theme-border) 60%, var(--theme-background));
+  --kit-shadow-panel: 0 1px 2px color-mix(in oklab, var(--theme-overlay) 25%, transparent);
+  --kit-shadow-dialog: 0 24px 48px color-mix(in oklab, var(--theme-overlay) 90%, transparent);
+  --kit-shadow-well: inset 0 1px 2px color-mix(in oklab, var(--theme-overlay) 45%, transparent);
+
+  /* One control height: buttons, inputs, selects and date fields line up in a row. */
+  --kit-control-height: 2.25rem;
+  --kit-control-height-sm: 2rem;
+
+  /* Buttons. */
+  --kit-secondary: color-mix(in oklab, var(--theme-surface-muted) 60%, var(--theme-surface));
+  --kit-secondary-hover: color-mix(in oklab, var(--theme-surface-muted) 85%, var(--theme-foreground));
+  --kit-primary-hover: color-mix(in oklab, var(--theme-accent) 82%, var(--theme-foreground));
+  --kit-primary-glow: 0 2px 8px color-mix(in oklab, var(--theme-accent) 27%, transparent);
+  --kit-disabled-bg: color-mix(in oklab, var(--theme-surface-muted) 55%, var(--theme-background));
+  --kit-disabled-fg: color-mix(in oklab, var(--theme-muted) 70%, var(--theme-background));
+
+  /* Danger: a deep red fill with light text in dark mode; the theme's own deep red in light mode. */
+  --kit-danger-fill: light-dark(var(--theme-danger), oklch(from var(--theme-danger) 0.4 0.14 h));
+  --kit-danger-fill-hover: light-dark(color-mix(in oklab, var(--theme-danger) 85%, var(--theme-foreground)), oklch(from var(--theme-danger) 0.46 0.15 h));
+  --kit-danger-fill-foreground: light-dark(var(--theme-danger-foreground), color-mix(in oklab, var(--theme-danger) 40%, var(--theme-foreground)));
+  --kit-danger-fill-edge: light-dark(color-mix(in oklab, var(--theme-danger) 75%, var(--theme-foreground)), oklch(from var(--theme-danger) 0.52 0.17 h));
+}
+
+@theme {
+  /* Type scale. Titles lead: each step is clearly larger or heavier than the next. */
+  --text-page-title: 1.875rem;
+  --text-page-title--line-height: 2.25rem;
+  --text-page-title--font-weight: 650;
+  --text-section-heading: 1.125rem;
+  --text-section-heading--line-height: 1.625rem;
+  --text-section-heading--font-weight: 600;
+  --text-dialog-title: 1.0625rem;
+  --text-dialog-title--line-height: 1.5rem;
+  --text-dialog-title--font-weight: 650;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.375rem;
+  --text-small: 0.75rem;
+  --text-small--line-height: 1.125rem;
+}
+
+@theme inline {
+  --color-page: var(--kit-page);
+  --color-panel: var(--kit-panel);
+  --color-dialog: var(--kit-dialog);
+  --color-band: var(--kit-band);
+  --color-well: var(--kit-well);
+  --color-edge: var(--kit-edge);
+  --color-edge-control: var(--kit-edge-control);
+  --color-danger-fill: var(--kit-danger-fill);
+  --color-danger-fill-hover: var(--kit-danger-fill-hover);
+  --color-danger-fill-foreground: var(--kit-danger-fill-foreground);
+  --color-danger-fill-edge: var(--kit-danger-fill-edge);
+  --shadow-panel: var(--kit-shadow-panel);
+  /* Tailwind's own shadow scale (shadow-sm ... shadow-2xl) uses the kit shadows, so no shadow is plain black. */
+  --shadow-xs: var(--kit-shadow-panel);
+  --shadow-sm: var(--kit-shadow-panel);
+  --shadow-md: var(--kit-shadow-panel);
+  --shadow-lg: var(--kit-shadow-dialog);
+  --shadow-xl: var(--kit-shadow-dialog);
+  --shadow-2xl: var(--kit-shadow-dialog);
+  --shadow-dialog: var(--kit-shadow-dialog);
+  --shadow-well: var(--kit-shadow-well);
+}
+
+/* Buttons: every kit button has a fill and an edge; HeroUI's own variables carry the colors. */
+.kit-button {
+  border-radius: 0.5rem;
+  border: 1px solid transparent;
+  font-weight: 500;
+}
+.kit-button:focus-visible:not([data-focused]),
+.kit-button[data-focus-visible='true'] {
+  outline: 2px solid var(--theme-focus);
+  outline-offset: 2px;
+}
+.kit-button--primary {
+  --button-bg: var(--theme-accent);
+  --button-bg-hover: var(--kit-primary-hover);
+  --button-bg-pressed: var(--kit-primary-hover);
+  --button-fg: var(--theme-accent-foreground);
+  font-weight: 600;
+}
+.kit-button--primary:hover { box-shadow: var(--kit-primary-glow); }
+.kit-button--secondary,
+.kit-button--icon {
+  --button-bg: var(--kit-secondary);
+  --button-bg-hover: var(--kit-secondary-hover);
+  --button-bg-pressed: var(--kit-secondary-hover);
+  --button-fg: var(--theme-foreground);
+  border-color: var(--kit-edge-control);
+}
+.kit-button--danger {
+  --button-bg: var(--kit-danger-fill);
+  --button-bg-hover: var(--kit-danger-fill-hover);
+  --button-bg-pressed: var(--kit-danger-fill-hover);
+  --button-fg: var(--kit-danger-fill-foreground);
+  border-color: var(--kit-danger-fill-edge);
+  font-weight: 600;
+}
+.kit-button:is(:disabled, [aria-disabled='true']) {
+  --button-bg: var(--kit-disabled-bg);
+  --button-bg-hover: var(--kit-disabled-bg);
+  --button-bg-pressed: var(--kit-disabled-bg);
+  --button-fg: var(--kit-disabled-fg);
+  border-color: var(--kit-edge-control);
+  box-shadow: none;
+  /* The kit colors already read as disabled; HeroUI's half opacity on top made the button nearly vanish. */
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+/* A small bar action (page chrome: Properties, Comments, Add a cover): filled and edged, never bare text. */
+.kit-bar-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 1.875rem;
+  padding: 0 0.625rem;
+  border: 1px solid var(--kit-edge-control);
+  border-radius: 0.5rem;
+  background: var(--kit-secondary);
+  color: var(--theme-foreground);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.kit-bar-button:hover { background: var(--kit-secondary-hover); }
+.kit-bar-button:focus-visible { outline: 2px solid var(--theme-focus); outline-offset: 2px; }
+.kit-bar-button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* A tray: quiet icon tools grouped in one edged strip (page header). Empty trays take no space. */
+.kit-tray {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.125rem;
+  border: 1px solid var(--kit-edge-control);
+  border-radius: 0.6rem;
+}
+.kit-tray:empty { display: none; }
+
+/* A switch that is off: its track uses the control border color, so it stands out from a panel or dialog (3:1 or more). */
+.kit-switch { --switch-control-bg: var(--theme-border); }
+
+/* Inputs: a sunken well, darker than its surface so it never looks like a button. */
+.kit-well {
+  background: var(--kit-well);
+  border: 1px solid var(--theme-border);
+  border-radius: 0.5rem;
+  box-shadow: var(--kit-shadow-well);
+  color: var(--theme-foreground);
+}
+.kit-well:focus-visible {
+  border-color: var(--theme-focus);
+  outline: 3px solid color-mix(in oklab, var(--theme-focus) 30%, transparent);
+  outline-offset: 0;
+}
+.kit-well:disabled {
+  border-style: dashed;
+  color: var(--kit-disabled-fg);
+}
+
+/*
+ * Selects (ui/Select.tsx, fk/kit/select.ts, table/page/fields.ts): a filled control, since it picks rather than takes
+ * text; one chevron at a fixed inset. The wrapper takes the caller's width; the control fills it.
+ */
+.kit-select > .kit-select__control { width: 100%; }
+.kit-select__control {
+  height: var(--kit-control-height);
+  min-height: 0;
+  padding-block: 0;
+  padding-inline: 0.625rem 2.125rem;
+  border: 1px solid var(--kit-edge-control);
+  border-radius: 0.5rem;
+  background: var(--kit-secondary);
+  box-shadow: none;
+  color: var(--theme-foreground);
+  font-size: var(--text-body);
+  font-weight: 500;
+}
+.kit-select--sm .kit-select__control { height: var(--kit-control-height-sm); }
+.kit-select__control:hover { background: var(--kit-secondary-hover); }
+.kit-select__control:focus-visible { outline: 2px solid var(--theme-focus); outline-offset: 2px; }
+.kit-select__control:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Date fields and ranges (ui/DateRange.tsx, ui/DatePicker.tsx): HeroUI's field at the kit control height, its label above it like a filter label. */
+.kit-date-range,
+.kit-date-field { display: flex; flex-direction: column; gap: 0.375rem; }
+.kit-date-range .date-input-group,
+.kit-date-field .date-input-group { height: var(--kit-control-height); min-height: 0; }
+.kit-date-range .label,
+.kit-date-field .label { font-size: var(--text-small); line-height: var(--text-small--line-height); font-weight: 500; color: var(--theme-muted); }
+.kit-date-field--inline .date-input-group { width: 100%; }
+.kit-date-field--picker .date-input-group { width: fit-content; }
+
+/* Number fields (ui/NumberField.tsx): the step buttons and the entry at the kit control height. */
+.kit-number-field .number-field__group { height: var(--kit-control-height); }
+.kit-number-field .label { font-size: var(--text-small); line-height: var(--text-small--line-height); font-weight: 500; color: var(--theme-muted); }
+
+/* Text areas (ui/TextArea.tsx): resize up and down only, never narrower than the column. */
+.kit-textarea { resize: vertical; min-height: calc(var(--kit-control-height) * 1.5); }
+
+/*
+ * Choice groups (ui/RadioGroup.tsx, ui/Checkbox.tsx): HeroUI spaces the options with a top margin under a vertical group;
+ * the kit spaces them with a gap so a group without a label starts flush. The doubled class beats HeroUI's selector.
+ * `card` makes each option an edged, full-width row that lights up when chosen.
+ */
+.kit-choices { gap: 0.5rem; }
+.kit-choices.kit-choices[data-orientation] [data-slot='radio'],
+.kit-choices.kit-choices [data-slot='checkbox'] { margin-top: 0; }
+.kit-choices .label { font-size: var(--text-small); font-weight: 500; color: var(--theme-muted); }
+.kit-choices--card [data-slot='radio'],
+.kit-choices--card [data-slot='checkbox'] {
+  border: 1px solid var(--kit-edge-control);
+  border-radius: 0.75rem;
+  background: var(--kit-panel);
+}
+.kit-choices--card [data-slot='radio-content'],
+.kit-choices--card [data-slot='checkbox-content'] { width: 100%; padding: 0.625rem 0.75rem; }
+.kit-choices--card [data-slot='description'] { padding: 0 0.75rem 0.625rem; }
+.kit-choices--card [data-slot='radio'][data-selected='true'],
+.kit-choices--card [data-slot='checkbox'][data-selected='true'] {
+  border-color: var(--theme-focus);
+  background: var(--theme-accent-muted);
+}
+
+/* Toggle button groups (ui/ToggleButtonGroup.tsx): a strip of buttons at the dense control height, the chosen one filled. */
+.kit-toggle-group .toggle-button {
+  height: var(--kit-control-height-sm);
+  padding-inline: 0.75rem;
+  font-size: var(--text-body);
+  --toggle-button-bg: var(--kit-secondary);
+  --toggle-button-bg-hover: var(--kit-secondary-hover);
+  --toggle-button-bg-selected: var(--theme-accent-muted);
+  --toggle-button-bg-selected-hover: var(--theme-accent-muted);
+  --toggle-button-fg-selected: var(--theme-foreground);
+  border: 1px solid var(--kit-edge-control);
+}
+.kit-toggle-group .toggle-button[data-selected='true'] { border-color: var(--theme-accent); font-weight: 600; }
+
+/* Spinners (ui/Spinner.tsx): two sizes; the doubled class beats HeroUI's size variants. */
+.kit-spinner.kit-spinner--sm { width: 0.875rem; height: 0.875rem; }
+.kit-spinner.kit-spinner--md { width: 1.25rem; height: 1.25rem; }
+
+/* Empty states (ui/EmptyState.tsx): body-size muted text, centered with room around it. */
+.kit-empty-state { padding: 1rem 0.75rem; text-align: center; font-size: var(--text-body); line-height: var(--text-body--line-height); color: var(--theme-muted); }
+
+/* Avatars (ui/Avatar.tsx): initials on a theme fill; the doubled class beats HeroUI's size and fill. */
+.kit-avatar.kit-avatar--sm { width: 1.75rem; height: 1.75rem; }
+.kit-avatar.kit-avatar--md { width: 2rem; height: 2rem; }
+.kit-avatar .avatar__fallback { font-size: var(--text-small); line-height: var(--text-small--line-height); font-weight: 600; }
+.kit-avatar.kit-avatar--accent .avatar__fallback { background: var(--theme-accent); color: var(--theme-accent-foreground); }
+.kit-avatar.kit-avatar--success .avatar__fallback { background: var(--theme-success); color: var(--theme-success-foreground); }
+.kit-avatar.kit-avatar--warning .avatar__fallback { background: var(--theme-warning); color: var(--theme-warning-foreground); }
+.kit-avatar.kit-avatar--muted .avatar__fallback { background: var(--theme-muted); color: var(--theme-background); }
+.kit-avatar { border-radius: 9999px; }
+
+/* Shortcut hints (ui/Kbd.tsx): small text on a well-colored key cap. */
+.kit-kbd { font-size: var(--text-small); }
+
+/* Close buttons (ui/CloseButton.tsx): a larger target than HeroUI's 1.5rem. */
+.kit-close-button.kit-close-button { width: 1.75rem; height: 1.75rem; }
+
+/* Search fields (ui/SearchField.tsx): the kit control height and body-size text. */
+.kit-search-field .search-field__group { height: var(--kit-control-height); }
+.kit-search-field .search-field__input { font-size: var(--text-body); }
+
+/* List boxes (ui/ListBox.tsx): dense rows at the kit control height, the chosen row on the muted surface. */
+.kit-list-box { overflow-y: auto; }
+.kit-list-box > * + * { margin-top: 0; }
+.kit-list-box .list-box-item { min-height: var(--kit-control-height-sm); gap: 0.5rem; border-radius: 0.375rem; font-size: var(--text-body); }
+.kit-list-box .list-box-item[aria-selected='true'] { background: var(--theme-surface-muted); font-weight: 500; }
+
+/* Menu sections (ui/Menu.tsx): a rule between groups, none above the first; the caption is small muted text. */
+.kit-menu-section { display: flex; flex-direction: column; }
+.kit-menu-section:not(:first-child) { margin-top: 0.25rem; padding-top: 0.25rem; border-top: 1px solid var(--kit-edge); }
+.kit-menu-section__title { padding: 0.25rem 0.625rem 0.375rem; font-size: var(--text-small); line-height: var(--text-small--line-height); font-weight: 500; color: var(--theme-muted); }
+
+/*
+ * Command palettes (ui/Command.tsx): React Aria's overlay, modal and menu around the Foldkit palette's own parts
+ * (`.kit-command*` in foldkit-kit.css), so both builds look the same. The highlighted item is React Aria's
+ * `data-focused` (virtual focus: the cursor stays in the search box).
+ */
+.kit-command-overlay { position: fixed; inset: 0; z-index: 50; display: flex; justify-content: center; align-items: flex-start; padding: 15vh 1rem 1rem; background: var(--color-scrim); }
+.kit-command-modal { display: flex; justify-content: center; width: 100%; max-width: 36rem; outline: none; }
+.kit-command:focus { outline: none; }
+.kit-command .kit-command__icon { display: inline-flex; align-items: center; justify-content: center; }
+.kit-command__list:focus { outline: none; }
+.kit-command__item { outline: none; }
+.kit-command__item[data-focused],
+.kit-command__item[data-hovered] { background: var(--theme-surface-muted); }
+.kit-command__item[data-focus-visible] { outline: 2px solid var(--theme-focus); outline-offset: -2px; }
+.kit-command__item[data-disabled] { cursor: default; }
+
+/* Drop zones (ui/DropZone.tsx): a roomy dashed box; `cover` is a drop target laid over a view (the replace-file overlay). */
+.kit-drop-zone-root { display: flex; flex-direction: column; }
+.kit-drop-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 2px dashed var(--kit-edge-control);
+  border-radius: 0.75rem;
+  background: var(--kit-well);
+  color: var(--theme-muted);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  text-align: center;
+  transition: background-color var(--motion-quick) var(--ease-enter), border-color var(--motion-quick) var(--ease-enter);
+}
+.kit-drop-zone[data-focus-visible] { outline: 2px solid var(--theme-focus); outline-offset: 2px; }
+.kit-drop-zone[data-drop-target] { border-color: var(--theme-accent); background: var(--theme-accent-muted); }
+.kit-drop-zone--cover { flex: 1; padding: 0; border-color: var(--theme-accent); background: var(--theme-accent-muted); color: var(--theme-accent); }
+.kit-drop-zone__label { font-weight: 500; }
+.kit-drop-zone--cover .kit-drop-zone__label { color: var(--theme-accent); }
+
+/* Data grids (ui/DataGrid.tsx): React Aria's Table on the kit's panel; a row that acts shows it on hover. */
+.kit-data-grid__table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--text-body); line-height: var(--text-body--line-height); color: var(--theme-foreground); }
+.kit-data-grid__column {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--kit-edge);
+  background: var(--kit-band);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  font-weight: 600;
+  color: var(--theme-muted);
+  white-space: nowrap;
+  outline: none;
+}
+.kit-data-grid__cell { padding: 0.625rem 0.75rem; border-bottom: 1px solid var(--kit-edge); background: var(--kit-panel); outline: none; }
+.kit-data-grid__row:last-child > .kit-data-grid__cell { border-bottom: 0; }
+.kit-data-grid__row { outline: none; }
+.kit-data-grid__row--action { cursor: pointer; }
+.kit-data-grid__row--action[data-hovered] > .kit-data-grid__cell { background: var(--kit-secondary); }
+.kit-data-grid__row[data-focus-visible] > .kit-data-grid__cell { box-shadow: inset 0 2px 0 var(--theme-focus), inset 0 -2px 0 var(--theme-focus); }
+.kit-data-grid__cell[data-focus-visible],
+.kit-data-grid__column[data-focus-visible] { box-shadow: inset 0 0 0 2px var(--theme-focus); }
+/* A pinned column stays at the start while the grid scrolls sideways, above the cells that slide under it. */
+.kit-data-grid__pinned { position: sticky; inset-inline-start: 0; z-index: 10; box-shadow: inset -1px 0 0 var(--kit-edge); }
+
+/* Progress text (ui/TextShimmer.tsx): a light sweeps across the text; with reduced motion the text stands still. */
+.kit-shimmer { position: relative; display: inline-block; }
+.kit-shimmer__glint {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, transparent 35%, var(--theme-foreground) 50%, transparent 65%, transparent 100%);
+  background-size: 250% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  pointer-events: none;
+  user-select: none;
+  animation: kit-shimmer 1.8s linear infinite;
+}
+@keyframes kit-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0% 0; }
+}
+
+/* Busy dots (ui/Chat.tsx BusyDots): three dots that rise in turn. */
+.kit-dots { display: inline-flex; align-items: center; gap: 0.1875rem; height: 1em; }
+.kit-dots__dot { width: 0.3125rem; height: 0.3125rem; border-radius: 9999px; background: currentColor; opacity: 0.4; animation: kit-dot 1.2s ease-in-out infinite; }
+.kit-dots__dot:nth-child(2) { animation-delay: 0.15s; }
+.kit-dots__dot:nth-child(3) { animation-delay: 0.3s; }
+@keyframes kit-dot {
+  0%, 60%, 100% { opacity: 0.4; translate: 0 0; }
+  30% { opacity: 1; translate: 0 -0.1875rem; }
+}
+
+/* Loading placeholders (ui/Chat.tsx ChatLoading). */
+.kit-chat-loading { display: flex; flex-direction: column; gap: 0.5rem; padding-block: 0.25rem; }
+.kit-skeleton { display: block; height: 0.75rem; border-radius: 0.375rem; background: var(--theme-surface-muted); animation: kit-pulse 1.6s ease-in-out infinite; }
+.kit-skeleton--bubble { align-self: flex-end; width: 55%; height: 2rem; border-radius: 0.75rem; }
+.kit-skeleton--line { width: 90%; }
+.kit-skeleton--short { width: 60%; }
+@keyframes kit-pulse {
+  50% { opacity: 0.5; }
+}
+
+/*
+ * Chats (ui/Chat.tsx, ui/ChatToolRow.tsx, ui/Composer.tsx, ui/ChatHistory.tsx) at the scale of a 440px panel.
+ * The scroller fades its top and bottom edges so text slides out of view instead of being cut.
+ */
+.kit-chat { position: relative; display: flex; flex-direction: column; min-height: 0; }
+.kit-chat__scroller {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.75rem;
+  mask-image: linear-gradient(to bottom, transparent, var(--theme-foreground) 0.75rem, var(--theme-foreground) calc(100% - 0.75rem), transparent);
+}
+.kit-chat__content { display: flex; flex-direction: column; gap: 0.625rem; }
+.kit-chat__scroll {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0.75rem;
+  margin-inline: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--kit-edge-control);
+  border-radius: 9999px;
+  background: var(--kit-dialog);
+  box-shadow: var(--kit-shadow-panel);
+  color: var(--theme-foreground);
+  cursor: pointer;
+  opacity: 0;
+  translate: 0 0.25rem;
+  pointer-events: none;
+  transition: opacity var(--motion-quick) var(--ease-enter), translate var(--motion-quick) var(--ease-enter);
+}
+.kit-chat__scroll[data-visible='true'] { opacity: 1; translate: 0 0; pointer-events: auto; }
+.kit-chat__scroll:hover { background: var(--kit-secondary-hover); }
+.kit-chat__scroll:focus-visible { outline: 2px solid var(--theme-focus); outline-offset: 2px; }
+.kit-chat__message { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+.kit-chat__message--user { align-items: flex-end; }
+.kit-chat__user { max-width: 88%; padding: 0.5rem 0.75rem; border-radius: 0.75rem; background: var(--theme-accent); color: var(--theme-accent-foreground); }
+.kit-chat__user .kit-chat__text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.kit-chat__text { min-width: 0; font-size: var(--text-body); line-height: var(--text-body--line-height); }
+.kit-chat__body { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+.kit-chat__stream { white-space: pre-wrap; overflow-wrap: anywhere; }
+.kit-chat__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-size: 0.6875rem; color: var(--theme-muted); }
+.kit-chat__actions { display: flex; align-items: center; gap: 0.125rem; }
+.kit-chat__action.kit-chat__action { width: 1.75rem; min-width: 1.75rem; height: 1.75rem; color: var(--theme-muted); }
+.kit-chat__action.kit-chat__action:hover { color: var(--theme-foreground); }
+.kit-chat__action[aria-pressed='true'] { background: var(--theme-surface-muted); color: var(--theme-foreground); }
+.kit-chat__copied { color: var(--theme-success); }
+.kit-chat__status { display: flex; align-items: center; gap: 0.5rem; font-size: var(--text-small); line-height: var(--text-small--line-height); color: var(--theme-muted); }
+.kit-chat__status--warning { color: var(--theme-warning); }
+.kit-chat__tool { margin-bottom: 0.25rem; }
+.kit-chat__tool-text { margin: 0; max-height: 16rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.75rem; }
+.kit-chat__tool-note { margin: 0.25rem 0 0; font-size: 0.6875rem; color: var(--theme-muted); }
+.kit-chat-tool { border: 1px solid var(--kit-edge); border-radius: 0.5rem; background: var(--kit-panel); font-size: var(--text-small); line-height: var(--text-small--line-height); }
+.kit-chat-tool__trigger { display: flex; align-items: center; gap: 0.5rem; width: 100%; padding: 0.375rem 0.625rem; border-radius: inherit; color: var(--theme-foreground); text-align: start; cursor: pointer; }
+.kit-chat-tool__trigger:disabled { cursor: default; }
+.kit-chat-tool__trigger:not(:disabled):hover { background: var(--theme-surface-muted); }
+.kit-chat-tool__trigger:focus-visible { outline: 2px solid var(--theme-focus); outline-offset: 2px; }
+.kit-chat-tool__icon { flex-shrink: 0; }
+.kit-chat-tool__icon--running { color: var(--theme-muted); animation: kit-spin 0.9s linear infinite; }
+.kit-chat-tool__icon--complete { color: var(--theme-success); }
+.kit-chat-tool__icon--error { color: var(--theme-danger); }
+.kit-chat-tool__chevron { margin-inline-start: auto; flex-shrink: 0; color: var(--theme-muted); transition: rotate var(--motion-quick) var(--ease-enter); }
+.kit-chat-tool__trigger[aria-expanded='true'] .kit-chat-tool__chevron { rotate: 90deg; }
+.kit-chat-tool__content { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.25rem 0.625rem 0.625rem; border-top: 1px solid var(--kit-edge); }
+.kit-chat-tool__content[hidden] { display: none; }
+.kit-chat-tool__section { display: flex; flex-direction: column; gap: 0.25rem; padding-top: 0.375rem; }
+.kit-chat-tool__label { margin: 0; font-size: 0.6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--theme-muted); }
+.kit-chat-tool__section .kit-chat__tool-text { padding: 0.5rem; border-radius: 0.375rem; background: var(--kit-well); }
+.kit-chat-tool__section--error .kit-chat__tool-text { background: var(--theme-danger-muted); color: var(--theme-danger); }
+@keyframes kit-spin {
+  to { rotate: 360deg; }
+}
+.kit-chat__reasoning { margin-bottom: 0.25rem; }
+.kit-reasoning__trigger { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.125rem 0.25rem; margin-inline-start: -0.25rem; border-radius: 0.375rem; font-size: var(--text-small); line-height: var(--text-small--line-height); font-weight: 500; color: var(--theme-muted); cursor: pointer; }
+.kit-reasoning__trigger:hover { color: var(--theme-foreground); }
+.kit-reasoning__trigger:focus-visible { outline: 2px solid var(--theme-focus); outline-offset: 2px; }
+.kit-reasoning__chevron { transition: rotate var(--motion-quick) var(--ease-enter); }
+.kit-reasoning__trigger[aria-expanded='true'] .kit-reasoning__chevron { rotate: 90deg; }
+.kit-reasoning__content { margin-top: 0.25rem; padding-inline-start: 0.75rem; border-inline-start: 2px solid var(--kit-edge); }
+.kit-reasoning__content[hidden] { display: none; }
+.kit-chat__reasoning-text { margin: 0; white-space: pre-wrap; font-size: var(--text-small); color: var(--theme-muted); }
+
+/* The composer: a field that grows with its text, a bar of tools under it, the send/stop button at the end. */
+.kit-composer { display: flex; flex-direction: column; gap: 0.375rem; }
+.kit-composer__shell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  border: 1px solid var(--kit-edge-control);
+  border-radius: 0.875rem;
+  background: var(--kit-well);
+  cursor: text;
+  transition: border-color var(--motion-quick) var(--ease-enter), box-shadow var(--motion-quick) var(--ease-enter);
+}
+.kit-composer__shell:focus-within { border-color: var(--theme-focus); box-shadow: 0 0 0 1px var(--theme-focus); }
+.kit-composer__field {
+  field-sizing: content;
+  width: 100%;
+  min-height: 2.5rem;
+  max-height: 200px;
+  padding: 0.25rem 0.375rem;
+  border: 0;
+  background: transparent;
+  color: var(--theme-foreground);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  resize: none;
+  outline: none;
+}
+.kit-composer__field::placeholder { color: var(--theme-muted); }
+.kit-composer__field:disabled { color: var(--theme-muted); cursor: not-allowed; }
+.kit-composer__bar { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; cursor: default; }
+.kit-composer__tools { display: flex; min-width: 0; align-items: center; gap: 0.25rem; }
+.kit-composer__send {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  background: var(--theme-accent);
+  color: var(--theme-accent-foreground);
+  cursor: pointer;
+  transition: background-color var(--motion-quick) var(--ease-enter);
+}
+.kit-composer__send:hover:not(:disabled) { background: var(--kit-primary-hover); }
+.kit-composer__send:focus-visible { outline: 2px solid var(--theme-focus); outline-offset: 2px; }
+.kit-composer__send:disabled { background: var(--kit-disabled-bg); color: var(--kit-disabled-fg); cursor: not-allowed; }
+.kit-composer__footer { padding-inline: 0.25rem; font-size: 0.6875rem; line-height: 1rem; color: var(--theme-muted); }
+
+/* Chat history (ui/ChatHistory.tsx): a list of earlier conversations in a popover. */
+.kit-chat-history.kit-chat-history { width: 18rem; max-width: calc(100vw - 1rem); max-height: 20rem; overflow-y: auto; padding: 0.25rem; }
+.kit-chat-history__note { padding: 0.75rem 0.625rem; font-size: var(--text-small); color: var(--theme-muted); }
+.kit-chat-history__list { display: flex; flex-direction: column; gap: 0.125rem; outline: none; }
+.kit-chat-history__item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--kit-control-height-sm);
+  padding: 0.375rem 0.5rem;
+  border-radius: 0.375rem;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--theme-foreground);
+  cursor: pointer;
+  outline: none;
+}
+.kit-chat-history__item[data-hovered],
+.kit-chat-history__item[data-focused] { background: var(--theme-surface-muted); }
+.kit-chat-history__item[data-focus-visible] { outline: 2px solid var(--theme-focus); outline-offset: -2px; }
+.kit-chat-history__title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kit-chat-history__meta { display: inline-flex; flex-shrink: 0; align-items: center; gap: 0.25rem; font-size: var(--text-small); color: var(--theme-muted); }
+
+/* Nothing loops or sweeps with reduced motion: the dots, placeholders and spinner stand still, the shimmer is not drawn. */
+@media (prefers-reduced-motion: reduce) {
+  .kit-shimmer__glint { display: none; }
+  .kit-dots__dot,
+  .kit-skeleton,
+  .kit-chat-tool__icon--running { animation: none; }
+  .kit-dots__dot { opacity: 0.7; }
+}

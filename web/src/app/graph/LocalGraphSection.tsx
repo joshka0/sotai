@@ -28,7 +28,7 @@ import { useGraphSettings } from './graphSettings';
 import '../i18n/register';
 
 /** Global (not per page or space): whether the section's body is collapsed. */
-export const LOCAL_GRAPH_COLLAPSED_KEY = 'folio:local-graph-collapsed';
+export const LOCAL_GRAPH_COLLAPSED_KEY = 'sotai:local-graph-collapsed';
 
 const GraphCanvas = lazy(() => import('./GraphCanvas').then((m) => ({ default: m.GraphCanvas })));
 
@@ -46,6 +46,7 @@ export function LocalGraphSection({ space, pageId, variant, onHide, onNavigate }
   const navigate = useNavigate();
   const [settings, update] = useGraphSettings(space);
   const [collapsed, setCollapsed] = useLocalStorage<boolean>(LOCAL_GRAPH_COLLAPSED_KEY, false);
+
   const { data, error } = useQuery({
     queryKey: ['page-graph', pageId, settings.depth, settings.direction, settings.showTree],
     queryFn: () => api.getPageGraph(pageId, settings.depth, settings.direction, settings.showTree),
@@ -54,7 +55,9 @@ export function LocalGraphSection({ space, pageId, variant, onHide, onNavigate }
     retry: false,
     placeholderData: (prev) => (prev?.center === pageId ? prev : undefined),
   });
+
   const groupsKey = JSON.stringify(settings.groups);
+
   const view = useMemo(
     () =>
       data
@@ -86,7 +89,7 @@ export function LocalGraphSection({ space, pageId, variant, onHide, onNavigate }
           onClick={() => setCollapsed((v) => !v)}
           aria-expanded={!collapsed}
           title={collapsed ? t('graph.local.expandSection') : t('graph.local.collapse')}
-          className="-ml-1 flex min-w-0 flex-1 items-center gap-0.5 rounded px-1 py-0.5 text-xs font-medium text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 dark:text-neutral-500 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
+          className="-ml-1 flex min-w-0 flex-1 items-center gap-0.5 rounded px-1 py-0.5 text-xs font-medium text-muted hover:bg-surface-muted hover:text-foreground dark:text-muted dark:hover:bg-surface-muted dark:hover:text-foreground"
         >
           {collapsed ? <ChevronRight size={12} aria-hidden="true" /> : <ChevronDown size={12} aria-hidden="true" />}
           <span className="truncate">{t('graph.local.title')}</span>
@@ -100,7 +103,7 @@ export function LocalGraphSection({ space, pageId, variant, onHide, onNavigate }
             }}
             aria-label={t('graph.local.expand')}
             title={t('graph.local.expand')}
-            className="rounded p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
+            className="rounded p-1 text-muted hover:bg-surface-muted hover:text-foreground dark:hover:bg-surface-muted dark:hover:text-foreground"
           >
             <Maximize2 size={12} />
           </button>
@@ -110,7 +113,7 @@ export function LocalGraphSection({ space, pageId, variant, onHide, onNavigate }
               onClick={onHide}
               aria-label={t('graph.local.hide')}
               title={t('graph.local.hide')}
-              className="rounded p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
+              className="rounded p-1 text-muted hover:bg-surface-muted hover:text-foreground dark:hover:bg-surface-muted dark:hover:text-foreground"
             >
               <ChevronsRight size={14} />
             </button>
@@ -119,7 +122,7 @@ export function LocalGraphSection({ space, pageId, variant, onHide, onNavigate }
       </div>
       {!collapsed && (
         <div className="mb-1 flex items-center gap-0.5 px-1.5" role="group" aria-label={t('graph.local.depth')}>
-          <span className="mr-0.5 text-[11px] text-neutral-400 dark:text-neutral-500" aria-hidden="true">
+          <span className="mr-0.5 text-[11px] text-muted dark:text-muted" aria-hidden="true">
             {t('graph.local.depth')}
           </span>
           {[1, 2, 3].map((d) => (
@@ -132,8 +135,8 @@ export function LocalGraphSection({ space, pageId, variant, onHide, onNavigate }
               title={t(`graph.local.depthHint${d}`)}
               className={`h-5 w-5 rounded text-[11px] tabular-nums ${
                 settings.depth === d
-                  ? 'bg-neutral-200 font-semibold text-neutral-800 dark:bg-neutral-700 dark:text-neutral-100'
-                  : 'text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-800 dark:hover:text-neutral-200'
+                  ? 'bg-surface-muted font-semibold text-foreground dark:bg-surface-muted dark:text-foreground'
+                  : 'text-muted hover:bg-surface-muted hover:text-foreground dark:hover:bg-surface-muted dark:hover:text-foreground'
               }`}
             >
               {d}
@@ -142,7 +145,7 @@ export function LocalGraphSection({ space, pageId, variant, onHide, onNavigate }
         </div>
       )}
       {!collapsed && (
-        <div className={`relative overflow-hidden rounded-md border border-neutral-200 bg-neutral-50/60 dark:border-neutral-800 dark:bg-neutral-900/40 ${variant === 'docked' ? 'h-48' : 'h-56'}`}>
+        <div className={`relative overflow-hidden rounded-md border border-border bg-surface-muted dark:border-border dark:bg-surface ${variant === 'docked' ? 'h-48' : 'h-56'}`}>
           {view && view.nodes.length > 0 ? (
             <Suspense fallback={null}>
               <GraphCanvas
@@ -157,10 +160,10 @@ export function LocalGraphSection({ space, pageId, variant, onHide, onNavigate }
               />
             </Suspense>
           ) : (
-            <div className="flex h-full items-center justify-center px-3 text-center text-[11px] text-neutral-400">{error ? t('graph.error') : data ? t('graph.local.none') : t('ui.loading')}</div>
+            <div className="flex h-full items-center justify-center px-3 text-center text-[11px] text-muted">{error ? t('graph.error') : data ? t('graph.local.none') : t('ui.loading')}</div>
           )}
           {view && neighbours === 0 && view.nodes.length > 0 && (
-            <div className="pointer-events-none absolute inset-x-0 bottom-1 px-3 text-center text-[11px] text-neutral-400">{t('graph.local.none')}</div>
+            <div className="pointer-events-none absolute inset-x-0 bottom-1 px-3 text-center text-[11px] text-muted">{t('graph.local.none')}</div>
           )}
         </div>
       )}

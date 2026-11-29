@@ -1,0 +1,18 @@
+{
+  "sidebar": {
+    "newBoard": "新しいホワイトボード"
+  },
+  "switcher": {
+    "createBoard": "ホワイトボードを作成"
+  },
+  "trash": {
+    "kinds": {
+      "board": "ホワイトボード"
+    }
+  },
+  "graph": {
+    "kinds": {
+      "board": "ホワイトボード"
+    }
+  }
+}

@@ -102,6 +102,7 @@ describe('emoji name map', () => {
       ['new', '🆕'],
       ['star', '⭐'],
     ];
+
     for (const [name, emoji] of required) expect(emojiByName(name)?.emoji).toBe(emoji);
   });
 
@@ -115,6 +116,7 @@ describe('emoji name map', () => {
       ['fresh', '🆕'],
       ['favourite', '⭐'],
     ];
+
     for (const [alias, emoji] of aliases) expect(emojiByName(alias)?.emoji).toBe(emoji);
   });
 
@@ -122,6 +124,7 @@ describe('emoji name map', () => {
     for (const emoji of DEFAULT_EMOJI_FAVORITES) {
       expect(EMOJI.some((entry) => entry.emoji === emoji)).toBe(true);
     }
+
     expect(emojiByName('done')?.emoji).toBe('✅');
     expect(emojiByName('noentry')?.emoji).toBe('⛔');
     expect(emojiByName('important')?.emoji).toBe('❗');
@@ -142,6 +145,7 @@ describe('rankEmoji', () => {
 
   it('shows all twelve defaults in the bare `((` panel', () => {
     const ranked = rankEmoji('', DEFAULT_EMOJI_FAVORITES, 40).map((entry) => entry.emoji);
+
     for (const emoji of DEFAULT_EMOJI_FAVORITES) expect(ranked).toContain(emoji);
   });
 

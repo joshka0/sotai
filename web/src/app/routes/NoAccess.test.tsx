@@ -21,6 +21,7 @@ import '../i18n/register';
 // NoAccess only asks "what is my role in this space"; AuthProvider's real
 // answer needs the whole auth bootstrap.
 const role = vi.hoisted(() => ({ current: undefined as SpaceRole | undefined }));
+
 vi.mock('../auth/AuthProvider', () => ({
   useSpaceRole: () => role.current,
 }));

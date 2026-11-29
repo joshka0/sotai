@@ -24,8 +24,6 @@ export interface FormPageViewProps {
   /** The fields' options / members for THIS reader (`PageDoc.formChoices`); undefined renders every choice field as a plain input. */
   choices?: Record<string, FormFieldChoices>;
   canEdit: boolean;
-  /** Present only for an anonymous share-link guest — forwarded to POST /api/forms/:id/submit. */
-  shareToken?: string;
   /** The public site's anonymous reader: the form is shown, but there is nothing to send it with (no session, no share token). */
   submitDisabled?: boolean;
 }
@@ -38,7 +36,7 @@ export interface FormPageViewProps {
  * worth adding: the generic page routes already hand back the whole file
  * for a table, and a form rides the same "content is `markdown`" contract.
  */
-export function FormPageView({ pageId, space, markdown, choices, canEdit, shareToken, submitDisabled }: FormPageViewProps) {
+export function FormPageView({ pageId, space, markdown, choices, canEdit, submitDisabled }: FormPageViewProps) {
   const { t } = useTranslation('app');
   const errorText = useApiErrorText();
   const queryClient = useQueryClient();
@@ -65,16 +63,16 @@ export function FormPageView({ pageId, space, markdown, choices, canEdit, shareT
     queryFn: () => api.resolveFormTable(pageId),
     enabled: canEdit,
   });
+
   const tableLinkErrorText = tableLink.isError ? errorText(tableLink.error) : undefined;
 
   if (isFormParseError(parsed)) {
-    return <div className="p-8 text-sm text-red-600 dark:text-red-400">{t('routes.form.invalid', { message: parsed.message })}</div>;
+    return <div className="p-8 text-sm text-danger dark:text-danger">{t('routes.form.invalid', { message: parsed.message })}</div>;
   }
+
   const form = parsed;
-  // Whose answers these are: a share-link guest (the token), a signed-in user,
-  // or nobody in particular. A public site's anonymous reader can't send the
-  // form at all, so there is nothing worth keeping for them.
-  const answersKey = submitDisabled ? undefined : answersDraftKey(pageId, shareToken ? `t:${shareToken}` : userId ? `u:${userId}` : 'anon');
+  const cannotSubmit = !!submitDisabled || !canEdit || !tableLink.data?.canSubmit;
+  const answersKey = cannotSubmit ? undefined : answersDraftKey(pageId, `u:${userId}`);
 
   async function handleSubmit(values: Record<string, unknown>): Promise<FormSubmitOutcome> {
     // FormRenderer's local state is intentionally untyped (a checkbox's bool,
@@ -82,16 +80,20 @@ export function FormPageView({ pageId, space, markdown, choices, canEdit, shareT
     // fields.ts#validateSubmission) is what actually coerces/validates per
     // field kind and is the source of truth; this cast just satisfies
     // SubmitFormBody's narrower wire type.
-    const body: SubmitFormBody = { values: values as SubmitFormBody['values'], shareToken };
+    const body: SubmitFormBody = { values: values as SubmitFormBody['values'] };
+
     try {
       await api.submitForm(pageId, body);
       track('form_submit', { space_slug: space ?? '' });
+
       return { ok: true };
     } catch (err) {
       if (err instanceof ApiError) {
         const fields = (err.body as { fields?: Record<string, string> } | undefined)?.fields;
+
         return { ok: false, message: err.message, fieldErrors: fields };
       }
+
       return { ok: false };
     }
   }
@@ -101,13 +103,13 @@ export function FormPageView({ pageId, space, markdown, choices, canEdit, shareT
       {canEdit && (
         <div className="mb-4 flex items-center justify-between gap-3 text-xs">
           {tableLink.data ? (
-            <Link to={`/s/${space}/p/${tableLink.data.id}`} className="text-blue-600 hover:underline dark:text-blue-400">
+            <Link to={`/s/${space}/p/${tableLink.data.id}`} className="text-accent hover:underline dark:text-accent">
               {t('routes.form.viewTable')}
             </Link>
           ) : (
             <span />
           )}
-          <button type="button" onClick={() => setEditing(true)} className="text-neutral-500 hover:underline dark:text-neutral-400">
+          <button type="button" onClick={() => setEditing(true)} className="text-muted hover:underline dark:text-muted">
             {t('routes.form.editDefinition')}
           </button>
         </div>
@@ -120,7 +122,7 @@ export function FormPageView({ pageId, space, markdown, choices, canEdit, shareT
         choices={choices}
         submitButtonLabel={form.submitButton}
         onSubmit={handleSubmit}
-        submitDisabled={submitDisabled}
+        submitDisabled={cannotSubmit}
         draftKey={answersKey}
       />
 

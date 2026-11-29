@@ -26,6 +26,7 @@ beforeEach(async () => {
     vi.fn(async (url: string) => ({ ok: true, status: 200, headers: new Headers(), json: async () => (url.includes('/base/source') ? SOURCE : { known: [] }), text: async () => '' })),
   );
 });
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();

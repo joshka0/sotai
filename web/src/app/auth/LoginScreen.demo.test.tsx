@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
+import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import i18next from 'i18next';
 import type { AuthState, DemoInfo } from '@shared/contracts';
 import { LoginScreen } from './LoginScreen';
-import { DemoBanner } from '../DemoBanner';
 
 beforeEach(async () => {
   await i18next.changeLanguage('en');
@@ -25,16 +25,20 @@ const DEMO: DemoInfo = {
 };
 
 function stubLogin() {
-  const fn = vi.fn().mockResolvedValue({ ok: true, status: 200, json: () => Promise.resolve({}) });
+  const fn = vi.fn().mockImplementation(async () => new Response(JSON.stringify({ redirect: false, token: 'session-token', user: {} }), { status: 200, headers: { 'content-type': 'application/json' } }));
   vi.stubGlobal('fetch', fn);
+
   return fn;
 }
 
 function renderLogin(props: { demo?: DemoInfo; onDone?: () => void }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+
   return render(
     <QueryClientProvider client={client}>
-      <LoginScreen onDone={props.onDone ?? (() => {})} google={false} demo={props.demo} />
+      <MemoryRouter>
+        <LoginScreen onDone={props.onDone ?? (() => {})} signIn={{ microsoft: false, bootstrap: false }} demo={props.demo} />
+      </MemoryRouter>
     </QueryClientProvider>,
   );
 }
@@ -75,37 +79,8 @@ describe('LoginScreen: public-demo block', () => {
     expect((screen.getByLabelText('Email') as HTMLInputElement).value).toBe('editor@demo.example');
     expect((screen.getByLabelText('Password') as HTMLInputElement).value).toBe('demo-pass-1');
     await waitFor(() => expect(onDone).toHaveBeenCalled());
-    const [url, init] = fetchFn.mock.calls[0] as [string, { body: string }];
-    expect(url).toBe('/api/auth/login');
+    const [url, init] = fetchFn.mock.calls[0] as [string | URL, { body: string }];
+    expect(new URL(String(url), window.location.origin).pathname).toBe('/api/auth/sign-in/email');
     expect(JSON.parse(init.body)).toEqual({ email: 'editor@demo.example', password: 'demo-pass-1' });
-  });
-});
-
-describe('DemoBanner', () => {
-  function renderBanner(state: Partial<AuthState> | undefined) {
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    if (state) client.setQueryData(['auth', 'state'], { needsSetup: false, user: null, memberships: {}, google: false, ...state });
-    return render(
-      <QueryClientProvider client={client}>
-        <DemoBanner />
-      </QueryClientProvider>,
-    );
-  }
-
-  it('shows nothing outside demo mode', () => {
-    const fetchFn = stubLogin();
-    renderBanner({});
-    expect(screen.queryByRole('status')).toBeNull();
-    expect(fetchFn).not.toHaveBeenCalled(); // reads the cache only
-  });
-
-  it('shows the strip with the reset interval in demo mode', () => {
-    renderBanner({ demo: { accounts: [], resetHours: 1 } });
-    expect(screen.getByRole('status').textContent).toBe("Public demo · shared login · data resets every hour · don't enter personal data or API keys");
-  });
-
-  it('shows the strip without a number when the interval is unknown', () => {
-    renderBanner({ demo: { accounts: [], resetHours: null } });
-    expect(screen.getByRole('status').textContent).toBe("Public demo · shared login · data is reset regularly · don't enter personal data or API keys");
   });
 });

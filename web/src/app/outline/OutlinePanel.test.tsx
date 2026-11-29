@@ -19,7 +19,9 @@ import { OutlinePanel } from './OutlinePanel';
 import { clearLiveDocText, publishLiveDocText } from '../liveDocText';
 
 const scrollActiveEditorToHeading = vi.fn();
+
 const scrollActiveEditorToOffset = vi.fn();
+
 vi.mock('../../editor', () => ({
   scrollActiveEditorToHeading: (slug: string) => scrollActiveEditorToHeading(slug) as boolean,
   scrollActiveEditorToOffset: (pos: number) => scrollActiveEditorToOffset(pos) as boolean,
@@ -257,10 +259,11 @@ describe('OutlinePanel — Notes section', () => {
  * publishes the live text (app/liveDocText.ts), and it has to win.
  */
 describe('live text from the editor', () => {
-  afterEach(() => clearLiveDocText('p1'));
+  const owner = Symbol('outline-test');
+  afterEach(() => clearLiveDocText('p1', owner));
 
   it('takes the headings from the live document, not from the server snapshot', () => {
-    publishLiveDocText('p1', '# Live heading\n');
+    publishLiveDocText('p1', '# Live heading\n', owner);
     render(<OutlinePanel markdown={'# Old heading\n'} pageId="p1" />);
 
     expect(screen.getByText('Live heading')).toBeTruthy();
@@ -268,16 +271,16 @@ describe('live text from the editor', () => {
   });
 
   it('without live text (another page or no editor) the snapshot stays', () => {
-    publishLiveDocText('other', '# Foreign\n');
+    publishLiveDocText('other', '# Foreign\n', owner);
     render(<OutlinePanel markdown={'# Old heading\n'} pageId="p1" />);
 
     expect(screen.getByText('Old heading')).toBeTruthy();
     expect(screen.queryByText('Foreign')).toBeNull();
-    clearLiveDocText('other');
+    clearLiveDocText('other', owner);
   });
 
   it('new notes from the live text are picked up too', () => {
-    publishLiveDocText('p1', '> [!NOTE]\n> a fresh note\n');
+    publishLiveDocText('p1', '> [!NOTE]\n> a fresh note\n', owner);
     render(<OutlinePanel markdown={''} pageId="p1" />);
 
     expect(screen.getByText('a fresh note')).toBeTruthy();

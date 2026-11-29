@@ -1,0 +1,9 @@
+{
+  "invites": {
+    "accept": {
+      "alreadyLoggedIn": "Du är redan inloggad som {{name}}.",
+      "submit": "Acceptera och logga in",
+      "newAccountOnly": "Denna inbjudan är för ett nytt konto. Logga ut för att acceptera den."
+    }
+  }
+}

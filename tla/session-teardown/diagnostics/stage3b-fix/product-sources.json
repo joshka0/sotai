@@ -1,0 +1,19 @@
+{
+  "product_commit": "a7a94286008fd0691fbbe48484819b739d96f6fd",
+  "sha256": {
+    "web/src/app/fk/root/bridge.ts": "4ac6aa0b22d1d417bbe90d06e9346604e76292e6165fcdd27782bc85cf2838c4",
+    "web/src/app/fk/root/view.tsx": "4c575874d49789cf4840081b773ac496afa4dec58ce01cdba66cb5ddc0f6faba",
+    "web/src/app/fk/root/program.tsx": "206f1144f8c38555909894e109a3fd1e590c7de7a2e42eb68bdc0e7eea9e8d93",
+    "web/src/app/fk/shell/headerView.ts": "64a0d783b3e39a35ce3efd80491e58c4bdb23441c0abf273ccbf02e40cc3abfc",
+    "web/src/app/fk/shell/presenceView.ts": "05e4fa2efa60d7d9ea9842d2d934aa575acf396285292f3752c74dd09dc0cafd",
+    "web/src/app/fk/session/unauthorized.ts": "7e5d98be2a519515728390da43ff2e9f9036477ec73d1bd343d996d2fa89778a",
+    "package-lock.json": "2e83de3db9681612250333438c387af6d7339098d09be5b03cb2656fed6728a3",
+    "web/src/app/fk/root/ReactIsland.tsx": "440717ebf3e7751055be46a3c6a12237807eae8422963bbcbaa34d1001407421",
+    "web/src/app/fk/root/islandRoute.tsx": "af7a0c858e3d631f81714c00b26d0b985e235ef70d818f2f7aa9461559ae6daa"
+  },
+  "installed_dependency_sha256": {
+    "node_modules/tailwindcss/preflight.css": "ace8310eed6dc5568a56fc16e1d695cf58da7528d81d66d81649e93cce644df6",
+    "node_modules/foldkit/dist/propsModule.js": "67b67339a3532264c59d25f569286748d2bfad52f411475d68b9f5b8a6e71f95",
+    "node_modules/foldkit/dist/html/index.js": "5b1b8b9462480cf91b42ee32548dda917a62560fe554e7e4eedffdcf97861740"
+  }
+}

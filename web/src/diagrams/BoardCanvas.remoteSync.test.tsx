@@ -32,6 +32,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import i18next from 'i18next';
+import { FixedSession } from '../app/fk/session/acceptance.steps';
 import * as Y from 'yjs';
 import BoardCanvas from './BoardCanvas';
 import { boardRoots, BOARD_LOCAL_ORIGIN } from './boardYdoc';
@@ -78,6 +79,7 @@ const state = vi.hoisted(() => ({
 
 function buildFakeSession(pageId: string) {
   const doc = new Y.Doc();
+
   return {
     pageId,
     doc,
@@ -97,6 +99,7 @@ vi.mock('@excalidraw/excalidraw', () => ({
     useEffect(() => {
       props.excalidrawAPI?.(state.fakeApi);
     });
+
     return null;
   },
   exportToSvg: vi.fn(async () => ({ outerHTML: '<svg></svg>' })),
@@ -148,6 +151,7 @@ afterEach(() => {
     act(() => root.unmount());
     container.remove();
   }
+
   vi.unstubAllGlobals();
   state.lastExcalidrawProps = {};
   state.fakeApi.getSceneElements.mockReturnValue([]);
@@ -169,25 +173,22 @@ async function flushAll() {
   for (let i = 0; i < 30; i++) {
     await Promise.resolve();
   }
+
   await new Promise((resolve) => setTimeout(resolve, 0));
+
   for (let i = 0; i < 30; i++) {
     await Promise.resolve();
   }
 }
 
-/**
- * Production wraps the whole router (including `/share/:token`) in a single
- * `QueryClientProvider` (see App.tsx) — `useOptionalSessionUser()` (collabIdentity.ts),
- * now called from BoardCanvas as part of today's share-identity fix, relies on that
- * ambient client via react-query's `useQuery`. These tests mount BoardCanvas directly,
- * bypassing App.tsx entirely, so each mountReady() call supplies its own throwaway
- * client — fresh per mount so no query state leaks between tests.
- */
+// The production React island supplies the root session projection and query
+// client. Keep those providers when mounting the retained board on its own.
 function renderBoard(pageId: string) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
   return (
     <QueryClientProvider client={queryClient}>
-      <BoardCanvas pageId={pageId} />
+      <FixedSession><BoardCanvas pageId={pageId} /></FixedSession>
     </QueryClientProvider>
   );
 }
@@ -204,6 +205,7 @@ async function mountReady(pageId = 'board-1'): Promise<{ container: HTMLElement;
     root.render(renderBoard(pageId));
     await flushAll();
   });
+
   return { container, session };
 }
 
@@ -265,9 +267,11 @@ describe('version barrier: the onChange that follows a remote apply does not wri
     state.fakeApi.getSceneElementsIncludingDeleted.mockReturnValue([reappliedEl]);
 
     const localOriginUpdates: unknown[] = [];
+
     const onUpdate = (_update: Uint8Array, origin: unknown) => {
       if (origin === BOARD_LOCAL_ORIGIN) localOriginUpdates.push(origin);
     };
+
     session.doc.on('update', onUpdate);
 
     act(() => {

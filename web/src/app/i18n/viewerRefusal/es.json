@@ -1,0 +1,6 @@
+{
+  "offline": {
+    "readOnly": "Los cambios no se han guardado porque solo puedes ver esta página. Tu trabajo se conserva en este dispositivo.",
+    "readOnlyVolatile": "Los cambios no se han guardado porque solo puedes ver esta página. Tu trabajo se conserva en esta pestaña. No la cierres."
+  }
+}

@@ -48,15 +48,21 @@ const textAdapter: HighlightTextAdapter<PhrasingContent> = {
 
 /** Inline HTML that only styles its content: the tag goes, the words stay. Any other tag is kept as typed (`List<T>`). */
 const STYLE_TAG = /^<\/?(?:ins|u|mark|b|i|em|strong|s|del|strike|span|sub|sup|small|kbd|abbr|a)(?:\s[^>]*)?>$/i;
+
 const BREAK_TAG = /^<br\s*\/?>$/i;
+
 const MARK_OPEN = /^<mark(?:\s[^>]*)?>$/i;
+
 const MARK_CLOSE = /^<\/mark\s*>$/i;
 
 function markTag(node: PhrasingContent): 'open' | 'close' | undefined {
   if (node.type !== 'html') return undefined;
   const value = node.value.trim();
+
   if (MARK_OPEN.test(value)) return 'open';
+
   if (MARK_CLOSE.test(value)) return 'close';
+
   return undefined;
 }
 
@@ -81,9 +87,12 @@ function textOfNode(node: PhrasingContent, breakText: string): string {
       return node.alt ?? '';
     case 'html': {
       const value = node.value.trim();
+
       if (BREAK_TAG.test(value)) return breakText;
+
       return STYLE_TAG.test(value) ? '' : node.value;
     }
+
     case 'footnoteReference':
       return '';
     default:
@@ -95,11 +104,14 @@ function textOfNode(node: PhrasingContent, breakText: string): string {
 export function phrasingToPlainText(nodes: readonly PhrasingContent[], options: PlainTextOptions = {}): string {
   const { breakText = ' ', collapse = true } = options;
   let text = textOfNodes(nodes, breakText).replace(DECODED_STATUS_RE, (whole, label: string) => cleanStatusLabel(label) || whole);
+
   if (collapse) text = text.replace(/\s+/g, ' ').trim();
+
   return text;
 }
 
 let parser: ReturnType<typeof makeParser> | undefined;
+
 function makeParser() {
   return unified().use(remarkParse).use(remarkGfm).use(remarkUnderline);
 }
@@ -115,9 +127,12 @@ const MAY_HAVE_MARKUP = /[\\*_~=+`[\]<>&:!]/;
  */
 export function inlineMarkdownToPlainText(markdown: string): string {
   const line = markdown.trim();
+
   if (!MAY_HAVE_MARKUP.test(line) || line.includes('\n')) return line;
   const tree = (parser ??= makeParser().freeze()).parse(`# ${line}`) as Root;
   const heading = tree.children.length === 1 ? tree.children[0] : undefined;
+
   if (!heading || heading.type !== 'heading') return line;
+
   return phrasingToPlainText((heading as Heading).children) || line;
 }

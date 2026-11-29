@@ -9,15 +9,15 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { encodeScenePayload } from '../confluenceWhiteboard.js';
-import * as authStore from '../auth/store.js';
+import * as authStore from '../fixture.js';
 import { setUpTestSchema, deleteTestSpace } from '../db/testSchema.js';
-import * as storage from '../storage.js';
+import * as storage from '../fixture.js';
 import { singlePage } from './collect.js';
 import { assembleMarkdown } from './markdown.js';
 import { closeBrowser, findChromium, isChromiumAvailable, renderPdf } from './pdf.js';
 import { buildPrintDocument, markdownToHtml } from './print.js';
 
-const BASE = 'https://folio.example.com';
+const BASE = 'https://sotai.example.com';
 
 describe('R23 export — print document + PDF', () => {
   let teardownSchema: () => Promise<void>;
@@ -26,7 +26,7 @@ describe('R23 export — print document + PDF', () => {
 
   beforeAll(async () => {
     teardownSchema = await setUpTestSchema();
-    const user = await authStore.createUser({ email: `export-pdf-${Date.now()}@test.local`, name: 'Pdf', passwordHash: 'x', isAdmin: false });
+    const user = await authStore.createUser({ email: `export-pdf-${Date.now()}@test.local`, name: 'Pdf', isAdmin: false });
     const created = await storage.createSpace(`Export PDF ${Date.now()}`, user.id);
     space = created.slug;
     chromium = await findChromium();
@@ -59,14 +59,14 @@ describe('R23 export — print document + PDF', () => {
 
   it('prints a status tag as a coloured badge span, not as raw :status[…] text', async () => {
     const html = await markdownToHtml('Level: :status[Must have]{color=red} and :status[Plain]\n');
-    expect(html).toContain('<span class="folio-status folio-status--red">Must have</span>');
-    expect(html).toContain('<span class="folio-status folio-status--grey">Plain</span>');
+    expect(html).toContain('<span class="sotai-status sotai-status--red">Must have</span>');
+    expect(html).toContain('<span class="sotai-status sotai-status--grey">Plain</span>');
     expect(html).not.toContain(':status[');
 
     const meta = await storage.createPage({ space, parentPath: '', title: `Print Status ${Date.now()}`, kind: 'doc' });
     const entry = await storage.requireEntry(meta.id);
     const doc = await buildPrintDocument({ markdown: '# T\n\n:status[x]{color=blue}\n', entry, baseUrl: BASE });
-    expect(doc.html).toContain('.folio-status--blue { background-color: #deebff; color: #0747a6; }');
+    expect(doc.html).toContain('.sotai-status--blue { background-color: #deebff; color: #0747a6; }');
     await storage.deletePage(meta.id);
   });
 
@@ -80,12 +80,13 @@ describe('R23 export — print document + PDF', () => {
     await storage.writeDocBody(meta.id, `# Wide\n\n${header}\n${sep}\n| 1 | 2 | 3 | 4 | 5 | 6 | 7 |\n`);
     const entry = await storage.requireEntry(meta.id);
     const doc = await buildPrintDocument({ markdown: (await assembleMarkdown(singlePage(entry), { baseUrl: BASE })).markdown, entry, baseUrl: BASE });
-    expect(doc.html).toContain('<table class="folio-wide">');
+    expect(doc.html).toContain('<table class="sotai-wide">');
     await storage.deletePage(meta.id);
   });
 
   it("inlines a board's SVG into the flow (vector, break-inside: avoid) rather than linking it", async () => {
     const board = await storage.createPage({ space, parentPath: '', title: `Print Board ${Date.now()}`, kind: 'board' });
+
     const scene = {
       type: 'excalidraw',
       version: 2,
@@ -94,20 +95,22 @@ describe('R23 export — print document + PDF', () => {
       appState: {},
       files: {},
     };
+
     const svg =
       `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20" viewBox="0 0 40 20"><metadata>` +
       `<!-- payload-start -->${encodeScenePayload(scene as never)}<!-- payload-end --></metadata>` +
       `<rect x="0" y="0" width="40" height="20" fill="#eee"/></svg>\n`;
+
     await storage.writeBoardSvg(board.id, svg, true);
     const entry = await storage.requireEntry(board.id);
 
     const { markdown } = await assembleMarkdown(singlePage(entry), { baseUrl: BASE });
     const doc = await buildPrintDocument({ markdown, entry, baseUrl: BASE });
 
-    expect(doc.html).toContain('<figure class="folio-board">');
+    expect(doc.html).toContain('<figure class="sotai-board">');
     expect(doc.html).toContain('<svg'); // real vector markup, not a data: URI or a remote <img>
     expect(doc.html).not.toContain(`<img src="${BASE}/files/`);
-    expect(doc.html).toContain('figure.folio-board { margin: 1em 0; text-align: center; break-inside: avoid;');
+    expect(doc.html).toContain('figure.sotai-board { margin: 1em 0; text-align: center; break-inside: avoid;');
     await storage.deletePage(board.id);
   });
 
@@ -140,6 +143,7 @@ describe('R23 export — print document + PDF', () => {
       const available = await isChromiumAvailable();
       // Informational, and the guard the skipped tests below use.
       expect(typeof available).toBe('boolean');
+
       if (!available) {
         // eslint-disable-next-line no-console
         console.warn('[R23] no system chromium on this machine — PDF rendering tests skipped (set CHROMIUM_PATH to run them)');
@@ -170,10 +174,12 @@ describe('R23 export — print document + PDF', () => {
       const http = await import('node:http');
       const requests: string[] = [];
       let connections = 0;
+
       const server = http.createServer((req, res) => {
         requests.push(req.url ?? '');
         res.writeHead(200, { 'content-type': 'image/svg+xml' }).end('<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>');
       });
+
       server.on('connection', () => {
         connections += 1;
       });
@@ -181,8 +187,10 @@ describe('R23 export — print document + PDF', () => {
       const remote = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
 
       const meta = await storage.createPage({ space, parentPath: '', title: `Remote Refs ${Date.now()}`, kind: 'doc' });
+
       try {
         const entry = await storage.requireEntry(meta.id);
+
         const markdown = [
           '# Remote refs',
           '',

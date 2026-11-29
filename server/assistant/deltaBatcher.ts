@@ -53,6 +53,7 @@ export function createDeltaBatcher({
       cancel(timer);
       timer = null;
     }
+
     if (buffer.length === 0) return;
     const text = buffer;
     buffer = '';
@@ -62,6 +63,7 @@ export function createDeltaBatcher({
   function push(text: string): void {
     if (text.length === 0) return;
     buffer += text;
+
     // Timer already pending: this chunk rides along with whatever flushes next
     // (the frame's length is measured from the FIRST chunk in it, not reset
     // per chunk — otherwise a fast steady stream would never flush at all).
@@ -78,6 +80,7 @@ export function createDeltaBatcher({
       cancel(timer);
       timer = null;
     }
+
     buffer = '';
   }
 

@@ -13,6 +13,7 @@ import { livePreview, livePreviewConfig } from './live-preview';
 import { markdownEditorExtensions } from './markdown-setup';
 
 const LINK = '[Cases](https://example.com/a)';
+
 const LABEL = 'Cases';
 
 const views: EditorView[] = [];
@@ -30,7 +31,9 @@ function mount(doc: string, pos: number): EditorView {
     }),
     parent: document.body,
   });
+
   views.push(view);
+
   return view;
 }
 

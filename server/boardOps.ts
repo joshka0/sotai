@@ -1,8 +1,8 @@
 /**
  * AI assistant (Cursor SDK) — high-level board editing operations for the
- * assistant's `board_ops` MCP tool (see server/mcp.ts). Where boardSketch.ts
+ * assistant's `sotai_board_ops` MCP tool (see server/mcp.ts). Where boardSketch.ts
  * builds a whole NEW scene from a compact DSL, this module takes an EXISTING
- * scene (read straight off a board page, exactly as `read_page` hands it
+ * scene (read straight off a board page, exactly as `sotai_read_page` hands it
  * back) and nudges elements around by id — align, distribute, move, resize,
  * snap-to-grid, or a layered auto-layout — while preserving every element,
  * its id, its bound text, and every arrow binding. This is the "tidy up this
@@ -16,7 +16,7 @@
  * so a rerouted arrow or a repositioned bound text ends up byte-identical in
  * shape to one boardSketch.ts would have produced from scratch. The result
  * MUST pass confluenceWhiteboard.ts's own selfcheckWhiteboardSvg — same rule
- * as boardSketch.ts, enforced by the caller (server/mcp.ts's board_ops tool)
+ * as boardSketch.ts, enforced by the caller (server/mcp.ts's sotai_board_ops tool)
  * after this module returns, not duplicated here.
  */
 import { z } from 'zod';

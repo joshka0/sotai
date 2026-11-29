@@ -1,3 +1,6 @@
+import { assertPrincipalActive, captureUserId, documentUserId, subscribePrincipal } from '../expectedPrincipal';
+import { ownerKey, ownedByDocument, requireRecordOwner, assertDocumentOwner, type OfflineOwner } from './ownership';
+import { reportRetainedRecords } from './retainedWork';
 /**
  * Pages and boards created while the server could not be reached.
  *
@@ -16,15 +19,15 @@
  * server to mint more than one file, and an upload needs the bytes to land
  * somewhere — those stay online-only and say so.
  */
-import { useSyncExternalStore } from 'react';
 import { ulid } from 'ulidx';
 import type { PageDoc, PageKind, PageMeta } from '@shared/contracts';
 import { openStore, type KeyValueStore } from './db';
 
 export type LocalPageKind = 'doc' | 'board';
+
 export type LocalPageState = 'pending' | 'syncing' | 'failed';
 
-export interface LocalPage {
+export interface LocalPage extends OfflineOwner {
   id: string;
   space: string;
   kind: LocalPageKind;
@@ -55,16 +58,25 @@ export function offlineCreatableKind(kind: PageKind): kind is LocalPageKind {
   return kind === 'doc' || kind === 'board';
 }
 
-let store: KeyValueStore<LocalPage> = openStore<LocalPage>('pages', (page) => page.id);
+let store: KeyValueStore<LocalPage> = openStore<LocalPage>('pages', (page) => ownerKey(page.ownerId, page.id));
+
 const pages = new Map<string, LocalPage>();
+
 const listeners = new Set<() => void>();
+
 let snapshot: readonly LocalPage[] = [];
+
 let ready: Promise<void> | null = null;
 
 function publish(): void {
-  snapshot = [...pages.values()].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  const all = [...pages.values()];
+  reportRetainedRecords('pages', all);
+  snapshot = all.filter(ownedByDocument).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+
   for (const listener of [...listeners]) listener();
 }
+
+subscribePrincipal(publish);
 
 /** Resolves once the registry has been read from storage. Safe to call any number of times. */
 export function localPagesReady(): Promise<void> {
@@ -73,54 +85,56 @@ export function localPagesReady(): Promise<void> {
     .then((stored) => {
       for (const page of stored) {
         // A tab that died mid-sync left this behind; the attempt is over either way.
-        pages.set(page.id, page.state === 'syncing' ? { ...page, state: 'pending' } : page);
+        pages.set(ownerKey(page.ownerId, page.id), ownedByDocument(page) && page.state === 'syncing' ? { ...page, state: 'pending' } : page);
       }
+
       publish();
     })
     .catch((error) => {
       // eslint-disable-next-line no-console
       console.warn('[offline] could not read local pages:', error);
     });
+
   return ready;
 }
 
 export function isLocalPageId(id: string | undefined): boolean {
-  return id !== undefined && pages.has(id);
+  return id !== undefined && getLocalPage(id) !== undefined;
 }
 
 export function getLocalPage(id: string): LocalPage | undefined {
-  return pages.get(id);
+  const page = pages.get(ownerKey(documentUserId(), id));
+
+  return page && ownedByDocument(page) ? page : undefined;
 }
 
 export function listLocalPages(space?: string): readonly LocalPage[] {
   return space === undefined ? snapshot : snapshot.filter((page) => page.space === space);
 }
 
+export function discardVolatileLocalPages(keys: ReadonlySet<string>): void {
+  const previous = store.discardVolatile?.(keys);
+
+  if (!previous?.size) return;
+
+  for (const [id, page] of previous) {
+    if (page) pages.set(id, page);
+    else pages.delete(id);
+  }
+
+  publish();
+}
+
 export function subscribeLocalPages(listener: () => void): () => void {
   listeners.add(listener);
+
   return () => listeners.delete(listener);
-}
-
-/** Every local page, oldest first. Stable identity between changes — safe as a `useMemo`/effect dependency. */
-export function useLocalPages(): readonly LocalPage[] {
-  return useSyncExternalStore(
-    subscribeLocalPages,
-    () => snapshot,
-    () => snapshot,
-  );
-}
-
-export function useIsLocalPage(id: string | undefined): boolean {
-  return useSyncExternalStore(
-    subscribeLocalPages,
-    () => isLocalPageId(id),
-    () => false,
-  );
 }
 
 /** `notes/plan.md` -> `notes/plan`: the directory a leaf page's children live in (the server's "X.md + X/" convention). */
 export function childDirOfPath(path: string, kind: LocalPageKind): string {
   const ext = EXTENSION[kind];
+
   return path.endsWith(ext) ? path.slice(0, -ext.length) : path;
 }
 
@@ -137,18 +151,27 @@ function provisionalSlug(title: string, taken: ReadonlySet<string>, dir: string,
       .replace(/[^\p{L}\p{N}]+/gu, '-')
       .replace(/^-+|-+$/g, '')
       .slice(0, 60) || 'page';
+
   const at = (slug: string) => `${dir ? `${dir}/` : ''}${slug}${ext}`;
+
   if (!taken.has(at(base))) return at(base);
+
   for (let n = 2; ; n++) if (!taken.has(at(`${base}-${n}`))) return at(`${base}-${n}`);
 }
 
-export async function createLocalPage(input: CreateLocalPageInput, takenPaths: Iterable<string> = []): Promise<LocalPage> {
+export async function createLocalPage(input: CreateLocalPageInput, takenPaths: Iterable<string> = [], signal?: AbortSignal): Promise<LocalPage> {
+  const ownerId = captureUserId();
   await localPagesReady();
-  const taken = new Set<string>([...takenPaths, ...[...pages.values()].map((page) => page.path)]);
-  const parent = [...pages.values()].find(
+  signal?.throwIfAborted();
+  requireRecordOwner({ ownerId });
+  const taken = new Set<string>([...takenPaths, ...snapshot.map((page) => page.path)]);
+
+  const parent = snapshot.find(
     (page) => page.space === input.space && childDirOfPath(page.path, page.kind) === input.parentPath,
   );
+
   const page: LocalPage = {
+    ownerId,
     id: ulid(),
     space: input.space,
     kind: input.kind,
@@ -160,28 +183,44 @@ export async function createLocalPage(input: CreateLocalPageInput, takenPaths: I
     state: 'pending',
     attempts: 0,
   };
-  pages.set(page.id, page);
+
+  pages.set(ownerKey(ownerId, page.id), page);
   publish();
   await store.put(page);
+
   return page;
 }
 
-export async function updateLocalPage(id: string, patch: Partial<Omit<LocalPage, 'id'>>): Promise<LocalPage | undefined> {
-  const current = pages.get(id);
+export async function updateLocalPage(id: string, patch: Partial<Omit<LocalPage, 'id' | 'ownerId'>>, ownerId = captureUserId()): Promise<LocalPage | undefined> {
+  assertDocumentOwner(ownerId);
+  const current = getLocalPage(id);
+
   if (!current) return undefined;
-  const next: LocalPage = { ...current, ...patch };
+
+  if (current.ownerId !== ownerId) throw new Error('Offline owner mismatch');
+  const next: LocalPage = { ...current, ...patch, id: current.id, ownerId };
+
   if (patch.error === undefined && 'error' in patch) delete next.error;
+
   if (patch.parentId === undefined && 'parentId' in patch) delete next.parentId;
-  pages.set(id, next);
+  pages.set(ownerKey(ownerId, id), next);
   publish();
   await store.put(next);
+
   return next;
 }
 
-export async function removeLocalPage(id: string): Promise<void> {
-  if (!pages.delete(id)) return;
+export async function removeLocalPage(id: string, ownerId = captureUserId()): Promise<void> {
+  assertDocumentOwner(ownerId);
+  const current = getLocalPage(id);
+
+  if (!current) return;
+
+  if (current.ownerId !== ownerId) throw new Error('Offline owner mismatch');
+  const key = ownerKey(ownerId, id);
+  pages.delete(key);
   publish();
-  await store.delete(id);
+  await store.delete(key);
 }
 
 /**
@@ -191,15 +230,20 @@ export async function removeLocalPage(id: string): Promise<void> {
  * ids removed, so the caller can delete their Yjs copies too.
  */
 export async function discardLocalPage(id: string): Promise<string[]> {
+  assertPrincipalActive();
   const removed: string[] = [];
+
   const walk = async (pageId: string) => {
-    for (const child of [...pages.values()]) if (child.parentId === pageId) await walk(child.id);
-    if (pages.has(pageId)) {
+    for (const child of snapshot) if (child.parentId === pageId) await walk(child.id);
+
+    if (getLocalPage(pageId)) {
       removed.push(pageId);
       await removeLocalPage(pageId);
     }
   };
+
   await walk(id);
+
   return removed;
 }
 
@@ -225,7 +269,7 @@ export function localPageDoc(page: LocalPage): PageDoc {
 
 /** Tests only: swap the store and forget everything in memory. */
 export function resetLocalPagesForTests(next?: KeyValueStore<LocalPage>): void {
-  store = next ?? openStore<LocalPage>('pages', (page) => page.id);
+  store = next ?? openStore<LocalPage>('pages', (page) => ownerKey(page.ownerId, page.id));
   pages.clear();
   ready = null;
   publish();

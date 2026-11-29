@@ -1,0 +1,193 @@
+[
+  {
+    "plant": "deletions-ignored",
+    "file": "web/src/app/collabAck.pure.ts",
+    "runs": {
+      "storage-random": 1
+    },
+    "killedByStateMismatch": true
+  },
+  {
+    "plant": "clock-ignored",
+    "file": "web/src/app/collabAck.pure.ts",
+    "runs": {
+      "storage-random": 1
+    },
+    "killedByStateMismatch": true
+  },
+  {
+    "plant": "second-delete-forgotten",
+    "file": "web/src/app/collabAck.pure.ts",
+    "runs": {
+      "storage-random": 1
+    },
+    "killedByStateMismatch": true
+  },
+  {
+    "plant": "owed-ignored",
+    "file": "web/src/app/offline/flushActor.pure.ts",
+    "runs": {
+      "storage-random": 1
+    },
+    "killedByStateMismatch": true
+  },
+  {
+    "plant": "clear-unconfirmed",
+    "file": "web/src/app/offline/flushActor.pure.ts",
+    "runs": {
+      "storage-random": 1
+    },
+    "killedByStateMismatch": true
+  },
+  {
+    "plant": "clear-unsettled",
+    "file": "web/src/app/offline/flushActor.pure.ts",
+    "runs": {
+      "storage-random": 0,
+      "safe-random": 0,
+      "witness": 0,
+      "witness-late": 1
+    },
+    "killedByStateMismatch": true
+  },
+  {
+    "plant": "frame-generation-unchecked",
+    "file": "web/src/app/offline/flushActor.pure.ts",
+    "runs": {
+      "storage-random": 0,
+      "safe-random": 1
+    },
+    "killedByStateMismatch": true
+  },
+  {
+    "plant": "write-done-forgets-dirty",
+    "file": "web/src/app/offline/flushActor.pure.ts",
+    "runs": {
+      "storage-random": 0,
+      "safe-random": 0,
+      "witness": 0,
+      "witness-late": 0,
+      "witness-clean": 1
+    },
+    "killedByStateMismatch": true
+  },
+  {
+    "plant": "clean-before-queued-edit",
+    "file": "web/src/app/offline/flushActor.pure.ts",
+    "runs": {
+      "storage-random": 0,
+      "safe-random": 0,
+      "witness": 1
+    },
+    "killedByStateMismatch": true
+  },
+  {
+    "plant": "clear-keeps-copy",
+    "file": "web/src/app/offline/flushActor.pure.ts",
+    "runs": {
+      "storage-random": 0,
+      "safe-random": 0,
+      "witness": 1
+    },
+    "killedByStateMismatch": true
+  },
+  {
+    "plant": "bypass-actor-on-close",
+    "file": "web/src/app/offline/closingCopy.ts",
+    "runs": {
+      "storage-random": 0,
+      "safe-random": 0,
+      "witness": 0,
+      "witness-late": 0,
+      "witness-clean": 0,
+      "close-random": 1
+    },
+    "killedByStateMismatch": true
+  },
+  {
+    "plant": "overflow-forgotten",
+    "file": "web/src/app/offline/flushActor.ts",
+    "runs": {
+      "storage-random": 0,
+      "safe-random": 0,
+      "witness": 0,
+      "witness-late": 0,
+      "witness-clean": 0,
+      "close-random": 0,
+      "witness-close": 0,
+      "overflow-random": 0,
+      "witness-overflow": 1
+    },
+    "killedByStateMismatch": true
+  },
+  {
+    "plant": "dropped-close-forgotten",
+    "file": "web/src/app/offline/flushActor.ts",
+    "runs": {
+      "storage-random": 0,
+      "safe-random": 0,
+      "witness": 0,
+      "witness-late": 0,
+      "witness-clean": 0,
+      "close-random": 0,
+      "witness-close": 0,
+      "overflow-random": 1
+    },
+    "killedByStateMismatch": true
+  },
+  {
+    "plant": "dropped-close-overtakes",
+    "file": "web/src/app/offline/flushActor.ts",
+    "runs": {
+      "storage-random": 0,
+      "safe-random": 0,
+      "witness": 0,
+      "witness-late": 0,
+      "witness-clean": 0,
+      "close-random": 0,
+      "witness-close": 0,
+      "overflow-random": 1
+    },
+    "killedByStateMismatch": true
+  },
+  {
+    "plant": "overflow-keeps-clearing",
+    "file": "web/src/app/offline/flushActor.pure.ts",
+    "runs": {
+      "storage-random": 0,
+      "safe-random": 0,
+      "witness": 0,
+      "witness-late": 0,
+      "witness-clean": 0,
+      "close-random": 0,
+      "witness-close": 0,
+      "overflow-random": 0,
+      "witness-overflow": 1
+    },
+    "killedByStateMismatch": true
+  },
+  {
+    "plant": "overflow-writes-nothing",
+    "file": "web/src/app/offline/flushActor.pure.ts",
+    "runs": {
+      "storage-random": 0,
+      "safe-random": 0,
+      "witness": 0,
+      "witness-late": 0,
+      "witness-clean": 0,
+      "close-random": 0,
+      "witness-close": 0,
+      "overflow-random": 0,
+      "witness-overflow": 1
+    },
+    "killedByStateMismatch": true
+  },
+  {
+    "plant": "bypass-mailbox",
+    "file": "web/src/app/offline/flushActor.ts",
+    "runs": {
+      "storage-random": 1
+    },
+    "killedByStateMismatch": true
+  }
+]

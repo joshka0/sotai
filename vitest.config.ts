@@ -1,13 +1,23 @@
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 import path from 'node:path';
+import { openuiFramePlugin } from './web/vite-plugins/openuiFrame';
 
-// @shared works in tsc (paths) and in vite (resolve.alias in web/vite.config.ts);
+// @shared works in tsrs (paths) and in vite (resolve.alias in web/vite.config.ts);
 // without this alias vitest fails on value imports from shared/contracts.
 export default defineConfig({
+  // ADR 0048: modules that mount the answer frame import its bundled renderer.
+  plugins: [openuiFramePlugin()],
   resolve: {
     alias: { '@shared': path.resolve(import.meta.dirname, 'shared') },
   },
   test: {
+    // Node cannot load the prebuilt Excalidraw bundle as is: it imports `open-color.json` without the `type: json`
+    // import attribute. Vite bundles both, so a test can call Excalidraw's own `restoreLibraryItems`.
+    server: { deps: { inline: [/@excalidraw\/excalidraw/, /open-color/] } },
+    // HeroUI needs four browser APIs that jsdom lacks; see the file for why.
+    setupFiles: ['./web/src/vitest.setup.jsdom.ts'],
+    // Playwright specs use their own runner; the auth gate has a separate Vitest config.
+    exclude: [...configDefaults.exclude, 'e2e/**/*.spec.*', 'e2e/auth/**'],
     // server/db/testSchema.ts's per-test-file PG isolation works by setting
     // process.env.DB_SCHEMA before that file's first query — but process.env
     // is a single object shared by the whole OS process, not scoped per test
@@ -27,5 +37,10 @@ export default defineConfig({
     // the race outright, for every current and future PG-backed test, not
     // just this one — the full suite still runs in single-digit seconds.
     fileParallelism: false,
+    // Node 25's process-wide experimental localStorage conflicts with jsdom.
+    execArgv: process.allowedNodeEnvironmentFlags.has('--no-experimental-webstorage') ? ['--no-experimental-webstorage'] : [],
+    // The instance secret signs Better Auth session cookies (server/auth/config.ts).
+    // A fixed test-only value; no test may depend on a developer's own .env.
+    env: { FOLIO_SECRET: 'vitest-only-sotai-secret-0123456789abcdef' },
   },
 });

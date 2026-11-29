@@ -18,10 +18,12 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { pageTimerActionBodySchema, SPACE_TIMER_KEY_PREFIX, type PageTimerResponse, type PageTimerState } from '../shared/contracts.js';
 import * as session from './auth/session.js';
-import { tooManyRequests } from './errors.js';
+import { tooManyRequests, HttpError } from './errors.js';
 import * as audience from './notifications/audience.js';
 import * as notificationSocket from './notifications/socket.js';
-import { applyTimerAction, currentRev, readTimer } from './pageTimer.js';
+import { applyTimerAction, currentRev, readTimer, timersStartedBy, type StoredTimer } from './pageTimer.js';
+import { findUserById } from './auth/store.js';
+import { requireEntry } from './storage.js';
 import { rateLimited } from './rateLimit.js';
 import type { PageIndexEntry } from './storage.js';
 import { parseBody } from './validate.js';
@@ -32,16 +34,21 @@ const ACTIONS_PER_MINUTE = 60;
 export const spaceTimerKey = (space: string): string => `${SPACE_TIMER_KEY_PREFIX}${space}`;
 
 /** Sends the state of `key` to every open session that may read the page (or, without `entry`, the space). Never throws. */
-export async function fanOutTimer(args: { key: string; space: string; entry?: PageIndexEntry; timer: PageTimerState | null; rev: number }): Promise<void> {
+export async function fanOutTimer(args: { key: string; space: string; entry?: PageIndexEntry; timer: StoredTimer | null; rev: number }): Promise<void> {
   const { key, space, entry, timer, rev } = args;
+
   try {
     let allowed = await audience.sessionsThatCanReadSpace(space);
+
     if (allowed.size === 0) return;
+
     if (entry) {
       allowed = await audience.sessionsThatCanReadPage(entry, allowed);
+
       if (allowed.size === 0) return;
     }
-    notificationSocket.sendToSessions(allowed, { type: 'timer', key, timer, rev, serverNow: Date.now() });
+
+    notificationSocket.sendToSessions(allowed, { type: 'timer', key, timer: await timerForClient(timer), rev, serverNow: Date.now() });
   } catch (err) {
     // eslint-disable-next-line no-console
     console.warn(`[page-timer] could not fan out a change of "${key}": ${(err as Error).message}`);
@@ -52,8 +59,33 @@ function mayWrite(request: FastifyRequest): boolean {
   return request.tokenScopes === undefined || request.tokenScopes.includes('write');
 }
 
-function respond(timer: PageTimerState | null, canControl: boolean, rev = currentRev()): PageTimerResponse {
-  return { timer, rev, serverNow: Date.now(), canControl };
+async function timerForClient(timer: StoredTimer | null): Promise<PageTimerState | null> {
+  if (!timer) return null;
+  const { startedByUserId, ...state } = timer;
+  const user = await findUserById(startedByUserId);
+
+  return { ...state, startedByName: user?.name ?? 'Former member' };
+}
+
+async function respond(timer: StoredTimer | null, canControl: boolean, rev = currentRev()): Promise<PageTimerResponse> {
+  return { timer: await timerForClient(timer), rev, serverNow: Date.now(), canControl };
+}
+
+export async function refreshRemovedUserTimers(userId: string): Promise<void> {
+  for (const change of timersStartedBy(userId)) {
+    try {
+      if (change.key.startsWith(SPACE_TIMER_KEY_PREFIX)) {
+        await fanOutTimer({ ...change, space: change.key.slice(SPACE_TIMER_KEY_PREFIX.length) });
+      } else {
+        const entry = await requireEntry(change.key);
+        await fanOutTimer({ ...change, space: entry.space, entry });
+      }
+    } catch (error) {
+      if (!(error instanceof HttpError && error.status === 404)) {
+        console.warn('[page-timer] could not refresh removed starter', { key: change.key });
+      }
+    }
+  }
 }
 
 export function registerPageTimerRoutes(app: FastifyInstance): void {
@@ -61,6 +93,7 @@ export function registerPageTimerRoutes(app: FastifyInstance): void {
     const { id } = request.params as { id: string };
     const entry = await session.requirePageRole(request, id, 'viewer');
     const role = await session.effectivePageRole(request.authUser!, entry);
+
     return respond(readTimer(id), session.roleAtLeast(role, 'editor') && mayWrite(request));
   });
 
@@ -70,15 +103,19 @@ export function registerPageTimerRoutes(app: FastifyInstance): void {
     const entry = await session.requirePageRole(request, id, 'editor');
     session.requireWriteScope(request);
     const user = request.authUser!;
+
     if (rateLimited('page-timer', user.id, ACTIONS_PER_MINUTE, 60_000)) throw tooManyRequests('too many timer actions, wait a moment');
-    const change = applyTimerAction(id, body, user.name);
+    const change = applyTimerAction(id, body, user.id);
+
     if (change.changed) void fanOutTimer({ key: id, space: entry.space, entry, timer: change.timer, rev: change.rev });
+
     return respond(change.timer, true, change.rev);
   });
 
   app.get('/api/spaces/:space/timer', async (request) => {
     const { space } = request.params as { space: string };
     const role = await session.requireSpaceRole(request, space, 'viewer');
+
     return respond(readTimer(spaceTimerKey(space)), session.roleAtLeast(role, 'editor') && mayWrite(request));
   });
 
@@ -88,10 +125,13 @@ export function registerPageTimerRoutes(app: FastifyInstance): void {
     await session.requireSpaceRole(request, space, 'editor');
     session.requireWriteScope(request);
     const user = request.authUser!;
+
     if (rateLimited('page-timer', user.id, ACTIONS_PER_MINUTE, 60_000)) throw tooManyRequests('too many timer actions, wait a moment');
     const key = spaceTimerKey(space);
-    const change = applyTimerAction(key, body, user.name);
+    const change = applyTimerAction(key, body, user.id);
+
     if (change.changed) void fanOutTimer({ key, space, timer: change.timer, rev: change.rev });
+
     return respond(change.timer, true, change.rev);
   });
 }

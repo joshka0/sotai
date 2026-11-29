@@ -7,7 +7,7 @@
  * File shape (spec §2.2):
  *
  *   ---
- *   folio: table
+ *   sotai: table
  *   version: 1
  *   id: <ulid>
  *   columns: [...]
@@ -15,13 +15,13 @@
  *   options: { rowIds: column | none }
  *   ---
  *   <head — free prose, incl. the H1, preserved byte-for-byte>
- *   <!-- folio:table:begin -->
+ *   <!-- sotai:table:begin -->
  *
  *   | Col A | Col B | id |
  *   | --- | --- | --- |
  *   | ... | ... | ... |
  *
- *   <!-- folio:table:end -->
+ *   <!-- sotai:table:end -->
  *   <tail — free prose, preserved byte-for-byte>
  *
  * `head`/`tail` are stored and reproduced as opaque, verbatim strings — this
@@ -39,7 +39,7 @@
  * next read. That's what the round-trip test actually asserts: structural
  * (deep-equal) fidelity of the table, byte fidelity of the prose around it.
  */
-import * as matterNS from 'gray-matter';
+import matter from 'gray-matter';
 import { ulid } from 'ulidx';
 import {
   tableColumnSchema,
@@ -50,14 +50,11 @@ import {
   type TableRow,
 } from '../contracts.js';
 import { decodeCell, encodeCell } from './values.js';
+import { rewriteLegacyMarkers } from '../legacyMarkers.pure.js';
 
-// gray-matter is CJS (`export =`); same interop fallback as server/storage.ts,
-// needed because Vite/Vitest's esbuild-based CJS interop can land the
-// callable on `.default` instead of the namespace object itself.
-const matter = (typeof matterNS === 'function' ? matterNS : (matterNS as unknown as { default: typeof matterNS }).default) as typeof matterNS;
+const BEGIN_MARKER = '<!-- sotai:table:begin -->';
 
-const BEGIN_MARKER = '<!-- folio:table:begin -->';
-const END_MARKER = '<!-- folio:table:end -->';
+const END_MARKER = '<!-- sotai:table:end -->';
 
 // ---------- error type ----------
 
@@ -101,34 +98,43 @@ function endsWithUnescapedPipe(s: string): boolean {
   if (!s.endsWith('|')) return false;
   let backslashes = 0;
   let i = s.length - 2;
+
   while (i >= 0 && s[i] === '\\') {
     backslashes++;
     i--;
   }
+
   return backslashes % 2 === 0;
 }
 
 /** Splits one GFM table row line into its raw cell texts, unescaping `\|` -> `|` as it goes. */
 function splitRowCells(line: string): string[] {
   let s = line.trim();
+
   if (s.startsWith('|')) s = s.slice(1);
+
   if (endsWithUnescapedPipe(s)) s = s.slice(0, -1);
   const cells: string[] = [];
   let current = '';
+
   for (let i = 0; i < s.length; i++) {
     if (s[i] === '\\' && s[i + 1] === '|') {
       current += '|';
       i++;
       continue;
     }
+
     if (s[i] === '|') {
       cells.push(current.trim());
       current = '';
       continue;
     }
+
     current += s[i];
   }
+
   cells.push(current.trim());
+
   return cells;
 }
 
@@ -148,15 +154,19 @@ interface MarkerMatch {
 function findMarkerLines(content: string, marker: string): MarkerMatch[] {
   const matches: MarkerMatch[] = [];
   let pos = 0;
+
   while (pos <= content.length) {
     const nl = content.indexOf('\n', pos);
     const lineTextEnd = nl === -1 ? content.length : nl;
     const line = content.slice(pos, lineTextEnd);
     const lineEnd = nl === -1 ? content.length : nl + 1;
+
     if (line.trim() === marker) matches.push({ lineStart: pos, lineEnd });
+
     if (nl === -1) break;
     pos = nl + 1;
   }
+
   return matches;
 }
 
@@ -165,59 +175,75 @@ function extractContiguousLines(block: string): string[] | null {
   const raw = block.split('\n');
   let start = 0;
   let end = raw.length;
+
   while (start < end && raw[start].trim() === '') start++;
+
   while (end > start && raw[end - 1].trim() === '') end--;
   const lines = raw.slice(start, end);
+
   if (lines.some((l) => l.trim() === '')) return null;
+
   return lines;
 }
 
 // ---------- parse ----------
 
-export function parseTableFile(raw: string): TableDoc | TableParseError {
+export function parseTableFile(file: string): TableDoc | TableParseError {
+  const raw = rewriteLegacyMarkers(file);
+
   if (!raw.startsWith('---')) {
     return parseError('File does not start with a YAML frontmatter block (`---`)');
   }
 
   let parsed: { data: Record<string, unknown>; content: string };
+
   try {
-    parsed = matter(raw);
+    parsed = matter(raw, {}); // options: no gray-matter cache, so a malformed block fails every time
   } catch (err) {
     return parseError('Malformed YAML frontmatter', err);
   }
 
   const data = parsed.data as Record<string, unknown>;
-  if (data.folio !== 'table') {
-    return parseError("Not a data table: frontmatter is missing `folio: table`");
+
+  if (data.sotai !== 'table') {
+    return parseError("Not a data table: frontmatter is missing `sotai: table`");
   }
+
   if (data.version !== 1) {
     return parseError(`Unsupported table format version: ${JSON.stringify(data.version)} (expected 1)`);
   }
+
   if (typeof data.id !== 'string' || data.id.length === 0) {
     return parseError('Frontmatter `id` is missing or not a string');
   }
 
   const columnsResult = tableColumnSchema.array().safeParse(data.columns ?? []);
+
   if (!columnsResult.success) {
     return parseError(`Invalid \`columns\` in frontmatter: ${formatZodIssues(columnsResult.error.issues)}`, columnsResult.error);
   }
+
   const columns: TableColumn[] = columnsResult.data;
 
   const viewsResult = tableViewSchema.array().safeParse(data.views ?? []);
+
   if (!viewsResult.success) {
     return parseError(`Invalid \`views\` in frontmatter: ${formatZodIssues(viewsResult.error.issues)}`, viewsResult.error);
   }
 
   let rowIds: 'column' | 'none' = 'column';
   const options = data.options as Record<string, unknown> | undefined;
+
   if (options !== undefined) {
     if (typeof options !== 'object' || options === null) {
       return parseError('Frontmatter `options` must be an object');
     }
+
     if (options.rowIds !== undefined) {
       if (options.rowIds !== 'column' && options.rowIds !== 'none') {
         return parseError(`Frontmatter \`options.rowIds\` must be "column" or "none", got ${JSON.stringify(options.rowIds)}`);
       }
+
       rowIds = options.rowIds;
     }
   }
@@ -225,14 +251,18 @@ export function parseTableFile(raw: string): TableDoc | TableParseError {
   const content = parsed.content;
   const beginMatches = findMarkerLines(content, BEGIN_MARKER);
   const endMatches = findMarkerLines(content, END_MARKER);
+
   if (beginMatches.length !== 1) {
     return parseError(`Expected exactly one ${BEGIN_MARKER} marker, found ${beginMatches.length}`);
   }
+
   if (endMatches.length !== 1) {
     return parseError(`Expected exactly one ${END_MARKER} marker, found ${endMatches.length}`);
   }
+
   const begin = beginMatches[0];
   const end = endMatches[0];
+
   if (end.lineStart < begin.lineStart) {
     return parseError(`${END_MARKER} appears before ${BEGIN_MARKER}`);
   }
@@ -242,37 +272,48 @@ export function parseTableFile(raw: string): TableDoc | TableParseError {
   const tail = content.slice(end.lineEnd);
 
   const tableLines = extractContiguousLines(tableBlockRaw);
+
   if (tableLines === null) {
     return parseError('Blank line found inside the table block — must be a single contiguous GFM table');
   }
+
   if (tableLines.length < 2) {
     return parseError('Table block must contain at least a header row and a separator row');
   }
 
   const expectedCellCount = columns.length + (rowIds === 'column' ? 1 : 0);
   const headerCells = splitRowCells(tableLines[0]);
+
   if (headerCells.length !== expectedCellCount) {
     return parseError(
       `Header row has ${headerCells.length} cell(s), expected ${expectedCellCount} (${columns.length} column(s)${rowIds === 'column' ? ' + id' : ''})`,
     );
   }
+
   const sepCells = splitRowCells(tableLines[1]);
+
   if (sepCells.length !== expectedCellCount) {
     return parseError(`Separator row has ${sepCells.length} cell(s), expected ${expectedCellCount}`);
   }
 
   const dataLines = tableLines.slice(2);
   const rows: TableRow[] = [];
+
   for (let i = 0; i < dataLines.length; i++) {
     const cells = splitRowCells(dataLines[i]);
+
     if (cells.length !== expectedCellCount) {
       return parseError(`Row ${i + 1} has ${cells.length} cell(s), expected ${expectedCellCount} — refusing to drop data silently`);
     }
+
     const values: Record<string, TableCellValue> = {};
+
     for (let c = 0; c < columns.length; c++) {
       values[columns[c].id] = decodeCell(columns[c], cells[c]);
     }
+
     let id: string;
+
     if (rowIds === 'column') {
       const rawId = cells[columns.length].trim();
       id = rawId.length > 0 ? rawId : generateRowId();
@@ -282,6 +323,7 @@ export function parseTableFile(raw: string): TableDoc | TableParseError {
       // (spec §2.5: an accepted trade-off of this mode).
       id = generateRowId();
     }
+
     rows.push({ id, values });
   }
 
@@ -317,7 +359,7 @@ export function serializeTableFile(doc: TableDoc): string {
   // an object to dump [object Undefined]") rather than skipping them.
   const frontmatter: Record<string, unknown> = JSON.parse(
     JSON.stringify({
-      folio: 'table',
+      sotai: 'table',
       version: doc.meta.version,
       id: doc.meta.id,
       columns: doc.columns,
@@ -331,8 +373,11 @@ export function serializeTableFile(doc: TableDoc): string {
   const sepCells = [...doc.columns.map((c) => alignMarker(c.align)), ...(includeIdColumn ? ['---'] : [])];
 
   const dataLines = doc.rows.map((row) => {
-    const cells = doc.columns.map((col) => writeCell(encodeCell(col, row.values[col.id] ?? null)));
+    // A formula cell stays empty in the file: its value is computed on read, for that reader.
+    const cells = doc.columns.map((col) => (col.type === 'formula' ? '' : writeCell(encodeCell(col, row.values[col.id] ?? null))));
+
     if (includeIdColumn) cells.push(writeCell(row.id));
+
     return `| ${cells.join(' | ')} |`;
   });
 

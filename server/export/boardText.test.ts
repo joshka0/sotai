@@ -20,6 +20,7 @@ import { boardStructureYaml, extractBoardStructure } from './boardText.js';
 function sceneSvg(elements: unknown[]): string {
   const scene = { type: 'excalidraw', version: 2, source: 'test', elements, appState: {}, files: {} };
   const payload = encodeScenePayload(scene as never);
+
   return (
     '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">' +
     '<metadata><!-- payload-type:application/vnd.excalidraw+json -->' +
@@ -74,6 +75,7 @@ describe('extractBoardStructure', () => {
     const structure = extractBoardStructure(
       sceneSvg([shape('box1', 'rectangle', 0, 0), boundLabel('lbl1', 'box1', 10, 10, 'Gateway')]),
     );
+
     expect(structure.nodes).toEqual([{ id: 'n1', type: 'rectangle', text: 'Gateway' }]);
   });
 
@@ -87,6 +89,7 @@ describe('extractBoardStructure', () => {
         arrow('arr1', 100, 20, 'a', 'b'),
       ]),
     );
+
     expect(structure.nodes).toEqual([
       { id: 'n1', type: 'rectangle', text: 'Start' },
       { id: 'n2', type: 'rectangle', text: 'End' },
@@ -105,6 +108,7 @@ describe('extractBoardStructure', () => {
         boundLabel('arr1-label', 'arr1', 150, 20, 'on failure'),
       ]),
     );
+
     expect(structure.edges).toEqual([{ from: 'n1', to: 'n2', text: 'on failure' }]);
   });
 
@@ -112,6 +116,7 @@ describe('extractBoardStructure', () => {
     const structure = extractBoardStructure(
       sceneSvg([shape('a', 'rectangle', 0, 0), shape('b', 'ellipse', 300, 0), arrow('arr1', 100, 0, 'a', 'b')]),
     );
+
     expect(structure.nodes).toEqual([
       { id: 'n1', type: 'rectangle' },
       { id: 'n2', type: 'ellipse' },
@@ -140,6 +145,7 @@ describe('extractBoardStructure', () => {
         freeText('t3', 10, 300, 'standalone note'),
       ]),
     );
+
     expect(structure.frames).toEqual([
       {
         name: 'Backend',
@@ -160,6 +166,7 @@ describe('extractBoardStructure', () => {
         freeText('t1', 10, 10, 'inside', 'f1'),
       ]),
     );
+
     // f2 has no qualifying element in it — dropped, not emitted as `nodes: []`.
     expect(structure.frames).toEqual([{ name: 'Frame 1', nodes: [{ id: 'n1', type: 'text', text: 'inside' }] }]);
   });
@@ -168,6 +175,7 @@ describe('extractBoardStructure', () => {
     const structure = extractBoardStructure(
       sceneSvg([{ ...freeText('t1', 0, 0, 'gone'), isDeleted: true }]),
     );
+
     expect(structure).toEqual({ frames: [], nodes: [], edges: [] });
   });
 });
@@ -195,6 +203,7 @@ describe('boardStructureYaml', () => {
       arrow('arr1', 100, 100, 'a', 'b'),
       boundLabel('arr1-label', 'arr1', 100, 100, 'publishes'),
     ]);
+
     const dumped = boardStructureYaml(svg);
     expect(dumped).not.toBeNull();
     const parsed = yaml.load(dumped!);
@@ -209,6 +218,7 @@ describe('boardStructureYaml', () => {
       shape('b', 'rectangle', 10, 300),
       arrow('arr1', 100, 100, 'a', 'b'),
     ]);
+
     const dumped = boardStructureYaml(svg)!;
     const order = ['frames:', 'nodes:', 'edges:'].map((key) => dumped.indexOf(key)).filter((i) => i !== -1);
     expect(order).toEqual([...order].sort((a, b) => a - b)); // frames before nodes before edges, always

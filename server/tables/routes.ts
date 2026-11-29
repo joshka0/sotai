@@ -1,3 +1,6 @@
+import { recordContentRead } from '../authorization/readAudit.js';
+import type { FormulaReader } from './formulas.js';
+import { requestFrom as auditRequest } from '../authorization/identity.js';
 /**
  * Round 26 (DATA TABLES) route registration — see docs/spec-tables.md §8 for
  * the normative endpoint list. Registered once, by the orchestrator, from
@@ -24,7 +27,6 @@
 import { z } from 'zod';
 import type { FastifyInstance } from 'fastify';
 import { tableColumnSchema, tableViewSchema, tableFilterRuleSchema, type TableCellValue } from '../../shared/contracts.js';
-import * as gitSync from '../gitSync.js';
 import * as session from '../auth/session.js';
 import * as service from './service.js';
 import { badRequest } from '../errors.js';
@@ -36,13 +38,17 @@ import { parseCsv, parseTsv } from '../../shared/tables/index.js';
 // ---------------------------------------------------------------------------
 
 const cellValueSchema: z.ZodType<TableCellValue> = z.union([z.string(), z.number(), z.boolean(), z.array(z.string()), z.null()]);
+
 const cellValuesRecordSchema = z.record(z.string(), cellValueSchema);
 
 const insertRowsBodySchema = z.object({ rows: z.array(cellValuesRecordSchema).min(1) });
+
 const updateRowBodySchema = z.object({ values: cellValuesRecordSchema });
+
 const bulkRowsBodySchema = z.object({ rowIds: z.array(z.string()).min(1), values: cellValuesRecordSchema.optional() });
 
 export const newColumnBodySchema = tableColumnSchema.omit({ id: true }).extend({ id: tableColumnSchema.shape.id.optional() });
+
 export const updateColumnBodySchema = tableColumnSchema.omit({ id: true }).partial();
 
 // DELIBERATELY no `.partial()`: `columns`/`sort`/`filter`/`frozen`/`rowHeight` already
@@ -104,18 +110,23 @@ const inferBodySchema = z.object({
 });
 
 const rowFilterSchema = tableViewSchema.shape.filter;
+
 const rowSortSchema = tableViewSchema.shape.sort;
 
 function parseJsonQueryParam<T>(raw: string, schema: { safeParse: (v: unknown) => { success: boolean; data?: T; error?: unknown } }, label: string): T | undefined {
   if (!raw) return undefined;
   let value: unknown;
+
   try {
     value = JSON.parse(raw);
   } catch {
     throw badRequest(`invalid JSON in \`${label}\` query parameter`);
   }
+
   const result = schema.safeParse(value);
+
   if (!result.success) throw badRequest(`invalid \`${label}\` query parameter`);
+
   return result.data;
 }
 
@@ -123,9 +134,22 @@ function parseJsonQueryParam<T>(raw: string, schema: { safeParse: (v: unknown) =
 // Access helpers
 // ---------------------------------------------------------------------------
 
+/** A formula may read another table only when this request could read that table itself. */
+function requestReader(request: Parameters<typeof session.requirePageRole>[0]): FormulaReader {
+  return {
+    canReadSheet: async (sheetId) => {
+      await requireTableRole(request, sheetId, 'viewer');
+
+      return true;
+    },
+  };
+}
+
 async function requireTableRole(request: Parameters<typeof session.requirePageRole>[0], id: string, min: 'viewer' | 'editor') {
   const entry = await session.requirePageRole(request, id, min);
+
   if (entry.kind !== 'table') throw badRequest('page is not a data table');
+
   return entry;
 }
 
@@ -135,7 +159,10 @@ export function registerTableRoutes(app: FastifyInstance): void {
   app.get('/api/tables/:pageId', async (request) => {
     const { pageId } = request.params as { pageId: string };
     await requireTableRole(request, pageId, 'viewer');
-    return service.getTableSnapshot(pageId);
+    const { sheetsRead, ...result } = await service.getComputedSnapshot(pageId, requestReader(request));
+    await recordContentRead(await auditRequest(request), [pageId, ...sheetsRead]);
+
+    return result;
   });
 
   app.get('/api/tables/:pageId/rows', async (request) => {
@@ -149,25 +176,35 @@ export function registerTableRoutes(app: FastifyInstance): void {
     const offsetRaw = queryString(request.query, 'offset');
     const limit = limitRaw ? Number(limitRaw) : undefined;
     const offset = offsetRaw ? Number(offsetRaw) : undefined;
+
     if (limit !== undefined && (!Number.isFinite(limit) || limit < 0)) throw badRequest('invalid `limit` query parameter');
+
     if (offset !== undefined && (!Number.isFinite(offset) || offset < 0)) throw badRequest('invalid `offset` query parameter');
-    return service.queryRows(pageId, { view, q, filter, sort, limit, offset, ctx: { currentUser: request.authUser?.username ?? undefined } });
+    const result = await service.queryRows(pageId, { view, q, filter, sort, limit, offset, ctx: { currentUser: request.authUser?.username ?? undefined }, reader: requestReader(request) });
+    await recordContentRead(await auditRequest(request), [pageId, ...result.sheetsRead]);
+    const { sheetsRead: _sheetsRead, ...body } = result;
+
+    return body;
   });
 
   app.get('/api/tables/:pageId/export', async (request, reply) => {
     const { pageId } = request.params as { pageId: string };
     await requireTableRole(request, pageId, 'viewer');
     const format = queryString(request.query, 'format') || 'csv';
+
     if (format !== 'csv' && format !== 'tsv' && format !== 'md' && format !== 'yaml' && format !== 'json') {
       throw badRequest('invalid `format` query parameter');
     }
+
     const view = queryString(request.query, 'view') || undefined;
     const scopeRaw = queryString(request.query, 'scope');
     const scope = scopeRaw === 'view' || scopeRaw === 'all' ? scopeRaw : undefined;
     const includeId = queryString(request.query, 'includeId') === '1';
-    const result = await service.exportTable(pageId, { format, view, scope, includeId, ctx: { currentUser: request.authUser?.username ?? undefined } });
+    const result = await service.exportTable(pageId, { format, view, scope, includeId, ctx: { currentUser: request.authUser?.username ?? undefined }, reader: requestReader(request) });
     reply.header('Content-Type', result.contentType);
     reply.header('Content-Disposition', `attachment; filename="${result.filename.replace(/"/g, '')}"`);
+    await recordContentRead(await auditRequest(request), [pageId, ...result.sheetsRead]);
+
     return result.data;
   });
 
@@ -178,10 +215,9 @@ export function registerTableRoutes(app: FastifyInstance): void {
     const body = parseBody(insertRowsBodySchema, request.body);
     const entry = await requireTableRole(request, pageId, 'editor');
     session.requireWriteScope(request);
-    gitSync.recordEditor(entry.space, { name: request.authUser!.name, email: request.authUser!.email });
     const result = await service.insertRows(pageId, body.rows);
-    gitSync.noteActivity(entry.space);
     reply.status(201);
+
     return result;
   });
 
@@ -190,9 +226,8 @@ export function registerTableRoutes(app: FastifyInstance): void {
     const body = parseBody(updateRowBodySchema, request.body);
     const entry = await requireTableRole(request, pageId, 'editor');
     session.requireWriteScope(request);
-    gitSync.recordEditor(entry.space, { name: request.authUser!.name, email: request.authUser!.email });
     const row = await service.updateRowCells(pageId, rowId, body.values);
-    gitSync.noteActivity(entry.space);
+
     return row;
   });
 
@@ -200,9 +235,8 @@ export function registerTableRoutes(app: FastifyInstance): void {
     const { pageId, rowId } = request.params as { pageId: string; rowId: string };
     const entry = await requireTableRole(request, pageId, 'editor');
     session.requireWriteScope(request);
-    gitSync.recordEditor(entry.space, { name: request.authUser!.name, email: request.authUser!.email });
     await service.deleteRow(pageId, rowId);
-    gitSync.noteActivity(entry.space);
+
     return { ok: true };
   });
 
@@ -211,9 +245,8 @@ export function registerTableRoutes(app: FastifyInstance): void {
     const body = parseBody(bulkRowsBodySchema, request.body);
     const entry = await requireTableRole(request, pageId, 'editor');
     session.requireWriteScope(request);
-    gitSync.recordEditor(entry.space, { name: request.authUser!.name, email: request.authUser!.email });
     const result = await service.bulkRows(pageId, body.rowIds, body.values);
-    gitSync.noteActivity(entry.space);
+
     return result;
   });
 
@@ -224,10 +257,9 @@ export function registerTableRoutes(app: FastifyInstance): void {
     const body = parseBody(newColumnBodySchema, request.body);
     const entry = await requireTableRole(request, pageId, 'editor');
     session.requireWriteScope(request);
-    gitSync.recordEditor(entry.space, { name: request.authUser!.name, email: request.authUser!.email });
     const column = await service.addColumn(pageId, body);
-    gitSync.noteActivity(entry.space);
     reply.status(201);
+
     return column;
   });
 
@@ -236,9 +268,8 @@ export function registerTableRoutes(app: FastifyInstance): void {
     const body = parseBody(updateColumnBodySchema, request.body);
     const entry = await requireTableRole(request, pageId, 'editor');
     session.requireWriteScope(request);
-    gitSync.recordEditor(entry.space, { name: request.authUser!.name, email: request.authUser!.email });
     const result = await service.updateColumn(pageId, colId, body);
-    gitSync.noteActivity(entry.space);
+
     return result;
   });
 
@@ -246,9 +277,8 @@ export function registerTableRoutes(app: FastifyInstance): void {
     const { pageId, colId } = request.params as { pageId: string; colId: string };
     const entry = await requireTableRole(request, pageId, 'editor');
     session.requireWriteScope(request);
-    gitSync.recordEditor(entry.space, { name: request.authUser!.name, email: request.authUser!.email });
     await service.deleteColumn(pageId, colId);
-    gitSync.noteActivity(entry.space);
+
     return { ok: true };
   });
 
@@ -259,10 +289,9 @@ export function registerTableRoutes(app: FastifyInstance): void {
     const body = parseBody(newViewBodySchema, request.body);
     const entry = await requireTableRole(request, pageId, 'editor');
     session.requireWriteScope(request);
-    gitSync.recordEditor(entry.space, { name: request.authUser!.name, email: request.authUser!.email });
     const view = await service.addView(pageId, body);
-    gitSync.noteActivity(entry.space);
     reply.status(201);
+
     return view;
   });
 
@@ -271,9 +300,8 @@ export function registerTableRoutes(app: FastifyInstance): void {
     const body = parseBody(updateViewBodySchema, request.body);
     const entry = await requireTableRole(request, pageId, 'editor');
     session.requireWriteScope(request);
-    gitSync.recordEditor(entry.space, { name: request.authUser!.name, email: request.authUser!.email });
     const view = await service.updateView(pageId, viewId, body);
-    gitSync.noteActivity(entry.space);
+
     return view;
   });
 
@@ -281,9 +309,8 @@ export function registerTableRoutes(app: FastifyInstance): void {
     const { pageId, viewId } = request.params as { pageId: string; viewId: string };
     const entry = await requireTableRole(request, pageId, 'editor');
     session.requireWriteScope(request);
-    gitSync.recordEditor(entry.space, { name: request.authUser!.name, email: request.authUser!.email });
     await service.deleteView(pageId, viewId);
-    gitSync.noteActivity(entry.space);
+
     return { ok: true };
   });
 
@@ -294,9 +321,8 @@ export function registerTableRoutes(app: FastifyInstance): void {
     const body = parseBody(importBodySchema, request.body);
     const entry = await requireTableRole(request, pageId, 'editor');
     session.requireWriteScope(request);
-    gitSync.recordEditor(entry.space, { name: request.authUser!.name, email: request.authUser!.email });
     const result = await service.importTable(pageId, body);
-    gitSync.noteActivity(entry.space);
+
     return result;
   });
 
@@ -305,6 +331,7 @@ export function registerTableRoutes(app: FastifyInstance): void {
     const body = parseBody(inferBodySchema, request.body);
     await requireTableRole(request, pageId, 'editor');
     const grid = body.format === 'csv' ? parseCsv(body.data) : parseTsv(body.data);
+
     return { columns: service.inferImportColumns(grid, { hasHeader: body.hasHeader }) };
   });
 }

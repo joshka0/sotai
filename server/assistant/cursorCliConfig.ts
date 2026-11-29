@@ -18,11 +18,13 @@ type CursorCliConfig = {
 
 function configPath(): string {
   const home = (process.env.HOME || process.env.USERPROFILE || homedir()).trim() || homedir();
+
   return join(home, '.cursor', 'cli-config.json');
 }
 
 function readConfig(file: string): CursorCliConfig {
   if (!existsSync(file)) return {};
+
   try {
     return JSON.parse(readFileSync(file, 'utf8')) as CursorCliConfig;
   } catch {
@@ -36,11 +38,13 @@ export function ensureAssistantCursorPermissions(): void {
   const permissions = current.permissions ?? {};
   const allow = Array.isArray(permissions.allow) ? [...permissions.allow] : [];
   const deny = Array.isArray(permissions.deny) ? [...permissions.deny] : [];
+
   const add = (items: string[], value: string) => {
     if (!items.includes(value)) items.push(value);
   };
 
   add(allow, 'Mcp(custom-user-tools:*)');
+
   for (const rule of [
     'Shell(bash)',
     'Shell(bash*)',

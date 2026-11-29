@@ -1,0 +1,18 @@
+{
+  "sidebar": {
+    "newBoard": "Novo quadro"
+  },
+  "switcher": {
+    "createBoard": "Criar um quadro"
+  },
+  "trash": {
+    "kinds": {
+      "board": "Quadro"
+    }
+  },
+  "graph": {
+    "kinds": {
+      "board": "Quadros"
+    }
+  }
+}

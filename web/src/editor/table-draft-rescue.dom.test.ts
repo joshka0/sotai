@@ -17,6 +17,7 @@ import { livePreview, livePreviewConfig } from './live-preview';
 import { markdownEditorExtensions } from './markdown-setup';
 
 const CONTEXT = { space: 'eng', pagePath: 'a.md', pageId: 'P1' };
+
 const DOC = ['# page', '', '| a | b |', '| --- | --- |', '| 1 | 2 |', ''].join('\n');
 
 const views: EditorView[] = [];
@@ -34,6 +35,7 @@ interface Harness {
 
 function mount(doc = DOC): Harness {
   const mode = new Compartment();
+
   const view = new EditorView({
     state: EditorState.create({
       doc,
@@ -47,6 +49,7 @@ function mount(doc = DOC): Harness {
     }),
     parent: document.body,
   });
+
   views.push(view);
 
   return {
@@ -74,6 +77,7 @@ function draft(h: Harness, row: number, col: number, value: string): HTMLTextAre
   const field = h.field()!;
   field.value = value;
   field.dispatchEvent(new InputEvent('input', { bubbles: true, data: value.slice(-1) }));
+
   return field;
 }
 
@@ -89,11 +93,14 @@ function withBlinkFocusLoss<T>(run: () => T): T {
   const original = Node.prototype.removeChild;
   Node.prototype.removeChild = function <N extends Node>(this: Node, child: N): N {
     const active: Node | null = document.activeElement;
+
     if (active && active !== document.body && (child === active || child.contains(active))) {
       active.dispatchEvent(new FocusEvent('blur'));
     }
+
     return original.call(this, child) as N;
   };
+
   try {
     return run();
   } finally {
@@ -104,10 +111,13 @@ function withBlinkFocusLoss<T>(run: () => T): T {
 /** Anything an event listener throws; jsdom reports it here instead of rethrowing. */
 function collectErrors(): { seen: () => Error[]; stop: () => void } {
   const errors: Error[] = [];
+
   const onError = (event: ErrorEvent) => {
     errors.push(event.error ?? new Error(event.message));
   };
+
   window.addEventListener('error', onError);
+
   return {
     seen: () => errors,
     stop: () => window.removeEventListener('error', onError),

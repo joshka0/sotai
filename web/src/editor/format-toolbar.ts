@@ -30,9 +30,10 @@ import { t } from './i18n';
 import { languageChangedEffect } from './i18n-reload';
 import { openMenu, type MenuEntry } from './popup-menu';
 import { insertStatus } from './status-widget';
+import { commentActionFor } from './comment-anchors';
 
 /** Everything the bar can offer: the toggles, plus the two block-ish commands. */
-type BarCommand = InlineFormat | 'quote' | 'link' | 'status';
+type BarCommand = InlineFormat | 'quote' | 'link' | 'status' | 'comment';
 
 const ICONS: Record<BarCommand, IconName> = {
   bold: 'bold',
@@ -44,6 +45,7 @@ const ICONS: Record<BarCommand, IconName> = {
   quote: 'quote',
   link: 'link',
   status: 'tag',
+  comment: 'comment',
 };
 
 const HOTKEYS: Record<BarCommand, string> = {
@@ -57,17 +59,20 @@ const HOTKEYS: Record<BarCommand, string> = {
   // NOT ⌘K: that one opens the quick switcher app-wide. See LINK_KEY below.
   link: '⇧K',
   status: '',
+  comment: '',
 };
 
 function modLabel(): string {
   if (typeof navigator === 'undefined') return 'Ctrl+';
   const platform = navigator.platform || navigator.userAgent || '';
+
   return /Mac|iP(hone|ad|od)/.test(platform) ? '⌘' : 'Ctrl+';
 }
 
 function title(kind: BarCommand): string {
   const label = t(`format.${kind}`);
   const key = HOTKEYS[kind];
+
   return key ? `${label} (${modLabel()}${key})` : label;
 }
 
@@ -91,6 +96,8 @@ export interface FormatBarOptions {
    * not render a tag, so its bar leaves this out.
    */
   onStatus?(): void;
+  /** Start a comment thread on the selection (comment-anchors.ts). Offered by the CodeMirror hosts of a page the user may comment on. */
+  onComment?(): void;
   /**
    * The colour chevron beside the highlight button (the owner, 24.09.2026:
    * "give highlight a choice of color"). `highlightColor` answers which swatch
@@ -130,18 +137,19 @@ export function buildFormatBar({
   onQuote,
   onLink,
   onStatus,
+  onComment,
   onHighlightColor,
   highlightColor,
 }: FormatBarOptions): HTMLElement {
   const bar = document.createElement('div');
-  bar.className = 'cm-folio-format';
+  bar.className = 'cm-sotai-format';
   bar.setAttribute('role', 'toolbar');
   bar.setAttribute('aria-label', t('format.aria'));
 
   const add = (kind: BarCommand, run: () => void, active: boolean) => {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'cm-folio-format__btn';
+    button.className = 'cm-sotai-format__btn';
     button.title = title(kind);
     button.setAttribute('aria-label', t(`format.${kind}`));
     button.setAttribute('aria-pressed', String(active));
@@ -160,10 +168,11 @@ export function buildFormatBar({
   for (const kind of ['bold', 'italic', 'underline', 'strike', 'code', 'highlight'] as const) {
     add(kind, () => onFormat(kind), isActive(kind));
   }
+
   if (onHighlightColor) {
     const chevron = document.createElement('button');
     chevron.type = 'button';
-    chevron.className = 'cm-folio-format__btn cm-folio-format__btn--color';
+    chevron.className = 'cm-sotai-format__btn cm-sotai-format__btn--color';
     chevron.title = t('format.highlightColor');
     chevron.setAttribute('aria-label', t('format.highlightColor'));
     chevron.setAttribute('aria-haspopup', 'menu');
@@ -185,16 +194,23 @@ export function buildFormatBar({
     });
     bar.appendChild(chevron);
   }
+
   // Separated from the toggles above: these two write a construct rather than
   // switching one on and off, and the divider is what says so.
-  if (onLink || onStatus || (quote && onQuote)) {
+  if (onLink || onStatus || onComment || (quote && onQuote)) {
     const sep = document.createElement('span');
-    sep.className = 'cm-folio-format__sep';
+    sep.className = 'cm-sotai-format__sep';
     bar.appendChild(sep);
   }
+
   if (onLink) add('link', onLink, false);
+
   if (onStatus) add('status', onStatus, false);
+
   if (quote && onQuote) add('quote', onQuote, false);
+
+  if (onComment) add('comment', onComment, false);
+
   return bar;
 }
 
@@ -209,6 +225,7 @@ export function buildFormatBar({
 function sliceAround(state: EditorState, from: number, to: number) {
   const start = state.doc.lineAt(from).from;
   const end = state.doc.lineAt(to).to;
+
   return { start, text: state.doc.sliceString(start, end) };
 }
 
@@ -216,11 +233,14 @@ function dispatchEdit(view: EditorView, offset: number, edit: FormatEdit): boole
   if (edit.changes.length === 0) {
     // A caret stepping out of a run is a selection move and nothing else.
     const main = view.state.selection.main;
+
     if (edit.selection.from + offset === main.from && edit.selection.to + offset === main.to) return false;
     view.dispatch({ selection: EditorSelection.single(edit.selection.from + offset, edit.selection.to + offset) });
     view.focus();
+
     return true;
   }
+
   view.dispatch({
     changes: edit.changes.map((change) => ({
       from: change.from + offset,
@@ -232,6 +252,7 @@ function dispatchEdit(view: EditorView, offset: number, edit: FormatEdit): boole
     userEvent: 'input.format',
   });
   view.focus();
+
   return true;
 }
 
@@ -239,6 +260,7 @@ export function formatCommand(kind: InlineFormat): Command {
   return (view) => {
     const range = view.state.selection.main;
     const { start, text } = sliceAround(view.state, range.from, range.to);
+
     return dispatchEdit(view, start, inlineFormatEdit(text, range.from - start, range.to - start, kind));
   };
 }
@@ -250,6 +272,7 @@ export function formatCommand(kind: InlineFormat): Command {
 export const linkCommand: Command = (view) => {
   const range = view.state.selection.main;
   const { start, text } = sliceAround(view.state, range.from, range.to);
+
   return dispatchEdit(view, start, linkEdit(text, range.from - start, range.to - start));
 };
 
@@ -259,6 +282,7 @@ export const quoteCommand: Command = (view) => {
   const first = view.state.doc.lineAt(range.from);
   const last = view.state.doc.lineAt(range.to);
   const text = view.state.doc.sliceString(first.from, last.to);
+
   return dispatchEdit(view, first.from, quoteEdit(text, range.from - first.from, range.to - first.from));
 };
 
@@ -270,6 +294,7 @@ export const quoteCommand: Command = (view) => {
 export function isFormatActive(state: EditorState, kind: InlineFormat): boolean {
   const range = state.selection.main;
   const { start, text } = sliceAround(state, range.from, range.to);
+
   return formatActiveIn(text, range.from - start, range.to - start, kind);
 }
 
@@ -277,6 +302,7 @@ export function isFormatActive(state: EditorState, kind: InlineFormat): boolean 
 export function highlightColorOf(state: EditorState): BgToken | null | undefined {
   const range = state.selection.main;
   const { start, text } = sliceAround(state, range.from, range.to);
+
   return highlightColorAt(text, range.from - start, range.to - start);
 }
 
@@ -287,10 +313,13 @@ export function highlightColorCommand(pick: HighlightPick): Command {
     const { start, text } = sliceAround(view.state, range.from, range.to);
     const from = range.from - start;
     const to = range.to - start;
+
     if (pick === 'none') {
       if (!formatActiveIn(text, from, to, 'highlight')) return false;
+
       return dispatchEdit(view, start, inlineFormatEdit(text, from, to, 'highlight'));
     }
+
     return dispatchEdit(view, start, highlightColorEdit(text, from, to, pick === 'yellow' ? null : pick));
   };
 }
@@ -333,8 +362,11 @@ export const FORMAT_KEYMAP: readonly KeyBinding[] = [
  */
 function tooltipsFor(state: EditorState): readonly Tooltip[] {
   const range = state.selection.main;
+
   if (range.empty || state.selection.ranges.length > 1) return [];
+
   if (state.readOnly) return [];
+
   return [
     {
       pos: range.from,
@@ -349,6 +381,7 @@ function tooltipsFor(state: EditorState): readonly Tooltip[] {
           onQuote: () => quoteCommand(view),
           onLink: () => linkCommand(view),
           onStatus: () => void insertStatus(view),
+          onComment: commentActionFor(view),
           onHighlightColor: (pick) => highlightColorCommand(pick)(view),
           highlightColor: () => highlightColorOf(view.state),
         }),
@@ -368,6 +401,7 @@ const formatTooltip = StateField.define<readonly Tooltip[]>({
     ) {
       return value;
     }
+
     return tooltipsFor(tr.state);
   },
   provide: (field) => showTooltip.computeN([field], (state) => state.field(field)),
@@ -382,11 +416,17 @@ export const formatting: Extension = [formatTooltip, Prec.high(keymap.of([...FOR
 export function formatForEvent(event: KeyboardEvent): InlineFormat | null {
   if (!(event.metaKey || event.ctrlKey)) return null;
   const key = event.key.toLowerCase();
+
   if (event.shiftKey) return key === 'x' ? 'strike' : null;
+
   if (key === 'b') return 'bold';
+
   if (key === 'i') return 'italic';
+
   if (key === 'u') return 'underline';
+
   if (key === 'e') return 'code';
+
   return null;
 }
 
@@ -440,6 +480,7 @@ export function attachFieldFormatting(
 
   const show = () => {
     const { from, to } = selection();
+
     if (from === to || !field.isConnected) return hide();
 
     hide();
@@ -450,18 +491,22 @@ export function attachFieldFormatting(
       onLink: applyLink,
       onHighlightColor: (pick) => {
         const at = selection();
+
         if (pick === 'none') {
           if (formatActiveIn(field.value, at.from, at.to, 'highlight')) apply('highlight');
+
           return;
         }
+
         run(highlightColorEdit(field.value, at.from, at.to, pick === 'yellow' ? null : pick));
       },
       highlightColor: () => {
         const at = selection();
+
         return highlightColorAt(field.value, at.from, at.to);
       },
     });
-    bar.classList.add('cm-folio-format--field');
+    bar.classList.add('cm-sotai-format--field');
     bar.style.position = 'fixed';
     bar.style.zIndex = '1200';
     document.body.appendChild(bar);
@@ -476,6 +521,7 @@ export function attachFieldFormatting(
 
   const onKeyDown = (event: KeyboardEvent) => {
     const kind = formatForEvent(event);
+
     if (!kind) return;
     event.preventDefault();
     event.stopPropagation();

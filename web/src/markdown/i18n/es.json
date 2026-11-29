@@ -1,0 +1,74 @@
+{
+  "pagetree": {
+    "loading": "Cargando árbol de páginas…",
+    "empty": "No hay páginas hijas",
+    "fallback": "árbol de páginas"
+  },
+  "base": {
+    "unavailable": "Una vista de base solo se muestra a lectores que hayan iniciado sesión en {{productName}}"
+  },
+  "form": {
+    "loading": "Cargando formulario…",
+    "notFound": "Formulario no encontrado",
+    "fallback": "formulario",
+    "publicUnavailable": "Un formulario solo se puede completar dentro de {{productName}}"
+  },
+  "alerts": {
+    "note": "Nota",
+    "tip": "Consejo",
+    "important": "Importante",
+    "warning": "Advertencia",
+    "caution": "Precaución",
+    "info": "Información",
+    "todo": "Tarea pendiente",
+    "abstract": "Resumen",
+    "success": "Éxito",
+    "question": "Pregunta",
+    "failure": "Fallo",
+    "danger": "Peligro",
+    "bug": "Error",
+    "example": "Ejemplo",
+    "quote": "Cita"
+  },
+  "table": {
+    "switchToScroll": "Mostrar anchos de columna originales (desplazar)",
+    "switchToFit": "Ajustar tabla al ancho del contenedor"
+  },
+  "backlinks": {
+    "title": "Enlaces entrantes"
+  },
+  "collapsible": {
+    "toggleLabel": "Contraer sección",
+    "hiddenBlocks_one": "{{count}} bloque oculto",
+    "hiddenBlocks_many": "{{count}} bloques ocultos",
+    "hiddenBlocks_other": "{{count}} bloques ocultos"
+  },
+  "link": {
+    "shareUnavailable": "Esta página no está disponible a través de este enlace",
+    "notFound": "Página no encontrada: {{path}}"
+  },
+  "image": {
+    "viewer": "Visor de imágenes",
+    "zoomOut": "Alejar",
+    "zoomIn": "Acercar",
+    "resetZoom": "Restablecer zoom",
+    "close": "Cerrar"
+  },
+  "embed": {
+    "loading": "Cargando “{{title}}”…",
+    "cycle": "“{{title}}” ya se muestra arriba, por lo que no se incrusta de nuevo",
+    "depth": "Las notas incrustadas se muestran hasta {{max}} niveles de profundidad",
+    "missing": "“{{title}}” no se encontró",
+    "fragment": "La sección incrustada de “{{title}}” no se encontró",
+    "forbidden": "No tienes acceso a “{{title}}”",
+    "unsupported": "“{{title}}” no se puede incrustar aquí",
+    "failed": "No se pudo cargar “{{title}}”",
+    "open": "Abrir “{{title}}”"
+  },
+  "wikilink": {
+    "notFound": "La página “{{name}}” no existe",
+    "create": "Crear página “{{name}}”",
+    "creating": "Creando…",
+    "createFailed": "No se pudo crear la página"
+  }
+}

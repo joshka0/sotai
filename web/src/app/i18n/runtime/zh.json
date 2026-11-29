@@ -1,0 +1,23 @@
+{
+  "assistant": {
+    "runtime": {
+      "legend": "助手运行时",
+      "off": "关闭",
+      "cursor": "光标",
+      "bedrock": "Amazon Bedrock",
+      "model": "模型",
+      "save": "保存",
+      "saved": "助手运行时已保存。",
+      "saveFailed": "无法保存助手运行时。",
+      "shutdownIncomplete": "运行时已保存，但一些正在运行的答案未能及时停止。",
+      "loadFailed": "无法加载助手运行时。",
+      "isOff": "此实例上的助手已关闭。",
+      "credentials": "AWS 访问",
+      "readiness": {
+        "unchecked": "尚未检查",
+        "ready": "就绪",
+        "unavailable": "不可用"
+      }
+    }
+  }
+}

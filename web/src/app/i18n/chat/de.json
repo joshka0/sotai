@@ -1,0 +1,28 @@
+{
+  "assistant": {
+    "chat": {
+      "copy": "Antwort kopieren",
+      "copyFailed": "Antwort konnte nicht kopiert werden.",
+      "scrollToBottom": "Zur neuesten Nachricht scrollen",
+      "currentConversation": "Aktueller Thread",
+      "steps": {
+        "input": "Eingabe",
+        "result": "Ergebnis",
+        "error": "Fehler",
+        "truncated": "Gekürzt: Der vollständige Wert war länger.",
+        "reasoning": "Begründung",
+        "reasoningRunning": "Begründung läuft…"
+      },
+      "interactive": {
+        "label": "Interaktive Antwort · in einer Sandbox, sie kann Ihre Sitzung nicht lesen",
+        "stop": "Stoppen",
+        "stopped": "Die interaktive Antwort wurde gestoppt.",
+        "building": "Interaktive Antwort wird erstellt…",
+        "linkConfirm": "Diese Adresse in einem neuen Tab öffnen?",
+        "linkRefused": "Abgelehnt: Nur http- und https-Links werden geöffnet.",
+        "linkOpen": "Öffnen",
+        "linkCancel": "Abbrechen"
+      }
+    }
+  }
+}

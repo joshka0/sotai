@@ -3,11 +3,12 @@
 ## How it was checked
 
 - [ ] `npm run typecheck`
+- [ ] `npm run lint`
+- [ ] `npm run check:theme-r5`
 - [ ] `npm run build`
-- [ ] tests next to the changed code
+- [ ] end-to-end test or gate first; isolated tests only from a failure list written first by another author
 
 ## Notes
 
-<!-- Accepted changes are applied upstream with your authorship and arrive
-     here with the next update, so this pull request may be closed rather
-     than merged. See CONTRIBUTING.md. -->
+<!-- Anything a reviewer should know: screenshots, follow-ups, risks.
+     See CONTRIBUTING.md. -->

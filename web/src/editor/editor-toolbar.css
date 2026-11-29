@@ -1,0 +1,162 @@
+/* The pinned command strip (pin-toolbar.ts), board F10. Loaded before editor.css, whose phone media queries adjust it. */
+
+/* -------------------------------------------------------- pinned toolbar -- */
+
+/*
+ * Round 25: the command strip docked above the document (pin-toolbar.ts). It
+ * is a CodeMirror top panel, so `.cm-panels-top` already gives it the bottom
+ * rule and the panel background; everything here is the row itself.
+ */
+
+/*
+ * ...and that is exactly why the panel has a z-index of its own. The base
+ * CodeMirror theme gives `.cm-panels { position: sticky; z-index: 300 }` —
+ * meant for an editor that lives by itself. In Sotai it lives inside an
+ * application whose layers are counted in tens (dialogs z-50, the Sotai AI
+ * panel z-[70]), so 300 painted over both the outline drawer and the search
+ * window (the owner's report, 11.09: "the panel clearly covers everything,
+ * even search"). 20 leaves the strip above the text of the document, but
+ * under everything the application deliberately puts on top.
+ */
+.sotai-editor .cm-panels {
+  z-index: 20;
+}
+.cm-sotai-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.5rem;
+  font-family: var(--sotai-ed-sans);
+  /* One horizontal scroller for the whole row rather than a wrapped second
+     line: a toolbar that changes height as the window narrows pushes the text
+     column down on every page. */
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.cm-sotai-toolbar__group {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 1px;
+}
+
+/* The floating selection bar is reused verbatim inside the strip; here it is
+   part of a row, not a card, so it gives up its own panel ground. */
+.cm-sotai-toolbar .cm-sotai-format {
+  max-width: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Separates the format group from the block group without a real element. */
+.cm-sotai-toolbar__group--blocks {
+  position: relative;
+  padding-left: 0.45rem;
+  margin-left: 0.1rem;
+  border-left: 1px solid var(--sotai-ed-border);
+}
+
+.cm-sotai-toolbar__btn,
+.cm-sotai-toolbar__unpin {
+  display: flex;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  appearance: none;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--sotai-ed-muted);
+  cursor: pointer;
+}
+
+.cm-sotai-toolbar__btn svg,
+.cm-sotai-toolbar__unpin svg {
+  width: 15px;
+  height: 15px;
+}
+
+.cm-sotai-toolbar__btn:hover,
+.cm-sotai-toolbar__unpin:hover {
+  background: var(--sotai-ed-surface);
+  color: var(--sotai-ed-fg);
+}
+
+.cm-sotai-toolbar__btn:focus-visible,
+.cm-sotai-toolbar__unpin:focus-visible {
+  outline: 2px solid var(--sotai-ed-accent);
+  outline-offset: 1px;
+}
+
+/* Indent/dedent off a list line: visible (the owner needs to see the action
+   exists) but inert — no hover highlight, no click. */
+.cm-sotai-toolbar__btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.cm-sotai-toolbar__btn:disabled:hover {
+  background: transparent;
+  color: var(--sotai-ed-muted);
+}
+
+/* Pinned to the right edge, and the last thing to be scrolled past. */
+.cm-sotai-toolbar__tail {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin-left: auto;
+  padding-left: 0.35rem;
+}
+
+/* Round 27 removed the reveal tab that used to stand here — a full-width
+   hairline strip with a chevron, holding the editor's top edge just to offer
+   one control. The way back is now a button in the chrome row above the editor
+   (`.sotai-editor__panel-toggle`), so hidden means the panel is simply gone. */
+
+/* Board F10: groups split by dividers, headings as a segmented text control, Note/Warning/More named. */
+.cm-sotai-toolbar__group + .cm-sotai-toolbar__group,
+.cm-sotai-toolbar__seg {
+  margin-left: 0.25rem;
+}
+.cm-sotai-toolbar__group--blocks { gap: 2px; }
+.cm-sotai-toolbar__seg {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 2px;
+  margin-right: 0.35rem;
+  border: 1px solid var(--sotai-ed-border);
+  border-radius: 8px;
+}
+.cm-sotai-toolbar__btn--heading {
+  width: auto;
+  padding: 0 0.55rem;
+  font: 600 0.8125rem var(--sotai-ed-sans);
+  color: var(--sotai-ed-fg);
+}
+.cm-sotai-toolbar__btn[aria-pressed='true'] {
+  background: var(--theme-accent-muted);
+  color: var(--sotai-ed-fg);
+}
+.cm-sotai-toolbar__btn--named {
+  width: auto;
+  gap: 0.35rem;
+  margin-inline: 0.15rem;
+  padding: 0 0.6rem;
+  border: 1px solid var(--sotai-ed-border);
+  background: var(--kit-secondary);
+  color: var(--sotai-ed-fg);
+  font: 500 0.8125rem var(--sotai-ed-sans);
+  white-space: nowrap;
+}
+.cm-sotai-toolbar__btn--named svg {
+  width: 14px;
+  height: 14px;
+}

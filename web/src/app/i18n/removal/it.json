@@ -1,0 +1,11 @@
+{
+  "admin": {
+    "removeUser": {
+      "action": "Rimuovi utente",
+      "title": "Rimuovere {{name}}?",
+      "warning": "La rimozione di un utente non può essere annullata.",
+      "consequence": "Questo elimina permanentemente i dati personali e l'accesso. I contenuti del team e la cronologia rimangono sotto Ex membro.",
+      "self": "Stai rimuovendo il tuo account. Verrai disconnesso."
+    }
+  }
+}

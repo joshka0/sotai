@@ -15,7 +15,8 @@
     "select": "Select",
     "status": "Status",
     "user": "Person",
-    "link": "Link"
+    "link": "Link",
+    "formula": "Formula"
   },
   "color": {
     "gray": "Gray",
@@ -70,8 +71,9 @@
     "hide": "Columns",
     "search": "Search the table",
     "searchPlaceholder": "Search…",
-    "addRow": "Row",
-    "addColumn": "Column",
+    "addRow": "Add row",
+    "addRowSorted": "Clear the sort to add a row",
+    "addColumn": "Add column",
     "rowHeight": "Row height",
     "rowCount": "{{shown}} of {{total}}",
     "readOnly": "View only"
@@ -111,6 +113,28 @@
   "hide": {
     "showAll": "Show all",
     "hideAll": "Hide all"
+  },
+  "formula": {
+    "expression": "Expression",
+    "placeholder": "price * qty",
+    "insertColumn": "Insert a column",
+    "insertSheet": "Insert a sheet",
+    "error": {
+      "error": "This formula could not be computed for this row.",
+      "ref": "This formula names a column or sheet that does not exist.",
+      "cycle": "This formula depends on its own result.",
+      "unsupported": "This formula uses a function that tables do not support.",
+      "budget": "This table has too much formula work to compute in one read.",
+      "no_access": "You cannot read a sheet this formula uses.",
+      "too_deep": "This formula reaches too many sheets."
+    }
+  },
+  "sheets": {
+    "label": "Sheets",
+    "add": "Add a sheet",
+    "newName": "Sheet {{n}}",
+    "newSheet": "Sheet",
+    "addFailed": "The sheet was not created."
   },
   "column": {
     "menu": "Column menu for “{{name}}”",
@@ -202,6 +226,7 @@
   "export": {
     "button": "Export",
     "aria": "Export formats",
+    "scope": "Rows to export",
     "scopeView": "Current view ({{n}})",
     "scopeAll": "Whole dataset ({{n}})",
     "includeIds": "Include the id column",
@@ -225,13 +250,25 @@
     "summary": "Rows: {{rows}}, columns: {{columns}}",
     "more": "…and {{n}} more rows",
     "willCreate": "Columns will be created from the first row. You can change the types below.",
-    "willMap": "Values will go into the existing columns ({{n}}) in order."
+    "willMap": "Values will go into the existing columns ({{n}}) in order.",
+    "replaceConfirm": "Delete all {{n}} rows of the table and paste the new rows?",
+    "columnWord": "Column"
+  },
+  "native": {
+    "notTable": "This page is not a table.",
+    "unavailable": "This table is not available.",
+    "invalid": "This table file could not be read: {{message}}",
+    "rowMissing": "The row this link points at is no longer in the table.",
+    "copyFailed": "The copy failed. Check the browser's clipboard permission."
   },
   "grid": {
+    "label": "Table",
+    "resizeHeight": "Drag to resize the table. Double-click to fit the page.",
     "loading": "Loading the table…",
     "empty": "The table is empty",
     "noMatches": "Nothing found",
     "clearFilters": "Show without filters",
+    "applyFilters": "Apply the filters again",
     "sortedLock": "Row dragging is unavailable while a sort is active"
   },
   "contextMenu": {

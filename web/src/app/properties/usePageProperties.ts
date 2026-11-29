@@ -88,6 +88,7 @@ export function usePageProperties(pageId: string, space: string, enabled = true)
   const settle = useCallback((ok: boolean) => {
     const pending = waiters.current;
     waiters.current = [];
+
     for (const resolve of pending) resolve(ok);
   }, []);
 
@@ -97,28 +98,34 @@ export function usePageProperties(pageId: string, space: string, enabled = true)
       setSaving(true);
       const id = pageId;
       // Another user's change arriving now waits for this save (propertiesLive.ts): a GET racing the PUT must not win.
-      markSaving(id, true);
+      markSaving(queryClient, id, true);
       let current = first;
+
       try {
         for (;;) {
           const server = serverRef.current;
           const original = server?.properties ?? {};
           const wire = editableProperties(toWireProperties(current, original), server?.readOnly ?? ['id']);
+
           const answer = await api.updatePageProperties(id, {
             properties: wire,
             ...(server?.etag !== undefined ? { etag: server.etag } : {}),
           });
+
           // The PUT answer carries the new state when the server sends it; otherwise read it back (a fresh etag, too).
           const fresh = isPayload(answer) ? answer : await api.getPageProperties(id);
           queryClient.setQueryData(pagePropertiesKey(id), fresh);
           serverRef.current = fresh;
+
           if (queued.current) {
             current = queued.current;
             queued.current = null;
             continue;
           }
+
           break;
         }
+
         if (pageRef.current === id) setOptimistic(null);
         // Front matter feeds the tree (order, status, icon), the tag list, the picker's known keys and the page chrome.
         void queryClient.invalidateQueries({ queryKey: ['page', id] });
@@ -128,17 +135,21 @@ export function usePageProperties(pageId: string, space: string, enabled = true)
         settle(true);
       } catch (err) {
         queued.current = null;
+
         if (err instanceof ApiError && err.status === 409) {
           conflictRef.current = true;
+
           if (pageRef.current === id) setConflict(true);
         } else {
           if (pageRef.current === id) setOptimistic(null);
           showToast(errorText(err, 'properties.saveFailed'));
         }
+
         settle(false);
       } finally {
         inFlight.current = false;
-        markSaving(id, false);
+        markSaving(queryClient, id, false);
+
         if (pageRef.current === id) setSaving(false);
       }
     },
@@ -150,8 +161,10 @@ export function usePageProperties(pageId: string, space: string, enabled = true)
       if (conflictRef.current) return Promise.resolve(false);
       setOptimistic(next);
       const done = new Promise<boolean>((resolve) => waiters.current.push(resolve));
+
       if (inFlight.current) queued.current = next;
       else void flush(next);
+
       return done;
     },
     [flush],

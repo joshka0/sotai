@@ -1,0 +1,8 @@
+{
+  "notifications": {
+    "task": {
+      "assigned": "{{name}}があなたを「{{page}}」に割り当てました",
+      "assignedAnonymous": "あなたは「{{page}}」に割り当てられました"
+    }
+  }
+}

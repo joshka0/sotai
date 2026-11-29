@@ -34,6 +34,7 @@
  * without scanning for the truncation-marker comment.
  */
 import * as yamlModule from 'js-yaml';
+
 /**
  * js-yaml is a CJS package, and in ESM its named exports are determined by
  * cjs-module-lexer, whose behavior depends on the Node version. Because of
@@ -45,6 +46,7 @@ import * as yamlModule from 'js-yaml';
  * @fastify/* («this project has no esModuleInterop»).
  */
 const yaml = (yamlModule as unknown as { default?: typeof yamlModule }).default ?? yamlModule;
+
 import * as storage from '../storage.js';
 import { exportTable } from '../tables/service.js';
 import { extractBoardStructure } from './boardText.js';
@@ -78,10 +80,15 @@ async function boardYaml(entry: storage.PageIndexEntry, baseUrl: string): Promis
     title: entry.title,
     image: `${baseUrl}/files/${entry.space}/${entry.relPath}`,
   };
+
   const scene: Record<string, unknown> = {};
+
   if (structure.frames.length > 0) scene.frames = structure.frames;
+
   if (structure.nodes.length > 0) scene.nodes = structure.nodes;
+
   if (structure.edges.length > 0) scene.edges = structure.edges;
+
   if (Object.keys(scene).length > 0) doc.scene = scene;
 
   return { yaml: dump(doc), pageCount: 1, truncation: null };
@@ -94,6 +101,7 @@ async function tableYaml(entry: storage.PageIndexEntry, opts: YamlAssembleOption
     scope: opts.tableViewId ? 'view' : 'all',
     ctx: opts.currentUser ? { currentUser: opts.currentUser } : undefined,
   });
+
   // exportTable's own dump already IS the canonical, round-trip table YAML —
   // returned verbatim, not re-wrapped in an envelope that would break that
   // round-trip contract for anyone piping this straight into a YAML import.
@@ -108,7 +116,9 @@ async function envelopeYaml(collected: CollectedSubtree, opts: YamlAssembleOptio
     title: root.title,
     url: `${opts.baseUrl}/s/${root.space}/p/${root.id}`,
   };
+
   if (collected.pages.length > 1) doc.pageCount = assembled.pageCount;
+
   if (assembled.truncation) doc.truncated = assembled.truncation.reason;
   doc.body = assembled.markdown;
 
@@ -118,9 +128,12 @@ async function envelopeYaml(collected: CollectedSubtree, opts: YamlAssembleOptio
 /** See the module doc for the exact per-kind shapes and the `includeChildren` scoping decision. */
 export async function assembleYaml(collected: CollectedSubtree, opts: YamlAssembleOptions): Promise<AssembledYaml> {
   const root = collected.pages[0].entry;
+
   if (collected.pages.length === 1) {
     if (root.kind === 'board') return boardYaml(root, opts.baseUrl);
+
     if (root.kind === 'table') return tableYaml(root, opts);
   }
+
   return envelopeYaml(collected, opts);
 }

@@ -1,5 +1,5 @@
 /**
- * Obsidian Bases (`.base`) in Folio (owner's decision 16.10.2026) — the shared
+ * Obsidian Bases (`.base`) in Sotai (owner's decision 16.10.2026) — the shared
  * model. A base is a QUERY over pages, not storage: the file holds filters,
  * formulas and views (YAML, Obsidian's format, docs: obsidian-help/en/Bases/),
  * the rows are the pages of the space the reader may open, the columns their
@@ -27,11 +27,13 @@ export interface BaseGroupBy {
   direction: 'ASC' | 'DESC';
 }
 
-/** View types Folio renders; any other `type` falls back to a table with a notice. */
-export const SUPPORTED_BASE_VIEW_TYPES = ['table', 'cards', 'list'] as const;
+/** View types Sotai renders; any other `type` falls back to a table with a notice. */
+export const SUPPORTED_BASE_VIEW_TYPES = ['table', 'cards', 'list', 'board'] as const;
+
 export type SupportedBaseViewType = (typeof SUPPORTED_BASE_VIEW_TYPES)[number];
+
 /** The built-in Obsidian types the visual editor offers (kanban / map: "not supported yet"). */
-export const KNOWN_BASE_VIEW_TYPES = ['table', 'cards', 'list', 'kanban', 'map'] as const;
+export const KNOWN_BASE_VIEW_TYPES = ['table', 'cards', 'list', 'board', 'kanban', 'map'] as const;
 
 export interface BaseView {
   type: string;
@@ -42,6 +44,8 @@ export interface BaseView {
   groupBy?: BaseGroupBy;
   /** Only these groups, in this order; `null` = rows without a value. */
   groupOrder?: Array<string | number | boolean | null>;
+  /** Board: the columns, left to right. Listed values show even when no page has them; `null` places the "No value" column. Other values follow in `groupBy` order. */
+  columns?: Array<string | number | boolean | null>;
   /** property id → summary name (built-in like `Average`, or a key of the base's `summaries`). */
   summaries?: Record<string, string>;
   limit?: number;
@@ -77,7 +81,7 @@ export type BaseCell =
   | { t: 'object'; v: string }
   /** The expression failed for this row (a type error, a bad argument). */
   | { t: 'error'; v: string }
-  /** The expression uses a function Folio does not implement (its name). */
+  /** The expression uses a function Sotai does not implement (its name). */
   | { t: 'unsupported'; v: string };
 
 export type BaseColumnSource = 'note' | 'file' | 'formula';
@@ -92,7 +96,7 @@ export interface BaseColumn {
   key?: string;
   /** A note property a reader with edit rights may change in place (never `file.*` / `formula.*`). */
   editable: boolean;
-  /** A formula that cannot be evaluated by Folio: the reason (shown as a marker in the header). */
+  /** A formula that cannot be evaluated by Sotai: the reason (shown as a marker in the header). */
   unsupported?: string;
   /** The summary of this column for the whole result (view.summaries). */
   summary?: { name: string; value: BaseCell };
@@ -110,6 +114,8 @@ export interface BaseRow {
   cells: Record<string, BaseCell>;
   /** Index into `groups` when the view is grouped. */
   group?: number;
+  /** Board: every column the page shows in (a list-valued `groupBy` property puts a page in several). `group` is the first. */
+  groups?: number[];
   /** Cards: the cover (a URL, a page asset URL or `#rrggbb`). */
   cover?: string;
 }
@@ -125,7 +131,7 @@ export interface BaseGroup {
 export interface BaseViewInfo {
   name: string;
   type: string;
-  /** Folio renders this type itself; otherwise the table fallback is shown with a notice. */
+  /** Sotai renders this type itself; otherwise the table fallback is shown with a notice. */
   supported: boolean;
 }
 
@@ -144,12 +150,18 @@ export interface BaseQueryResponse {
   total: number;
   offset: number;
   limit: number;
-  /** More candidate pages matched than Folio evaluates (BASE_SCAN_CAP): the result covers the first ones by path. */
+  /** More candidate pages matched than Sotai evaluates (BASE_SCAN_CAP): the result covers the first ones by path. */
   truncated: boolean;
   /** Human-readable notes: filters ignored as unsupported, view type fallback, a formula cycle… */
   warnings: string[];
   /** The file could not be read as a base: shown as a readable error page. Everything else is empty then. */
   error?: { message: string; line?: number };
+  /**
+   * Board: where a card move writes. `key` is the front matter key of the `groupBy` property, or null when it is a file
+   * field or a formula (cards are then read-only). `folder` is the one folder the base's top-level filter limits it to
+   * (`file.inFolder`, optionally with `file.ext == "md"`), or null: only then can a board add a card.
+   */
+  board?: { key: string | null; folder: string | null };
   /** Cards / list options of the view, as written (cardSize, imageFit, markers…). */
   options?: Record<string, unknown>;
 }
@@ -164,6 +176,8 @@ export interface BaseSourceResponse {
   error?: { message: string; line?: number };
   /** The caller may edit the base file (editor+ on the base page, a token that may write). */
   canEdit: boolean;
+  /** A write committed, but the page index does not show it yet (ADR 0025). */
+  indexPending?: true;
 }
 
 /** PUT /api/pages/:id/base: either the edited config (written back preserving what it does not change) or raw text. */
@@ -185,8 +199,11 @@ export interface BasePreviewBody {
 
 /** Candidate pages evaluated per query at most (after the SQL prefilter, by path). */
 export const BASE_SCAN_CAP = 5000;
+
 /** Rows per response page. */
 export const BASE_DEFAULT_LIMIT = 200;
+
 export const BASE_MAX_LIMIT = 1000;
+
 /** A `.base` file larger than this is refused with a readable error. */
 export const BASE_MAX_BYTES = 256 * 1024;

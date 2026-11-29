@@ -37,7 +37,7 @@ export function canSaveViews(role: TableRole): boolean {
 export type TablePatch =
   | { kind: 'rows:create'; at: number; rows: TableRow[] }
   // `values` is a PARTIAL set of cells — only the ones that changed, not the
-  // whole row (see translateOperations). Typed as TableCellValue rather than
+  // whole row. Typed as TableCellValue rather than
   // `unknown` so applying a patch back onto a TableRow needs no cast, and so
   // the collab side in wave 3 gets the real value union to switch on.
   | { kind: 'rows:update'; rows: { id: string; values: Record<string, TableCellValue> }[] }
@@ -84,6 +84,8 @@ export interface TableEditorProps {
   onPatch?: TablePatchSink;
   /** Mentionable users for the `user` column type; empty in wave 1 mocks. */
   mentionable?: string[];
+  /** Other tables of this workbook, offered when a formula column is edited. */
+  sheets?: { id: string; title: string }[];
   /**
    * Builds the deep link the row panel's "copy link" writes to the
    * clipboard. Wave 3 (SHELL-TABLES) supplies a router-aware, ABSOLUTE one;

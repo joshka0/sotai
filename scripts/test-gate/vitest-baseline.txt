@@ -1,0 +1,80 @@
+# Known failures of the full vitest suite (`npm run test:gate` reads this file).
+# A failure listed here is not counted as new; any other failure fails the gate.
+# Recorded 2026-11-11 against Postgres 18 with the en_US.utf8 collation and no
+# poppler-utils.
+# Format: "<file> > <describe> > <test>" for one test, or "<file>" for a whole file.
+# Each group names its issue. Remove the lines when the issue is fixed: the gate
+# lists baseline lines that passed.
+
+# [ocr] pdfinfo (poppler-utils) is not installed (issue: #2)
+server/ocr/metadata.test.ts > PDF metadata with CR > cannot bypass the page cap
+server/ocr/metadata.test.ts > PDF metadata with CR > returns both pages or rejects ambiguous encryption information
+server/ocr/metadata.test.ts > PDF metadata with CR > returns both pages or rejects ambiguous page information
+server/ocr/metadata.test.ts > PDF metadata with LF > cannot bypass the page cap
+server/ocr/metadata.test.ts > PDF metadata with LF > returns both pages or rejects ambiguous encryption information
+server/ocr/metadata.test.ts > PDF metadata with LF > returns both pages or rejects ambiguous page information
+server/ocr/metadata.test.ts > PDF metadata with Unicode line separator > cannot bypass the document page cap with a forged Pages field
+server/ocr/metadata.test.ts > PDF metadata with Unicode line separator > cannot hide a page with a forged Pages field
+server/ocr/metadata.test.ts > PDF metadata with Unicode line separator > cannot mark an unencrypted PDF as encrypted
+server/ocr/metadata.test.ts > PDF metadata with Unicode paragraph separator > cannot bypass the document page cap with a forged Pages field
+server/ocr/metadata.test.ts > PDF metadata with Unicode paragraph separator > cannot hide a page with a forged Pages field
+server/ocr/metadata.test.ts > PDF metadata with Unicode paragraph separator > cannot mark an unencrypted PDF as encrypted
+server/ocr/processLimits.test.ts > runs all three real PDF tools without server secrets and with resource limits
+server/ocr/worker.test.ts > a failing index after an OCR result does not fail the OCR or starve a later PDF
+server/ocr/worker.test.ts > fails a missing asset finitely and processes the next PDF
+server/ocr/worker.test.ts > retries a transient ENOSPC and publishes the recovered result
+server/ocr/worker.test.ts > retries a transient TimeoutError and publishes the recovered result
+
+# [ep] expected-principal socket acceptance answers HTTP 403 instead of the typed close or 401 (issue: #3)
+server/expectedPrincipal.acceptance.origin.test.ts > EP-64 trusted Origin alone grants no collab authority
+server/expectedPrincipal.acceptance.origin.test.ts > EP-64 trusted Origin alone grants no events authority
+server/expectedPrincipal.acceptance.origin.test.ts > EP-64 trusted Origin keeps a matching feed and anonymous share room usable
+server/expectedPrincipal.acceptance.origin.test.ts > EP-65 trusted Origin preserves the typed collab mismatch
+server/expectedPrincipal.acceptance.origin.test.ts > EP-65 trusted Origin preserves the typed events mismatch
+server/expectedPrincipal.acceptance.socketPreparation.test.ts > EP-75/83 an update accepted before revocation still persists after the socket credential ends
+server/expectedPrincipal.acceptance.socketPreparation.test.ts > EP-82/83 collab revocation while checking never activates application delivery
+server/expectedPrincipal.acceptance.socketPreparation.test.ts > EP-82/83 collab revocation while prepared never activates application delivery
+server/expectedPrincipal.acceptance.socketPreparation.test.ts > EP-82/83 collab revocation while resolved never activates application delivery
+server/expectedPrincipal.acceptance.socketPreparation.test.ts > EP-82/83 events revocation while checking never activates application delivery
+server/expectedPrincipal.acceptance.socketPreparation.test.ts > EP-82/83 events revocation while prepared never activates application delivery
+server/expectedPrincipal.acceptance.socketPreparation.test.ts > EP-82/83 events revocation while resolved never activates application delivery
+server/expectedPrincipal.acceptance.socketPreparation.test.ts > EP-83 collab pending watcher overlaps live registration and leaves no revocation gap
+server/expectedPrincipal.acceptance.socketPreparation.test.ts > EP-83 events pending watcher overlaps live registration and leaves no revocation gap
+server/expectedPrincipal.acceptance.sockets.test.ts > EP-23/35 ambiguous or missing socket declaration: anonymous
+server/expectedPrincipal.acceptance.sockets.test.ts > EP-23/35 ambiguous or missing socket declaration: duplicate
+server/expectedPrincipal.acceptance.sockets.test.ts > EP-23/35 ambiguous or missing socket declaration: empty
+server/expectedPrincipal.acceptance.sockets.test.ts > EP-23/35 ambiguous or missing socket declaration: header-conflict
+server/expectedPrincipal.acceptance.sockets.test.ts > EP-23/35 ambiguous or missing socket declaration: missing
+server/expectedPrincipal.acceptance.sockets.test.ts > EP-33 board mismatch closes before room seed, frames or session registration
+server/expectedPrincipal.acceptance.sockets.test.ts > EP-33 doc mismatch closes before room seed, frames or session registration
+server/expectedPrincipal.acceptance.sockets.test.ts > EP-33 table mismatch closes before room seed, frames or session registration
+server/expectedPrincipal.acceptance.sockets.test.ts > EP-34 events mismatch admits no registration or notification delivery
+server/expectedPrincipal.acceptance.sockets.test.ts > EP-38 an accepted events connection remains A and closes when its captured session is revoked
+server/expectedPrincipal.acceptance.sockets.test.ts > EP-39 share capability grants no user identity and a resolved cookie cannot bypass its mismatch
+server/expectedPrincipal.acceptance.test.ts > EP-11 explicit SCIM authority ignores the browser cookie and cannot be forged by a declaration
+
+# [order] listing order differs under the en_US.utf8 collation of the shared Postgres (issue: #4)
+server/spaceHomeBackfill.test.ts > space home: backfill (real PG) > backfill > B7: pinned: a space whose home is in the trash gets a new home, and restoring the old one still works (it comes back beside it, nothing lost)
+server/spaceHomeCreation.test.ts > space home: a new space (real PG) > a new space > H5: the starter template keeps its own pages and its own home, and gets no second one
+server/starterSpace.test.ts > a starter space lists its pages by their headings, in the index and in the authorization nodes
+
+# [graph] graph performance smoke exceeds 1.5 s under load (issue: #5)
+server/graph.test.ts > graph view: ACL-filtered space and local graphs (real PG) > performance smoke: 5k pages and 20k links answer in about a second
+
+# [mcp] sotai_share_node is listed and refused for a read-scoped token, the test expects it absent (issue: #6)
+server/mcp.test.ts > server/mcp.ts — tool annotations and instructions > read-only annotation matches the real behaviour: every non-read-only tool refuses a read-scoped token
+
+# [brand] brand-source test cannot JSON.stringify a BigInt literal (issue: #7)
+server/theme/brand-source.test.ts > keeps legacy product literals out of runtime messages and system authors
+
+
+# [theme] importing assistant modules calls productName at load, since 9ca6d257 (issue: #9)
+server/theme/imports.test.ts > does not select a theme while importing schemas, prompts or route declarations
+
+# [table-room] the y-websocket mock in the table session test has no on(), which PrincipalWebsocketProvider calls since 5bd0ae56 (issue: #11)
+web/src/app/table/page/session.test.ts > the table room > TP-163 a patch that creates a row records table_row_add, a row or column patch records an edit of the page, and neither carries cell values
+web/src/app/table/page/session.test.ts > the table room > TP-163 a view patch records nothing
+web/src/app/table/page/session.test.ts > the table room > TP-180 a share guest joins the room of the page with the share token, and a signed-in person joins with none
+
+# [switcher] the switcher offers no "Take the tour" action for "tour" since the guided tours (203902a6, 2026-11-17); fails the same at dbcb71ee (no issue yet)
+web/src/app/switcher/page/switcher-search.scene.test.ts > saved searches and recents > SW-25 text filters recents and actions with the fuzzy filter

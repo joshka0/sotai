@@ -5,7 +5,7 @@
  * whole table back as a single text edit.
  *
  * Round 17 gives the model a second layer: cells merged across columns (tight
- * `||`) and rows (`^^`), plus the `[//]: # (folio-table: …)` metadata line that
+ * `||`) and rows (`^^`), plus the `[//]: # (sotai-table: …)` metadata line that
  * carries cell backgrounds and column widths. The *syntax* of both lives in
  * markdown/tableSyntax.ts, which the reading renderer shares verbatim; this
  * file only knows how to edit it. Both extras are optional on `GfmTable`:
@@ -909,7 +909,7 @@ function indentOf(marker: string): number {
 }
 
 /**
- * Read one cell line's structure. Nothing here is folio-specific syntax: a
+ * Read one cell line's structure. Nothing here is sotai-specific syntax: a
  * bullet is a bullet character, a checklist item is GFM's own `[ ]`/`[x]` and a
  * numbered item is `1.` — all of which stay readable as plain text anywhere the
  * file is opened without this editor. Leading spaces nest the item (round 17).

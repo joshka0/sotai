@@ -13,7 +13,9 @@ function stubFetch(response: { ok: boolean; status?: number; body?: unknown } = 
     status: response.status ?? (response.ok ? 200 : 500),
     json: () => Promise.resolve(response.body ?? {}),
   });
+
   vi.stubGlobal('fetch', fn);
+
   return fn;
 }
 
@@ -90,6 +92,7 @@ describe('ensureMentionIndex / mentionName', () => {
     // its .catch()), so a real clock can't reliably hit millisecond-precise
     // boundaries; mock Date.now itself so both sides agree on "now".
     const dateSpy = vi.spyOn(Date, 'now');
+
     try {
       dateSpy.mockReturnValue(1_000_000);
       const failing = stubFetch({ ok: false, status: 500 });

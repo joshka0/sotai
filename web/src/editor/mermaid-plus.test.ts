@@ -18,6 +18,7 @@ import { attachCanvasAffordances, edgeAnchor, plusAnchor } from './mermaid-plus'
 import type { Canvas, CanvasEditor } from './mermaid-ops';
 
 const FLOW = 'flowchart TD\n  A[Start] --> B[End]';
+
 const TIMELINE = 'timeline\n  title History\n  2024 : Idea\n  2026 : Release';
 
 const editorFor = (code: string): CanvasEditor => new MermaidWysiwygEditor({ code });
@@ -27,6 +28,7 @@ function fakeView(
   container: HTMLElement,
 ): Canvas & { renders: Array<(payload: { ok: boolean }) => void> } {
   const renders: Array<(payload: { ok: boolean }) => void> = [];
+
   return {
     container,
     renders,
@@ -35,8 +37,10 @@ function fakeView(
     },
     on: ((event: string, fn: (payload: { ok: boolean }) => void) => {
       if (event === 'render') renders.push(fn);
+
       return () => {
         const at = renders.indexOf(fn);
+
         if (at >= 0) renders.splice(at, 1);
       };
     }) as Canvas['on'],
@@ -46,14 +50,18 @@ function fakeView(
 /** A canvas container holding the entity elements visimer marks up. */
 function canvasDom(...entityIds: string[]): { container: HTMLElement; nodes: HTMLElement[] } {
   const container = document.createElement('div');
+
   const nodes = entityIds.map((entityId) => {
     const node = document.createElement('div');
     node.setAttribute('data-mw-entity', entityId);
     node.append(document.createElement('span')); // the text inside the node
     container.append(node);
+
     return node;
   });
+
   document.body.append(container);
+
   return { container, nodes };
 }
 
@@ -74,6 +82,7 @@ function mount(editor: CanvasEditor, entityIds: string[]): Harness {
   const { container, nodes } = canvasDom(...entityIds);
   const view = fakeView(editor, container);
   let under: Element | null = null;
+
   const detach = attachCanvasAffordances({
     view,
     editor,
@@ -82,6 +91,7 @@ function mount(editor: CanvasEditor, entityIds: string[]): Harness {
     newText: () => 'New node',
     elementAt: () => under,
   });
+
   return {
     container,
     nodes,
@@ -89,9 +99,9 @@ function mount(editor: CanvasEditor, entityIds: string[]): Harness {
     setUnder: (element) => {
       under = element;
     },
-    group: container.querySelector<HTMLElement>('.folio-mermaid-affordance')!,
-    plus: container.querySelector<HTMLButtonElement>('.folio-mermaid-plus')!,
-    link: container.querySelector<HTMLButtonElement>('.folio-mermaid-link')!,
+    group: container.querySelector<HTMLElement>('.sotai-mermaid-affordance')!,
+    plus: container.querySelector<HTMLButtonElement>('.sotai-mermaid-plus')!,
+    link: container.querySelector<HTMLButtonElement>('.sotai-mermaid-link')!,
     detach,
   };
 }
@@ -114,6 +124,7 @@ afterEach(() => {
 
 const keep = (harness: Harness): Harness => {
   detachers.push(harness.detach);
+
   return harness;
 };
 
@@ -130,6 +141,7 @@ describe('anchors', () => {
   it('walks an edge path to its midpoint rather than using its bounding box', () => {
     const container = document.createElement('div');
     container.getBoundingClientRect = () => ({ left: 0, top: 0 }) as DOMRect;
+
     // A bent arrow: the box centre would sit well off the line.
     const path = Object.assign(document.createElement('div'), {
       getTotalLength: () => 100,
@@ -209,6 +221,7 @@ describe('hover affordance', () => {
 
     hover(nodes[0]);
     expect(group.hidden).toBe(false);
+
     for (const fn of view.renders) fn({ ok: true });
     expect(group.hidden).toBe(true);
   });
@@ -255,14 +268,14 @@ describe('the link handle', () => {
 
     hover(nodes[0]);
     pointer(link, 'pointerdown', 10, 10);
-    expect(container.classList.contains('folio-mermaid--linking')).toBe(true);
+    expect(container.classList.contains('sotai-mermaid--linking')).toBe(true);
     pointer(document, 'pointermove', 80, 90);
-    expect(nodes[1].getAttribute('data-folio-link-target')).toBe('true');
+    expect(nodes[1].getAttribute('data-sotai-link-target')).toBe('true');
     pointer(document, 'pointerup', 80, 90);
 
     expect(editor.code.split('\n')).toContain('  A --> B');
-    expect(container.classList.contains('folio-mermaid--linking')).toBe(false);
-    expect(nodes[1].hasAttribute('data-folio-link-target')).toBe(false);
+    expect(container.classList.contains('sotai-mermaid--linking')).toBe(false);
+    expect(nodes[1].hasAttribute('data-sotai-link-target')).toBe(false);
   });
 
   it('refuses to connect a node to itself', () => {
@@ -281,7 +294,7 @@ describe('the link handle', () => {
   it('draws a ghost edge while dragging and takes it away afterwards', () => {
     const editor = editorFor('flowchart TD\n  A[Start]\n  B[End]');
     const { container, nodes, link } = keep(mount(editor, ['node:A', 'node:B']));
-    const ghost = container.querySelector<SVGElement>('.folio-mermaid-ghost')!;
+    const ghost = container.querySelector<SVGElement>('.sotai-mermaid-ghost')!;
 
     expect(ghost.style.display).toBe('none');
     hover(nodes[0]);
@@ -315,7 +328,7 @@ describe('the link handle', () => {
     pointer(link, 'pointerdown', 10, 10);
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
 
-    expect(container.classList.contains('folio-mermaid--linking')).toBe(false);
+    expect(container.classList.contains('sotai-mermaid--linking')).toBe(false);
     pointer(document, 'pointerup', 80, 90);
     expect(editor.code).toBe(before);
   });
@@ -327,11 +340,11 @@ describe('teardown', () => {
     const { container, nodes, detach } = mount(editor, ['node:A']);
 
     detach();
-    expect(container.querySelector('.folio-mermaid-affordance')).toBeNull();
-    expect(container.querySelector('.folio-mermaid-ghost')).toBeNull();
+    expect(container.querySelector('.sotai-mermaid-affordance')).toBeNull();
+    expect(container.querySelector('.sotai-mermaid-ghost')).toBeNull();
     // Nothing left listening: a hover after teardown must not resurrect it.
     hover(nodes[0]);
-    expect(container.querySelector('.folio-mermaid-affordance')).toBeNull();
+    expect(container.querySelector('.sotai-mermaid-affordance')).toBeNull();
   });
 
   it('unbinds the document listeners a drag installed', () => {

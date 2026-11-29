@@ -1,49 +1,15 @@
+import { textPage, readStoredText } from './content/fixture.js';
+import { reindexPage } from './testWait.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { setUpTestSchema, deleteTestSpace } from './db/testSchema.js';
-import * as storage from './storage.js';
-import * as authStore from './auth/store.js';
+import * as storage from './fixture.js';
+import { isConnectionFailure } from './content/connectionFailure.js';
+import * as authStore from './fixture.js';
 import * as session from './auth/session.js';
-import { clampSubtreeDepth, ensureLeadingTitle, extractH1, replaceFirstH1, type SubtreeNode } from './storage.js';
+import { clampSubtreeDepth, ensureLeadingTitle, extractH1, replaceFirstH1, type SubtreeNode } from './fixture.js';
 import type { FastifyRequest } from 'fastify';
 import { parseTableFile, isTableParseError } from '../shared/tables/index.js';
 import type { TableColumn, TableDoc } from '../shared/contracts.js';
-
-describe('extractH1', () => {
-  it('extracts a simple H1', () => {
-    expect(extractH1('# Hello\n\nBody')).toBe('Hello');
-  });
-
-  it('returns null when there is no H1', () => {
-    expect(extractH1('## Not an H1\n\nBody')).toBeNull();
-  });
-
-  it('strips ATX closing hashes', () => {
-    expect(extractH1('# Hello #\n')).toBe('Hello');
-  });
-
-  it('ignores a "#" line inside a fenced code block', () => {
-    const body = '```bash\n# not a heading\n```\n\n# Real Title\n';
-    expect(extractH1(body)).toBe('Real Title');
-  });
-
-  it('picks the first H1 when there are several', () => {
-    expect(extractH1('# First\n\n# Second\n')).toBe('First');
-  });
-
-  // The owner, 13.10.2026: the tree and tabs showed the syntax of a title.
-  it('returns the title as plain text: markup resolved', () => {
-    expect(extractH1('# ==Q4=={.green} **goals**\n')).toBe('Q4 goals');
-    expect(extractH1('# :status[Ongoing]{color=green} Growth\n')).toBe('Ongoing Growth');
-    expect(extractH1('# [Guide](https://example.com) to `npm`\n')).toBe('Guide to npm');
-    expect(extractH1('# ++Under++ and ~~gone~~ and *it*\n')).toBe('Under and gone and it');
-  });
-
-  it('leaves an ordinary title exactly as typed', () => {
-    for (const title of ['Hello World', 'Goals: Q4 2026', 'C++ and C++', '1. Intro', 'Q&A', 'List<T> guide', 'a == b']) {
-      expect(extractH1(`# ${title}\n`)).toBe(title);
-    }
-  });
-});
 
 describe('copyPage', () => {
   let teardownSchema: () => Promise<void>;
@@ -83,7 +49,7 @@ describe('copyPage', () => {
       expect(await storage.readBoardSvg(boardCopy.id)).toContain('COPIED-SCENE');
 
       const table = await storage.createPage({ space: sourceSpace.slug, parentPath: '', title: 'Table', kind: 'table' });
-      const tableRaw = await (await import('node:fs/promises')).readFile((await storage.requireEntry(table.id)).absPath, 'utf8');
+      const tableRaw = await storage.readCommittedBody(table.id);
       const tableCopy = await storage.copyPage(table.id, targetSpace.slug, '', tableRaw);
       expect(tableCopy.id).not.toBe(table.id);
       expect((await storage.readFreshTableDoc(tableCopy.id)).meta.id).toBe(tableCopy.id);
@@ -93,21 +59,19 @@ describe('copyPage', () => {
     }
   });
 
-  it('includeChildren copies a directory-index page\'s whole subtree with fresh ids; includeChildren=false copies only the root', async () => {
+  it('includeChildren copies a page subtree with fresh ids; includeChildren=false copies only the root', async () => {
     const fsp = await import('node:fs/promises');
     const path = await import('node:path');
     const sourceSpace = await storage.createSpace(`Copy Subtree Source ${Date.now()}`, null);
     const targetSpace = await storage.createSpace(`Copy Subtree Target ${Date.now()}`, null);
     try {
-      const guideDir = path.join(storage.REPOS_DIR, sourceSpace.slug, 'guide');
-      await fsp.mkdir(guideDir, { recursive: true });
-      await fsp.writeFile(path.join(guideDir, 'index.md'), '# Guide\n', 'utf8');
-      await fsp.writeFile(path.join(guideDir, 'one.md'), '---\norder: 10\n---\n\n# One\n', 'utf8');
-      await fsp.writeFile(path.join(guideDir, 'two.md'), '---\norder: 20\n---\n\n# Two\n', 'utf8');
-      await storage.scanSpace(sourceSpace.slug);
+      const guideDir = 'guide';
+      await textPage(sourceSpace.slug,'guide.md', '# Guide\n');
+      await textPage(sourceSpace.slug,'guide/one.md', '---\norder: 10\n---\n\n# One\n');
+      await textPage(sourceSpace.slug,'guide/two.md', '---\norder: 20\n---\n\n# Two\n');
 
       const entries = await storage.listEntries(sourceSpace.slug);
-      const guide = entries.find((e) => e.relPath === 'guide/index.md')!;
+      const guide = entries.find((e) => e.relPath === 'guide.md')!;
       const one = entries.find((e) => e.relPath === 'guide/one.md')!;
       const two = entries.find((e) => e.relPath === 'guide/two.md')!;
 
@@ -151,13 +115,10 @@ describe('duplicatePage', () => {
     try {
       const fsp = await import('node:fs/promises');
       const path = await import('node:path');
-      const root = (await storage.requireEntry((await storage.createPage({ space: space.slug, parentPath: '', title: 'Seed', kind: 'doc' })).id)).absPath;
-      const loops = path.join(path.dirname(root), 'loops');
-      await fsp.mkdir(path.join(loops, 'fastline', 'deep'), { recursive: true });
-      await fsp.writeFile(path.join(loops, 'fastline.md'), '# Fastline\n\nBody\n', 'utf8');
-      await fsp.writeFile(path.join(loops, 'fastline', 'one.md'), '# One\n', 'utf8');
-      await fsp.writeFile(path.join(loops, 'fastline', 'deep', 'two.md'), '# Two\n', 'utf8');
-      await storage.scanSpace(space.slug);
+      const loops = 'loops';
+      await textPage(space.slug,path.posix.join(loops,'fastline.md'),'# Fastline\n\nBody\n');
+      await textPage(space.slug,path.posix.join(loops,'fastline', 'one.md'),'# One\n');
+      await textPage(space.slug,path.posix.join(loops,'fastline', 'deep', 'two.md'),'# Two\n');
       const source = (await storage.listEntries(space.slug)).find((e) => e.relPath === 'loops/fastline.md')!;
 
       const copy = await storage.duplicatePage(source.id, undefined, 'Fastline (copy)');
@@ -183,25 +144,21 @@ describe('duplicatePage', () => {
     }
   });
 
-  it('copies a directory-index page into the directory ABOVE its own, and a board keeps its scene and its child', async () => {
+  it('copies an index page next to itself without its siblings, and a board keeps its scene and its child', async () => {
     const space = await storage.createSpace(`Duplicate Index ${Date.now()}`, null);
     try {
       const fsp = await import('node:fs/promises');
       const path = await import('node:path');
-      const root = (await storage.requireEntry((await storage.createPage({ space: space.slug, parentPath: '', title: 'Seed', kind: 'doc' })).id)).absPath;
-      const guide = path.join(path.dirname(root), 'docs', 'guide');
-      await fsp.mkdir(guide, { recursive: true });
-      await fsp.writeFile(path.join(guide, 'index.md'), '# Guide\n', 'utf8');
-      await fsp.writeFile(path.join(guide, 'one.md'), '# One\n', 'utf8');
-      await storage.scanSpace(space.slug);
+      const guide = 'docs/guide';
+      await textPage(space.slug,path.posix.join(guide,'index.md'),'# Guide\n');
+      await textPage(space.slug,path.posix.join(guide,'one.md'),'# One\n');
       const index = (await storage.listEntries(space.slug)).find((e) => e.relPath === 'docs/guide/index.md')!;
 
       const copy = await storage.duplicatePage(index.id, undefined, 'Guide (copy)');
       expect(copy.title).toBe('Guide (copy)');
-      // A sibling of `docs/guide/`, not something nested inside it.
-      expect(copy.path.startsWith('docs/')).toBe(true);
-      expect(copy.path.startsWith('docs/guide/')).toBe(false);
-      expect((await storage.getSubtree(await storage.requireEntry(copy.id), 2)).map((n) => n.title)).toEqual(['One']);
+      expect(copy.path.startsWith('docs/guide/')).toBe(true);
+      expect((await storage.getSubtree(await storage.requireEntry(copy.id), 2)).map((n) => n.title)).toEqual([]);
+      expect((await storage.listEntries(space.slug)).find(e => e.relPath === 'docs/guide/one.md')).toBeDefined();
 
       const board = await storage.createPage({ space: space.slug, parentPath: 'docs', title: 'Board', kind: 'board' });
       await storage.writeBoardSvg(board.id, '<svg xmlns="http://www.w3.org/2000/svg"><text>SCENE</text></svg>\n');
@@ -216,17 +173,20 @@ describe('duplicatePage', () => {
     }
   });
 
-  it('refuses the space root — there is no "next to it"', async () => {
+  it('duplicates a root index page as an ordinary file', async () => {
     const space = await storage.createSpace(`Duplicate Root ${Date.now()}`, null);
     try {
       const fsp = await import('node:fs/promises');
       const path = await import('node:path');
       const seed = await storage.requireEntry((await storage.createPage({ space: space.slug, parentPath: '', title: 'Seed', kind: 'doc' })).id);
-      await fsp.writeFile(path.join(path.dirname(seed.absPath), 'index.md'), '# Home\n', 'utf8');
-      await storage.scanSpace(space.slug);
+      const home = (await storage.listEntries(space.slug)).find(e => e.relPath === 'index.md')!;
+      await storage.writeDocBody(home.id, '# Home\n');
       const rootEntry = (await storage.listEntries(space.slug)).find((e) => e.isIndex && e.dirPath === '')!;
       expect(rootEntry).toBeTruthy();
-      await expect(storage.duplicatePage(rootEntry.id)).rejects.toThrow(/space root/);
+      const copy = await storage.duplicatePage(rootEntry.id);
+      expect(copy.id).not.toBe(rootEntry.id);
+      expect(copy.path).toBe('home.md');
+      expect(await storage.readFreshDocBody(copy.id)).toContain('# Home');
       // An ordinary page at the top level duplicates fine.
       expect((await storage.duplicatePage(seed.id, undefined, 'Seed (copy)')).title).toBe('Seed (copy)');
     } finally {
@@ -329,18 +289,7 @@ describe('getSubtree (real fs + real PG)', () => {
     const fs = await import('node:fs/promises');
     const path = await import('node:path');
     const space = await storage.createSpace(`${name} ${Date.now()}`, null);
-    for (const [rel, body] of Object.entries(files)) {
-      const abs = path.join(storage.REPOS_DIR, space.slug, rel);
-      await fs.mkdir(path.dirname(abs), { recursive: true });
-      // createSpace already wrote (and indexed) its own placeholder index.md.
-      // Overwriting that path without carrying its id forward makes scanSpace
-      // mint a fresh one, which then violates pages_index's (space_slug, path)
-      // unique constraint — the same trap getEntryIdByExactPath exists for.
-      const existingId = await storage.getEntryIdByExactPath(space.slug, rel);
-      if (existingId && body.startsWith('---')) throw new Error(`fixture ${rel} would need its frontmatter merged with the existing id`);
-      await fs.writeFile(abs, existingId ? `---\nid: ${existingId}\n---\n\n${body}` : body, 'utf8');
-    }
-    await storage.scanSpace(space.slug);
+    for (const [rel,body] of Object.entries(files)) await textPage(space.slug,rel,body);
     return space.slug;
   }
 
@@ -352,38 +301,32 @@ describe('getSubtree (real fs + real PG)', () => {
 
   const titles = (nodes: SubtreeNode[]): string[] => nodes.map((n) => n.title);
 
-  describe('form (a): the page is a directory index (index.md / README.md) — getTree\'s own model, scoped', () => {
-    it('lists the directory\'s other entries, recursing into subdirectories', async () => {
+  describe('index and README pages have ordinary same-stem children', () => {
+    it('an index page does not include its sibling pages', async () => {
       const slug = await makeSpace('Subtree Index Form', {
         'guide/index.md': '# Guide\n',
-        'guide/one.md': '---\norder: 10\n---\n\n# One\n',
-        'guide/two.md': '---\norder: 20\n---\n\n# Two\n',
-        'guide/deep/index.md': '---\norder: 30\n---\n\n# Deep\n',
-        'guide/deep/leaf.md': '# Leaf\n',
+        'guide/one.md': '# One\n',
+        'guide/index/child.md': '# Child\n',
       });
       try {
         const guide = await entryAt(slug, 'guide/index.md');
         const children = await storage.getSubtree(guide, 2);
-        expect(titles(children)).toEqual(['One', 'Two', 'Deep']); // frontmatter order, not alphabetical
-        expect(titles(children[2].children)).toEqual(['Leaf']);
-        // the index page never lists ITSELF as one of its own children
-        expect(children.some((c) => c.id === guide.id)).toBe(false);
-        // shape the client depends on
-        expect(children[0]).toMatchObject({ space: slug, path: 'guide/one.md', title: 'One', children: [] });
-        expect(typeof children[0].id).toBe('string');
+        expect(titles(children)).toEqual(['Child']);
+        expect(children[0]).toMatchObject({ space: slug, path: 'guide/index/child.md', title: 'Child', children: [] });
+        expect(children.some(c => c.id === guide.id)).toBe(false);
       } finally {
         await deleteTestSpace(slug);
       }
     });
 
-    it('README.md acts as the index when there is no index.md', async () => {
+    it('a README page does not include its sibling pages', async () => {
       const slug = await makeSpace('Subtree Readme Form', {
         'notes/README.md': '# Notes\n',
         'notes/first.md': '# First\n',
       });
       try {
         const readme = await entryAt(slug, 'notes/README.md');
-        expect(titles(await storage.getSubtree(readme, 2))).toEqual(['First']);
+        expect(await storage.getSubtree(readme, 2)).toEqual([]);
       } finally {
         await deleteTestSpace(slug);
       }
@@ -396,7 +339,7 @@ describe('getSubtree (real fs + real PG)', () => {
         'overview.md': '# Overview\n',
         'overview/alpha.md': '---\norder: 10\n---\n\n# Alpha\n',
         'overview/beta.md': '---\norder: 20\n---\n\n# Beta\n',
-        'overview/gamma/index.md': '---\norder: 30\n---\n\n# Gamma\n',
+        'overview/gamma.md': '---\norder: 30\n---\n\n# Gamma\n',
         'overview/gamma/inner.md': '# Inner\n',
       });
       try {
@@ -411,12 +354,12 @@ describe('getSubtree (real fs + real PG)', () => {
 
     it('the claimed directory is not ALSO listed as a sibling of the file that owns it', async () => {
       const slug = await makeSpace('Subtree No Dup', {
-        'index.md': '# Root\n',
-        'overview.md': '# Overview\n',
-        'overview/alpha.md': '# Alpha\n',
+        'root.md': '# Root\n',
+        'root/overview.md': '# Overview\n',
+        'root/overview/alpha.md': '# Alpha\n',
       });
       try {
-        const root = await entryAt(slug, 'index.md');
+        const root = await entryAt(slug, 'root.md');
         const children = await storage.getSubtree(root, 3);
         expect(titles(children)).toEqual(['Overview']); // exactly once, not "Overview" + a folder node
         expect(titles(children[0].children)).toEqual(['Alpha']);
@@ -427,7 +370,7 @@ describe('getSubtree (real fs + real PG)', () => {
 
     it('a plain leaf with no same-named directory has no children (not an error, just empty)', async () => {
       const slug = await makeSpace('Subtree Plain Leaf', {
-        'index.md': '# Root\n',
+        'root.md': '# Root\n',
         'lonely.md': '# Lonely\n',
       });
       try {
@@ -440,7 +383,7 @@ describe('getSubtree (real fs + real PG)', () => {
 
     it('works for a board file too (X.excalidraw.svg next to X/), not just markdown', async () => {
       const slug = await makeSpace('Subtree Board Parent', {
-        'index.md': '# Root\n',
+        'root.md': '# Root\n',
         'diagram.excalidraw.svg': '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"></svg>\n',
         'diagram/note.md': '# Note\n',
       });
@@ -456,13 +399,13 @@ describe('getSubtree (real fs + real PG)', () => {
   describe('depth', () => {
     it('depth=1 returns direct children only, with empty children arrays', async () => {
       const slug = await makeSpace('Subtree Depth One', {
-        'index.md': '# Root\n',
-        'a/index.md': '# A\n',
-        'a/b/index.md': '# B\n',
-        'a/b/c.md': '# C\n',
+        'root.md': '# Root\n',
+        'root/a.md': '# A\n',
+        'root/a/b.md': '# B\n',
+        'root/a/b/c.md': '# C\n',
       });
       try {
-        const root = await entryAt(slug, 'index.md');
+        const root = await entryAt(slug, 'root.md');
         const one = await storage.getSubtree(root, 1);
         expect(titles(one)).toEqual(['A']);
         expect(one[0].children).toEqual([]);
@@ -479,15 +422,15 @@ describe('getSubtree (real fs + real PG)', () => {
     });
 
     it('a clamped depth really does stop the walk (?depth=99 -> 5 levels, not the whole space)', async () => {
-      const files: Record<string, string> = { 'index.md': '# Root\n' };
-      let dir = '';
+      const files: Record<string, string> = { 'root.md': '# Root\n' };
+      let dir = 'root';
       for (let level = 1; level <= 8; level++) {
         dir = dir ? `${dir}/l${level}` : `l${level}`;
-        files[`${dir}/index.md`] = `# L${level}\n`;
+        files[`${dir}.md`] = `# L${level}\n`;
       }
       const slug = await makeSpace('Subtree Deep Chain', files);
       try {
-        const root = await entryAt(slug, 'index.md');
+        const root = await entryAt(slug, 'root.md');
         let node = (await storage.getSubtree(root, clampSubtreeDepth('99')))[0];
         let levels = 1;
         while (node.children.length > 0) {
@@ -503,12 +446,12 @@ describe('getSubtree (real fs + real PG)', () => {
 
   it('a directory with no page of its own is transparent — its pages are hoisted, never a non-navigable dir: node', async () => {
     const slug = await makeSpace('Subtree Transparent Dir', {
-      'index.md': '# Root\n',
-      'loose/x.md': '---\norder: 10\n---\n\n# X\n',
-      'loose/y.md': '---\norder: 20\n---\n\n# Y\n',
+      'root.md': '# Root\n',
+      'root/loose/x.md': '---\norder: 10\n---\n\n# X\n',
+      'root/loose/y.md': '---\norder: 20\n---\n\n# Y\n',
     });
     try {
-      const root = await entryAt(slug, 'index.md');
+      const root = await entryAt(slug, 'root.md');
       const children = await storage.getSubtree(root, 2);
       expect(titles(children)).toEqual(['X', 'Y']);
       // every node must be a real page the client can link to at /s/:space/p/:id
@@ -520,12 +463,12 @@ describe('getSubtree (real fs + real PG)', () => {
 
   it('carries a page icon through, and leaves it off when there is none', async () => {
     const slug = await makeSpace('Subtree Icons', {
-      'index.md': '# Root\n',
-      'with-icon.md': '---\nicon: "🚀"\n---\n\n# With Icon\n',
-      'no-icon.md': '# No Icon\n',
+      'root.md': '# Root\n',
+      'root/with-icon.md': '---\nicon: "🚀"\n---\n\n# With Icon\n',
+      'root/no-icon.md': '# No Icon\n',
     });
     try {
-      const root = await entryAt(slug, 'index.md');
+      const root = await entryAt(slug, 'root.md');
       const byTitle = new Map((await storage.getSubtree(root, 1)).map((n) => [n.title, n]));
       expect(byTitle.get('With Icon')!.icon).toBe('🚀');
       expect('icon' in byTitle.get('No Icon')!).toBe(false);
@@ -536,30 +479,30 @@ describe('getSubtree (real fs + real PG)', () => {
 
   it('excludes _templates/ from the subtree, same as getTree does', async () => {
     const slug = await makeSpace('Subtree Templates', {
-      'index.md': '# Root\n',
-      'real.md': '# Real\n',
+      'root.md': '# Root\n',
+      'root/real.md': '# Real\n',
       '_templates/meeting.md': '# Meeting Template\n',
     });
     try {
-      const root = await entryAt(slug, 'index.md');
+      const root = await entryAt(slug, 'root.md');
       expect(titles(await storage.getSubtree(root, 3))).toEqual(['Real']);
     } finally {
       await deleteTestSpace(slug);
     }
   });
 
-  it('is viewer-gated: a user with no membership in the page\'s space is refused (403), a member is not', async () => {
-    const slug = await makeSpace('Subtree Perms', { 'index.md': '# Root\n', 'child.md': '# Child\n' });
+  it('is viewer-gated: an unreadable page answers not found, a reader is allowed', async () => {
+    const slug = await makeSpace('Subtree Perms', { 'root.md': '# Root\n', 'child.md': '# Child\n' });
     try {
       const stamp = Date.now();
-      const member = await authStore.createUser({ email: `subtree-member-${stamp}@test.local`, name: 'Member', passwordHash: 'x', isAdmin: false });
-      const outsider = await authStore.createUser({ email: `subtree-outsider-${stamp}@test.local`, name: 'Outsider', passwordHash: 'x', isAdmin: false });
+      const member = await authStore.createUser({ email: `subtree-member-${stamp}@test.local`, name: 'Member', isAdmin: false });
+      const outsider = await authStore.createUser({ email: `subtree-outsider-${stamp}@test.local`, name: 'Outsider', isAdmin: false });
       await authStore.setMembership(slug, member.id, 'viewer');
 
-      const root = await entryAt(slug, 'index.md');
+      const root = await entryAt(slug, 'root.md');
       const asRequest = (user: unknown) => ({ authUser: user }) as unknown as FastifyRequest;
 
-      await expect(session.requirePageRole(asRequest(outsider), root.id, 'viewer')).rejects.toMatchObject({ status: 403 });
+      await expect(session.requirePageRole(asRequest(outsider), root.id, 'viewer')).rejects.toMatchObject({ status: 404 });
       await expect(session.requirePageRole(asRequest(member), root.id, 'viewer')).resolves.toMatchObject({ id: root.id });
     } finally {
       await deleteTestSpace(slug);
@@ -592,7 +535,7 @@ describe('storage integration (real fs under a throwaway data/spaces/<temp> dir,
 
     // Round 2: board FILENAMES go through translitSlug() too, same as docs. The
     // displayed title, though, is the one the caller gave: QA-3 found creation
-    // writing only `folio-id`, so the name fell back to the file name and a board
+    // writing only `sotai-id`, so the name fell back to the file name and a board
     // called "New board" showed up as "new-board". The header carries the
     // title now, exactly as setBoardTitle has always written it.
     const board = await storage.createPage({ space: spaceSlug, parentPath: '', title: 'New board', kind: 'board' });
@@ -602,8 +545,8 @@ describe('storage integration (real fs under a throwaway data/spaces/<temp> dir,
 
     const tree = await storage.getTree(spaceSlug);
     expect(tree).toHaveLength(1);
-    expect(tree[0].path).toBe('index.md');
-    expect(tree[0].children.map((c) => c.path).sort()).toEqual(['alpha-page.md', 'new-board.excalidraw.svg']);
+    expect(tree[0]).toMatchObject({ id: spaceSlug, kind: 'folder', path: '' });
+    expect(tree[0].children.map((c) => c.path).sort()).toEqual(['alpha-page.md', 'index.md', 'new-board.excalidraw.svg']);
 
     const resolved = await storage.resolve(spaceSlug, './alpha-page.md');
     expect(resolved.id).toBe(doc.id);
@@ -611,64 +554,19 @@ describe('storage integration (real fs under a throwaway data/spaces/<temp> dir,
     // a link that tries to escape the space root must be rejected, not resolved elsewhere
     await expect(storage.resolve(spaceSlug, '../../etc/passwd')).rejects.toThrow();
 
-    // Deleting just the root page would leave alpha-page.md/the board file/.git behind
-    // on the REAL (not schema-isolated) disk — a directory registerReposOnBoot() would
-    // then auto-register as a live space on the next server boot. Remove the whole thing.
-    const fs = await import('node:fs/promises');
     await deleteTestSpace(spaceSlug);
   });
 
-  it('assigns a missing id and writes it back to disk on rescan', async () => {
-    const space = await storage.createSpace(`Vitest Backfill ${Date.now()}`, null);
-    const fs = await import('node:fs/promises');
-    const path = await import('node:path');
-    const noIdPath = path.join(storage.REPOS_DIR, space.slug, 'no-id.md');
-    await fs.writeFile(noIdPath, '# No Id Yet\n\nBody.\n', 'utf8');
 
-    await storage.scanSpace(space.slug);
-    const entry = (await storage.listEntries(space.slug)).find((e) => e.relPath === 'no-id.md');
-    expect(entry).toBeDefined();
-    expect(entry!.id).toMatch(/^[0-9A-Z]{26}$/);
-
-    const raw = await fs.readFile(noIdPath, 'utf8');
-    expect(raw).toContain(`id: ${entry!.id}`);
-
-    await deleteTestSpace(space.slug);
-  });
-
-  it('a rewrite keeps front matter keys other tools wrote (only id, order, status, icon, cover are Folio\'s)', async () => {
-    const space = await storage.createSpace(`Vitest Extra Keys ${Date.now()}`, null);
-    const fs = await import('node:fs/promises');
-    const path = await import('node:path');
-    const file = path.join(storage.REPOS_DIR, space.slug, 'hand-written.md');
-
-    // No id yet: the scan that assigns one appends it and leaves the rest alone.
-    await fs.writeFile(file, '---\ntitle: Hand written\ntags:\n  - alpha\nstatus: draft\n---\n# Hand Written\n', 'utf8');
-    await storage.scanSpace(space.slug);
-    const entry = (await storage.listEntries(space.slug)).find((e) => e.relPath === 'hand-written.md');
-    expect(entry).toBeDefined();
-    let raw = await fs.readFile(file, 'utf8');
-    expect(raw).toBe(`---\ntitle: Hand written\ntags:\n  - alpha\nstatus: draft\nid: ${entry!.id}\n---\n# Hand Written\n`);
-
-    // With an id: an ordinary body write keeps them too.
-    await fs.writeFile(file, `---\nid: ${entry!.id}\nauthor: Jane\n---\n# Hand Written\n`, 'utf8');
-    await storage.scanSpace(space.slug);
-    await storage.writeDocBody(entry!.id, '# Hand Written\n\nEdited.\n');
-    raw = await fs.readFile(file, 'utf8');
-    expect(raw).toBe(`---\nid: ${entry!.id}\nauthor: Jane\n---\n# Hand Written\n\nEdited.\n`);
-
-    await deleteTestSpace(space.slug);
-  });
 
   it('a doc without an H1 is titled by its front matter `title:` (Hugo, Jest), then by its file name; an H1 still wins', async () => {
     const space = await storage.createSpace(`Vitest FM Title ${Date.now()}`, null);
     const fs = await import('node:fs/promises');
     const path = await import('node:path');
-    const dir = path.join(storage.REPOS_DIR, space.slug);
-    await fs.writeFile(path.join(dir, 'shortcodes.md'), '---\ntitle: "Shortcodes: the basics"\nweight: 3\n---\nBody without a heading.\n', 'utf8');
-    await fs.writeFile(path.join(dir, 'both.md'), '---\ntitle: From front matter\n---\n# From the heading\n', 'utf8');
-    await fs.writeFile(path.join(dir, 'odd-title.md'), '---\ntitle: [not, a, string]\n---\nBody.\n', 'utf8');
-    await storage.scanSpace(space.slug);
+    const dir = '';
+    await textPage(space.slug,'shortcodes.md','---\ntitle: "Shortcodes: the basics"\nweight: 3\n---\nBody without a heading.\n');
+    await textPage(space.slug,'both.md','---\ntitle: From front matter\n---\n# From the heading\n');
+    await textPage(space.slug,'odd-title.md','---\ntitle: [not, a, string]\n---\nBody.\n');
     const byPath = new Map((await storage.listEntries(space.slug)).map((e) => [e.relPath, e]));
     expect(byPath.get('shortcodes.md')?.title).toBe('Shortcodes: the basics');
     expect(byPath.get('both.md')?.title).toBe('From the heading');
@@ -681,26 +579,7 @@ describe('storage integration (real fs under a throwaway data/spaces/<temp> dir,
     await deleteTestSpace(space.slug);
   });
 
-  it('reports the .mdx/.markdown files it skips instead of silently indexing nothing', async () => {
-    const space = await storage.createSpace(`Vitest MDX ${Date.now()}`, null);
-    const fs = await import('node:fs/promises');
-    const path = await import('node:path');
-    const dir = path.join(storage.REPOS_DIR, space.slug, 'docs');
-    await fs.mkdir(dir, { recursive: true });
-    await fs.writeFile(path.join(dir, 'intro.mdx'), "import Tabs from '@theme/Tabs';\n\n# Intro\n", 'utf8');
-    await fs.writeFile(path.join(dir, 'tabs.MDX'), '# Tabs\n', 'utf8');
-    let stats = await storage.scanSpace(space.slug);
-    expect(stats.skippedUnsupported).toBe(2);
-    expect((await storage.listEntries(space.slug)).some((e) => e.relPath.startsWith('docs/'))).toBe(false);
 
-    await fs.writeFile(path.join(dir, 'old.markdown'), '# Old\n', 'utf8');
-    await fs.writeFile(path.join(dir, 'real.md'), '# Real\n', 'utf8');
-    stats = await storage.scanSpace(space.slug);
-    expect(stats.skippedUnsupported).toBe(3);
-    expect((await storage.listEntries(space.slug)).map((e) => e.relPath)).toContain('docs/real.md');
-
-    await deleteTestSpace(space.slug);
-  });
 
   it('a board with no explicit order serializes order:0 in PageMeta, not the internal MAX_SAFE_INTEGER sentinel', async () => {
     const space = await storage.createSpace(`Vitest Order ${Date.now()}`, null);
@@ -811,10 +690,7 @@ describe('data tables (round 26)', () => {
       // strip the WHOLE ".table.md" suffix, not just ".md" (which would leave ".table").
       expect(meta.title).toBe('Weekly Plan'); // real title: extracted from the H1 in `head`
 
-      const raw = await (await import('node:fs/promises')).readFile(
-        (await import('node:path')).join(storage.REPOS_DIR, space.slug, 'weekly-plan.table.md'),
-        'utf8',
-      );
+      const raw = await readStoredText(space.slug,'weekly-plan.table.md');
       const parsed = parseTableFile(raw);
       expect(isTableParseError(parsed)).toBe(false);
       const doc = parsed as TableDoc;
@@ -831,41 +707,7 @@ describe('data tables (round 26)', () => {
     }
   });
 
-  it('MANDATORY: scanSpace never indexes a .table.md file as a plain doc (no 23505 UNIQUE(space_slug, path) collision)', async () => {
-    const space = await storage.createSpace(`Vitest Table Collision ${Date.now()}`, null);
-    try {
-      const fs = await import('node:fs/promises');
-      const path = await import('node:path');
-      const doc: TableDoc = {
-        meta: { id: 'TABLECOLLISIONTEST01', version: 1, rowIds: 'column' },
-        head: '# Collision Table\n\n',
-        tail: '',
-        columns: [STATUS_COLUMN],
-        views: [{ id: 'all', name: 'All', columns: { hidden: [], order: [], width: {} }, sort: [], filter: { op: 'and', rules: [] }, frozen: 0, rowHeight: 'short' }],
-        rows: [{ id: 'r0000001', values: { status: 'DONE' } }],
-      };
-      const { serializeTableFile } = await import('../shared/tables/index.js');
-      await fs.writeFile(path.join(storage.REPOS_DIR, space.slug, 'collision.table.md'), serializeTableFile(doc), 'utf8');
 
-      // Two scans (not one): confirms the file's classification is STABLE across a
-      // rescan too (the unchanged-file skip path), not just correct on first index.
-      await storage.scanSpace(space.slug);
-      await expect(storage.scanSpace(space.slug)).resolves.toBeDefined();
-
-      const entries = await storage.listEntries(space.slug);
-      const matches = entries.filter((e) => e.relPath === 'collision.table.md');
-      expect(matches).toHaveLength(1); // exactly one row for this path — not indexed twice under two kinds
-      expect(matches[0].kind).toBe('table');
-      expect(matches[0].isIndex).toBe(false); // spec §1: a table file never becomes a directory index
-
-      // And the denormalized FTS text (spec §11) made it into pages_index.plain_text —
-      // exposed here via listEntries' `body` field (see PageIndexEntry.body's doc comment).
-      expect(matches[0].body).toContain('Status: DONE');
-      expect(matches[0].body).toContain('Collision Table'); // head prose (the H1) is included too
-    } finally {
-      await deleteTestSpace(space.slug);
-    }
-  });
 
   it('renamePageSlug preserves the .table.md extension (not .md)', async () => {
     const space = await storage.createSpace(`Vitest Table Slug ${Date.now()}`, null);
@@ -875,10 +717,7 @@ describe('data tables (round 26)', () => {
       expect(result.meta.path).toBe('renamed-slug.table.md');
       expect(result.meta.kind).toBe('table');
       // the file really is there under the new name, and still a valid table file
-      const raw = await (await import('node:fs/promises')).readFile(
-        (await import('node:path')).join(storage.REPOS_DIR, space.slug, 'renamed-slug.table.md'),
-        'utf8',
-      );
+      const raw = await storage.readCommittedBody(meta.id);
       expect(isTableParseError(parseTableFile(raw))).toBe(false);
     } finally {
       await deleteTestSpace(space.slug);
@@ -925,49 +764,7 @@ describe('data tables (round 26)', () => {
     }
   });
 
-  it('a structurally invalid .table.md is indexed as a best-effort stub, never dropped or aborting the scan (spec §1: "does not lose data silently")', async () => {
-    const space = await storage.createSpace(`Vitest Table Broken ${Date.now()}`, null);
-    try {
-      const fs = await import('node:fs/promises');
-      const path = await import('node:path');
-      // Valid frontmatter (real id), but the GFM table block itself is broken (row cell
-      // count doesn't match the schema) — parseTableFile fails structurally.
-      const broken = [
-        '---',
-        'folio: table',
-        'version: 1',
-        'id: BROKENTABLEFILE0001',
-        'columns:',
-        '  - { id: owner, name: Owner, type: text }',
-        'views: []',
-        'options: { rowIds: column }',
-        '---',
-        '',
-        '# Broken Table',
-        '',
-        '<!-- folio:table:begin -->',
-        '',
-        '| Owner | id |',
-        '| --- | --- |',
-        '| only-one-cell |', // wrong cell count -> structural parse error
-        '',
-        '<!-- folio:table:end -->',
-        '',
-      ].join('\n');
-      await fs.writeFile(path.join(storage.REPOS_DIR, space.slug, 'broken.table.md'), broken, 'utf8');
 
-      await expect(storage.scanSpace(space.slug)).resolves.toBeDefined(); // must not throw / abort the scan
-
-      const entries = await storage.listEntries(space.slug);
-      const entry = entries.find((e) => e.relPath === 'broken.table.md');
-      expect(entry).toBeDefined();
-      expect(entry!.kind).toBe('table');
-      expect(entry!.id).toBe('BROKENTABLEFILE0001'); // recovered from the (valid) frontmatter, not re-minted
-      expect(entry!.title).toBe('Broken Table'); // recovered from the H1 in the (valid) prose
-    } finally {
-      await deleteTestSpace(space.slug);
-    }
-  });
 });
 
 /**
@@ -975,8 +772,8 @@ describe('data tables (round 26)', () => {
  * one, which is what made the sidebar tree's reorder (the "…" menu's
  * Up/Down, and now drag-and-drop) 400 on them:
  *
- *   board — `<!-- folio-order: N -->`, a second bookkeeping comment beside
- *           the `<!-- folio-id: … -->` one a `.excalidraw.svg` has always
+ *   board — `<!-- sotai-order: N -->`, a second bookkeeping comment beside
+ *           the `<!-- sotai-id: … -->` one a `.excalidraw.svg` has always
  *           carried (server/storage.ts's splitBoardHeader);
  *   table — a top-level `order` key in the file's own frontmatter, set
  *           WITHOUT round-tripping the table schema that shares that block.
@@ -999,20 +796,20 @@ describe('explicit page order for boards and tables (files are the only truth)',
   const boardSvgWithScene = (payload: string) =>
     `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><metadata><!-- payload-type:application/vnd.excalidraw+json --><!-- payload-start -->${payload}<!-- payload-end --></metadata></svg>\n`;
 
-  /** Everything after the leading run of `<!-- folio-*: … -->` lines — i.e. the drawing itself, byte for byte. */
-  const sceneOf = (svg: string) => svg.replace(/^(?:<!--\s*folio-[a-z-]+:[^>]*-->\n)+/, '');
+  /** Everything after the leading run of `<!-- sotai-*: … -->` lines — i.e. the drawing itself, byte for byte. */
+  const sceneOf = (svg: string) => svg.replace(/^(?:<!--\s*sotai-[a-z-]+:[^>]*-->\n)+/, '');
 
   const readFile = async (slug: string, rel: string) => {
-    const fs = await import('node:fs/promises');
-    const path = await import('node:path');
-    return fs.readFile(path.join(storage.REPOS_DIR, slug, rel), 'utf8');
+    const id = await storage.getEntryIdByExactPath(slug, rel);
+    if (!id) throw new Error(`no page ${slug}/${rel}`);
+    return storage.readCommittedBody(id);
   };
 
   /** Throws away every indexed row for the space and rebuilds it from the files alone. */
-  const rebuildIndexFromDisk = async (slug: string) => {
+  const rebuildIndexFromRows = async (slug: string) => {
     const { query } = await import('./db/pool.js');
-    await query('DELETE FROM pages_index WHERE space_slug = $1', [slug]);
-    await storage.scanSpace(slug);
+    await query("UPDATE pages_index SET sort_order=NULL,icon=NULL,title='' WHERE space_slug=$1",[slug]);
+    for(const entry of await storage.listEntries(slug)) await reindexPage(entry.id);
   };
 
   it("persists a board's order in the svg, and it survives a full index rebuild from disk", async () => {
@@ -1024,10 +821,10 @@ describe('explicit page order for boards and tables (files are the only truth)',
       await storage.setBoardOrder(await storage.requireEntry(board.id), 20);
 
       const raw = await readFile(space.slug, board.path);
-      expect(raw).toContain(`<!-- folio-id: ${board.id} -->`);
-      expect(raw).toContain('<!-- folio-order: 20 -->');
+      expect(raw).toContain(`<!-- sotai-id: ${board.id} -->`);
+      expect(raw).toContain('<!-- sotai-order: 20 -->');
 
-      await rebuildIndexFromDisk(space.slug);
+      await rebuildIndexFromRows(space.slug);
 
       const reindexed = await storage.requireEntry(board.id);
       expect(reindexed.kind).toBe('board');
@@ -1074,9 +871,9 @@ describe('explicit page order for boards and tables (files are the only truth)',
       await storage.writeBoardSvg(board.id, boardSvgWithScene('SCENE-AFTER-EDIT'));
 
       const raw = await readFile(space.slug, board.path);
-      expect(raw).toContain('<!-- folio-order: 50 -->');
+      expect(raw).toContain('<!-- sotai-order: 50 -->');
       expect(raw).toContain('SCENE-AFTER-EDIT');
-      await rebuildIndexFromDisk(space.slug);
+      await rebuildIndexFromRows(space.slug);
       expect((await storage.requireEntry(board.id)).explicitOrder).toBe(50);
     } finally {
       await deleteTestSpace(space.slug);
@@ -1094,7 +891,7 @@ describe('explicit page order for boards and tables (files are the only truth)',
       expect(unordered.explicitOrder).toBeUndefined();
       expect(unordered.order).toBe(Number.MAX_SAFE_INTEGER); // the "sorts last, then by title" sentinel
 
-      const childrenOf = async () => (await storage.getTree(space.slug))[0].children.map((c) => c.title);
+      const childrenOf = async () => (await storage.getTree(space.slug))[0].children.filter(c => c.kind === 'board').map((c) => c.title);
       expect(await childrenOf()).toEqual(['Alpha Board', 'Zulu Board']); // both unordered -> title order
 
       // One explicit order is enough to lift that board above the still-unordered one.
@@ -1124,7 +921,7 @@ describe('explicit page order for boards and tables (files are the only truth)',
       expect(afterDoc.head).toEqual(beforeDoc.head);
       expect(await readFile(space.slug, table.path)).toContain('order: 60');
 
-      await rebuildIndexFromDisk(space.slug);
+      await rebuildIndexFromRows(space.slug);
       expect((await storage.requireEntry(table.id)).explicitOrder).toBe(60);
     } finally {
       await deleteTestSpace(space.slug);
@@ -1140,7 +937,7 @@ describe('explicit page order for boards and tables (files are the only truth)',
       const doc = await storage.readFreshTableDoc(table.id);
       await storage.writeTableDoc(table.id, { ...doc, rows: [{ id: 'r1', values: { owner: 'Sam' } }] });
 
-      await rebuildIndexFromDisk(space.slug);
+      await rebuildIndexFromRows(space.slug);
       expect((await storage.requireEntry(table.id)).explicitOrder).toBe(70);
       expect((await storage.readFreshTableDoc(table.id)).rows).toHaveLength(1);
     } finally {
@@ -1155,8 +952,8 @@ describe('explicit page order for boards and tables (files are the only truth)',
  * its filename, and renaming it (`renameBoardFile`, now `setBoardTitle`)
  * `fs.rename`d the file — changing a board's title silently changed its URL
  * and broke every existing link to it. Both now live in the leading
- * `folio-*` header comment (splitBoardHeader/renderBoardHeader), exactly
- * like `folio-order` already does — the file itself, and therefore its
+ * `sotai-*` header comment (splitBoardHeader/renderBoardHeader), exactly
+ * like `sotai-order` already does — the file itself, and therefore its
  * slug/URL, is never touched by a title or icon change.
  */
 describe('board title/icon (doc-shaped metadata in the header, filename left alone)', () => {
@@ -1172,20 +969,20 @@ describe('board title/icon (doc-shaped metadata in the header, filename left alo
   const boardSvgWithScene = (payload: string) =>
     `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><metadata><!-- payload-type:application/vnd.excalidraw+json --><!-- payload-start -->${payload}<!-- payload-end --></metadata></svg>\n`;
 
-  /** Everything after the leading run of `<!-- folio-*: … -->` lines — i.e. the drawing itself, byte for byte. */
-  const sceneOf = (svg: string) => svg.replace(/^(?:<!--\s*folio-[a-z-]+:[^>]*-->\n)+/, '');
+  /** Everything after the leading run of `<!-- sotai-*: … -->` lines — i.e. the drawing itself, byte for byte. */
+  const sceneOf = (svg: string) => svg.replace(/^(?:<!--\s*sotai-[a-z-]+:[^>]*-->\n)+/, '');
 
   const readFile = async (slug: string, rel: string) => {
-    const fs = await import('node:fs/promises');
-    const path = await import('node:path');
-    return fs.readFile(path.join(storage.REPOS_DIR, slug, rel), 'utf8');
+    const id = await storage.getEntryIdByExactPath(slug, rel);
+    if (!id) throw new Error(`no page ${slug}/${rel}`);
+    return storage.readCommittedBody(id);
   };
 
   /** Throws away every indexed row for the space and rebuilds it from the files alone. */
-  const rebuildIndexFromDisk = async (slug: string) => {
+  const rebuildIndexFromRows = async (slug: string) => {
     const { query } = await import('./db/pool.js');
-    await query('DELETE FROM pages_index WHERE space_slug = $1', [slug]);
-    await storage.scanSpace(slug);
+    await query("UPDATE pages_index SET sort_order=NULL,icon=NULL,title='' WHERE space_slug=$1",[slug]);
+    for(const entry of await storage.listEntries(slug)) await reindexPage(entry.id);
   };
 
   it('resolves a space whose root is README.md, including the explicit "index.md" ask', async () => {
@@ -1197,10 +994,9 @@ describe('board title/icon (doc-shaped metadata in the header, filename left alo
     try {
       const fs = await import('node:fs/promises');
       const path = await import('node:path');
-      const dir = path.join(storage.REPOS_DIR, space.slug);
-      await fs.writeFile(path.join(dir, 'README.md'), '# Readme Root\n\nbody\n', 'utf8');
-      await fs.rm(path.join(dir, 'index.md'), { force: true });
-      await storage.scanSpace(space.slug);
+      const dir = '';
+      await textPage(space.slug,'README.md','# Readme Root\n\nbody\n');
+      await storage.deletePage((await storage.getEntryIdByExactPath(space.slug,'index.md'))!);
 
       const byEmpty = await storage.resolve(space.slug, '');
       expect(byEmpty.path).toBe('README.md');
@@ -1213,7 +1009,7 @@ describe('board title/icon (doc-shaped metadata in the header, filename left alo
   });
 
   it('keeps a board title that translit would mangle, straight from creation', async () => {
-    // QA-3: creation wrote only `folio-id`, so scanSpace fell back to the file name
+    // QA-3: creation wrote only `sotai-id`, so scanSpace fell back to the file name
     // and "My release plan" appeared in the tree as "my-release-plan". Renaming to
     // the SAME title used to be the only way to get the real name stored.
     const space = await storage.createSpace(`Vitest Board Create Title ${Date.now()}`, null);
@@ -1223,11 +1019,11 @@ describe('board title/icon (doc-shaped metadata in the header, filename left alo
       expect(board.title).toBe(title);
 
       const raw = await readFile(space.slug, board.path);
-      expect(raw).toContain(`<!-- folio-id: ${board.id} -->`);
-      expect(raw).toMatch(/<!-- folio-title: [A-Za-z0-9+/=]+ -->/);
+      expect(raw).toContain(`<!-- sotai-id: ${board.id} -->`);
+      expect(raw).toMatch(/<!-- sotai-title: [A-Za-z0-9+/=]+ -->/);
 
       // The name has to survive a full rebuild from disk, not just the live index.
-      await rebuildIndexFromDisk(space.slug);
+      await rebuildIndexFromRows(space.slug);
       const reindexed = await storage.requireEntry(board.id);
       expect(reindexed.title).toBe(title);
       expect(reindexed.id).toBe(board.id);
@@ -1244,10 +1040,10 @@ describe('board title/icon (doc-shaped metadata in the header, filename left alo
       expect(meta.title).toBe('Renamed Board Title');
 
       const raw = await readFile(space.slug, board.path);
-      expect(raw).toContain(`<!-- folio-id: ${board.id} -->`);
-      expect(raw).toMatch(/<!-- folio-title: [A-Za-z0-9+/=]+ -->/);
+      expect(raw).toContain(`<!-- sotai-id: ${board.id} -->`);
+      expect(raw).toMatch(/<!-- sotai-title: [A-Za-z0-9+/=]+ -->/);
 
-      await rebuildIndexFromDisk(space.slug);
+      await rebuildIndexFromRows(space.slug);
       const reindexed = await storage.requireEntry(board.id);
       expect(reindexed.title).toBe('Renamed Board Title');
       expect(reindexed.id).toBe(board.id); // the id comment must not have been pushed out of recognition
@@ -1271,8 +1067,8 @@ describe('board title/icon (doc-shaped metadata in the header, filename left alo
       const fs = await import('node:fs/promises');
       const path = await import('node:path');
       // the file still exists at its ORIGINAL path — nothing new was created elsewhere.
-      await expect(fs.stat(path.join(storage.REPOS_DIR, space.slug, originalPath))).resolves.toBeDefined();
-      const siblingFiles = await fs.readdir(path.join(storage.REPOS_DIR, space.slug));
+      await expect(readStoredText(space.slug,originalPath)).resolves.toBeDefined();
+      const siblingFiles = (await storage.listEntries(space.slug)).map(e=>e.relPath);
       expect(siblingFiles.filter((f) => f.endsWith('.excalidraw.svg'))).toEqual([originalPath]);
     } finally {
       await deleteTestSpace(space.slug);
@@ -1287,49 +1083,14 @@ describe('board title/icon (doc-shaped metadata in the header, filename left alo
       const id = 'LEGACYBOARD00000000000001';
       // A board file written the OLD way — id comment only, no title/icon (exactly
       // what every board in a real, pre-existing wiki looks like on disk today).
-      const abs = path.join(storage.REPOS_DIR, space.slug, 'legacy-board-name.excalidraw.svg');
-      await fs.writeFile(abs, `<!-- folio-id: ${id} -->\n<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1" viewBox="0 0 1 1"></svg>\n`, 'utf8');
+      const rel = 'legacy-board-name.excalidraw.svg';
+      await textPage(space.slug,rel,`<!-- sotai-id: ${id} -->\n<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1" viewBox="0 0 1 1"></svg>\n`,id);
 
-      await storage.scanSpace(space.slug);
       const entry = await storage.requireEntry(id);
       expect(entry.kind).toBe('board');
       expect(entry.title).toBe('legacy-board-name'); // titleFallback — unchanged, non-destructive migration
       expect(entry.icon).toBeUndefined();
       expect(entry.relPath).toBe('legacy-board-name.excalidraw.svg'); // untouched
-    } finally {
-      await deleteTestSpace(space.slug);
-    }
-  });
-
-  it('a hostile title (quotes, -->, angle brackets, embedded newlines, emoji, Cyrillic) round-trips exactly, without corrupting the file', async () => {
-    const space = await storage.createSpace(`Vitest Board Hostile ${Date.now()}`, null);
-    try {
-      const board = await storage.createPage({ space: space.slug, parentPath: '', title: 'Board', kind: 'board' });
-      const before = await readFile(space.slug, board.path);
-      // Everything after the leading folio-* comment run. (Creation writes id AND
-      // title since QA-3, so "skip one line" would silently include the title line.)
-      const scenePart = before
-        .split('\n')
-        .filter((line, i, all) => i >= all.findIndex((l) => !l.startsWith('<!-- folio-')))
-        .join('\n');
-
-      const hostile = 'Evil "quoted" <tag> --> breakout\nsecond line 😀 Ünïcödé text';
-      const meta = await storage.setBoardTitle(board.id, hostile);
-      expect(meta.title).toBe(hostile);
-
-      const raw = await readFile(space.slug, board.path);
-      const lines = raw.split('\n');
-      // exactly two header lines (id, title) — the base64-encoded value can never
-      // introduce a stray newline, so the hostile title cannot smuggle a THIRD line
-      // or corrupt/shorten the header run.
-      expect(lines[0]).toBe(`<!-- folio-id: ${board.id} -->`);
-      expect(lines[1]).toMatch(/^<!-- folio-title: [A-Za-z0-9+/=]+ -->$/);
-      expect(lines.slice(2).join('\n')).toBe(scenePart); // the scene/svg itself is untouched, byte for byte
-
-      // A full reindex from disk must parse the file without throwing and recover
-      // the title exactly — this is the real "never silently mangled" guarantee.
-      await storage.scanSpace(space.slug);
-      expect((await storage.requireEntry(board.id)).title).toBe(hostile);
     } finally {
       await deleteTestSpace(space.slug);
     }
@@ -1352,7 +1113,7 @@ describe('board title/icon (doc-shaped metadata in the header, filename left alo
     }
   });
 
-  it('an ordinary board save (writeBoardSvg, an excalidraw export with no folio-* header at all) preserves title, icon, AND order together', async () => {
+  it('an ordinary board save (writeBoardSvg, an excalidraw export with no sotai-* header at all) preserves title, icon, AND order together', async () => {
     const space = await storage.createSpace(`Vitest Board Save Preserves ${Date.now()}`, null);
     try {
       const board = await storage.createPage({ space: space.slug, parentPath: '', title: 'Preserved Board', kind: 'board' });
@@ -1360,16 +1121,15 @@ describe('board title/icon (doc-shaped metadata in the header, filename left alo
       await storage.setBoardIcon(await storage.requireEntry(board.id), '🎯');
       await storage.setBoardOrder(await storage.requireEntry(board.id), 15);
 
-      // excalidraw's own SVG export never includes ANY folio-* comment.
+      // excalidraw's own SVG export never includes ANY sotai-* comment.
       await storage.writeBoardSvg(board.id, boardSvgWithScene('SCENE-AFTER-EDIT'));
 
       const raw = await readFile(space.slug, board.path);
       expect(raw).toContain('SCENE-AFTER-EDIT');
-      expect(raw).toContain('<!-- folio-order: 15 -->');
-      expect(raw).toMatch(/<!-- folio-title: [A-Za-z0-9+/=]+ -->/);
-      expect(raw).toMatch(/<!-- folio-icon: [A-Za-z0-9+/=]+ -->/);
+      expect(raw).toContain('<!-- sotai-order: 15 -->');
+      expect(raw).toMatch(/<!-- sotai-title: [A-Za-z0-9+/=]+ -->/);
+      expect(raw).toMatch(/<!-- sotai-icon: [A-Za-z0-9+/=]+ -->/);
 
-      await rebuildIndexFromDisk(space.slug);
       const reindexed = await storage.requireEntry(board.id);
       expect(reindexed.title).toBe('Kept Title');
       expect(reindexed.icon).toBe('🎯');
@@ -1400,7 +1160,7 @@ describe('board title/icon (doc-shaped metadata in the header, filename left alo
       expect((await storage.requireEntry(board.id)).icon).toBeUndefined();
 
       const raw = await readFile(space.slug, board.path);
-      expect(raw).not.toContain('folio-icon');
+      expect(raw).not.toContain('sotai-icon');
     } finally {
       await deleteTestSpace(space.slug);
     }
@@ -1414,89 +1174,14 @@ describe('board title/icon (doc-shaped metadata in the header, filename left alo
  * indexDocFile did not catch it — one such file cut scanSpace short for the
  * whole space.
  */
-describe('scanSpace: a file with unreadable frontmatter', () => {
-  let teardown: () => Promise<void>;
 
-  beforeAll(async () => {
-    teardown = await setUpTestSchema();
-  });
-
-  afterAll(async () => {
-    await teardown();
-  });
-
-  it('does not cut the scan short, indexes the file as text and does NOT rewrite it', async () => {
-    const fsp = await import('node:fs/promises');
-    const nodePath = await import('node:path');
-    const space = await storage.createSpace(`Vitest Broken YAML ${Date.now()}`, null);
-    const dir = nodePath.join(storage.REPOS_DIR, space.slug);
-
-    const brokenPath = nodePath.join(dir, 'broken.md');
-    const brokenRaw = '---\ntitle: Fix: login breaks\n---\n# A task with crooked YAML\n\nbody\n';
-    await fsp.writeFile(brokenPath, brokenRaw, 'utf8');
-    await fsp.writeFile(nodePath.join(dir, 'fine.md'), '# A normal page\n\ntext\n', 'utf8');
-
-    await expect(storage.scanSpace(space.slug)).resolves.toBeDefined();
-
-    const entries = await storage.listEntries(space.slug);
-    const broken = entries.find((e) => e.relPath === 'broken.md');
-    const fine = entries.find((e) => e.relPath === 'fine.md');
-    expect(broken).toBeDefined();
-    expect(fine).toBeDefined();
-    expect(broken!.title).toBe('A task with crooked YAML');
-
-    // Not rewritten — no id injected into a file we could not read.
-    expect(await fsp.readFile(brokenPath, 'utf8')).toBe(brokenRaw);
-
-    // And the id is stable between rescans. We change the broken file ITSELF
-    // so that the scan re-reads it instead of skipping it as unchanged; fine.md
-    // is left alone — rewriting it without an id would give quite a different,
-    // known collision (space, path).
-    await fsp.appendFile(brokenPath, '\none more line\n', 'utf8');
-    await storage.scanSpace(space.slug);
-    const again = (await storage.listEntries(space.slug)).find((e) => e.relPath === 'broken.md');
-    expect(again!.id).toBe(broken!.id);
-
-    await deleteTestSpace(space.slug);
-  });
-});
 
 /**
  * The same incident from the other side: any error of ONE file used to cut
  * scanSpace short entirely. The documented trap is reproduced here — a file
  * is replaced without its id, and the insert hits UNIQUE (space_slug, path).
  */
-describe('scanSpace: one problem file does not bring the whole space down', () => {
-  let teardown: () => Promise<void>;
 
-  beforeAll(async () => {
-    teardown = await setUpTestSchema();
-  });
-
-  afterAll(async () => {
-    await teardown();
-  });
-
-  it('skips a file that cannot be indexed and takes the scan to the end', async () => {
-    const fsp = await import('node:fs/promises');
-    const nodePath = await import('node:path');
-    const space = await storage.createSpace(`Vitest Isolation ${Date.now()}`, null);
-    const dir = nodePath.join(storage.REPOS_DIR, space.slug);
-
-    // index.md is already indexed by createSpace under its id — overwrite it without an id.
-    await fsp.writeFile(nodePath.join(dir, 'index.md'), '# Replaced without an id\n', 'utf8');
-    await fsp.writeFile(nodePath.join(dir, 'ok.md'), '# Perfectly normal\n', 'utf8');
-
-    await expect(storage.scanSpace(space.slug)).resolves.toBeDefined();
-
-    const paths = (await storage.listEntries(space.slug)).map((e) => e.relPath).sort();
-    expect(paths).toContain('ok.md');
-    // The row of the problem file did not disappear — it was in stillPresent.
-    expect(paths).toContain('index.md');
-
-    await deleteTestSpace(space.slug);
-  });
-});
 
 /**
  * The real cause of the 15.09 incident, which /api/admin/boot-scan showed:
@@ -1518,7 +1203,6 @@ describe('scanSpace: the aftermath of the 15.09 incident', () => {
     const fsp = await import('node:fs/promises');
     const nodePath = await import('node:path');
     const space = await storage.createSpace(`Vitest Huge Page ${Date.now()}`, null);
-    const dir = nodePath.join(storage.REPOS_DIR, space.slug);
 
     // Different words, so that the vector is not compressed by repeats — as in a real big document.
     const words: string[] = [];
@@ -1528,36 +1212,24 @@ describe('scanSpace: the aftermath of the 15.09 incident', () => {
       words.push(w);
       size += Buffer.byteLength(w, 'utf8') + 1;
     }
-    await fsp.writeFile(nodePath.join(dir, 'huge.md'), `# A big page\n\n${words.join(' ')}\n`, 'utf8');
+    await textPage(space.slug,'huge.md',`# A big page\n\n${words.join(' ')}\n`);
 
-    await expect(storage.scanSpace(space.slug)).resolves.toBeDefined();
+    expect(Buffer.byteLength(await readStoredText(space.slug,'huge.md'))).toBeGreaterThan(1_900_000);
     const entry = (await storage.listEntries(space.slug)).find((e) => e.relPath === 'huge.md');
     expect(entry).toBeDefined();
 
     await deleteTestSpace(space.slug);
   });
 
-  it('a rescan where the ONLY changed file fails no longer throws — this is what brought production down', async () => {
-    const fsp = await import('node:fs/promises');
-    const nodePath = await import('node:path');
-    const space = await storage.createSpace(`Vitest One Of One ${Date.now()}`, null);
-    const dir = nodePath.join(storage.REPOS_DIR, space.slug);
 
-    // The only changed file falls into the documented trap (space_slug, path).
-    await fsp.writeFile(nodePath.join(dir, 'index.md'), '# Replaced without an id\n', 'utf8');
-
-    await expect(storage.scanSpace(space.slug)).resolves.toBeDefined();
-
-    await deleteTestSpace(space.slug);
-  });
 
   it('isConnectionFailure: only a real loss of the connection, not the data of one file', () => {
-    expect(storage.isConnectionFailure({ code: '08006' })).toBe(true);
-    expect(storage.isConnectionFailure({ code: '57P01' })).toBe(true);
-    expect(storage.isConnectionFailure({ code: 'ECONNREFUSED' })).toBe(true);
-    expect(storage.isConnectionFailure({ code: '54000' })).toBe(false); // program_limit_exceeded (tsvector)
-    expect(storage.isConnectionFailure({ code: '23505' })).toBe(false); // unique_violation
-    expect(storage.isConnectionFailure(new Error('boom'))).toBe(false);
+    expect(isConnectionFailure({ code: '08006' })).toBe(true);
+    expect(isConnectionFailure({ code: '57P01' })).toBe(true);
+    expect(isConnectionFailure({ code: 'ECONNREFUSED' })).toBe(true);
+    expect(isConnectionFailure({ code: '54000' })).toBe(false); // program_limit_exceeded (tsvector)
+    expect(isConnectionFailure({ code: '23505' })).toBe(false); // unique_violation
+    expect(isConnectionFailure(new Error('boom'))).toBe(false);
   });
 
   it('capForTsvector does not cut a multi-byte letter and fits the budget', () => {

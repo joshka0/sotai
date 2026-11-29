@@ -43,6 +43,7 @@ describe('boardSketch.ts: buildSceneFromSketch', () => {
       nodes: [{ id: 'a', type: 'rectangle', x: 0, y: 0 }],
       edges: [{ from: 'a', to: 'missing' }],
     };
+
     expect(() => buildSceneFromSketch(sketch)).toThrow(/unknown node/);
   });
 
@@ -51,6 +52,7 @@ describe('boardSketch.ts: buildSceneFromSketch', () => {
       nodes: [{ id: 'a', type: 'rectangle', x: 0, y: 0, frame: 'nope' }],
       edges: [],
     };
+
     expect(() => buildSceneFromSketch(sketch)).toThrow(/unknown frame/);
   });
 });

@@ -42,24 +42,28 @@ describe('validateSubmission', () => {
   it('accepts a fully-filled submission and coerces types', () => {
     const result = validateSubmission(fields, { name: 'Ivan', age: '42', attends: 'on' });
     expect(result.ok).toBe(true);
+
     if (result.ok) expect(result.values).toEqual({ name: 'Ivan', age: 42, attends: true });
   });
 
   it('rejects a missing required field', () => {
     const result = validateSubmission(fields, { age: 10 });
     expect(result.ok).toBe(false);
+
     if (!result.ok) expect(result.errors).toEqual({ name: 'required' });
   });
 
   it('rejects a non-numeric value for a number field', () => {
     const result = validateSubmission(fields, { name: 'Ivan', age: 'not-a-number' });
     expect(result.ok).toBe(false);
+
     if (!result.ok) expect(result.errors.age).toBe('invalid');
   });
 
   it('defaults an optional empty field to null rather than dropping it', () => {
     const result = validateSubmission(fields, { name: 'Ivan' });
     expect(result.ok).toBe(true);
+
     if (result.ok) expect(result.values.age).toBeNull();
   });
 });
@@ -94,16 +98,22 @@ describe('validateSubmission against the table columns', () => {
     { id: 'team', name: 'Team', type: 'user', multiple: true },
     { id: 'site', name: 'Site', type: 'link' },
   ];
+
   const fields: FormField[] = columns.map((c) => ({ columnId: c.id, label: c.name, required: false, kind: c.type }));
   const members = new Set(['ann', 'bob']);
   const check = (input: Record<string, unknown>, users: ReadonlySet<string> | null = members) => validateSubmission(fields, input, { columns, users });
+
   const values = (input: Record<string, unknown>, users: ReadonlySet<string> | null = members) => {
     const r = check(input, users);
+
     if (!r.ok) throw new Error(JSON.stringify(r.errors));
+
     return r.values;
   };
+
   const errors = (input: Record<string, unknown>, users: ReadonlySet<string> | null = members) => {
     const r = check(input, users);
+
     return r.ok ? {} : r.errors;
   };
 
@@ -130,6 +140,7 @@ describe('validateSubmission against the table columns', () => {
     const required = fields.map((f) => (f.columnId === 'tags' ? { ...f, required: true } : f));
     const r = validateSubmission(required, { tags: [] }, { columns, users: members });
     expect(r.ok).toBe(false);
+
     if (!r.ok) expect(r.errors).toEqual({ tags: 'required' });
   });
 
@@ -143,6 +154,7 @@ describe('validateSubmission against the table columns', () => {
     const required = fields.map((f) => (f.kind === 'user' ? { ...f, required: true } : f));
     const r = validateSubmission(required, { owner: 'ann', team: ['bob'] }, { columns, users: null });
     expect(r.ok).toBe(true);
+
     if (r.ok) expect(r.values).toMatchObject({ owner: null, team: null });
   });
 
@@ -163,8 +175,10 @@ describe('buildFormChoices', () => {
     { id: 'secret', name: 'Not on the form', type: 'select', options: [{ value: 'hidden-option', color: 'gray' }] },
     { id: 'note', name: 'Note', type: 'text' },
   ];
+
   const fields: FormField[] = ['size', 'state', 'owner', 'note'].map((id) => {
     const c = columns.find((col) => col.id === id)!;
+
     return { columnId: id, label: c.name, required: false, kind: c.type };
   });
 

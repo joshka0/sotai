@@ -1,0 +1,59 @@
+[
+  {
+    "check": "plants-final",
+    "command": [
+      "python3",
+      "quint/state-machines/plants.py"
+    ],
+    "exit": 0
+  },
+  {
+    "check": "shell-plants-final",
+    "command": [
+      "python3",
+      "quint/state-machines/shell-plants.py"
+    ],
+    "exit": 0
+  },
+  {
+    "check": "tests-final",
+    "command": [
+      "node_modules/.bin/vitest",
+      "run",
+      "web/src/app/collabAck.test.ts",
+      "web/src/app/offline/syncEngine.flush.test.ts",
+      "web/src/app/offline/syncEngine.retirement.acceptance.test.ts",
+      "web/src/app/offline/syncEngine.test.ts",
+      "web/src/app/offline/retirement.acceptance.test.ts",
+      "web/src/app/collabOffline.test.ts"
+    ],
+    "exit": 1
+  },
+  {
+    "check": "collabOffline-worker-retry",
+    "command": [
+      "node_modules/.bin/vitest",
+      "run",
+      "web/src/app/collabOffline.test.ts"
+    ],
+    "exit": 0,
+    "classification": "24 passed; initial combined run had a worker startup timeout"
+  },
+  {
+    "check": "typecheck-final",
+    "command": [
+      "npm",
+      "run",
+      "typecheck"
+    ],
+    "exit": 0
+  },
+  {
+    "check": "browser-final",
+    "command": [
+      "node_modules/.bin/tsx",
+      "e2e/state-machines/ef01.mjs"
+    ],
+    "exit": 1
+  }
+]

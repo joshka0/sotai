@@ -21,7 +21,7 @@ import { yCollab } from 'y-codemirror.next';
 import { Awareness, applyAwarenessUpdate, encodeAwarenessUpdate } from 'y-protocols/awareness';
 import * as Y from 'yjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { folioCollab } from './collab-sync';
+import { sotaiCollab } from './collab-sync';
 import { livePreview, livePreviewConfig } from './live-preview';
 import { markdownEditorExtensions } from './markdown-setup';
 import editorCss from './editor.css?raw';
@@ -49,6 +49,7 @@ Paragraph after the list.
 `;
 
 const views: EditorView[] = [];
+
 let errors: unknown[][] = [];
 
 beforeEach(() => {
@@ -64,7 +65,7 @@ afterEach(() => {
 });
 
 /** A viewer's editor and a peer that shares its document and can select. */
-function setup(text = DOC, binding: typeof folioCollab | typeof yCollab = folioCollab, live = true) {
+function setup(text = DOC, binding: typeof sotaiCollab | typeof yCollab = sotaiCollab, live = true) {
   const viewerDoc = new Y.Doc();
   viewerDoc.getText('content').insert(0, text);
   const peerDoc = new Y.Doc();
@@ -74,6 +75,7 @@ function setup(text = DOC, binding: typeof folioCollab | typeof yCollab = folioC
   peerAwareness.setLocalStateField('user', { name: 'Owner', color: '#ee6352' });
 
   const ytext = viewerDoc.getText('content');
+
   const view = new EditorView({
     state: EditorState.create({
       doc: ytext.toString(),
@@ -87,9 +89,11 @@ function setup(text = DOC, binding: typeof folioCollab | typeof yCollab = folioC
     }),
     parent: document.body.appendChild(document.createElement('div')),
   });
+
   views.push(view);
 
   const peerText = peerDoc.getText('content');
+
   /** The peer selects [anchor, head] (its own Y.Text indices); the viewer receives it. */
   const select = (anchor: number, head: number) => {
     peerAwareness.setLocalStateField('cursor', {
@@ -98,6 +102,7 @@ function setup(text = DOC, binding: typeof folioCollab | typeof yCollab = folioC
     });
     applyAwarenessUpdate(viewerAwareness, encodeAwarenessUpdate(peerAwareness, [peerDoc.clientID]), 'remote');
   };
+
   return { view, ytext, select, peerText };
 }
 
@@ -106,6 +111,7 @@ const lineTexts = (view: EditorView) =>
   [...view.contentDOM.querySelectorAll('.cm-line')].map((line) => {
     const clone = line.cloneNode(true) as HTMLElement;
     clone.querySelectorAll('.cm-ySelectionCaret').forEach((caret) => caret.remove());
+
     return clone.textContent;
   });
 
@@ -135,7 +141,7 @@ describe('a remote selection over the live preview', () => {
     expect(lineTexts(view)).toEqual(before);
     // The colour travels as a variable the presence fade can switch off, not as a fixed background.
     const mark = view.contentDOM.querySelector('.cm-ySelection') as HTMLElement;
-    expect(mark.style.getPropertyValue('--folio-ysel-bg')).toBe('#ee635233');
+    expect(mark.style.getPropertyValue('--sotai-ysel-bg')).toBe('#ee635233');
     expect(mark.style.backgroundColor).toBe('');
     // The live preview is intact under it.
     expect(view.contentDOM.querySelectorAll('.cm-md-bullet').length).toBeGreaterThan(0);
@@ -152,25 +158,31 @@ describe('a remote selection over the live preview', () => {
     // Every line start/end and the first few characters of each line — where
     // the replaced list markers, task boxes and heading marks are.
     let pos = 0;
+
     for (const line of DOC.split('\n')) {
       for (let i = 0; i <= Math.min(line.length, 8); i++) points.add(pos + i);
       points.add(pos + line.length);
       pos += line.length + 1;
     }
+
     // Inside the inline syntax: highlight, status tag, bold, code, link.
     for (const needle of ['==SELECTED==', ':status[', ']{color=green}', '**bold** word', '`code`', '](https://']) {
       const at = DOC.indexOf(needle);
+
       for (let i = 0; i <= needle.length; i += 2) points.add(at + i);
     }
+
     const all = [...points].filter((p) => p >= 0 && p <= DOC.length).sort((a, b) => a - b);
     const sample = all.filter((_, i) => i % 4 === 0);
     const before = lineTexts(view);
+
     for (const anchor of sample) {
       for (const head of sample) {
         select(anchor, head);
         expect(view.contentDOM.querySelectorAll('.cm-ySelectionCaret').length).toBeLessThanOrEqual(1);
       }
     }
+
     expect(lineTexts(view)).toEqual(before);
     expect(view.contentDOM.querySelector('.cm-yLineSelection')).toBeNull();
     expect(crashed()).toEqual([]);
@@ -180,7 +192,7 @@ describe('a remote selection over the live preview', () => {
 
   it('keeps working while the viewer edits and the peer selects, in Source mode too', () => {
     for (const live of [true, false]) {
-      const { view, ytext, select } = setup(DOC, folioCollab, live);
+      const { view, ytext, select } = setup(DOC, sotaiCollab, live);
       select(DOC.indexOf('- Sub one'), DOC.indexOf('- Sub five'));
       view.dispatch({ changes: { from: DOC.indexOf('Sub two'), insert: 'X' }, userEvent: 'input.type' });
       select(DOC.indexOf('1. First'), DOC.length);
@@ -205,10 +217,12 @@ describe('a remote selection over the live preview', () => {
 describe('positions the editor does not have', () => {
   it('a peer position past the end of the editor is clamped, not thrown', () => {
     const state = EditorState.create({ doc: 'short\ntext' });
+
     const set = remoteSelectionDecorations(state, [
       { clientId: 1, anchor: -5, head: 9999, color: '#000', colorLight: '#0003', name: 'A' },
       { clientId: 2, anchor: Number.NaN, head: 3, color: '#000', colorLight: '#0003', name: 'B' },
     ]);
+
     const ranges: [number, number][] = [];
     set.between(0, state.doc.length, (from, to) => void ranges.push([from, to]));
     expect(ranges.every(([from, to]) => from >= 0 && to <= state.doc.length)).toBe(true);
@@ -231,8 +245,10 @@ describe('the presence fade', () => {
   it('never hides anything that holds document text (only the selection background and the caret)', () => {
     const css = editorCss;
     const rules = css.match(/[^{}]*\{[^{}]*\}/g) ?? [];
+
     for (const rule of rules) {
       const [selector, body] = rule.split('{');
+
       if (!/cm-ySelection(?!Caret|Info)|cm-yLineSelection/.test(selector)) continue;
       expect(body, selector.trim()).not.toMatch(/(?<![-\w])(opacity|visibility|display|color)\s*:/);
     }

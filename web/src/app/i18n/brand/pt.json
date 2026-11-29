@@ -1,0 +1,115 @@
+{
+  "newVersion": {
+    "message": "Uma nova versão do {{productName}} está disponível."
+  },
+  "auth": {
+    "connectionError": "Não foi possível acessar o servidor do {{productName}}.",
+    "login": {
+      "title": "Entrar no {{productName}}",
+      "firstAccountHint": "Configurando este {{productName}}?",
+      "ssoError": {
+        "tenant": "Sua organização não tem permissão para entrar neste {{productName}}. Use uma conta Microsoft de uma organização permitida ou peça a um administrador."
+      }
+    },
+    "setup": {
+      "subtitle": "Somente o endereço definido como primeiro administrador deste {{productName}} pode se cadastrar aqui. A conta se torna administradora da instância."
+    }
+  },
+  "errors": {
+    "requiresInstanceAdmin": "Requer direitos de administrador do {{productName}}.",
+    "lastInstanceAdmin": "Esse é o último administrador ativo do {{productName}} — nomeie outro primeiro."
+  },
+  "admin": {
+    "spaces": {
+      "system": "{{productName}}"
+    }
+  },
+  "routes": {
+    "root": {
+      "connectionError": "Não foi possível acessar o servidor do {{productName}}. Verifique se o servidor está em execução e recarregue a página.",
+      "welcome": "Bem-vindo ao {{productName}}"
+    }
+  },
+  "members": {
+    "visibility": {
+      "confirmInstanceBody": "Todos os usuários ativos do {{productName}} poderão ler este espaço sem convite. A edição permanece restrita a membros explícitos."
+    }
+  },
+  "sidebar": {
+    "scanSettings": {
+      "ignoreHint": "Arquivos e pastas de nível superior que o {{productName}} ignora, um nome por linha. \"*\" corresponde a qualquer caractere; uma \"/\" no final significa apenas pastas. Os arquivos em disco nunca são alterados.",
+      "lightHint": "Afeta apenas o que o {{productName}} grava a partir de agora; ids que os arquivos já possuem permanecem."
+    },
+    "spaceMenu": {
+      "assistantKey": "Chave de IA do {{productName}}"
+    },
+    "createSpace": {
+      "vaultDetected": "Cofre do Obsidian detectado: o {{productName}} mantém os ids fora dos seus arquivos e ignora .obsidian/ e .trash/",
+      "lightFootprintHint": "O {{productName}} nunca adiciona um id aos seus arquivos — os ids das páginas ficam no próprio banco de dados. Para um cofre do Obsidian ou uma pasta de documentos dentro de um repositório de produto."
+    }
+  },
+  "tokens": {
+    "connected": {
+      "empty": "Nenhum aplicativo conectado ainda. Adicione o {{productName}} como conector no Claude ou ChatGPT e ele aparecerá aqui.",
+      "confirmBody": "\"{{name}}\" perderá acesso ao {{productName}} imediatamente. Você pode conectá-lo novamente depois."
+    }
+  },
+  "feedback": {
+    "privacy": "Enviado à equipe do {{productName}} com o endereço da página (sem a consulta), o tipo de página, a versão do aplicativo e seu navegador. O texto da página não é incluído."
+  },
+  "oauth": {
+    "consent": {
+      "heading": "{{app}} deseja usar seu {{productName}}"
+    }
+  },
+  "access": {
+    "addPerson": {
+      "inviteHint": "O {{productName}} cria um link de convite para este endereço. A pessoa escolhe um nome e uma senha ao aceitá-lo."
+    }
+  },
+  "assistant": {
+    "menu": {
+      "label": "IA do {{productName}}"
+    },
+    "settings": {
+      "title": "IA do {{productName}} (Cursor)",
+      "personalDisabled": "Esta instância usa uma chave compartilhada de IA do {{productName}} gerenciada por um administrador."
+    },
+    "sharedKey": {
+      "titleInstance": "Chave compartilhada de IA do {{productName}}",
+      "titleSpace": "Chave de IA do {{productName}} deste espaço"
+    },
+    "chat": {
+      "title": "IA do {{productName}}",
+      "placeholder": "Pergunte sobre o {{productName}}…"
+    }
+  },
+  "publicSite": {
+    "poweredBy": "Desenvolvido com {{productName}}",
+    "formReadOnly": "Este formulário só pode ser preenchido dentro do {{productName}} — entre para enviá-lo.",
+    "notPublic": {
+      "hint": "O site pode ter sido despublicado ou o endereço está errado. Se você tiver uma conta, entre para abri-lo no {{productName}}."
+    },
+    "ask": {
+      "notConfigured": "A IA do {{productName}} ainda não está configurada para este site.",
+      "poweredBy": "Desenvolvido com IA do {{productName}}"
+    }
+  },
+  "publish": {
+    "primaryHostAuto": "Automático",
+    "primaryHostPath": "Endereço neste {{productName}}",
+    "visibility": {
+      "instanceHint": "Todos os usuários conectados desta instância do {{productName}} podem lê-lo."
+    },
+    "site": {
+      "pathUrl": "Endereço neste {{productName}}",
+      "domainHint": "Aponte um CNAME para {{mainHost}} e encaminhe o host para o {{productName}} no seu proxy reverso",
+      "allowAssistant": "Permitir que visitantes perguntem à IA do {{productName}} sobre este espaço (usa a chave compartilhada do espaço ou da instância)"
+    }
+  },
+  "spaceSettings": {
+    "appearance": {
+      "hooksHint": "Esses hooks permanecem os mesmos entre versões do {{productName}}; outros nomes de classe podem mudar."
+    }
+  }
+}

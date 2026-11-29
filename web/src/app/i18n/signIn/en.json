@@ -1,0 +1,31 @@
+{
+  "auth": {
+    "login": {
+      "subtitle": "Sign in to continue.",
+      "failed": "Could not sign in",
+      "signingIn": "Signing in…",
+      "submit": "Sign in",
+      "microsoft": "Sign in with Microsoft",
+      "emailToggle": "Sign in with email and password",
+      "continuing": "Continuing…",
+      "firstAccount": "Create the first account",
+      "ssoError": {
+        "generic": "Could not sign in with Microsoft. Please try again.",
+        "code": "Error code: {{code}}",
+        "cancelled": "Microsoft sign-in was cancelled, or you did not approve the request. Try again and approve it.",
+        "consent": "Microsoft needs approval before you can sign in. Ask an administrator of your organization to approve {{productName}} in Microsoft, then try again.",
+        "interaction": "Microsoft asked you to sign in again before it could continue. Try again.",
+        "unavailable": "Microsoft is not available right now. Wait a minute, then try again.",
+        "setup": "Microsoft sign-in is not set up correctly for this {{productName}}. Ask an administrator to check it.",
+        "expired": "The Microsoft sign-in did not finish, or it took too long. Start again from this page.",
+        "profile": "Microsoft did not return your profile. Try again. If it keeps failing, ask an administrator.",
+        "noEmail": "Microsoft did not give a verified email address for your account. Ask an administrator of your organization to add or verify one.",
+        "accountExists": "An account with this email already exists, and it is not linked to Microsoft. Sign in with your email and password instead.",
+        "noAccount": "There is no account for this Microsoft sign-in. Accounts are created by invitation only: ask an administrator for an invitation.",
+        "disabled": "This account is disabled. Ask an administrator to turn it on.",
+        "systemAccount": "This is a system account. It cannot sign in.",
+        "failure": "{{productName}} could not finish the sign-in. Try again. If it keeps failing, give an administrator this code: {{code}}"
+      }
+    }
+  }
+}

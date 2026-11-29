@@ -1,3 +1,4 @@
+import { query, queryOne } from './db/pool.js';
 /**
  * Round 12: Confluence import. Ports the orchestrator's own proven, hands-run
  * migration scripts (a Python REST-walk exporter + a Node turndown-based
@@ -19,37 +20,29 @@
  *    a leaf becomes dir/page.md; frontmatter `order` matches sibling position
  *    (same (index+1)*10 spacing convention new pages already use elsewhere).
  *
- * Runs as a fire-and-forget async job tracked in an in-memory registry (per
- * DEV-PLAN: "in-memory registry is fine, keyed by id, per-user") — polled via
+ * Runs as a background job stored in Postgres — polled via
  * GET /api/import/jobs/:id. A real network run isn't unit-testable here (no
  * Confluence credentials in this environment); the pure conversion/tree/
  * translit pieces below are, and have their own tests in
  * server/confluenceImport.test.ts.
  */
-import { randomUUID } from 'node:crypto';
-import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { z } from 'zod';
 import TurndownService from 'turndown';
 import { gfm } from 'turndown-plugin-gfm';
 import { JSDOM, type DomDocument, type DomElement, type DomNode, type DomTableElement } from 'jsdom';
-import { ulid } from 'ulidx';
-import * as matterNS from 'gray-matter';
 import type { ConfluenceSource, ImportJob } from '../shared/contracts.js';
 import { translitSlug } from './translit.js';
+import { guessImageMime, relLink, safeDecodeUriComponent, sanitizeFilenameTail } from './confluenceImportHelpers.js';
 import { resolveStatusColor, serializeStatus, statusClassNames, type StatusColor } from '../shared/status.js';
 import { AGENT_FOLDER } from './agentPath.js';
 import * as storage from './storage.js';
-import * as assets from './assets.js';
-import * as git from './git.js';
-import * as authStore from './auth/store.js';
+export { resolveOrCreateTargetSpace } from './confluenceImportTarget.js';
+export type { ResolvedTargetSpace } from './confluenceImportTarget.js';
 import * as userConfluenceCredentials from './userConfluenceCredentials.js';
 import * as whiteboard from './confluenceWhiteboard.js';
 import { badRequest, notFound } from './errors.js';
 import { serverText } from './serverText.js';
-
-// gray-matter is CJS (`export =`) — same interop pattern as storage.ts.
-const matter = (typeof matterNS === 'function' ? matterNS : (matterNS as unknown as { default: typeof matterNS }).default) as typeof matterNS;
 
 // ---------------------------------------------------------------------------
 // Confluence REST types (only the fields we actually read)
@@ -59,7 +52,7 @@ interface ConfluenceAuth {
   header: string; // full "Authorization" header value -- never logged, never put on the job
 }
 
-function buildAuthHeader(auth: ConfluenceSource['auth']): ConfluenceAuth {
+export function buildAuthHeader(auth: ConfluenceSource['auth']): ConfluenceAuth {
   if (auth.kind === 'pat') return { header: `Bearer ${auth.token}` };
   const email = auth.email ?? '';
   return { header: `Basic ${Buffer.from(`${email}:${auth.token}`).toString('base64')}` };
@@ -113,7 +106,7 @@ async function confluenceGet(base: string, restPath: string, auth: ConfluenceAut
   throw lastErr instanceof Error ? lastErr : new Error(String(lastErr));
 }
 
-async function confluenceGetBinary(base: string, restPath: string, auth: ConfluenceAuth): Promise<Buffer> {
+export async function confluenceGetBinary(base: string, restPath: string, auth: ConfluenceAuth): Promise<Buffer> {
   const url = restPath.startsWith('http') ? restPath : `${base}${restPath}`;
   const res = await fetch(url, { headers: { Authorization: auth.header }, signal: AbortSignal.timeout(30_000) });
   if (!res.ok) throw new ConfluenceApiError(res.status, `Confluence download ${res.status} ${res.statusText}`);
@@ -126,7 +119,7 @@ async function confluenceGetBinary(base: string, restPath: string, auth: Conflue
  * REST/download call. Anything else (bad target space, a conversion bug, ...)
  * returns undefined, so the client keeps rendering `error` as-is for those.
  */
-function confluenceJobErrorCode(err: unknown): ImportJob['errorCode'] {
+export function confluenceJobErrorCode(err: unknown): ImportJob['errorCode'] {
   if (err instanceof ConfluenceApiError) {
     if (err.status === 401) return 'unauthorized';
     if (err.status === 403) return 'forbidden';
@@ -170,13 +163,6 @@ export interface ConfluenceContentRef {
   kind: 'page' | 'folder' | 'whiteboard' | 'database';
 }
 
-function safeDecodeUriComponent(text: string): string {
-  try {
-    return decodeURIComponent(text);
-  } catch {
-    return text; // a stray % that isn't an escape — the raw text is still a usable filename
-  }
-}
 
 /**
  * The ATTACHMENT filename a Confluence URL points at, or null when it points
@@ -199,7 +185,7 @@ function safeDecodeUriComponent(text: string): string {
  *
  *  - a ROOT-RELATIVE `/wiki/spaces/DOCS/pages/…` href (58 of them on one page's
  *    `children` macro alone). Left as-is, the browser resolves it against
- *    FOLIO's own host, so the reader gets a Folio 404 for a page that exists
+ *    SOTAI's own host, so the reader gets a Sotai 404 for a page that exists
  *    perfectly well in Confluence. Absolutized against the source instance.
  *  - `…/pages/edit-v2/<id>` (18 across the fixtures) — Confluence's EDITOR
  *    URL. Following one drops the reader into an edit session of someone
@@ -258,39 +244,7 @@ export function extractConfluenceContentId(url: string): ConfluenceContentRef | 
   return { id, kind };
 }
 
-// ---------------------------------------------------------------------------
-// Persistent per-space map of Confluence content id -> imported rel path.
-// Written by every import job, read by every later one: it is what lets a
-// SECOND job (a whiteboard import, or another page subtree) resolve links to
-// content a PREVIOUS job already imported — round 12's in-memory relPaths only
-// ever covered one job's own pages. Lives as a dotfile at the space content
-// root: scanSpace only indexes *.md/*.excalidraw.svg/*.table.md, so it never
-// becomes a page, and it rides the space's own git history like everything
-// else.
-// ---------------------------------------------------------------------------
 
-const CONFLUENCE_MAP_FILE = '.confluence-map.json';
-
-export async function readConfluenceMap(spaceSlug: string): Promise<Record<string, string>> {
-  try {
-    const raw = await fs.readFile(path.join(storage.getSpaceDir(spaceSlug), CONFLUENCE_MAP_FILE), 'utf8');
-    const parsed: unknown = JSON.parse(raw);
-    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-      return Object.fromEntries(Object.entries(parsed as Record<string, unknown>).filter(([, v]) => typeof v === 'string')) as Record<string, string>;
-    }
-  } catch {
-    /* no map yet, or unreadable — same as empty */
-  }
-  return {};
-}
-
-export async function mergeConfluenceMap(spaceSlug: string, entries: Record<string, string>): Promise<void> {
-  if (Object.keys(entries).length === 0) return;
-  const current = await readConfluenceMap(spaceSlug);
-  const merged = { ...current, ...entries };
-  const sorted = Object.fromEntries(Object.entries(merged).sort(([a], [b]) => a.localeCompare(b)));
-  await fs.writeFile(path.join(storage.getSpaceDir(spaceSlug), CONFLUENCE_MAP_FILE), JSON.stringify(sorted, null, 1) + '\n', 'utf8');
-}
 
 export function parseConfluenceUrl(pageUrl: string): ParsedConfluenceUrl {
   // Look for "/wiki" in the PATH only: a host that itself starts with "wiki"
@@ -315,7 +269,7 @@ export function parseConfluenceUrl(pageUrl: string): ParsedConfluenceUrl {
 }
 
 /** Resolves a parsed URL to a definite page id, using a CQL title search when the URL itself had no numeric id. */
-async function resolvePageId(parsed: ParsedConfluenceUrl, auth: ConfluenceAuth): Promise<string> {
+export async function resolvePageId(parsed: ParsedConfluenceUrl, auth: ConfluenceAuth): Promise<string> {
   if (parsed.pageId) return parsed.pageId;
   if (!parsed.titleGuess) throw badRequest('could not determine a Confluence page id or title from this URL');
   const cql = parsed.spaceKey
@@ -333,7 +287,7 @@ async function resolvePageId(parsed: ParsedConfluenceUrl, auth: ConfluenceAuth):
 // Tree walk + content fetch
 // ---------------------------------------------------------------------------
 
-interface RawPage {
+export interface RawPage {
   id: string;
   title: string;
   parentId?: string;
@@ -350,7 +304,7 @@ interface RawAttachment {
   fileSize: number | null;
 }
 
-async function fetchChildren(base: string, pageId: string, auth: ConfluenceAuth): Promise<{ id: string; title: string }[]> {
+export async function fetchChildren(base: string, pageId: string, auth: ConfluenceAuth): Promise<{ id: string; title: string }[]> {
   const out: { id: string; title: string }[] = [];
   let start = 0;
   for (;;) {
@@ -365,20 +319,7 @@ async function fetchChildren(base: string, pageId: string, auth: ConfluenceAuth)
   return out;
 }
 
-/** Recursively walks the subtree rooted at rootId. includeChildren=false imports just the one page. */
-async function walkTree(base: string, rootId: string, auth: ConfluenceAuth, includeChildren: boolean): Promise<Map<string, string[]>> {
-  const tree = new Map<string, string[]>();
-  async function walk(pid: string): Promise<void> {
-    const kids = includeChildren || pid === rootId ? await fetchChildren(base, pid, auth) : [];
-    const kidIds = includeChildren ? kids.map((k) => k.id) : [];
-    tree.set(pid, kidIds);
-    for (const kid of kidIds) await walk(kid);
-  }
-  await walk(rootId);
-  return tree;
-}
-
-async function fetchPageContent(base: string, id: string, auth: ConfluenceAuth, children: string[]): Promise<RawPage> {
+export async function fetchPageContent(base: string, id: string, auth: ConfluenceAuth, children: string[]): Promise<RawPage> {
   // body.storage is fetched ALONGSIDE body.export_view, not instead of it:
   // export_view is the rendered page (the only thing that knows what a macro
   // actually produced), storage is the authored source (the only thing that
@@ -407,7 +348,7 @@ async function fetchPageContent(base: string, id: string, auth: ConfluenceAuth, 
  * tag with an empty src, i.e. a broken-image icon where a real file was: the
  * file was never fetched, so nothing downstream could ever resolve it.
  */
-async function fetchAttachments(base: string, id: string, auth: ConfluenceAuth): Promise<RawAttachment[]> {
+export async function fetchAttachments(base: string, id: string, auth: ConfluenceAuth): Promise<RawAttachment[]> {
   try {
     const a = (await confluenceGet(base, `/rest/api/content/${id}/child/attachment?limit=200`, auth)) as {
       results?: {
@@ -442,10 +383,10 @@ async function fetchAttachments(base: string, id: string, auth: ConfluenceAuth):
  * attachment over the limit is skipped, exactly like one whose download
  * fails: the page still imports, that one reference just stays unresolved.
  */
-const MAX_ATTACHMENT_BYTES = 64 * 1024 * 1024;
+export const MAX_ATTACHMENT_BYTES = 64 * 1024 * 1024;
 
 /** One attachment already fetched and put in the asset store. */
-interface UploadedAttachment {
+export interface UploadedAttachment {
   /** `sanitizeFilenameTail(filename)` — the key the page's own <img src>/href are matched on. */
   filenameTail: string;
   filename: string;
@@ -458,35 +399,6 @@ interface UploadedAttachment {
 // ---------------------------------------------------------------------------
 
 /**
- * GFM tables don't survive block tags nested inside td/th (turndown emits
- * broken pipes for a <p> or <br> inside a cell) — collapse them to a single
- * line first, keeping <br> as a literal (GFM renders it) and turning <li>
- * into a "• " prefix joined by <br>.
- *
- * Round 16: no longer called from convertPageHtml's own pipeline — a table
- * with a real nested list needs its hierarchy PRESERVED now (not squashed
- * into a "• " string), which this function's whole job was to do, so it's
- * superseded there by the DOM-based classify-then-handle pass below
- * (preprocessConfluenceDom / processTables). Left exported and covered by
- * its own tests as-is: it's still a correct, narrowly-scoped regex utility,
- * just no longer the tool for THIS job.
- */
-export function preprocessTables(html: string): string {
-  return html.replace(/<(td|th)\b[^>]*>([\s\S]*?)<\/\1>/gi, (_m, tag: string, inner: string) => {
-    const flat = inner
-      .replace(/<br[^>]*>/gi, '¶BR¶')
-      .replace(/<\/(p|div|h[1-6])>/gi, '¶BR¶')
-      .replace(/<(p|div|h[1-6])[^>]*>/gi, '')
-      .replace(/<li[^>]*>/gi, '¶BR¶• ')
-      .replace(/<\/?(ul|ol|li)[^>]*>/gi, '')
-      .replace(/[\r\n]+/g, ' ')
-      .replace(/(¶BR¶\s*)+/g, '¶BR¶')
-      .replace(/^¶BR¶|¶BR¶$/g, '');
-    return `<${tag}>${flat}</${tag}>`;
-  });
-}
-
-/**
  * Confluence's own junk: `<style>`/`<script>` blocks, raw CDATA leftovers and
  * the auto-generated "rbtoc" anchor/TOC lists export_view sometimes includes.
  *
@@ -496,7 +408,7 @@ export function preprocessTables(html: string): string {
  *    — 0 matches against 1 for the quote-agnostic form, so every `toc` macro
  *    (175 pages of the reference space) landed in the body as a list of anchors that are all dead
  *    (the `id="Widget2.0-Crisp"` targets they point at never survive the
- *    markdown conversion) AND duplicates Folio's own built-in page outline.
+ *    markdown conversion) AND duplicates Sotai's own built-in page outline.
  *  - a `toc` macro is always preceded by a `<style>` element holding its
  *    generated CSS, wrapped in a comment-delimited CDATA section. Only the
  *    CDATA markers themselves used to be stripped, which left the comment
@@ -827,10 +739,10 @@ export function applyStorageRepairs(exportHtml: string, storageXml: string, jira
 
 /** HTML attribute this module uses, internally only, to mark a <table> element
  *  (already fully sanitized by sanitizeForCleanTable below) for verbatim raw
- *  HTML passthrough — see the `folio-raw-table` turndown rule in
+ *  HTML passthrough — see the `sotai-raw-table` turndown rule in
  *  buildTurndownService. Never visible in the final output: the rule strips
  *  it off again right before reading outerHTML. */
-const TABLE_RAW_MARKER = 'data-folio-raw-table';
+const TABLE_RAW_MARKER = 'data-sotai-raw-table';
 
 /** DEV-PLAN Round 16 point 4's own disqualifying-tag list for "inline-simple"
  *  cells, plus DIV (also named in this round's own task delegation, absent
@@ -899,7 +811,7 @@ function findExpandContainer(control: DomElement, document: DomDocument): DomEle
  *  be converted, on the grounds that turndown's `.keep()` reads outerHTML
  *  verbatim anyway. Round 28b reversed that: the tags stay HTML, the body is
  *  converted like any other content -- see buildTurndownService's
- *  `folio-details-block` rule for what changed and why. Nothing here needed
+ *  `sotai-details-block` rule for what changed and why. Nothing here needed
  *  to change for it; this still just builds the element. */
 function convertExpandMacros(document: DomDocument): void {
   const controls = Array.from(document.querySelectorAll<DomElement>(EXPAND_CONTROL_SELECTOR));
@@ -944,14 +856,14 @@ function unwrapCommentMarkers(document: DomDocument): void {
  * `<strong>TEXT</strong>` for all of them says nothing at all (the earlier
  * symptom: `**STARTER GROWTH SCALE STRATEGIC**`, with no way to tell which
  * segment was selected; the dot-prefixed `**🟢 TEXT**` that followed kept the
- * colour but not the look). A lozenge now becomes Folio's own status tag,
+ * colour but not the look). A lozenge now becomes Sotai's own status tag,
  * `:status[Text]{color=green}` (shared/status.ts), which renders as the same
  * coloured badge. Confluence writes the colour as an `aui-lozenge-*` class;
  * grey — the macro's default, and the lozenge with no colour class — is the tag
  * without attributes.
  *
- * The step here only builds a `<span class="folio-status folio-status--…">`;
- * turning it into the directive is a turndown rule (`folio-status`), because
+ * The step here only builds a `<span class="sotai-status sotai-status--…">`;
+ * turning it into the directive is a turndown rule (`sotai-status`), because
  * that is where the surrounding markdown is known. A table frozen as raw HTML
  * keeps the span itself, which the reading view renders identically (a
  * directive inside an HTML block would never be parsed).
@@ -1002,12 +914,12 @@ function convertStatusLozenges(document: DomDocument): void {
  * The `pagetree` macro (26 pages of the reference space) renders as an EMPTY `plugin_pagetree`
  * container plus a hidden fieldset of parameters — the actual tree is fetched
  * by Confluence's own JavaScript at view time — so turndown had nothing to
- * convert and the macro vanished without a trace. Folio has the same feature
+ * convert and the macro vanished without a trace. Sotai has the same feature
  * natively, so it becomes `::pagetree`, the live child list of the page it
  * sits on.
  *
  * Confluence's `rootPage`/`rootPageId` can in principle point the tree at
- * some OTHER page; Folio's directive only ever means "this page", and on the
+ * some OTHER page; Sotai's directive only ever means "this page", and on the
  * fixture the two ids are the same page. Emitting it unconditionally is still
  * strictly better than the silent disappearance it replaces.
  */
@@ -1023,8 +935,8 @@ function convertPageTrees(document: DomDocument): void {
  *  around it, then restored by convertPageHtml's final string pass — the same
  *  trick the table-background metadata line uses, and for the same reason
  *  (turndown would otherwise escape the leading colons). */
-const PAGETREE_MARKER = '¶FOLIO-PAGETREE¶';
-const PAGETREE_MARKER_RE = /¶FOLIO-PAGETREE¶/g;
+const PAGETREE_MARKER = '¶SOTAI-PAGETREE¶';
+const PAGETREE_MARKER_RE = /¶SOTAI-PAGETREE¶/g;
 
 /**
  * composePageBody always writes the page's own title as the `# H1`, and a
@@ -1121,7 +1033,7 @@ function neighbouringContent(node: DomNode, direction: 'previous' | 'next'): 'no
  * "classic" page's tables were classified complex and frozen as raw HTML: 25
  * of the 44 tables across the fixtures, 100% of them on the older pages.
  * That is not a cosmetic problem. A raw-HTML table is an opaque block in the
- * editor (none of Folio's own row/colour/sort tools apply to it), and one
+ * editor (none of Sotai's own row/colour/sort tools apply to it), and one
  * stray keypress lands inside a tag and destroys the table.
  *
  * So before a table is classified, each cell's block WRAPPERS are reduced to
@@ -1216,10 +1128,10 @@ const cellListTaskMarker = (checked: boolean): string => (checked ? '[x]' : '[ ]
  * `arg` carries the ordinal for `ol`, 1/0 for a checked/unchecked `task`, and
  * is ignored for `ul`.
  */
-const CELL_LIST_MARKER_RE = /¶FOLIO-CELL-LI:(\d+):(ul|ol|task):(\d+)¶/g;
+const CELL_LIST_MARKER_RE = /¶SOTAI-CELL-LI:(\d+):(ul|ol|task):(\d+)¶/g;
 
 function cellListMarker(depth: number, kind: CellListKind, arg: number): string {
-  return `¶FOLIO-CELL-LI:${depth}:${kind}:${arg}¶`;
+  return `¶SOTAI-CELL-LI:${depth}:${kind}:${arg}¶`;
 }
 
 function renderCellListMarker(depth: number, kind: string, arg: number): string {
@@ -1512,8 +1424,7 @@ function ensureHeadingRow(table: DomTableElement, document: DomDocument): void {
 
 /** A literal <br> inside a SIMPLE table's cell would otherwise turndown into
  *  a real newline (turndown's default `br` rule), breaking the one-line-per-
- *  row GFM pipe format -- neutralize it the same way the old preprocessTables
- *  did (a marker restored to a literal <br> by convertPageHtml's own final
+ *  row GFM pipe format -- neutralize it (a marker restored to a literal <br> by convertPageHtml's own final
  *  string pass, once the whole page is already plain markdown text). */
 function neutralizeBreaksForPipeTable(table: DomTableElement): void {
   for (const br of Array.from(table.querySelectorAll('br'))) {
@@ -1535,7 +1446,7 @@ function sanitizeForCleanTable(table: DomElement): void {
       const lower = name.toLowerCase();
       // A status tag's classes ARE its colour — the one class that survives
       // (see convertStatusLozenges; the raw-HTML table is where it ends up).
-      if (lower === 'class' && el.nodeName === 'SPAN' && classTokenSet(el).has('folio-status')) continue;
+      if (lower === 'class' && el.nodeName === 'SPAN' && classTokenSet(el).has('sotai-status')) continue;
       if (STRIP_ATTR_EXACT.has(lower) || STRIP_ATTR_PREFIXES.some((p) => lower.startsWith(p))) {
         el.removeAttribute(name);
       }
@@ -1644,7 +1555,7 @@ export type BgToken = (typeof BG_TOKENS)[number];
 
 /** The class a token renders as on a complex table's `<td>`/`<th>` -- markdown.css (round 17, web/**, not this round's zone) is the single source of truth for what it looks like in either theme. */
 export function bgClass(token: BgToken): string {
-  return `folio-bg-${token}`;
+  return `sotai-bg-${token}`;
 }
 
 const HEX_COLOR_RE = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
@@ -1919,13 +1830,13 @@ function formatBgAttrPayload(entries: readonly CellBgEntry[]): string | null {
  * turndown's own markdown-escaping (backslash/asterisk/underscore/
  * brackets/leading `-+#>` and digit-dot patterns) never touches it.
  */
-const TABLE_BG_MARKER_RE = /¶FOLIO-TABLE-BG:([^¶]*)¶/g;
+const TABLE_BG_MARKER_RE = /¶SOTAI-TABLE-BG:([^¶]*)¶/g;
 
 function insertSimpleTableBgMarker(table: DomTableElement, document: DomDocument, entries: readonly CellBgEntry[]): void {
   const payload = formatBgAttrPayload(entries);
   if (!payload) return;
   const marker = document.createElement('p');
-  marker.textContent = `¶FOLIO-TABLE-BG:${payload}¶`;
+  marker.textContent = `¶SOTAI-TABLE-BG:${payload}¶`;
   table.parentNode?.insertBefore(marker, table);
 }
 
@@ -1936,7 +1847,7 @@ function insertSimpleTableBgMarker(table: DomTableElement, document: DomDocument
  *  whole subtree (including the nested table) -- classifying the nested
  *  table a SECOND time as its own top-level entry would be redundant at
  *  best, and at worst leaves a stray TABLE_RAW_MARKER attribute sitting
- *  inside the ancestor's own frozen outerHTML forever (the `folio-raw-table`
+ *  inside the ancestor's own frozen outerHTML forever (the `sotai-raw-table`
  *  turndown rule only strips the marker off the OUTER node it actually
  *  fired for, never recursing into already-frozen descendants).
  *
@@ -1944,7 +1855,7 @@ function insertSimpleTableBgMarker(table: DomTableElement, document: DomDocument
  *  inside an expand macro was FORCED onto the clean-HTML branch, because
  *  round 16 kept the whole `<details>` verbatim and a pipe table built inside
  *  one would never have reached the file. Round 28b converts an expand's body
- *  like any other content (see buildTurndownService's `folio-details-block`),
+ *  like any other content (see buildTurndownService's `sotai-details-block`),
  *  so that exception is gone and a table in a `<details>` is classified on its
  *  own merits again — which is what turns page 2440233005's thirteen frozen
  *  HTML tables into thirteen pipe tables. */
@@ -2072,7 +1983,7 @@ function startTagHtml(node: DomElement): string {
 
 /** The `<summary>` a `<details>` opens with, or null. Direct children only, and
  *  only the FIRST one — a (malformed) second `<summary>` is somebody's content
- *  and must not silently vanish, so the `folio-details-summary` rule below
+ *  and must not silently vanish, so the `sotai-details-summary` rule below
  *  drops exactly the element this returns and keeps any other. */
 function detailsSummary(details: DomElement): DomElement | null {
   return Array.from(details.children).find((child) => child.nodeName === 'SUMMARY') ?? null;
@@ -2094,7 +2005,7 @@ export function buildTurndownService(): TurndownService {
   // </strong></u>` is `++**x**++` and `<strong><u>x</u></strong>` is
   // `**++x++**`; the two can never cross, which `<ins>**x</ins>**` could.
   // (Before this rule an underline was dropped and its text came through plain.)
-  td.addRule('folio-underline', {
+  td.addRule('sotai-underline', {
     filter: (node) =>
       node.nodeName === 'U' ||
       node.nodeName === 'INS' ||
@@ -2114,18 +2025,18 @@ export function buildTurndownService(): TurndownService {
   // (rules.array), which turndown always checks before either gfm's own
   // `table` rule or its `.keep()` entries, so this wins regardless of
   // registration order.
-  // A lozenge convertStatusLozenges rebuilt as `span.folio-status--<colour>`
-  // becomes Folio's status tag. The replacement is returned as is — turndown
+  // A lozenge convertStatusLozenges rebuilt as `span.sotai-status--<colour>`
+  // becomes Sotai's status tag. The replacement is returned as is — turndown
   // escapes text nodes, not what a rule produces.
-  td.addRule('folio-status', {
-    filter: (node) => node.nodeName === 'SPAN' && classTokenSet(node).has('folio-status'),
+  td.addRule('sotai-status', {
+    filter: (node) => node.nodeName === 'SPAN' && classTokenSet(node).has('sotai-status'),
     replacement: (_content, node) => {
-      const color = [...classTokenSet(node)].find((c) => c.startsWith('folio-status--'))?.slice('folio-status--'.length);
+      const color = [...classTokenSet(node)].find((c) => c.startsWith('sotai-status--'))?.slice('sotai-status--'.length);
       return serializeStatus(node.textContent || '', color);
     },
   });
 
-  td.addRule('folio-raw-table', {
+  td.addRule('sotai-raw-table', {
     filter: (node) => node.nodeName === 'TABLE' && node.getAttribute(TABLE_RAW_MARKER) === '1',
     replacement: (_content, node) => {
       node.removeAttribute(TABLE_RAW_MARKER); // internal-only marker -- never visible in the output
@@ -2171,7 +2082,7 @@ export function buildTurndownService(): TurndownService {
    * and all (`<details open>` survives, and the editor reads it). Newly
    * converted: everything inside.
    */
-  td.addRule('folio-details-block', {
+  td.addRule('sotai-details-block', {
     filter: 'details',
     replacement: (content, node) => {
       const summary = detailsSummary(node);
@@ -2189,7 +2100,7 @@ export function buildTurndownService(): TurndownService {
   // that text is still raw HTML and markdown written there wouldn't render.
   // A stray `<summary>` with no `<details>` around it is nobody's body and
   // keeps its own markup, exactly as round 16's `.keep()` left it.
-  td.addRule('folio-details-summary', {
+  td.addRule('sotai-details-summary', {
     filter: 'summary',
     replacement: (_content, node) => {
       const parent = node.parentNode;
@@ -2394,7 +2305,7 @@ export function convertPageHtml(td: TurndownService, html: string, ctx: PageConv
     replacement: (content, node) => {
       const rawHref = node.getAttribute('href') || '';
       // A @mention of a Confluence user. The link goes to a profile page on an
-      // instance the Folio reader may not even have an account on, and its URL
+      // instance the Sotai reader may not even have an account on, and its URL
       // spells out the person's corporate email address (`/display/~name@co`)
       // in the page body. The display name is the only part worth keeping.
       if (isConfluenceUserLink(node, rawHref)) return content.trim() || '';
@@ -2439,7 +2350,7 @@ export function convertPageHtml(td: TurndownService, html: string, ctx: PageConv
   return md
     .replace(/¶BR¶/g, '<br>')
     .replace(CELL_LIST_MARKER_RE, (_m, depth: string, kind: string, arg: string) => renderCellListMarker(Number(depth), kind, Number(arg)))
-    .replace(TABLE_BG_MARKER_RE, (_m, payload: string) => `[//]: # (folio-table: bg=${payload})`)
+    .replace(TABLE_BG_MARKER_RE, (_m, payload: string) => `[//]: # (sotai-table: bg=${payload})`)
     .replace(PAGETREE_MARKER_RE, '::pagetree')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
@@ -2479,7 +2390,7 @@ export interface PathAssignable {
  * becomes <slug>/index.md (a directory), a leaf becomes <slug>.md, siblings
  * get -2/-3/... suffixes on a translit-slug collision. rootId always maps to
  * "index.md" directly under `baseDir` (a nested import target -> baseDir is
- * non-empty and IS the root's own directory, matching how a normal Folio
+ * non-empty and IS the root's own directory, matching how a normal Sotai
  * space's own top-level index.md works).
  */
 export function assignPaths(rootId: string, pagesById: Map<string, PathAssignable>, baseDir: string): Map<string, string> {
@@ -2558,15 +2469,7 @@ export async function chooseRootBaseDir(
   }
   if (!occupied) return base;
 
-  const spaceDir = storage.getSpaceDir(spaceSlug);
-  const exists = async (rel: string): Promise<boolean> => {
-    try {
-      await fs.stat(path.join(spaceDir, rel));
-      return true;
-    } catch {
-      return false;
-    }
-  };
+  const exists = async (rel:string) => Boolean(await queryOne('SELECT 1 FROM pages_index WHERE space_slug=$1 AND (path=$2 OR starts_with(path,$3)) LIMIT 1',[spaceSlug,rel,rel+'/']));
   const stem = translitSlug(rootTitle) || 'confluence-import';
   for (let n = 1; ; n++) {
     const slug = n === 1 ? stem : `${stem}-${n}`;
@@ -2580,76 +2483,6 @@ export async function chooseRootBaseDir(
 // ---------------------------------------------------------------------------
 // Job registry + orchestration
 // ---------------------------------------------------------------------------
-
-interface JobInternal extends ImportJob {
-  userId: string;
-  /**
-   * Round 24, both pending shared/contracts.ts additions to ImportJob (see
-   * the SERVER round-24 report): non-fatal notes worth surfacing in the
-   * finished job's summary (an unknown Confluence stamp id, a node the
-   * converter skipped) and how many whiteboards this run turned into Folio
-   * boards. Extra properties on the object `getJob` returns — structurally
-   * assignable to today's ImportJob, so the wire response already carries
-   * them and the UI can start reading them the moment the contract lands.
-   */
-  warnings: string[];
-  boards: number;
-}
-
-const jobs = new Map<string, JobInternal>();
-
-export function getJob(id: string): ImportJob | undefined {
-  const job = jobs.get(id);
-  if (!job) return undefined;
-  const { userId: _userId, ...pub } = job;
-  return pub;
-}
-
-export function getJobOwner(id: string): string | undefined {
-  return jobs.get(id)?.userId;
-}
-
-function setJob(id: string, patch: Partial<JobInternal>): void {
-  const current = jobs.get(id);
-  if (current) jobs.set(id, { ...current, ...patch });
-}
-
-export interface ResolvedTargetSpace {
-  slug: string;
-  /** true iff this call just created the space — the route uses this to skip the editor+ role check (any authenticated user may create a space, round 2) rather than requiring one on a space that didn't exist a moment ago. */
-  isNew: boolean;
-}
-
-/**
- * Bug fix: the import UI's "new space" mode sends `targetSpace` as the
- * DESIRED NAME of a space that doesn't exist yet, not an existing slug —
- * `POST /api/import/confluence` used to unconditionally require editor+ role
- * on `targetSpace`, which 404s ("space not found") for a name that was
- * never supposed to exist yet. Called from the ROUTE (synchronously, before
- * ever starting the async job) rather than from inside runImportJob, for two
- * reasons: (1) the caller must be permission-checked (or the space created)
- * before any work starts, not discovered mid-job; (2) unlike the "no
- * targetSpace at all" case below (which waits for the Confluence root page's
- * title — only known after the network walk), an EXPLICIT targetSpace name
- * is already known immediately, so there's no reason to defer.
- *
- * Existence is checked BOTH ways — the literal input treated as a slug, and
- * its translit-slug form — because "new space" mode's typed name might
- * translit to an slug that ALREADY exists (e.g. typing "Engineering" when
- * "engineering" is already a space): that has to resolve to the EXISTING
- * space (with a permission check), not silently create "engineering-2" and
- * import into the wrong place. Only when NEITHER matches is a new space
- * actually created — same as POST /api/spaces with just a name: git init,
- * DB row, and the creator granted admin on it.
- */
-export async function resolveOrCreateTargetSpace(targetSpaceInput: string, createdBy: string): Promise<ResolvedTargetSpace> {
-  if (await storage.spaceExists(targetSpaceInput)) return { slug: targetSpaceInput, isNew: false };
-  const asSlug = translitSlug(targetSpaceInput);
-  if (asSlug !== targetSpaceInput && (await storage.spaceExists(asSlug))) return { slug: asSlug, isNew: false };
-  const created = await storage.createSpace(targetSpaceInput, createdBy);
-  await authStore.setMembership(created.slug, createdBy, 'admin');
-  return { slug: created.slug, isNew: true };
-}
 
 // ---------------------------------------------------------------------------
 // Round 22b: saved Confluence credentials — credentialId instead of a raw
@@ -2739,46 +2572,6 @@ export async function resolveImportAuth(
   return input.auth;
 }
 
-/**
- * Starts the import as a fire-and-forget background task and returns
- * immediately with the job's initial (queued) state — GET /api/import/jobs/:id
- * polls for progress. Errors during the async run are caught and recorded on
- * the job (status: 'error'), never thrown back into an unattended promise.
- */
-/** Who the import is done for: the author of its commit, and the language of the text the import itself writes into pages. */
-export interface ImportIdentity {
-  name: string;
-  email: string;
-  lang?: string;
-}
-
-export function startImportJob(source: ConfluenceSource, userId: string, editorIdentity: ImportIdentity): ImportJob {
-  const id = randomUUID();
-  const job: JobInternal = { id, userId, status: 'queued', total: 0, done: 0, currentTitle: null, error: null, targetSpace: source.targetSpace ?? null, warnings: [], boards: 0 };
-  jobs.set(id, job);
-  void runImportJob(id, source, editorIdentity).catch((err) => {
-    // Belt-and-suspenders: runImportJob already catches internally and sets
-    // status:'error', but if something throws BEFORE its own try/catch is
-    // reached (e.g. a bug in this wiring), the job must not just hang at
-    // 'queued' forever with no explanation.
-    setJob(id, { status: 'error', error: sanitizeErrorMessage(err), errorCode: confluenceJobErrorCode(err) });
-  });
-  return getJob(id)!;
-}
-
-/** Never let a raw error (which could echo back request internals) leak the auth token — it's never IN the error text we construct ourselves, but a fetch()-level TypeError could in principle include the URL; Confluence REST paths never carry the token (it's header-only), so this is a defensive strip, not the primary guard. */
-function sanitizeErrorMessage(err: unknown): string {
-  const message = err instanceof Error ? err.message : String(err);
-  return message.replace(/Bearer\s+\S+/gi, 'Bearer [redacted]').replace(/Basic\s+\S+/gi, 'Basic [redacted]');
-}
-
-// ---------------------------------------------------------------------------
-// Round 24: whiteboards. A Confluence whiteboard is not a page — it has no
-// export_view HTML at all — so a /whiteboard/<id> URL takes a separate branch
-// through the SAME job, target-space resolution and commit machinery, and
-// lands as a kind='board' .excalidraw.svg instead of a markdown page.
-// ---------------------------------------------------------------------------
-
 export type ImportTarget = { kind: 'page' } | { kind: 'whiteboard'; target: whiteboard.WhiteboardTarget };
 
 /**
@@ -2808,245 +2601,5 @@ export function resolveImportTarget(pageUrl: string, auth: ConfluenceSource['aut
   return { kind: 'whiteboard', target };
 }
 
-/**
- * One whiteboard -> one Folio board. Shares every downstream step with the
- * page importer: the same target-space rules (an explicit slug must exist; no
- * targetSpace means a new space named after the board), the same
- * getEntryIdByExactPath id reuse (writing a FRESH id onto a path some other id
- * already owns is a guaranteed unique-constraint violation on the next scan,
- * not a harmless duplicate), the same write-then-scanSpace-then-commit tail.
- * The board file itself is written exactly as storage.createPage writes a new
- * board — folio-id comment + svg — so scanSpace indexes it as kind='board'
- * with the id we chose.
- */
-async function runWhiteboardImportJob(
-  jobId: string,
-  source: ConfluenceSource,
-  target: whiteboard.WhiteboardTarget,
-  auth: ConfluenceAuth,
-  editorIdentity: ImportIdentity,
-): Promise<void> {
-  setJob(jobId, { total: 1 });
-  const { metadata, document } = await whiteboard.fetchWhiteboard(target, auth.header);
-  setJob(jobId, { currentTitle: metadata.title });
 
-  // The target space is resolved BEFORE conversion (it used to be after):
-  // link resolution below needs the space's persisted Confluence map and its
-  // pages index to turn a board's Confluence links into in-app links.
-  let spaceSlug = source.targetSpace;
-  if (spaceSlug) {
-    if (!(await storage.spaceExists(spaceSlug))) throw badRequest(`target space "${spaceSlug}" does not exist`);
-  } else {
-    const created = await storage.createSpace(metadata.title, null);
-    spaceSlug = created.slug;
-  }
-  setJob(jobId, { targetSpace: spaceSlug });
-
-  // Confluence links on the board -> app-absolute Folio links. App-absolute
-  // (not relative): an excalidraw element's `link` opens as a plain href from
-  // whatever page URL the viewer is on, so only `/s/<space>/p/<id>` is stable.
-  const priorMap = await readConfluenceMap(spaceSlug);
-  const entryByPath = new Map((await storage.listEntries(spaceSlug)).map((e) => [e.relPath, e]));
-  const resolveTarget = (rawUrl: string) => {
-    const ref = extractConfluenceContentId(rawUrl);
-    if (!ref || ref.kind === 'database') return undefined;
-    const rel = priorMap[ref.id];
-    return rel ? entryByPath.get(rel) : undefined;
-  };
-
-  // Pure, offline, and selfchecked (dangling bindings / clipped bound text
-  // throw here rather than silently shipping a board that opens wrong).
-  const converted = whiteboard.whiteboardDocumentToSvg(document, {
-    resolveLink: (rawUrl) => {
-      const entry = resolveTarget(rawUrl);
-      return entry ? `/s/${spaceSlug}/p/${entry.id}` : undefined;
-    },
-    resolveLinkLabel: (rawUrl) => resolveTarget(rawUrl)?.title,
-    linkLegendHeading: serverText('whiteboard.linksHeading', editorIdentity.lang),
-  });
-
-  const dir = (source.targetPath ?? '').replace(/^\/+|\/+$/g, '');
-  const relPath = `${dir ? `${dir}/` : ''}${translitSlug(metadata.title)}.excalidraw.svg`;
-  const boardId = (await storage.getEntryIdByExactPath(spaceSlug, relPath)) ?? ulid();
-  const absPath = path.join(storage.getSpaceDir(spaceSlug), relPath);
-  await fs.mkdir(path.dirname(absPath), { recursive: true });
-  await fs.writeFile(absPath, storage.withBoardId(converted.svg, boardId), 'utf8');
-
-  await mergeConfluenceMap(spaceSlug, { [target.whiteboardId]: relPath });
-  await storage.scanSpace(spaceSlug);
-  await git.commitAll(storage.getRepoDir(spaceSlug), `docs: import board from Confluence «${metadata.title}»`, editorIdentity);
-
-  setJob(jobId, { status: 'done', done: 1, boards: 1, currentTitle: null, warnings: converted.warnings });
-}
-
-async function runImportJob(jobId: string, source: ConfluenceSource, editorIdentity: ImportIdentity): Promise<void> {
-  setJob(jobId, { status: 'running' });
-  const auth = buildAuthHeader(source.auth);
-
-  const importTarget = resolveImportTarget(source.pageUrl, source.auth);
-  if (importTarget.kind === 'whiteboard') {
-    await runWhiteboardImportJob(jobId, source, importTarget.target, auth, editorIdentity);
-    return;
-  }
-
-  const parsed = parseConfluenceUrl(source.pageUrl);
-  const rootId = await resolvePageId(parsed, auth);
-
-  const tree = await walkTree(parsed.base, rootId, auth, source.includeChildren);
-  const ids = [...tree.keys()];
-  setJob(jobId, { total: ids.length });
-
-  const pages = new Map<string, RawPage>();
-  const attachmentsByPage = new Map<string, UploadedAttachment[]>();
-
-  let doneCount = 0;
-  for (const id of ids) {
-    const raw = await fetchPageContent(parsed.base, id, auth, tree.get(id) ?? []);
-    pages.set(id, raw);
-    setJob(jobId, { currentTitle: raw.title });
-
-    const attachments = await fetchAttachments(parsed.base, id, auth);
-    const uploaded: UploadedAttachment[] = [];
-    for (const att of attachments) {
-      if (att.fileSize !== null && att.fileSize > MAX_ATTACHMENT_BYTES) continue;
-      try {
-        const buf = await confluenceGetBinary(parsed.base, att.downloadPath, auth);
-        if (buf.length > MAX_ATTACHMENT_BYTES) continue; // no fileSize was reported, and it turned out to be huge
-        // Confluence knows the real media type; guessImageMime only ever knew
-        // the handful of image extensions and called everything else
-        // application/octet-stream.
-        const mime = att.mediaType || guessImageMime(att.title);
-        const stored = await assets.putAsset(buf, { mime, filename: att.title }, null);
-        uploaded.push({ filenameTail: sanitizeFilenameTail(att.title), filename: att.title, url: stored.url, isImage: mime.startsWith('image/') });
-      } catch {
-        // one bad attachment must not sink the whole page's import
-      }
-    }
-    attachmentsByPage.set(id, uploaded);
-
-    doneCount += 1;
-    setJob(jobId, { done: doneCount });
-  }
-
-  const root = pages.get(rootId);
-  if (!root) throw new Error('root page fetch failed');
-
-  // ---- resolve/create the target space --------------------------------
-  let spaceSlug = source.targetSpace;
-  if (spaceSlug) {
-    if (!(await storage.spaceExists(spaceSlug))) throw badRequest(`target space "${spaceSlug}" does not exist`);
-  } else {
-    const created = await storage.createSpace(root.title, null);
-    spaceSlug = created.slug;
-  }
-  setJob(jobId, { targetSpace: spaceSlug });
-
-  // ---- tree -> paths, then write every file straight to disk (same shape
-  // as a normal Folio page: gray-matter frontmatter + body), THEN a single
-  // scanSpace() indexes everything at once -- mirrors exactly how the
-  // hands-run script wrote a whole tree of files before any indexing step
-  // existed to read them back. ------------------------------------------
-  const pathAssignable = new Map<string, PathAssignable>(
-    [...pages.values()].map((p) => [p.id, { id: p.id, title: p.title, children: p.children }]),
-  );
-  // Links to content imported by PREVIOUS jobs into this same space resolve
-  // through the persisted map; this job's own pages (below) win over it.
-  const priorMap = await readConfluenceMap(spaceSlug);
-  const rootBaseDir = await chooseRootBaseDir(spaceSlug, source.targetPath, rootId, root.title, priorMap);
-  const relPaths = assignPaths(rootId, pathAssignable, rootBaseDir);
-
-  // Global filename-tail -> asset index (mirrors the hands-run script's
-  // "search downloaded attachments by filename tail, preferring the current
-  // page's own" behavior) -- export_view <img src> URLs don't carry a page id
-  // in a directly-matchable form, only the attachment's own filename.
-  const allAttachmentsByTail = new Map<string, (UploadedAttachment & { pageId: string })[]>();
-  for (const [pageId, uploaded] of attachmentsByPage) {
-    for (const att of uploaded) {
-      const list = allAttachmentsByTail.get(att.filenameTail) ?? [];
-      list.push({ ...att, pageId });
-      allAttachmentsByTail.set(att.filenameTail, list);
-    }
-  }
-
-  const td = buildTurndownService();
-  const spaceDir = storage.getSpaceDir(spaceSlug);
-  for (const [id, page] of pages) {
-    const relPath = relPaths.get(id);
-    if (!relPath) continue;
-    const myDir = path.posix.dirname(relPath) === '.' ? '' : `${path.posix.dirname(relPath)}/`;
-
-    /** The attachment stored under this filename tail — this page's own copy wins over another page's. */
-    const pickAttachment = (tail: string): UploadedAttachment | undefined => {
-      const candidates = allAttachmentsByTail.get(tail);
-      if (!candidates?.length) return undefined;
-      return candidates.find((c) => c.pageId === id) ?? candidates[0];
-    };
-    const resolveAsset = (url: string): ResolvedAsset | undefined => {
-      const name = extractConfluenceAttachmentName(url);
-      const hit = name ? pickAttachment(sanitizeFilenameTail(name)) : undefined;
-      return hit ? { url: hit.url, filename: hit.filename, isImage: hit.isImage } : undefined;
-    };
-
-    const ctx: PageConversionContext = {
-      storageXml: page.storageXml,
-      // Attachment hrefs are handled by the converter itself (resolveHref) —
-      // it checks resolveAsset before ever calling this.
-      resolveLink: (href) => {
-        const ref = extractConfluenceContentId(href);
-        if (!ref || ref.kind === 'database') return undefined; // databases are never imported
-        const targetRel = relPaths.get(ref.id) ?? priorMap[ref.id];
-        if (!targetRel) return normalizeUnresolvedConfluenceHref(href, parsed.base);
-        return relLink(relPath, targetRel);
-      },
-      resolveImage: (src) => {
-        const tail = sanitizeFilenameTail(safeDecodeUriComponent(src.split('?')[0].split('/').pop() || ''));
-        const hit = pickAttachment(tail);
-        return hit?.isImage ? hit.url : undefined;
-      },
-      resolveAsset,
-    };
-
-    const md = convertPageHtml(td, page.exportHtml, ctx);
-    const siblings = page.parentId ? (pages.get(page.parentId)?.children ?? []).filter((k) => pages.has(k)) : [];
-    const order = siblings.indexOf(id);
-    // Reuse an EXISTING id if this path is already indexed (always true for the
-    // confluence root landing on a brand-new space's own placeholder index.md;
-    // possible for any page if re-importing over existing content) — minting a
-    // fresh ulid here unconditionally caused a real bug: scanSpace's own upsert
-    // keys ON CONFLICT (id), not (space_slug, path), so a fresh id at an
-    // already-occupied path is a guaranteed unique-constraint violation on the
-    // very next scan, not just a harmless "extra" page.
-    const pageId = (await storage.getEntryIdByExactPath(spaceSlug, relPath)) ?? ulid();
-    const fm: Record<string, unknown> = { id: pageId };
-    if (order >= 0) fm.order = (order + 1) * 10;
-
-    const body = composePageBody(page.title, md, editorIdentity.lang);
-    const out = matter.stringify(body, fm);
-    const absPath = path.join(spaceDir, relPath);
-    await fs.mkdir(path.dirname(absPath), { recursive: true });
-    await fs.writeFile(absPath, out, 'utf8');
-    void myDir; // computed for parity with the hands-run script's per-page asset dir; assets themselves already live in the global store, not alongside the page.
-  }
-
-  await mergeConfluenceMap(spaceSlug, Object.fromEntries([...relPaths].filter(([pid]) => pages.has(pid))));
-  await storage.scanSpace(spaceSlug);
-  await git.commitAll(storage.getRepoDir(spaceSlug), `docs: import from Confluence «${root.title}»`, editorIdentity);
-
-  setJob(jobId, { status: 'done', currentTitle: null });
-}
-
-function relLink(fromRelPath: string, toRelPath: string): string {
-  let r = path.posix.relative(path.posix.dirname('/' + fromRelPath), '/' + toRelPath);
-  if (!r.startsWith('.')) r = './' + r;
-  return r;
-}
-
-function sanitizeFilenameTail(name: string): string {
-  return name.replace(/[^A-Za-z0-9._-]/g, '_');
-}
-
-function guessImageMime(filename: string): string {
-  const ext = filename.toLowerCase().split('.').pop() ?? '';
-  const map: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', svg: 'image/svg+xml', webp: 'image/webp' };
-  return map[ext] ?? 'application/octet-stream';
-}
+export { startImportJob, getJob, getJobOwner } from './confluenceImportJobs.js';

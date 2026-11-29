@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { api, ApiError } from '../api';
+import { ApiError } from '../api';
+import { notificationsApi } from './api';
 import { useApiErrorText } from '../errorText';
 import '../i18n/register';
 
@@ -26,7 +27,7 @@ export function RequestAccessButton({ space }: { space: string }) {
   const [alreadyHasAccess, setAlreadyHasAccess] = useState(false);
 
   const send = useMutation({
-    mutationFn: () => api.createAccessRequest(space),
+    mutationFn: () => notificationsApi.createAccessRequest(space),
     onMutate: () => {
       setError(null);
       setAlreadyHasAccess(false);
@@ -34,18 +35,20 @@ export function RequestAccessButton({ space }: { space: string }) {
     onError: (err) => {
       if (err instanceof ApiError && err.status === 409) {
         setAlreadyHasAccess(true);
+
         return;
       }
+
       setError(errorText(err, 'notifications.requestAccess.failed'));
     },
   });
 
   if (alreadyHasAccess) {
-    return <p className="max-w-sm text-sm text-neutral-500 dark:text-neutral-400">{t('notifications.requestAccess.already')}</p>;
+    return <p className="max-w-sm text-sm text-muted dark:text-muted">{t('notifications.requestAccess.already')}</p>;
   }
 
   if (send.isSuccess) {
-    return <p className="max-w-sm text-sm text-neutral-500 dark:text-neutral-400">{t('notifications.requestAccess.sent')}</p>;
+    return <p className="max-w-sm text-sm text-muted dark:text-muted">{t('notifications.requestAccess.sent')}</p>;
   }
 
   return (
@@ -54,11 +57,11 @@ export function RequestAccessButton({ space }: { space: string }) {
         type="button"
         disabled={send.isPending}
         onClick={() => send.mutate()}
-        className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+        className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-foreground hover:bg-accent disabled:opacity-50"
       >
         {send.isPending ? t('notifications.requestAccess.sending') : t('notifications.requestAccess.action')}
       </button>
-      {error && <p className="max-w-sm text-sm text-red-600 dark:text-red-400">{error}</p>}
+      {error && <p className="max-w-sm text-sm text-danger dark:text-danger">{error}</p>}
     </div>
   );
 }

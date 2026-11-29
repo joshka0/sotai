@@ -35,6 +35,7 @@ export type TimerPhase = 'running' | 'paused' | 'finished';
 
 export function phaseOf(timer: PageTimerState, localNow: number, offsetMs: number): TimerPhase {
   if (timer.endsAt === null) return 'paused';
+
   return msLeft(timer, localNow, offsetMs) > 0 ? 'running' : 'finished';
 }
 
@@ -55,6 +56,7 @@ export function formatClock(ms: number): string {
   const minutes = Math.floor((total % 3600) / 60);
   const seconds = total % 60;
   const ss = String(seconds).padStart(2, '0');
+
   return hours > 0 ? `${hours}:${String(minutes).padStart(2, '0')}:${ss}` : `${String(minutes).padStart(2, '0')}:${ss}`;
 }
 
@@ -64,6 +66,7 @@ export function formatClock(ms: number): string {
  */
 export function nextBeatDelay(ms: number): number {
   const rest = ms % 1000;
+
   return (rest <= 0 ? rest + 1000 : rest) + 5;
 }
 
@@ -73,13 +76,19 @@ export type CustomTimeResult = { ok: true; durationMs: number } | { ok: false };
 export function parseCustomTime(minutesText: string, secondsText: string): CustomTimeResult {
   const part = (text: string): number | null => {
     const trimmed = text.trim();
+
     if (trimmed === '') return 0;
+
     return /^\d{1,4}$/.test(trimmed) ? Number(trimmed) : null;
   };
+
   const minutes = part(minutesText);
   const seconds = part(secondsText);
+
   if (minutes === null || seconds === null) return { ok: false };
   const durationMs = (minutes * 60 + seconds) * 1000;
+
   if (durationMs < PAGE_TIMER_MIN_MS || durationMs > PAGE_TIMER_MAX_MS) return { ok: false };
+
   return { ok: true, durationMs };
 }

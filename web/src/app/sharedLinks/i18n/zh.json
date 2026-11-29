@@ -1,0 +1,13 @@
+{
+  "sharedLinks": {
+    "title": "共享链接",
+    "empty": "没有共享链接",
+    "loadFailed": "无法加载共享链接。",
+    "space": "空间",
+    "createdBy": "创建者",
+    "created": "创建时间",
+    "expires": "到期时间",
+    "never": "永不",
+    "notWorking": "已失效"
+  }
+}

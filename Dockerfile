@@ -1,22 +1,23 @@
-# Folio — git-native collaborative wiki.
-# Two-stage build: the `build` stage produces web/dist with the full
-# dependency set; the runtime stage installs the server's production
-# dependencies only (`npm ci --omit=dev`). Front-end packages (mermaid,
-# excalidraw, react, codemirror…) live in devDependencies because vite has
-# already bundled them into web/dist, which keeps the runtime image small.
-# Building on Apple Silicon for an x86_64 host needs --platform linux/amd64.
+# Sotai: collaborative wiki with Postgres content and local or S3 assets.
+FROM node:24-alpine AS packages
+RUN apk add --no-cache ca-certificates libstdc++ libgcc
 
-FROM node:22-alpine AS build
+# @openuidev/lang-core (ADR 0048) sends install telemetry from its postinstall unless told not to; every stage that
+# installs or runs it inherits this from here.
+ENV OPENUI_TELEMETRY_DISABLED=1
+
+FROM packages AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY tsconfig.json tsconfig.node.json ./
 COPY shared ./shared
+COPY themes ./themes
 COPY web ./web
 COPY server ./server
 COPY db ./db
-# Release name (the short git sha) and Sentry coordinates. Not secrets, so plain build args. When the token below is
-# absent (the default) no source maps are made or uploaded and the build is unchanged. See docs/DEPLOYMENT-PAAS.md.
+# Release name (the release identifier) and Sentry coordinates. Not secrets, so plain build args. When the token below is
+# absent (the default) no source maps are made or uploaded and the build is unchanged. See docs/INSTALL.md.
 ARG FOLIO_RELEASE=
 ARG SENTRY_ORG=
 ARG SENTRY_PROJECT=
@@ -27,27 +28,31 @@ RUN --mount=type=secret,id=sentry_auth_token \
     if [ -s /run/secrets/sentry_auth_token ]; then export SENTRY_AUTH_TOKEN="$(cat /run/secrets/sentry_auth_token)"; fi; \
     npm run build
 
-FROM node:22-alpine
-# git — spaces are git clones; chromium + font-noto — PDF export (round 23):
-# puppeteer-core needs a system browser (see server/export/pdf.ts), and
-# without font-noto Cyrillic renders as boxes. tini — signals + git children.
-# gcompat + libgcc — Folio AI: since 1.0.35 the @cursor/sdk platform package
-# (@cursor/sdk-linux-x64 / -arm64, no musl variant exists) ships glibc-linked
-# native addons (vendor/tree-sitter*/binding.node). Plain Alpine has no
-# ld-linux-*.so.2, so the first assistant run fails with "Error loading shared
-# library ld-linux-…" on either architecture. gcompat supplies the glibc loader
-# names and libc.so.6/libm.so.6/libpthread.so.0, libgcc the libgcc_s.so.1 they
-# need. musl programs (node, chromium) are not affected by it.
-RUN apk add --no-cache git ca-certificates tini chromium font-noto gcompat libgcc
+FROM packages AS production-packages
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
+# --legacy-peer-deps: Better Auth declares optional peers (vitest, react, react-dom) for its test
+# and React client entry points, which the server never loads. Because the root lists them as
+# devDependencies, npm marks them devOptional and --omit=dev alone keeps them, pulling vitest,
+# vite and rolldown into the runtime. Today the flag removes only packages that Better Auth's
+# optional peers bring in; a new required peer of a server package must be a direct dependency.
+RUN npm ci --omit=dev --legacy-peer-deps --no-audit --no-fund
+
+FROM node:24-alpine
+# ADR 0048: no OpenUI telemetry at runtime either (it is opt-in there; this makes the choice explicit).
+ENV OPENUI_TELEMETRY_DISABLED=1
+# Chromium and fonts serve PDF export. gcompat and libgcc load Cursor SDK addons.
+RUN apk add --no-cache ca-certificates tini chromium font-noto gcompat libgcc tesseract-ocr tesseract-ocr-data-eng poppler-utils
+WORKDIR /app
+COPY package.json package-lock.json ./
+COPY --from=production-packages /app/node_modules ./node_modules
 COPY tsconfig.json tsconfig.node.json ./
 COPY shared ./shared
+COPY themes ./themes
 COPY server ./server
 # Guard: the SDK's native parts must load in THIS image. Without it an image
 # that cannot start the assistant builds, boots and passes /api/health — the
-# failure surfaces on a user's first Folio AI run. Keyless and offline (see the
+# failure surfaces on a user's first Sotai AI run. Keyless and offline (see the
 # header of the script); fails the build with the library error, on any arch.
 RUN node server/assistant/nativeCheck.mjs --sdk
 COPY db ./db
@@ -66,4 +71,4 @@ VOLUME /app/data
 EXPOSE 4870
 
 ENTRYPOINT ["/sbin/tini", "--"]
-CMD ["npx", "tsx", "server/index.ts"]
+CMD ["node", "--import", "tsx", "server/index.ts"]

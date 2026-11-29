@@ -1,0 +1,16 @@
+{
+  "spaceSettings": {
+    "bar": {
+      "unsaved_one": "{{count}} unsaved change",
+      "unsaved_other": "{{count}} unsaved changes",
+      "saving_one": "Saving {{count}} change…",
+      "saving_other": "Saving {{count}} changes…",
+      "notSaved": "Not saved. Your changes are kept. {{reason}}",
+      "savedAt": "Saved at {{time}}",
+      "clean": "No unsaved changes",
+      "discard": "Discard",
+      "savingButton": "Saving…",
+      "tryAgain": "Try again"
+    }
+  }
+}

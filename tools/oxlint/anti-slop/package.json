@@ -1,0 +1,8 @@
+{
+  "name": "anti-slop-vendored",
+  "private": true,
+  "type": "module",
+  "memod": {
+    "copyOf": "https://github.com/k-mistele/anti-slop/tree/b7c1619b4d51b4815e89ba3700a975a6ec54b8c3/src"
+  }
+}

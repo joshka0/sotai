@@ -39,6 +39,7 @@ const DATA: Pick<GraphResponse, 'nodes' | 'edges'> = {
 };
 
 const view = (patch: Partial<GraphSettings> = {}, center?: string) => buildGraphView(DATA, { ...DEFAULT_GRAPH_SETTINGS, ...patch }, center);
+
 const ids = (v: ReturnType<typeof view>) => v.nodes.map((n) => n.id).sort();
 
 describe('graphModel: filters', () => {
@@ -160,6 +161,7 @@ describe('graphModel: tree structure and pages of other spaces (16.10.2026)', ()
       { source: 'guide', target: 'x1', count: 1 },
     ],
   };
+
   const view = (patch: Partial<GraphSettings> = {}) => buildGraphView(TREE, { ...DEFAULT_GRAPH_SETTINGS, ...patch }, undefined, { kind: (k) => k, rootFolder: '/', otherSpace: 'Other spaces' });
 
   it('tree edges are on by default, marked as tree links, and count for degree and orphans; off, they are gone', () => {
@@ -199,6 +201,7 @@ describe('graphModel: the legend names folders by their page titles', () => {
     ],
     edges: [],
   };
+
   const v = buildGraphView(data, { ...DEFAULT_GRAPH_SETTINGS, colorBy: 'folder' });
 
   it('a folder with a page shows its title, the slug stays in the filter query', () => {

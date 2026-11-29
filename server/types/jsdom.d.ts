@@ -24,10 +24,13 @@ declare module 'jsdom' {
 
   export interface DomAttr {
     name: string;
+    localName: string;
     value: string;
   }
 
   export interface DomElement {
+    localName: string;
+    namespaceURI: string | null;
     nodeName: string;
     nodeType: number;
     textContent: string | null;
@@ -68,6 +71,7 @@ declare module 'jsdom' {
   }
 
   export interface DomDocument {
+    documentElement: DomElement;
     body: DomElement;
     createElement(tag: string): DomElement;
     createTextNode(text: string): DomNode;

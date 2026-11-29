@@ -14,7 +14,7 @@
  */
 import type { FastifyInstance } from 'fastify';
 import type { SpaceFilesResponse } from '../shared/contracts.js';
-import { userViewer } from './accessSql.js';
+import { userViewer } from './authorization/visibility.js';
 import * as session from './auth/session.js';
 import { clampOffset } from './indexV2/read.js';
 import { clampFilesLimit, listSpaceFiles } from './spaceFiles.js';
@@ -25,12 +25,14 @@ export function registerSpaceFilesRoutes(app: FastifyInstance): void {
     const { space } = request.params as { space: string };
     await session.requireSpaceRole(request, space, 'viewer');
     const q = request.query;
+
     const response: SpaceFilesResponse = await listSpaceFiles(space, userViewer(request.authUser!), {
       prefix: queryString(q, 'prefix'),
       q: queryString(q, 'q'),
       limit: clampFilesLimit(queryString(q, 'limit')),
       offset: clampOffset(queryString(q, 'offset')),
     });
+
     return response;
   });
 }

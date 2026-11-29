@@ -1,17 +1,21 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import i18next from 'i18next';
 import { bundlesFrom } from '../i18n/bundles';
 import { UI_LANGUAGES } from '../i18n/languages';
+import { loadLanguage } from '../i18n/load';
 import { STANDALONE_LANGUAGE } from '../i18n/standalone';
 import { NS, t } from './i18n';
 
 /** Every bundle the editor ships, keyed by language. */
 const BUNDLES: Record<string, unknown> = bundlesFrom(import.meta.glob('./i18n/*.json', { eager: true, import: 'default' }));
+
 const LANGUAGES = Object.keys(BUNDLES);
 
 function flatten(value: unknown, prefix = ''): string[] {
   if (typeof value === 'string') return [prefix];
+
   if (!value || typeof value !== 'object') return [];
+
   return Object.entries(value as Record<string, unknown>).flatMap(([key, child]) =>
     flatten(child, prefix ? `${prefix}.${key}` : key),
   );
@@ -21,6 +25,9 @@ afterEach(async () => {
   await i18next.changeLanguage(STANDALONE_LANGUAGE);
 });
 
+// Every language is under test, and only English ships in the entry bundle.
+beforeAll(() => Promise.all(UI_LANGUAGES.map(loadLanguage)));
+
 describe('editor bundles', () => {
   it('ships one bundle per interface language', () => {
     expect([...LANGUAGES].sort()).toEqual([...UI_LANGUAGES].sort());
@@ -28,6 +35,7 @@ describe('editor bundles', () => {
 
   it('defines exactly the same keys in every language', () => {
     const reference = flatten(BUNDLES.en).sort();
+
     for (const lang of LANGUAGES) expect(flatten(BUNDLES[lang]).sort(), lang).toEqual(reference);
   });
 
@@ -47,8 +55,12 @@ describe('editor bundles', () => {
       'preview.missing',
       'slash.expand.name',
     ]) {
-      const values = LANGUAGES.map((lng) => i18next.t(`${NS}:${key}`, { lng }));
-      expect(new Set(values).size, `${key} should differ across languages`).toBe(LANGUAGES.length);
+      // Two languages may share a word (Chinese and Japanese both write 行), so each is compared with English.
+      const english = i18next.t(`${NS}:${key}`, { lng: 'en' });
+
+      for (const lng of LANGUAGES.filter((code) => code !== 'en')) {
+        expect(i18next.t(`${NS}:${key}`, { lng }), `${key} in ${lng} should differ from English`).not.toBe(english);
+      }
     }
   });
 });
@@ -61,10 +73,12 @@ describe('runtime lookup', () => {
 
   it('follows a language switch without re-registering anything', async () => {
     const seen = new Set<string>();
+
     for (const lang of LANGUAGES) {
       await i18next.changeLanguage(lang);
       seen.add(t('mode.reading'));
     }
+
     expect(seen.size).toBe(LANGUAGES.length);
   });
 
@@ -74,9 +88,12 @@ describe('runtime lookup', () => {
   });
 
   it('keeps diagram templates translated as whole bodies', () => {
-    expect(t('templateCode.flowchart')).toContain('Start');
+    const english = t('templateCode.flowchart');
+    expect(english).toContain('Start');
+
+    // German keeps the word "Start", so the whole body is compared, not one word.
     for (const lng of LANGUAGES.filter((code) => code !== 'en')) {
-      expect(i18next.t(`${NS}:templateCode.flowchart`, { lng }), lng).not.toContain('Start');
+      expect(i18next.t(`${NS}:templateCode.flowchart`, { lng }), lng).not.toBe(english);
     }
   });
 });

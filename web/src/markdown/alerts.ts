@@ -4,7 +4,7 @@ import { t } from './i18n/register';
 /**
  * Callouts, web side. The grammar (which `> [!type]` is a callout, any type
  * and case, fold sign, title) and the table that folds Obsidian's types onto
- * Folio's five looks are shared/ofm/callout.ts; the transform itself is
+ * Sotai's five looks are shared/ofm/callout.ts; the transform itself is
  * shared/ofm/remark.ts (`remarkOfm`, run by pipeline.ts) — GitHub's five
  * alerts and Obsidian's callouts are the same thing there. What is left here
  * is the one thing that needs the interface language.
@@ -12,9 +12,11 @@ import { t } from './i18n/register';
 
 /** GFM alert kinds, in the order GitHub documents them, uppercase as GitHub writes them. */
 export const ALERT_TYPES = ['NOTE', 'TIP', 'IMPORTANT', 'WARNING', 'CAUTION'] as const;
+
 export type AlertType = (typeof ALERT_TYPES)[number];
 
 export type { CalloutKind };
+
 export { calloutKind };
 
 /**
@@ -30,5 +32,6 @@ export { calloutKind };
  */
 export function calloutDisplayName(type: string): string {
   const lower = type.toLowerCase();
+
   return hasCalloutName(lower) ? t(`alerts.${lower}`) : capitalizeType(type);
 }

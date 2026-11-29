@@ -34,11 +34,12 @@ function stubView(): StubView {
       },
     } as unknown as EditorView,
   };
+
   return stub;
 }
 
 async function mount(
-  widget = new DetailsWidget('More', 'Body **text**', false, 'eng', 'a.md', 'uk'),
+  widget = new DetailsWidget('More', 'Body **text**', false, 'eng', 'a.md', 'de'),
 ): Promise<{ dom: HTMLElement; stub: StubView; widget: DetailsWidget }> {
   const stub = stubView();
   let dom!: HTMLElement;
@@ -46,6 +47,7 @@ async function mount(
     dom = widget.toDOM(stub.view);
     document.body.append(dom);
   });
+
   return { dom, stub, widget };
 }
 
@@ -72,12 +74,12 @@ describe('DetailsWidget', () => {
   });
 
   it('falls back to a generic label when the source has no <summary>', async () => {
-    const { dom } = await mount(new DetailsWidget('', 'Body', false, 'eng', 'a.md', 'uk'));
+    const { dom } = await mount(new DetailsWidget('', 'Body', false, 'eng', 'a.md', 'de'));
     expect(dom.querySelector('.cm-md-details__label')?.textContent).toBeTruthy();
   });
 
   it('names an empty body instead of rendering a blank block', async () => {
-    const { dom } = await mount(new DetailsWidget('More', '', false, 'eng', 'a.md', 'uk'));
+    const { dom } = await mount(new DetailsWidget('More', '', false, 'eng', 'a.md', 'de'));
     expect(dom.querySelector('.cm-md-details__empty')?.textContent).toBeTruthy();
   });
 
@@ -108,7 +110,7 @@ describe('DetailsWidget', () => {
   });
 
   it('starts expanded for <details open>', async () => {
-    const { dom } = await mount(new DetailsWidget('More', 'Body', true, 'eng', 'a.md', 'uk'));
+    const { dom } = await mount(new DetailsWidget('More', 'Body', true, 'eng', 'a.md', 'de'));
     expect(isOpen(dom)).toBe(true);
     expect(dom.querySelector('.cm-md-details__chevron')?.getAttribute('aria-expanded')).toBe('true');
   });
@@ -118,7 +120,7 @@ describe('DetailsWidget', () => {
     click(dom.querySelector<HTMLElement>('.cm-md-details__chevron')!);
     expect(isOpen(dom)).toBe(true);
 
-    const next = new DetailsWidget('Other', 'Rewritten', false, 'eng', 'a.md', 'uk');
+    const next = new DetailsWidget('Other', 'Rewritten', false, 'eng', 'a.md', 'de');
     let updated = false;
     await act(async () => {
       updated = next.updateDOM(dom);
@@ -130,9 +132,9 @@ describe('DetailsWidget', () => {
   });
 
   it('compares by content, so an unchanged block is never rebuilt', () => {
-    const widget = new DetailsWidget('More', 'Body', false, 'eng', 'a.md', 'uk');
-    expect(widget.eq(new DetailsWidget('More', 'Body', false, 'eng', 'a.md', 'uk'))).toBe(true);
-    expect(widget.eq(new DetailsWidget('More', 'Other', false, 'eng', 'a.md', 'uk'))).toBe(false);
-    expect(widget.eq(new DetailsWidget('More', 'Body', true, 'eng', 'a.md', 'uk'))).toBe(false);
+    const widget = new DetailsWidget('More', 'Body', false, 'eng', 'a.md', 'de');
+    expect(widget.eq(new DetailsWidget('More', 'Body', false, 'eng', 'a.md', 'de'))).toBe(true);
+    expect(widget.eq(new DetailsWidget('More', 'Other', false, 'eng', 'a.md', 'de'))).toBe(false);
+    expect(widget.eq(new DetailsWidget('More', 'Body', true, 'eng', 'a.md', 'de'))).toBe(false);
   });
 });

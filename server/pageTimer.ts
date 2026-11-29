@@ -36,9 +36,12 @@ import { conflict } from './errors.js';
 
 /** A paused timer nobody touched for this long is forgotten. */
 export const PAUSED_TTL_MS = 2 * 60 * 60_000;
+
 const SWEEP_INTERVAL_MS = 60_000;
 
-const timers = new Map<string, PageTimerState>();
+export type StoredTimer = Omit<PageTimerState, 'startedByName'> & { startedByUserId: string };
+
+const timers = new Map<string, StoredTimer>();
 
 /**
  * Per-process change counter. Starts at the boot time so that, after a restart,
@@ -53,33 +56,39 @@ export function currentRev(): number {
 
 function nextRev(now: number): number {
   revCounter = Math.max(revCounter + 1, now);
+
   return revCounter;
 }
 
-function isExpired(timer: PageTimerState, now: number): boolean {
+function isExpired(timer: StoredTimer, now: number): boolean {
   if (timer.endsAt !== null) return now >= timer.endsAt + PAGE_TIMER_FINISHED_LINGER_MS;
+
   return now >= timer.updatedAt + PAUSED_TTL_MS;
 }
 
 /** The timer of `key`, or null when there is none (or it cleared itself). */
-export function readTimer(key: string, now = Date.now()): PageTimerState | null {
+export function readTimer(key: string, now = Date.now()): StoredTimer | null {
   const timer = timers.get(key);
+
   if (!timer) return null;
+
   if (isExpired(timer, now)) {
     timers.delete(key);
+
     return null;
   }
+
   return { ...timer };
 }
 
 /** Time left on a timer: the frozen value while paused, `endsAt - now` while running (never negative). */
-export function remainingMs(timer: PageTimerState, now: number): number {
+export function remainingMs(timer: StoredTimer, now: number): number {
   return timer.endsAt === null ? (timer.pausedRemainingMs ?? 0) : Math.max(0, timer.endsAt - now);
 }
 
 export interface TimerChange {
   /** The state after the action (null: cleared). */
-  timer: PageTimerState | null;
+  timer: StoredTimer | null;
   /** False for an action that did nothing (pause of a paused timer, a second reset): no frame goes out. */
   changed: boolean;
   /** The change number of this change; the current one when nothing changed. */
@@ -92,45 +101,55 @@ export interface TimerChange {
  * errors. `add` with no timer is the one 409 («+1 min» only exists next to a
  * timer). `add` on a timer that has run out starts a fresh one of that length.
  */
-export function applyTimerAction(key: string, action: PageTimerActionBody, actorName: string, now = Date.now()): TimerChange {
+export function applyTimerAction(key: string, action: PageTimerActionBody, actorUserId: string, now = Date.now()): TimerChange {
   const current = readTimer(key, now);
   const unchanged = (): TimerChange => ({ timer: current, changed: false, rev: currentRev() });
 
-  const commit = (next: PageTimerState | null): TimerChange => {
+  const commit = (next: StoredTimer | null): TimerChange => {
     if (next) timers.set(key, next);
     else timers.delete(key);
     ensureSweep();
+
     return { timer: next ? { ...next } : null, changed: true, rev: nextRev(now) };
   };
+
   // `updatedAt` only ever grows per key, so a client can order two states of one timer by it too.
   const stamp = (): number => Math.max(now, (current?.updatedAt ?? 0) + 1);
 
   switch (action.action) {
     case 'start':
-      return commit({ durationMs: action.durationMs, endsAt: now + action.durationMs, pausedRemainingMs: null, startedByName: actorName, updatedAt: stamp() });
+      return commit({ durationMs: action.durationMs, endsAt: now + action.durationMs, pausedRemainingMs: null, startedByUserId: actorUserId, updatedAt: stamp() });
 
     case 'pause': {
       if (!current || current.endsAt === null || current.endsAt <= now) return unchanged();
+
       return commit({ ...current, endsAt: null, pausedRemainingMs: current.endsAt - now, updatedAt: stamp() });
     }
 
     case 'resume': {
       if (!current || current.endsAt !== null) return unchanged();
+
       return commit({ ...current, endsAt: now + (current.pausedRemainingMs ?? 0), pausedRemainingMs: null, updatedAt: stamp() });
     }
 
     case 'add': {
       if (!current) throw conflict('there is no timer to add time to');
+
       if (current.endsAt === null) {
         const pausedRemainingMs = Math.min(PAGE_TIMER_MAX_MS, (current.pausedRemainingMs ?? 0) + action.ms);
+
         return commit({ ...current, pausedRemainingMs, durationMs: current.durationMs + action.ms, updatedAt: stamp() });
       }
+
       if (current.endsAt <= now) {
         // Already rang: «+1 min» means "one more minute from now".
         const durationMs = Math.min(PAGE_TIMER_MAX_MS, action.ms);
-        return commit({ durationMs, endsAt: now + durationMs, pausedRemainingMs: null, startedByName: actorName, updatedAt: stamp() });
+
+        return commit({ durationMs, endsAt: now + durationMs, pausedRemainingMs: null, startedByUserId: actorUserId, updatedAt: stamp() });
       }
+
       const endsAt = Math.min(now + PAGE_TIMER_MAX_MS, current.endsAt + action.ms);
+
       return commit({ ...current, endsAt, durationMs: current.durationMs + action.ms, updatedAt: stamp() });
     }
 
@@ -139,15 +158,22 @@ export function applyTimerAction(key: string, action: PageTimerActionBody, actor
   }
 }
 
+export function timersStartedBy(userId: string): { key: string; timer: StoredTimer; rev: number }[] {
+  return [...timers].flatMap(([key, timer]) => timer.startedByUserId === userId
+    ? [{ key, timer: { ...timer }, rev: nextRev(Date.now()) }] : []);
+}
+
 /** Drops every timer that has cleared itself. Returns how many went. */
 export function sweepTimers(now = Date.now()): number {
   let removed = 0;
+
   for (const [key, timer] of timers) {
     if (isExpired(timer, now)) {
       timers.delete(key);
       removed += 1;
     }
   }
+
   return removed;
 }
 
@@ -157,6 +183,7 @@ function ensureSweep(): void {
   if (sweepTimer) return;
   sweepTimer = setInterval(() => {
     sweepTimers();
+
     if (timers.size === 0 && sweepTimer) {
       clearInterval(sweepTimer);
       sweepTimer = null;
@@ -173,6 +200,7 @@ export function timerCount(): number {
 
 export function __resetTimersForTests(): void {
   timers.clear();
+
   if (sweepTimer) {
     clearInterval(sweepTimer);
     sweepTimer = null;

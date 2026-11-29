@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router';
@@ -11,8 +11,10 @@ import { renderMarkdownToHtml } from './pipeline';
 import { extractHeadings, HEADING_ID_PREFIX } from './headings';
 import { createHeadingIdCursor } from './headingIds';
 import { EmbedView } from './EmbedView';
+import { HtmlSegment } from './HtmlSegment';
 import { renderMath } from './math';
 import { requestSearch } from './searchEvent';
+import { followRelativeLink } from './followRelativeLink';
 import {
   cachedPageLinks,
   fetchPageLinks,
@@ -33,7 +35,7 @@ import {
   writeTableScrollOverrides,
 } from './tableFit';
 import { ensureMentionIndex, mentionName, onMentionsLoaded } from './mentionIndex';
-import { onFolioLinkSettled } from './folioLinkIndex';
+import { onSotaiLinkSettled } from './sotaiLinkIndex';
 import { MermaidBlock } from '../diagrams';
 import { Backlinks } from './Backlinks';
 import { PageTree } from './PageTree';
@@ -82,7 +84,7 @@ export interface MarkdownProps {
    * Set by the public site (a published space read by anonymous visitors, app/public/).
    * Like `shareToken` it means "no session here": no mentionable fetch, no backlinks,
    * no page tree, no form embed (a neutral note instead), no title resolution of pasted
-   * Folio URLs. Unlike a share link it can navigate: relative `.md` links resolve
+   * Sotai URLs. Unlike a share link it can navigate: relative `.md` links resolve
    * through the public resolve route and links to the site's own pages become the
    * site's URLs — see publicSite.ts for the shape.
    */
@@ -196,8 +198,8 @@ export function Markdown({ markdown, space, pagePath, pageId, shareLinksPageId, 
   // invalidate the `rendered` memo below — mentionName() itself always reads
   // straight from mentionIndex.ts's module cache, this is not the data.
   const [mentionsVersion, setMentionsVersion] = useState(0);
-  // Round 22.09.2026: same idea, for a pasted Folio page URL's title/icon
-  // (folioLinkIndex.ts) — the rehype plugin that renders it can only ever
+  // Round 22.09.2026: same idea, for a pasted Sotai page URL's title/icon
+  // (sotaiLinkIndex.ts) — the rehype plugin that renders it can only ever
   // kick off the resolve, not await it (it runs inside this component's own
   // synchronous `rendered` memo below), so this is what makes the SECOND
   // pass — the one that actually shows the resolved title — happen at all.
@@ -243,14 +245,14 @@ export function Markdown({ markdown, space, pagePath, pageId, shareLinksPageId, 
     });
   }, [space, shareToken, publicSite]);
 
-  // Round 22.09.2026: any Folio-page-URL resolution this render's rehype
-  // pass kicked off (folioLinkIndex.ts) can land for ANY space/page, not
+  // Round 22.09.2026: any Sotai-page-URL resolution this render's rehype
+  // pass kicked off (sotaiLinkIndex.ts) can land for ANY space/page, not
   // just this one — so, unlike mentions above, this simply bumps on every
   // settle rather than filtering by space; the memo below is cheap to
   // re-run and the alternative (threading which refs THIS render is
   // waiting on back out of a rehype plugin) is not worth it for a handful
   // of links per page.
-  useEffect(() => onFolioLinkSettled(() => setLinksVersion((v) => v + 1)), []);
+  useEffect(() => onSotaiLinkSettled(() => setLinksVersion((v) => v + 1)), []);
 
   // Collapse state is scoped to a page id — re-read (rather than carry
   // over) whenever it changes, same reasoning as useLocalStorage's own
@@ -291,9 +293,9 @@ export function Markdown({ markdown, space, pagePath, pageId, shareLinksPageId, 
     // unknown handle already gets.
     const mentionLookup = (handle: string) => mentionName(space, handle);
     // window.location.origin — undefined only outside a browser (SSR/most
-    // tests), where rehypeFolioPageLinks then only ever matches a
+    // tests), where rehypeSotaiPageLinks then only ever matches a
     // root-relative `/s/...` href, never an absolute one (see its own doc
-    // comment / parseFolioLink).
+    // comment / parseSotaiLink).
     const origin = typeof window !== 'undefined' ? window.location.origin : undefined;
     return segments.map((segment) => {
       if (segment.type === 'mermaid' || segment.type === 'base' || segment.type === 'pagetree' || segment.type === 'form-embed') return segment;
@@ -311,35 +313,13 @@ export function Markdown({ markdown, space, pagePath, pageId, shareLinksPageId, 
           embedsEnabled: !shareToken,
           tagsClickable: !shareToken && !publicSite,
           embedded: isEmbedded,
+          blockKeys: true,
         },
         cursor,
         tableCursor,
         noteCursor,
       );
-      return {
-        type: 'html' as const,
-        html,
-        // Built ONCE here rather than inline in the JSX below as
-        // `dangerouslySetInnerHTML={{ __html: segment.html }}`, on purpose:
-        // react-dom's DOM diff for this prop compares the `{ __html }`
-        // wrapper OBJECT by reference (`nextProp !== lastProp`), not the
-        // `__html` string inside it by content (checked directly against
-        // node_modules/react-dom's update path — the generic per-tag
-        // property loop, not a dangerouslySetInnerHTML-specific one). An
-        // object literal written inline in JSX is a brand-new object on
-        // every evaluation, so React would call `.innerHTML = ...` again on
-        // EVERY re-render of <Markdown>, for ANY reason — a table toggle
-        // click, a collapse toggle, the mentionable list's fetch finishing —
-        // even when the html string is byte-identical, wiping every DOM
-        // mutation collapsible.ts/tableFit.ts made after mount. For the
-        // table toggle specifically that would also destroy and recreate
-        // the very button the reader just clicked/activated, dropping
-        // keyboard focus off it entirely. Building this object once here,
-        // as part of the SAME memo that produces `html`, keeps its
-        // reference stable across any re-render that leaves `rendered`
-        // itself untouched — which is what lets React correctly bail.
-        innerHtmlProp: { __html: html },
-      };
+      return { type: 'html' as const, html };
     });
     // mentionsVersion isn't read above (mentionLookup reads mentionIndex.ts's
     // own module cache directly) — it's only in this list to force a re-run
@@ -356,8 +336,8 @@ export function Markdown({ markdown, space, pagePath, pageId, shareLinksPageId, 
     // leaving those specific strings stuck in the PREVIOUS language until the
     // next unrelated re-render of this same content.
     //
-    // linksVersion, same reasoning as mentionsVersion above: rehypeFolioPageLinks
-    // reads folioLinkIndex.ts's own module cache directly (resolvedFolioLink),
+    // linksVersion, same reasoning as mentionsVersion above: rehypeSotaiPageLinks
+    // reads sotaiLinkIndex.ts's own module cache directly (resolvedSotaiLink),
     // this is only here to force the SECOND pass that shows a title once it lands.
     //
     // wikilinks, same reasoning: the page's link answers arrive after the first render.
@@ -365,9 +345,9 @@ export function Markdown({ markdown, space, pagePath, pageId, shareLinksPageId, 
 
   // The collapsible wrapper/body/stub structure is baked into `rendered`'s
   // HTML by the pipeline's rehypeCollapsibleSections — this only ever
-  // toggles one class on elements living inside a dangerouslySetInnerHTML
-  // region, safe from React's own reconciliation (see collapsible.ts).
-  useEffect(() => {
+  // toggles one class. A layout effect: a patched section (HtmlSegment.tsx)
+  // loses the class, and gets it back before the reader sees it open.
+  useLayoutEffect(() => {
     if (containerRef.current) applyCollapseState(containerRef.current, collapsedSlugs);
   }, [collapsedSlugs, rendered]);
 
@@ -380,18 +360,22 @@ export function Markdown({ markdown, space, pagePath, pageId, shareLinksPageId, 
   }, [rendered]);
 
   // Embedded notes (`![[Note]]`): rehypeOfmLinks leaves a placeholder per resolvable embed; each gets an <EmbedView> portal. Hosts that belong to a note embedded further down are theirs (that <Markdown> collects them), hence the closest() check.
+  // A host the morph kept (HtmlSegment.tsx) already holds its mounted note: clear only new ones.
+  const clearedHosts = useRef(new WeakSet<HTMLElement>());
   useEffect(() => {
     const root = containerRef.current;
     if (!root) return;
     const hosts: EmbedHost[] = [];
-    for (const el of Array.from(root.querySelectorAll<HTMLElement>('[data-folio-embed]'))) {
-      if (el.closest('.folio-markdown') !== root) continue;
+    for (const el of Array.from(root.querySelectorAll<HTMLElement>('[data-sotai-embed]'))) {
+      if (el.closest('.sotai-markdown') !== root) continue;
       hosts.push({
         el,
-        pageId: el.dataset.folioEmbed ?? '',
+        pageId: el.dataset.sotaiEmbed ?? '',
         fragment: el.dataset.embedFragment ?? null,
         label: el.dataset.embedLabel ?? '',
       });
+      if (clearedHosts.current.has(el)) continue;
+      clearedHosts.current.add(el);
       el.textContent = ''; // the label was only for the moment before the note arrives
     }
     setEmbedHosts(hosts);
@@ -406,7 +390,7 @@ export function Markdown({ markdown, space, pagePath, pageId, shareLinksPageId, 
   useEffect(() => {
     if (wikilinks.status !== 'ready' || wikilinkRetry >= WIKILINK_RETRIES) return;
     const root = containerRef.current;
-    if (!root || !root.querySelector('.folio-wikilink--static:not([data-wikilink=""]), .folio-embed--static[data-wikilink]')) return;
+    if (!root || !root.querySelector('.sotai-wikilink--static:not([data-wikilink=""]), .sotai-embed--static[data-wikilink]')) return;
     const timer = setTimeout(() => setWikilinkRetry((n) => n + 1), WIKILINK_RETRY_MS);
     return () => clearTimeout(timer);
   }, [rendered, wikilinks, wikilinkRetry]);
@@ -425,27 +409,11 @@ export function Markdown({ markdown, space, pagePath, pageId, shareLinksPageId, 
   }, [rendered, location.hash, pageId, isEmbedded]);
 
   // Fit/scroll toggle (tableFit.ts): measure THEN apply, always together, in
-  // ONE effect, even though `rendered`'s own `innerHtmlProp` fix (see that
-  // memo's comment above) means a click no longer forces react-dom to reset
-  // this region's innerHTML behind our backs. Splitting these into two
-  // effects with different dependency arrays (measure only when `rendered`
-  // produced fresh DOM, apply on every override change) is the more
-  // "obviously correct" design and was the first one tried — but it depends
-  // on that innerHTML-stability invariant holding, which took a real
-  // debugging session to even discover was at risk (react-dom compares
-  // dangerouslySetInnerHTML's `{ __html }` wrapper by reference, not by the
-  // string inside it — an easy thing for a future edit to this file to
-  // silently reintroduce, e.g. by building that object inline again). If it
-  // ever does regress, a measure-only-on-`rendered`-change effect would
-  // simply never re-run to notice the DOM got reset, and the toggle would
-  // silently stop doing anything — a much worse failure mode than the
-  // redundant-but-harmless extra measurement a combined effect performs on
-  // every click. Measuring fresh on every run this effect makes costs
-  // nothing a human would notice (a handful of scrollWidth reads on a click)
-  // and is always correct regardless: whatever reset would have invalidated
-  // a cached measurement also reverts the table to auto layout, so there is
-  // never a "measuring while already fixed" case to guard against.
-  useEffect(() => {
+  // ONE effect, on every run. A split (measure only when `rendered` changes)
+  // would miss a table that HtmlSegment.tsx replaced with fresh, unmeasured
+  // DOM. A handful of scrollWidth reads per run costs nothing a reader sees.
+  // A layout effect, so a replaced table never paints in the wrong layout.
+  useLayoutEffect(() => {
     if (!containerRef.current) return;
     measureWideTables(containerRef.current);
     applyTableFitState(containerRef.current, tableScrollOverrides, {
@@ -502,7 +470,7 @@ export function Markdown({ markdown, space, pagePath, pageId, shareLinksPageId, 
   async function handleClick(event: MouseEvent<HTMLDivElement>) {
     const target = event.target as HTMLElement;
     // A click inside a note embedded further down belongs to that <Markdown> (React bubbles it to us through the portal too).
-    if (target.closest('.folio-markdown') !== event.currentTarget) return;
+    if (target.closest('.sotai-markdown') !== event.currentTarget) return;
 
     const toggle = target.closest<HTMLButtonElement>('[data-collapse-toggle]');
     if (toggle) {
@@ -518,23 +486,23 @@ export function Markdown({ markdown, space, pagePath, pageId, shareLinksPageId, 
       return;
     }
 
-    const image = target.closest<HTMLImageElement>('.folio-md-segment img');
+    const image = target.closest<HTMLImageElement>('.sotai-md-segment img');
     if (image) {
       event.preventDefault();
       setLightbox({ src: image.currentSrc || image.src, alt: image.alt, zoom: 1 });
       return;
     }
 
-    // Round 22.09.2026: a pasted Folio page URL, already resolved to a
-    // title by rehypeFolioLinks.ts — the app route is baked into the
-    // attribute itself (folioLinkNavPath), so unlike data-folio-link below
+    // Round 22.09.2026: a pasted Sotai page URL, already resolved to a
+    // title by rehypeSotaiLinks.ts — the app route is baked into the
+    // attribute itself (sotaiLinkNavPath), so unlike data-sotai-link below
     // this needs no /api/resolve round-trip at click time at all.
     // Obsidian constructs (shared/ofm): a `#tag` chip opens the search, `[[#Heading]]` scrolls here, a link to a page that
     // does not exist offers to create it, one whose answer has not come yet does nothing.
-    const tagChip = target.closest<HTMLElement>('a[data-folio-tag]');
+    const tagChip = target.closest<HTMLElement>('a[data-sotai-tag]');
     if (tagChip) {
       event.preventDefault();
-      requestSearch(`tag:${tagChip.dataset.folioTag ?? ''}`);
+      requestSearch(`tag:${tagChip.dataset.sotaiTag ?? ''}`);
       return;
     }
     const selfLink = target.closest<HTMLElement>('a[data-wikilink-self]');
@@ -544,7 +512,7 @@ export function Markdown({ markdown, space, pagePath, pageId, shareLinksPageId, 
       el?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
       return;
     }
-    const wikilink = target.closest<HTMLElement>('a[data-wikilink-state="pending"], a[data-wikilink-state="unresolved"], div.folio-embed--unresolved');
+    const wikilink = target.closest<HTMLElement>('a[data-wikilink-state="pending"], a[data-wikilink-state="unresolved"], div.sotai-embed--unresolved');
     if (wikilink) {
       event.preventDefault();
       if (wikilink.dataset.wikilinkState === 'unresolved') {
@@ -554,72 +522,32 @@ export function Markdown({ markdown, space, pagePath, pageId, shareLinksPageId, 
       return;
     }
 
-    const navAnchor = target.closest<HTMLAnchorElement>('a[data-folio-nav]');
+    const navAnchor = target.closest<HTMLAnchorElement>('a[data-sotai-nav]');
     if (navAnchor) {
       event.preventDefault();
-      navigate(navAnchor.getAttribute('data-folio-nav') ?? '/');
+      navigate(navAnchor.getAttribute('data-sotai-nav') ?? '/');
       return;
     }
 
-    const anchor = target.closest<HTMLAnchorElement>('a[data-folio-link]');
+    const anchor = target.closest<HTMLAnchorElement>('a[data-sotai-link]');
     if (!anchor) return;
-    // An extensionless link (`../getting-started`, `../LICENSE`) may name a page
-    // or a plain file: the page wins when one resolves, otherwise the raw-file
-    // link the anchor carries (relativeLinks.ts) opens exactly as it always did.
-    const fileFallback = anchor.hasAttribute('data-folio-file');
-    // A share guest cannot resolve pages at all: the file link, as before.
-    if (shareToken && fileFallback) return;
-    event.preventDefault();
-    const relPath = anchor.getAttribute('data-folio-link') ?? '';
-    const notFound = () => {
-      if (fileFallback) window.open(anchor.href, '_blank', 'noopener,noreferrer');
-      else showHint(t('link.notFound', { path: relPath }));
-    };
-
-    // Public site: a relative page link resolves through the anonymous route
-    // (the session-only /api/resolve below would 401) and lands on the site's URL
-    // for that page, in path or host mode alike.
-    if (publicSite) {
-      try {
-        navigate(publicSite.pageUrl(await publicSite.resolvePath(relPath)));
-      } catch {
-        notFound();
-      }
-      return;
-    }
-
-    // Round 8: a share link grants access to exactly the ONE page it was
-    // created for — /api/resolve requires a real session (server-side
-    // session.requireSpaceRole) and would just 401 for an anonymous guest.
-    // Never make that call from the public route; shareToken's presence IS
-    // "we're rendering on /share/:token" (SharedPageView always passes it).
-    if (shareToken) {
-      showHint(t('link.shareUnavailable'));
-      return;
-    }
-
-    try {
-      const res = await fetch(`/api/resolve?space=${encodeURIComponent(space)}&path=${encodeURIComponent(relPath)}`);
-      if (!res.ok) throw new Error('unresolved');
-      const meta = (await res.json()) as PageMeta;
-      navigate(`/s/${meta.space}/p/${meta.id}`);
-    } catch {
-      notFound();
-    }
+    return followRelativeLink({ event, anchor, shareToken, publicSite, space, navigate,
+      showNotFound: path => showHint(t('link.notFound', { path })),
+      showShareUnavailable: () => showHint(t('link.shareUnavailable')) });
   }
 
   return (
-    <div className="folio-markdown" ref={containerRef} onClick={handleClick}>
+    <div className="sotai-markdown" ref={containerRef} onClick={handleClick}>
       {rendered.map((segment, index) =>
         segment.type === 'mermaid' ? (
-          <div className="folio-mermaid-segment" key={index}>
+          <div className="sotai-mermaid-segment" key={index}>
             <MermaidBlock code={segment.code} />
           </div>
         ) : segment.type === 'base' ? (
-          <div className="folio-base-segment" key={index}>
+          <div className="sotai-base-segment" key={index}>
             {/* A base lists pages and their properties for a signed-in reader; a share guest or a public visitor gets a note. */}
             {shareToken || publicSite ? (
-              <p className="text-sm text-neutral-400 dark:text-neutral-500">{t('base.unavailable')}</p>
+              <p className="text-sm text-muted dark:text-muted">{t('base.unavailable')}</p>
             ) : (
               <Suspense fallback={null}>
                 <BaseEmbed source={segment.code} space={space} pageId={pageId} />
@@ -627,27 +555,27 @@ export function Markdown({ markdown, space, pagePath, pageId, shareLinksPageId, 
             )}
           </div>
         ) : segment.type === 'pagetree' ? (
-          <div className="folio-pagetree-segment" key={index}>
+          <div className="sotai-pagetree-segment" key={index}>
             {/* No pageId: same contexts that hide backlinks (a history-version
                 preview, a synthetic folder listing, or the public share route
                 — see this prop's own doc comment) have no "whose subtree"
                 to fetch either. Shows the same empty-state copy rather than
                 attempting a fetch against a blank id. */}
             {pageId && !publicSite ? <PageTree pageId={pageId} depth={segment.depth} /> : (
-              <p className="text-sm text-neutral-400 dark:text-neutral-500">{t('pagetree.empty')}</p>
+              <p className="text-sm text-muted dark:text-muted">{t('pagetree.empty')}</p>
             )}
           </div>
         ) : segment.type === 'form-embed' ? (
-          <div className="folio-form-embed-segment" key={index}>
-            {/* A form is filled in inside Folio; an anonymous reader of a public site gets a neutral note. */}
+          <div className="sotai-form-embed-segment" key={index}>
+            {/* A form is filled in inside Sotai; an anonymous reader of a public site gets a neutral note. */}
             {publicSite ? (
-              <p className="text-sm text-neutral-400 dark:text-neutral-500">{t('form.publicUnavailable')}</p>
+              <p className="text-sm text-muted dark:text-muted">{t('form.publicUnavailable')}</p>
             ) : (
               <FormEmbed pageId={segment.pageId} />
             )}
           </div>
         ) : segment.html.trim() === '' ? null : (
-          <div className="folio-md-segment" key={index} dangerouslySetInnerHTML={segment.innerHtmlProp} />
+          <HtmlSegment key={index} html={segment.html} />
         ),
       )}
       {ownPageId && !publicSite && <Backlinks pageId={ownPageId} />}
@@ -666,26 +594,26 @@ export function Markdown({ markdown, space, pagePath, pageId, shareLinksPageId, 
         ),
       )}
       {offer && (
-        <div className="folio-offer" role="status">
+        <div className="sotai-offer" role="status">
           <span>{t('wikilink.notFound', { name: offer.name })}</span>
           {offer.target && (
             <button type="button" disabled={creating} onClick={() => void createFromOffer()}>
               {creating ? t('wikilink.creating') : t('wikilink.create', { name: offer.target.stem })}
             </button>
           )}
-          <button type="button" className="folio-offer__close" aria-label={t('image.close')} onClick={() => setOffer(null)}>
+          <button type="button" className="sotai-offer__close" aria-label={t('image.close')} onClick={() => setOffer(null)}>
             ×
           </button>
         </div>
       )}
       {hint && (
-        <div className="folio-hint" role="status">
+        <div className="sotai-hint" role="status">
           {hint}
         </div>
       )}
       {lightbox && (
         <div
-          className="folio-lightbox"
+          className="sotai-lightbox"
           role="dialog"
           aria-modal="true"
           aria-label={t('image.viewer')}
@@ -693,7 +621,7 @@ export function Markdown({ markdown, space, pagePath, pageId, shareLinksPageId, 
             if (event.target === event.currentTarget) setLightbox(null);
           }}
         >
-          <div className="folio-lightbox__toolbar">
+          <div className="sotai-lightbox__toolbar">
             <button
               type="button"
               aria-label={t('image.zoomOut')}
@@ -702,7 +630,7 @@ export function Markdown({ markdown, space, pagePath, pageId, shareLinksPageId, 
             >−</button>
             <button
               type="button"
-              className="folio-lightbox__zoom"
+              className="sotai-lightbox__zoom"
               aria-label={t('image.resetZoom')}
               title={t('image.resetZoom')}
               onClick={() => setLightbox((current) => current && { ...current, zoom: 1 })}
@@ -715,13 +643,13 @@ export function Markdown({ markdown, space, pagePath, pageId, shareLinksPageId, 
             >+</button>
             <button
               type="button"
-              className="folio-lightbox__close"
+              className="sotai-lightbox__close"
               aria-label={t('image.close')}
               title={t('image.close')}
               onClick={() => setLightbox(null)}
             >×</button>
           </div>
-          <div className="folio-lightbox__viewport">
+          <div className="sotai-lightbox__viewport">
             <img
               src={lightbox.src}
               alt={lightbox.alt}

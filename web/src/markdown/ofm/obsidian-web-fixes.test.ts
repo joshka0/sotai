@@ -35,7 +35,7 @@ describe('inline embeds transclude', () => {
   it('splits the paragraph around an embed in the middle of a line', () => {
     const html = render('see ![[Note]] here', { ...ready([note]), embedsEnabled: true });
     expect(html).toContain('<p>see</p>');
-    expect(html).toContain('data-folio-embed="p-note"');
+    expect(html).toContain('data-sotai-embed="p-note"');
     expect(html).toContain('<p>here</p>');
   });
   it('keeps a lone embed as it was', () => {

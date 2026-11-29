@@ -17,15 +17,15 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { setUpTestSchema, deleteTestSpace } from '../db/testSchema.js';
-import * as storage from '../storage.js';
-import * as authStore from '../auth/store.js';
+import * as storage from '../fixture.js';
+import * as authStore from '../fixture.js';
 import { createAccessRequest, decideAccessRequest, listNotifications, markNotificationsRead } from './routes.js';
-import * as store from './store.js';
 
 /** The status of an HttpError, to check not just "it threw" but "it threw exactly 409/403". */
 async function statusOf(promise: Promise<unknown>): Promise<number | undefined> {
   try {
     await promise;
+
     return undefined;
   } catch (err) {
     return (err as { status?: number }).status;
@@ -33,8 +33,10 @@ async function statusOf(promise: Promise<unknown>): Promise<number | undefined> 
 }
 
 let seq = 0;
+
 function newEmail(prefix: string): string {
   seq += 1;
+
   return `${prefix}-${Date.now()}-${seq}@t.local`;
 }
 
@@ -49,10 +51,10 @@ describe('notifications/routes (round 31, real PG)', () => {
   });
 
   it('createAccessRequest: the row goes to the space admins and the instance admins; the requester and an unrelated editor get none', async () => {
-    const requester = await authStore.createUser({ email: newEmail('req-requester'), name: 'Requester', passwordHash: 'x', isAdmin: false });
-    const spaceAdmin = await authStore.createUser({ email: newEmail('req-spaceadmin'), name: 'SpaceAdmin', passwordHash: 'x', isAdmin: false });
-    const instanceAdmin = await authStore.createUser({ email: newEmail('req-instadmin'), name: 'InstanceAdmin', passwordHash: 'x', isAdmin: true });
-    const editor = await authStore.createUser({ email: newEmail('req-editor'), name: 'Editor', passwordHash: 'x', isAdmin: false });
+    const requester = await authStore.createUser({ email: newEmail('req-requester'), name: 'Requester', isAdmin: false });
+    const spaceAdmin = await authStore.createUser({ email: newEmail('req-spaceadmin'), name: 'SpaceAdmin', isAdmin: false });
+    const instanceAdmin = await authStore.createUser({ email: newEmail('req-instadmin'), name: 'InstanceAdmin', isAdmin: true });
+    const editor = await authStore.createUser({ email: newEmail('req-editor'), name: 'Editor', isAdmin: false });
     const space = await storage.createSpace(`Notif Request ${Date.now()}`, null);
     await authStore.setMembership(space.slug, spaceAdmin.id, 'admin');
     await authStore.setMembership(space.slug, editor.id, 'editor');
@@ -66,13 +68,13 @@ describe('notifications/routes (round 31, real PG)', () => {
     const adminFeed = await listNotifications(spaceAdmin);
     expect(adminFeed.items).toHaveLength(1);
     expect(adminFeed.items[0].kind).toBe('access_request');
-    expect(adminFeed.items[0].accessRequest.id).toBe(created.id);
-    expect(adminFeed.items[0].accessRequest.spaceName).toBe(space.name);
-    expect(adminFeed.items[0].accessRequest.requester.name).toBe('Requester');
+    expect(adminFeed.items[0].accessRequest!.id).toBe(created.id);
+    expect(adminFeed.items[0].accessRequest!.spaceName).toBe(space.name);
+    expect(adminFeed.items[0].accessRequest!.requester.name).toBe('Requester');
     expect(adminFeed.items[0].readAt).toBeNull();
     expect(adminFeed.unread).toBe(1);
 
-    expect((await listNotifications(instanceAdmin)).items.map((i) => i.accessRequest.id)).toContain(created.id);
+    expect((await listNotifications(instanceAdmin)).items.map((i) => i.accessRequest!.id)).toContain(created.id);
     expect((await listNotifications(requester)).items).toEqual([]);
     expect((await listNotifications(editor)).items).toEqual([]);
 
@@ -80,8 +82,8 @@ describe('notifications/routes (round 31, real PG)', () => {
   });
 
   it('createAccessRequest: a repeated request returns the same one and does not breed a second row in the feed', async () => {
-    const requester = await authStore.createUser({ email: newEmail('dup-requester'), name: 'Requester', passwordHash: 'x', isAdmin: false });
-    const spaceAdmin = await authStore.createUser({ email: newEmail('dup-spaceadmin'), name: 'SpaceAdmin', passwordHash: 'x', isAdmin: false });
+    const requester = await authStore.createUser({ email: newEmail('dup-requester'), name: 'Requester', isAdmin: false });
+    const spaceAdmin = await authStore.createUser({ email: newEmail('dup-spaceadmin'), name: 'SpaceAdmin', isAdmin: false });
     const space = await storage.createSpace(`Notif Dup ${Date.now()}`, null);
     await authStore.setMembership(space.slug, spaceAdmin.id, 'admin');
 
@@ -90,15 +92,15 @@ describe('notifications/routes (round 31, real PG)', () => {
     expect(second.id).toBe(first.id);
 
     const feed = await listNotifications(spaceAdmin);
-    expect(feed.items.filter((i) => i.accessRequest.id === first.id)).toHaveLength(1);
+    expect(feed.items.filter((i) => i.accessRequest!.id === first.id)).toHaveLength(1);
     expect(feed.items).toHaveLength(1);
 
     await deleteTestSpace(space.slug);
   });
 
   it('createAccessRequest: 409 when access is already there (an explicit membership or a space visible to the instance); 404 for an unknown space', async () => {
-    const member = await authStore.createUser({ email: newEmail('has-member'), name: 'Member', passwordHash: 'x', isAdmin: false });
-    const outsider = await authStore.createUser({ email: newEmail('has-outsider'), name: 'Outsider', passwordHash: 'x', isAdmin: false });
+    const member = await authStore.createUser({ email: newEmail('has-member'), name: 'Member', isAdmin: false });
+    const outsider = await authStore.createUser({ email: newEmail('has-outsider'), name: 'Outsider', isAdmin: false });
     const space = await storage.createSpace(`Notif HasAccess ${Date.now()}`, null);
     await authStore.setMembership(space.slug, member.id, 'viewer');
 
@@ -113,9 +115,9 @@ describe('notifications/routes (round 31, real PG)', () => {
   });
 
   it('decideAccessRequest: a non-admin gets 403, and an already decided request — 409', async () => {
-    const requester = await authStore.createUser({ email: newEmail('dec-requester'), name: 'Requester', passwordHash: 'x', isAdmin: false });
-    const spaceAdmin = await authStore.createUser({ email: newEmail('dec-spaceadmin'), name: 'SpaceAdmin', passwordHash: 'x', isAdmin: false });
-    const stranger = await authStore.createUser({ email: newEmail('dec-stranger'), name: 'Stranger', passwordHash: 'x', isAdmin: false });
+    const requester = await authStore.createUser({ email: newEmail('dec-requester'), name: 'Requester', isAdmin: false });
+    const spaceAdmin = await authStore.createUser({ email: newEmail('dec-spaceadmin'), name: 'SpaceAdmin', isAdmin: false });
+    const stranger = await authStore.createUser({ email: newEmail('dec-stranger'), name: 'Stranger', isAdmin: false });
     const space = await storage.createSpace(`Notif Decide ${Date.now()}`, null);
     await authStore.setMembership(space.slug, spaceAdmin.id, 'admin');
     await authStore.setMembership(space.slug, stranger.id, 'editor');
@@ -136,7 +138,7 @@ describe('notifications/routes (round 31, real PG)', () => {
     // The requester sees the decision in their feed — a silent refusal is no better than "it got lost".
     const requesterFeed = await listNotifications(requester);
     expect(requesterFeed.items[0].kind).toBe('access_decision');
-    expect(requesterFeed.items[0].accessRequest.status).toBe('denied');
+    expect(requesterFeed.items[0].accessRequest!.status).toBe('denied');
 
     // A second attempt (a second administrator with an open tab) — 409, not an overwrite.
     expect(await statusOf(decideAccessRequest(spaceAdmin, request.id, { decision: 'approve', role: 'admin' }))).toBe(409);
@@ -145,8 +147,8 @@ describe('notifications/routes (round 31, real PG)', () => {
   });
 
   it('decideAccessRequest: an approval really grants the chosen role (through applyAccessBulk) and notifies the requester', async () => {
-    const requester = await authStore.createUser({ email: newEmail('appr-requester'), name: 'Requester', passwordHash: 'x', isAdmin: false });
-    const spaceAdmin = await authStore.createUser({ email: newEmail('appr-spaceadmin'), name: 'SpaceAdmin', passwordHash: 'x', isAdmin: false });
+    const requester = await authStore.createUser({ email: newEmail('appr-requester'), name: 'Requester', isAdmin: false });
+    const spaceAdmin = await authStore.createUser({ email: newEmail('appr-spaceadmin'), name: 'SpaceAdmin', isAdmin: false });
     const space = await storage.createSpace(`Notif Approve ${Date.now()}`, null);
     await authStore.setMembership(space.slug, spaceAdmin.id, 'admin');
 
@@ -160,8 +162,8 @@ describe('notifications/routes (round 31, real PG)', () => {
     const requesterFeed = await listNotifications(requester);
     expect(requesterFeed.items).toHaveLength(1);
     expect(requesterFeed.items[0].kind).toBe('access_decision');
-    expect(requesterFeed.items[0].accessRequest.grantedRole).toBe('editor');
-    expect(requesterFeed.items[0].accessRequest.decidedBy?.id).toBe(spaceAdmin.id);
+    expect(requesterFeed.items[0].accessRequest!.grantedRole).toBe('editor');
+    expect(requesterFeed.items[0].accessRequest!.decidedBy?.id).toBe(spaceAdmin.id);
     expect(requesterFeed.unread).toBe(1);
 
     // After the approval access is already there — a new request for the same space is pointless.
@@ -171,9 +173,9 @@ describe('notifications/routes (round 31, real PG)', () => {
   });
 
   it('markNotificationsRead: marks only its own rows — does not touch other people\'s even by an explicit id', async () => {
-    const requester = await authStore.createUser({ email: newEmail('read-requester'), name: 'Requester', passwordHash: 'x', isAdmin: false });
-    const adminA = await authStore.createUser({ email: newEmail('read-admin-a'), name: 'AdminA', passwordHash: 'x', isAdmin: false });
-    const adminB = await authStore.createUser({ email: newEmail('read-admin-b'), name: 'AdminB', passwordHash: 'x', isAdmin: false });
+    const requester = await authStore.createUser({ email: newEmail('read-requester'), name: 'Requester', isAdmin: false });
+    const adminA = await authStore.createUser({ email: newEmail('read-admin-a'), name: 'AdminA', isAdmin: false });
+    const adminB = await authStore.createUser({ email: newEmail('read-admin-b'), name: 'AdminB', isAdmin: false });
     const space = await storage.createSpace(`Notif Read ${Date.now()}`, null);
     await authStore.setMembership(space.slug, adminA.id, 'admin');
     await authStore.setMembership(space.slug, adminB.id, 'admin');
@@ -188,7 +190,7 @@ describe('notifications/routes (round 31, real PG)', () => {
     const afterForeign = await markNotificationsRead(adminA, { ids: [foreignId] });
     expect(afterForeign.unread).toBe(1);
     expect((await listNotifications(adminB)).items[0].readAt).toBeNull();
-    expect((await store.listNotifications(adminA.id))[0].readAt).toBeNull();
+    expect((await listNotifications(adminA)).items[0].readAt).toBeNull();
 
     // One's own — without a list, "all of mine".
     const afterAll = await markNotificationsRead(adminA, {});

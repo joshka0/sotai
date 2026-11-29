@@ -30,7 +30,7 @@ export interface BoardViewport {
   zoom: number;
 }
 
-const VIEWPORT_KEY_PREFIX = 'folio.board.viewport:';
+const VIEWPORT_KEY_PREFIX = 'sotai.board.viewport:';
 
 function isFiniteNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value);
@@ -45,7 +45,9 @@ function isFiniteNumber(value: unknown): value is number {
  * past 400% is not worth keeping either: the board reopens fitted.
  */
 export const STORED_ZOOM_MIN_EXCLUSIVE = 0.1;
+
 export const STORED_ZOOM_MAX = 4;
+
 /** Scroll is in scene units; anything beyond this is a corrupted number, not a place on a board. */
 const STORED_SCROLL_LIMIT = 1e7;
 
@@ -73,13 +75,17 @@ export function isUsableViewport(viewport: Partial<BoardViewport> | null | undef
  */
 export function readStoredViewport(pageId: string): BoardViewport | null {
   if (!pageId) return null;
+
   try {
     const raw = localStorage.getItem(VIEWPORT_KEY_PREFIX + pageId);
+
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<BoardViewport> | null;
+
     if (isUsableViewport(parsed)) {
       return { scrollX: parsed.scrollX, scrollY: parsed.scrollY, zoom: parsed.zoom };
     }
+
     return null;
   } catch {
     return null;
@@ -94,6 +100,7 @@ export function readStoredViewport(pageId: string): BoardViewport | null {
  */
 export function storeViewport(pageId: string, viewport: BoardViewport): void {
   if (!pageId || !isUsableViewport(viewport)) return;
+
   try {
     localStorage.setItem(VIEWPORT_KEY_PREFIX + pageId, JSON.stringify(viewport));
   } catch {
@@ -134,6 +141,7 @@ export function createViewportPersister(pageId: string, delayMs: number): Viewpo
     clearTimer();
     timer = setTimeout(() => {
       timer = null;
+
       if (pending) storeViewport(pageId, pending);
       pending = null;
     }, delayMs);
@@ -143,6 +151,7 @@ export function createViewportPersister(pageId: string, delayMs: number): Viewpo
     clearTimer();
     const toSave = viewport ?? pending;
     pending = null;
+
     if (toSave) storeViewport(pageId, toSave);
   }
 

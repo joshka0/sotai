@@ -2,36 +2,40 @@ import { defaultSchema } from 'rehype-sanitize';
 import type { Options as Schema } from 'rehype-sanitize';
 
 const defaultAttributes = defaultSchema.attributes ?? {};
+
 const defaultWildcard = defaultAttributes['*'] ?? [];
+
 // The default schema lets an <a> carry only the class GFM footnotes give their back-reference. The OFM links
 // (wikilinks, tag chips - rehypeOfmLinks.ts) are <a>s with classes of their own.
-const OFM_LINK_CLASSES = ['folio-wikilink', 'folio-wikilink--unresolved', 'folio-wikilink--file', 'folio-tag'];
+const OFM_LINK_CLASSES = ['sotai-wikilink', 'sotai-wikilink--unresolved', 'sotai-wikilink--file', 'sotai-tag'];
+
 const defaultA = (defaultAttributes.a ?? []).map((entry) =>
   Array.isArray(entry) && entry[0] === 'className' ? (([...entry, ...OFM_LINK_CLASSES] as unknown) as typeof entry) : entry,
 );
+
 const defaultTagNames = defaultSchema.tagNames ?? [];
 
 /**
  * Extends rehype-sanitize's GitHub-style default schema for what this
  * renderer additionally produces:
  * - `className` everywhere (GFM alert callouts, mermaid/segment wrappers,
- *   round 15's `.folio-mention` pill — see mentions.ts);
- * - `dataFolioLink`/`dataFolioFile`/`dataAlert`/`dataAlertLabel`/`dataDirectiveLabel`/
+ *   round 15's `.sotai-mention` pill — see mentions.ts);
+ * - `dataSotaiLink`/`dataSotaiFile`/`dataAlert`/`dataAlertLabel`/`dataDirectiveLabel`/
  *   `dataCollapseSlug`/`dataCollapseToggle`/`dataNoteIndex`, this renderer's
  *   own data-* hooks (round 5 adds the collapse pair; round 22 adds the
  *   translated alert label; `dataDirectiveLabel` names an unknown container
  *   directive whose body is kept — see directiveFallback.ts; `dataNoteIndex`
  *   is the notes panel's reading-mode scroll target, see noteIds.ts);
- * - `dataFolioNav` (round 22.09.2026: a resolved absolute/root-relative
- *   Folio page URL rewritten to an in-app link — see rehypeFolioLinks.ts —
+ * - `dataSotaiNav` (round 22.09.2026: a resolved absolute/root-relative
+ *   Sotai page URL rewritten to an in-app link — see rehypeSotaiLinks.ts —
  *   carries the app route to navigate to on click, same idea as
- *   `dataFolioLink` for a relative `.md` link but already a full route, not
+ *   `dataSotaiLink` for a relative `.md` link but already a full route, not
  *   a page-relative path needing `/api/resolve`);
  * - the OFM hooks (Obsidian vault compatibility, wave 2; see shared/ofm/remark.ts and
  *   rehypeOfmLinks.ts): `dataCallout` (the callout's own type, `info`, `faq` ... next
  *   to the look in `dataAlert`), `dataWikilink*` (a wikilink's target, fragment, state),
- *   `dataFolioTag` (a tag chip), `dataMath` (the TeX of a formula, which KaTeX draws
- *   in the browser), `dataFolioEmbed`/`dataEmbedFragment`/`dataEmbedLabel` (the
+ *   `dataSotaiTag` (a tag chip), `dataMath` (the TeX of a formula, which KaTeX draws
+ *   in the browser), `dataSotaiEmbed`/`dataEmbedFragment`/`dataEmbedLabel` (the
  *   placeholder an embedded note is drawn into). `open` on `details` is a callout
  *   that starts unfolded (`> [!tip]+`) - the default schema already allows it.
  * - `target`/`rel` on links, for external links opened in a new tab;
@@ -55,7 +59,7 @@ const defaultTagNames = defaultSchema.tagNames ?? [];
  *   Both are purely presentational and carry nothing scriptable; `width` and
  *   `span`, the only attributes they are ever given, are already in the
  *   default `'*'` list, so the tag names are the whole addition. Round 17's
- *   cell backgrounds need nothing at all here: they are `folio-bg-*` classes
+ *   cell backgrounds need nothing at all here: they are `sotai-bg-*` classes
  *   and `className` is allowed above (the same classes the round-16b
  *   Confluence importer stamps on raw-HTML table cells).
  *
@@ -70,7 +74,7 @@ const defaultTagNames = defaultSchema.tagNames ?? [];
  * `<details>`) and a literal `<br>` inside a pipe-table cell both pass
  * through unchanged with zero schema additions needed here.
  */
-export const folioSanitizeSchema: Schema = {
+export const sotaiSanitizeSchema: Schema = {
   ...defaultSchema,
   tagNames: Array.from(
     new Set([...defaultTagNames, 'details', 'summary', 'button', 'mark', 'u', 'colgroup', 'col', 'abbr']),
@@ -88,20 +92,20 @@ export const folioSanitizeSchema: Schema = {
       'dataWikilinkEmbed',
       'dataWikilinkState',
       'dataWikilinkSelf',
-      'dataFolioTag',
+      'dataSotaiTag',
       'dataMath',
-      'dataFolioEmbed',
+      'dataSotaiEmbed',
       'dataEmbedFragment',
       'dataEmbedLabel',
       'dataDirectiveLabel',
-      'dataFolioLink',
-      'dataFolioFile',
-      'dataFolioNav',
+      'dataSotaiLink',
+      'dataSotaiFile',
+      'dataSotaiNav',
       'dataCollapseSlug',
       'dataNoteIndex',
       'id',
     ],
-    a: [...defaultA, 'target', 'rel', 'dataFolioLink', 'dataFolioFile', 'dataFolioNav'],
+    a: [...defaultA, 'target', 'rel', 'dataSotaiLink', 'dataSotaiFile', 'dataSotaiNav'],
     button: ['type', 'ariaLabel', 'dataCollapseToggle', 'dataTableToggle'],
   },
 };

@@ -1,3 +1,6 @@
+import { contentDisposition, setExportHeaders } from './headers.js';
+import { recordContentRead } from '../authorization/readAudit.js';
+import { requestFrom as auditRequest } from '../authorization/identity.js';
 /**
  * Round 23 (export) route registration — PDF/DOCX/MD export, the agent-facing
  * `GET /share/:token.md`, includeChildren subtree collation. See DEV-PLAN's
@@ -17,9 +20,10 @@ import { officeFormat } from '../../shared/contracts.js';
 import { queryString } from '../validate.js';
 import { collectForExport, singlePage } from './collect.js';
 import { inlineTemplateImages, readSpaceExportSettings, validateExportSettingsBody, writeSpaceExportSettings } from './spaceSettings.js';
-import type { ExportTruncation } from './limits.js';
 import { assembleMarkdown, type AssembledExport } from './markdown.js';
-import { buildPrintHtml, consumePrintTicket, issuePrintTicket, PRINT_TICKET_TTL_MS } from './print.js';
+import { buildPrintHtml } from './print.js';
+import { consumePrintTicket, issuePrintTicket, PRINT_TICKET_TTL_MS } from './printTicket.js';
+import { printContentSecurityPolicy } from './printSanitize.js';
 import { isChromiumAvailable, renderPdf } from './pdf.js';
 import { resolveShareScope } from './shareScope.js';
 import { assembleYaml } from './yaml.js';
@@ -35,7 +39,6 @@ export function slugOf(entry: PageIndexEntry): string {
   if (entry.kind === 'board') return base.slice(0, -'.excalidraw.svg'.length);
   if (entry.kind === 'table') return base.slice(0, -'.table.md'.length);
   if (entry.kind === 'pdf') return base.slice(0, -'.pdf'.length);
-  if (entry.kind === 'canvas') return base.slice(0, -'.canvas'.length);
   if (entry.kind === 'base') return base.slice(0, -'.base'.length);
   if (entry.kind === 'office') {
     const fmt = officeFormat(entry.relPath);
@@ -60,28 +63,6 @@ export function slugOf(entry: PageIndexEntry): string {
   return stem;
 }
 
-/**
- * Non-ASCII filenames (uk titles are the norm here) break Node outright on
- * a raw header value — same ASCII-fallback + RFC 5987 pair the public asset
- * route in server/index.ts already uses.
- */
-function contentDisposition(kind: 'inline' | 'attachment', filename: string): string {
-  const ascii = filename.replace(/[^\x20-\x7e]/g, '_').replace(/["\\]/g, '') || 'export';
-  return `${kind}; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(filename)}`;
-}
-
-/**
- * The "field in API responses" half of the truncation contract (the other
- * half is the HTML comment inside the markdown itself). These endpoints
- * return a file, not JSON, so the structured signal is a header — always
- * present, never silent.
- */
-function setExportHeaders(reply: FastifyReply, pageCount: number, truncation: ExportTruncation | null): void {
-  reply.header('X-Folio-Export-Pages', String(pageCount));
-  reply.header('X-Folio-Export-Truncated', truncation ? truncation.reason : 'false');
-  if (truncation) reply.header('X-Folio-Export-Truncation-Detail', truncation.message.replace(/[^\x20-\x7e]/g, '_'));
-}
-
 /** `?children=1` / `?flatten=0` — absent means the default. */
 function boolParam(request: FastifyRequest, key: string, fallback: boolean): boolean {
   const raw = queryString(request.query, key);
@@ -92,6 +73,7 @@ function boolParam(request: FastifyRequest, key: string, fallback: boolean): boo
 interface ExportRequest {
   entry: PageIndexEntry;
   assembled: AssembledExport;
+  included: string[];
 }
 
 /**
@@ -126,7 +108,7 @@ async function buildExport(
     tableViewId: queryString(request.query, 'view') || undefined,
     currentUser: request.authUser?.email,
   });
-  return { entry, assembled };
+  return { entry, assembled, included: collected.pages.slice(0, assembled.pageCount).map(page => page.entry.id) };
 }
 
 /** Session-authenticated callers may opt into the subtree, but never get it implicitly. */
@@ -142,11 +124,12 @@ export function registerExportRoutes(app: FastifyInstance): void {
     // another space (collect.ts). It is still OPT-IN: `includeChildren`
     // defaults to false everywhere in this round, so `GET .../export.md` with
     // no query means exactly the one page, same as before R23.
-    const { assembled } = await buildExport(request, entry, AUTHENTICATED_CHILDREN);
+    const { assembled, included } = await buildExport(request, entry, AUTHENTICATED_CHILDREN);
 
     reply.header('Content-Type', 'text/markdown; charset=utf-8');
     reply.header('Content-Disposition', contentDisposition('attachment', `${slugOf(entry)}.md`));
     setExportHeaders(reply, assembled.pageCount, assembled.truncation);
+    await recordContentRead(await auditRequest(request), included);
     return reply.send(assembled.markdown);
   });
 
@@ -157,7 +140,7 @@ export function registerExportRoutes(app: FastifyInstance): void {
     if (!(await isChromiumAvailable())) {
       throw badRequest('PDF export is unavailable: no chromium executable found (set CHROMIUM_PATH)');
     }
-    const { assembled } = await buildExport(request, entry, AUTHENTICATED_CHILDREN, undefined, false);
+    const { assembled, included } = await buildExport(request, entry, AUTHENTICATED_CHILDREN, undefined, false);
     const pdf = await renderPdf({
       markdown: assembled.markdown,
       entry,
@@ -168,6 +151,7 @@ export function registerExportRoutes(app: FastifyInstance): void {
     reply.header('Content-Type', 'application/pdf');
     reply.header('Content-Disposition', contentDisposition('attachment', `${slugOf(entry)}.pdf`));
     setExportHeaders(reply, assembled.pageCount, assembled.truncation);
+    await recordContentRead(await auditRequest(request), included);
     return reply.send(pdf);
   });
 
@@ -175,7 +159,7 @@ export function registerExportRoutes(app: FastifyInstance): void {
   app.get('/api/pages/:id/export.docx', async (request, reply) => {
     const { id } = request.params as { id: string };
     const entry = await session.requirePageRole(request, id, 'viewer');
-    const { assembled } = await buildExport(request, entry, AUTHENTICATED_CHILDREN);
+    const { assembled, included } = await buildExport(request, entry, AUTHENTICATED_CHILDREN);
     // Lazily imported: the `docx` library is only needed by this one route, and
     // a Stage-1-only deployment should not pay for it at boot.
     const { renderDocx } = await import('./docx.js');
@@ -184,6 +168,7 @@ export function registerExportRoutes(app: FastifyInstance): void {
     reply.header('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
     reply.header('Content-Disposition', contentDisposition('attachment', `${slugOf(entry)}.docx`));
     setExportHeaders(reply, assembled.pageCount, assembled.truncation);
+    await recordContentRead(await auditRequest(request), included);
     return reply.send(docx);
   });
 
@@ -205,6 +190,7 @@ export function registerExportRoutes(app: FastifyInstance): void {
     reply.header('Content-Type', 'application/yaml; charset=utf-8');
     reply.header('Content-Disposition', contentDisposition('attachment', `${slugOf(entry)}.yaml`));
     setExportHeaders(reply, assembled.pageCount, assembled.truncation);
+    await recordContentRead(await auditRequest(request), collected.pages.slice(0, assembled.pageCount).map(page => page.entry.id));
     return reply.send(assembled.yaml);
   });
 
@@ -221,16 +207,16 @@ export function registerExportRoutes(app: FastifyInstance): void {
   app.get('/api/pages/:id/print', async (request, reply) => {
     const { id } = request.params as { id: string };
     const entry = await session.requirePageRole(request, id, 'viewer');
-    const { assembled } = await buildExport(request, entry, AUTHENTICATED_CHILDREN);
+    const { assembled, included } = await buildExport(request, entry, AUTHENTICATED_CHILDREN);
     const html = await buildPrintHtml({ markdown: assembled.markdown, entry, baseUrl: requestBaseUrl(request) });
 
     if (boolParam(request, 'ticket', false)) {
-      const ticket = issuePrintTicket(html);
+      const ticket = issuePrintTicket(html, await auditRequest(request), included);
       return { url: `${requestBaseUrl(request)}/api/export/print/${ticket}`, expiresInSeconds: PRINT_TICKET_TTL_MS / 1000 };
     }
 
-    reply.header('Content-Type', 'text/html; charset=utf-8');
-    reply.header('X-Robots-Tag', 'noindex');
+    await recordContentRead(await auditRequest(request), included);
+    setPrintHeaders(reply);
     return reply.send(html);
   });
 
@@ -260,9 +246,21 @@ export function registerExportRoutes(app: FastifyInstance): void {
     // store then moves them into .folio/assets/. A failed fetch throws (400).
     const withImages = await inlineTemplateImages(settings);
     // One explicit commit of the .folio/ paths, attributed to the caller.
-    await writeSpaceExportSettings(space, withImages, { name: request.authUser!.name, email: request.authUser!.email });
+    await writeSpaceExportSettings(space, withImages);
     return readSpaceExportSettings(space);
   });
+}
+
+/**
+ * AF21: both print routes serve a document built from stored content on the
+ * app's origin, so the response forbids script, plugins, forms and a <base>,
+ * on top of the allowlist in printSanitize.ts. Read per call, like pdf.ts.
+ */
+function setPrintHeaders(reply: FastifyReply): void {
+  reply.header('Content-Type', 'text/html; charset=utf-8');
+  reply.header('Content-Security-Policy', printContentSecurityPolicy(process.env.EXPORT_ALLOW_REMOTE_ASSETS === '1'));
+  reply.header('X-Content-Type-Options', 'nosniff');
+  reply.header('X-Robots-Tag', 'noindex');
 }
 
 /**
@@ -312,12 +310,12 @@ export function registerPublicExportRoutes(app: FastifyInstance): void {
    */
   app.get('/api/export/print/:ticket', async (request, reply) => {
     const { ticket } = request.params as { ticket: string };
-    const html = consumePrintTicket(ticket);
-    if (!html) throw notFound('print ticket');
-    reply.header('Content-Type', 'text/html; charset=utf-8');
-    reply.header('X-Robots-Tag', 'noindex');
+    const print = consumePrintTicket(ticket);
+    if (!print) throw notFound('print ticket');
+    await recordContentRead(print.request, print.resources);
+    setPrintHeaders(reply);
     reply.header('Cache-Control', 'no-store');
-    return reply.send(html);
+    return reply.send(print.html);
   });
 }
 

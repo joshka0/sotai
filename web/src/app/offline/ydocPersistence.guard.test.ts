@@ -6,7 +6,8 @@
  * the document. The fake below behaves like y-indexeddb in exactly that
  * respect: `_storeUpdate` is the doc listener, and it throws while "closed".
  */
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
+import { installSession } from '../fk/session/unauthorized';
 import * as Y from 'yjs';
 
 const idb = vi.hoisted(() => ({
@@ -17,6 +18,14 @@ vi.mock('./db', () => ({ hasIndexedDb: () => true }));
 
 vi.mock('y-indexeddb', () => {
   class FakeIndexeddbPersistence {
+    db: { transaction: () => { oncomplete: (() => void) | null }; close: () => void } | null = {
+      close: () => {}, transaction: () => {
+        const transaction = { oncomplete: null as (() => void) | null };
+        queueMicrotask(() => transaction.oncomplete?.());
+
+        return transaction;
+      },
+    };
     closed = false;
     stored: Uint8Array[] = [];
     destroyed = false;
@@ -31,24 +40,30 @@ vi.mock('y-indexeddb', () => {
       this.stored.push(Y.encodeStateAsUpdate(doc));
       this._storeUpdate = (update: Uint8Array, origin: unknown) => {
         if (origin === this) return;
+
         if (this.closed) throw new Error("Failed to execute 'transaction' on 'IDBDatabase': The database connection is closing.");
         this.stored.push(update);
       };
+
       doc.on('update', this._storeUpdate);
       this.whenSynced = Promise.resolve(this);
     }
     async destroy() {
       this.destroyed = true;
+      this.db = null;
       this.doc.off('update', this._storeUpdate);
     }
     async clearData() {
       await this.destroy();
     }
   }
+
   return { IndexeddbPersistence: FakeIndexeddbPersistence, clearDocument: async () => undefined };
 });
 
 const { persistYDoc, MAX_REOPENS } = await import('./ydocPersistence');
+
+beforeEach(() => { installSession({ instance: 'browser-fixture', generation: 1 }, () => {}, 'owner'); });
 
 afterEach(() => {
   idb.instances.length = 0;
@@ -67,6 +82,7 @@ describe('persistYDoc guard', () => {
     expect(idb.instances).toHaveLength(2);
     expect(idb.instances[0].destroyed).toBe(true);
     const reopened = new Y.Doc();
+
     for (const update of idb.instances[1].stored) Y.applyUpdate(reopened, update);
     expect(reopened.getText('content').toString()).toBe('before after');
 
@@ -81,10 +97,12 @@ describe('persistYDoc guard', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const doc = new Y.Doc();
     persistYDoc('p2', doc);
+
     for (let i = 0; i <= MAX_REOPENS + 2; i++) {
       for (const instance of idb.instances) instance.closed = true;
       expect(() => doc.getText('content').insert(0, 'x')).not.toThrow();
     }
+
     expect(idb.instances).toHaveLength(MAX_REOPENS + 1);
     expect(error).toHaveBeenCalledWith(expect.stringContaining('gave up keeping a local copy'));
   });

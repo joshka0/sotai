@@ -16,7 +16,7 @@ export interface EmojiCategory {
   emojis: readonly string[];
 }
 
-/** The original Folio set: intentionally kept together as the Business group. */
+/** The original Sotai set: intentionally kept together as the Business group. */
 const BUSINESS_EMOJIS: readonly string[] = [
   '📄', '📝', '📋', '📌', '📎', '🗂️', '📁', '📚', '📖', '🔖',
   '💡', '🔥', '⭐', '✨', '🚀', '🎯', '🏆', '🎉', '🎨', '🧩',
@@ -329,6 +329,7 @@ for (const category of EMOJI_CATEGORIES) {
       .join(' ');
   }
 }
+
 // Emoji that are named but sit outside the grid (the default favorites row).
 for (const language of LANGUAGE_KEYWORDS) {
   for (const [emoji, keywords] of Object.entries(language.emoji)) {
@@ -346,6 +347,8 @@ for (const language of LANGUAGE_KEYWORDS) {
  */
 export function filterEmoji(query: string, emojiList: readonly string[]): string[] {
   const q = query.trim().toLowerCase();
+
   if (!q) return [...emojiList];
+
   return emojiList.filter((emoji) => emoji === query.trim() || (EMOJI_NAMES[emoji] ?? '').includes(q));
 }

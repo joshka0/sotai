@@ -1,3 +1,4 @@
+import { Hint } from '../onboarding/Hint';
 /**
  * `/s/:space/graph` — the space's graph on a full canvas (lazy route chunk:
  * d3-force and the canvas code load only here and in the page panel).
@@ -11,11 +12,11 @@
 import { useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { Maximize, Minus, Plus, SlidersHorizontal, Waypoints } from 'lucide-react';
 import type { GraphNodeKind } from '@shared/contracts';
 import { api } from '../api';
-import { useSetHeaderInfo } from '../Shell';
+import { useSetHeaderInfo } from '../fk/shell/pageMetadata';
 import { requestSearch } from '../../markdown/searchEvent';
 import { GraphCanvas, type GraphCanvasHandle } from './GraphCanvas';
 import { GraphControls } from './GraphControls';
@@ -24,11 +25,10 @@ import { useGraphSettings } from './graphSettings';
 import '../i18n/register';
 
 const iconButton =
-  'flex h-8 w-8 items-center justify-center rounded-md border border-neutral-200 bg-white/90 text-neutral-600 shadow-sm hover:bg-neutral-50 hover:text-neutral-900 dark:border-neutral-800 dark:bg-neutral-900/90 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:hover:text-neutral-50';
+  'flex h-8 w-8 items-center justify-center rounded-md border border-border bg-surface text-muted shadow-sm hover:bg-surface-muted hover:text-foreground dark:border-border dark:bg-surface dark:text-muted dark:hover:bg-surface-muted dark:hover:text-foreground';
 
-export function GraphPage() {
+export function GraphPage({ space }: { space: string }) {
   const { t } = useTranslation('app');
-  const { space = '' } = useParams<{ space: string }>();
   const [params] = useSearchParams();
   const pageId = params.get('page');
   const navigate = useNavigate();
@@ -48,6 +48,7 @@ export function GraphPage() {
   useSetHeaderInfo({ pagePath: '', title: centerTitle ? t('graph.local.of', { title: centerTitle }) : t('graph.title') });
 
   const groupsKey = JSON.stringify(settings.groups);
+
   const view = useMemo(
     () =>
       data
@@ -74,7 +75,7 @@ export function GraphPage() {
   const linkCount = view.links.filter((l) => !l.tree).length;
 
   return (
-    <div className="relative h-full min-h-[320px] w-full overflow-hidden bg-neutral-50/60 dark:bg-neutral-950">
+    <div data-onboarding-graph className="relative h-full min-h-[320px] w-full overflow-hidden bg-surface-muted dark:bg-background">
       {data && (
         <GraphCanvas
           key={pageId ?? 'space'}
@@ -89,33 +90,35 @@ export function GraphPage() {
         />
       )}
 
+      <div className="absolute bottom-4 left-4 right-4 z-10"><Hint id="graph" target="[data-onboarding-graph] canvas" /></div>
+
       {/* Top-left: what this is, how much of it, and the way back and forth between space and page.
           On a phone it stops short of the zoom / settings buttons (10.5rem) and the counts wrap under the title. */}
       <div className="pointer-events-none absolute left-3 top-3 flex max-w-[calc(100%-10.5rem)] flex-col gap-1 sm:max-w-md">
-        <div className="pointer-events-auto flex flex-wrap items-center gap-2 rounded-lg border border-neutral-200 bg-white/90 px-2.5 py-1.5 text-xs text-neutral-600 shadow-sm backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/90 dark:text-neutral-300">
-          <Waypoints size={14} className="shrink-0 text-indigo-500" aria-hidden="true" />
-          <span className="font-medium text-neutral-800 dark:text-neutral-100">{pageId ? t('graph.local.title') : t('graph.title')}</span>
+        <div className="pointer-events-auto flex flex-wrap items-center gap-2 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs text-muted shadow-sm backdrop-blur dark:border-border dark:bg-surface dark:text-muted">
+          <Waypoints size={14} className="shrink-0 text-accent" aria-hidden="true" />
+          <span className="font-medium text-foreground dark:text-foreground">{pageId ? t('graph.local.title') : t('graph.title')}</span>
           {data && (
-            <span className="tabular-nums text-neutral-400">{t('graph.counts', { pages: pageCount, links: linkCount })}</span>
+            <span className="tabular-nums text-muted">{t('graph.counts', { pages: pageCount, links: linkCount })}</span>
           )}
           {pageId ? (
-            <Link to={`/s/${encodeURIComponent(space)}/graph`} className="text-indigo-600 hover:underline dark:text-indigo-400">
+            <Link to={`/s/${encodeURIComponent(space)}/graph`} className="text-accent hover:underline dark:text-accent">
               {t('graph.local.wholeSpace')}
             </Link>
           ) : null}
         </div>
         {data?.truncated && (
-          <div role="status" className="pointer-events-auto rounded-lg border border-amber-300 bg-amber-50/95 px-2.5 py-1.5 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/90 dark:text-amber-200">
+          <div role="status" className="pointer-events-auto rounded-lg border border-warning bg-warning-muted px-2.5 py-1.5 text-xs text-warning dark:border-warning dark:bg-warning-muted dark:text-warning">
             {t('graph.truncated', { shown: data.limit, total: data.totalPages })}
           </div>
         )}
-        {isLoading && <div className="pointer-events-auto text-xs text-neutral-400">{t('ui.loading')}</div>}
+        {isLoading && <div className="pointer-events-auto text-xs text-muted">{t('ui.loading')}</div>}
         {error && (
-          <div role="alert" className="pointer-events-auto rounded-lg border border-red-300 bg-red-50 px-2.5 py-1.5 text-xs text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
+          <div role="alert" className="pointer-events-auto rounded-lg border border-danger bg-danger-muted px-2.5 py-1.5 text-xs text-danger dark:border-danger dark:bg-danger-muted dark:text-danger">
             {t('graph.error')}
           </div>
         )}
-        {data && view.nodes.length === 0 && <div className="pointer-events-auto text-xs text-neutral-500">{t('graph.empty')}</div>}
+        {data && view.nodes.length === 0 && <div className="pointer-events-auto text-xs text-muted">{t('graph.empty')}</div>}
       </div>
 
       {/* Top-right: settings and zoom. */}
@@ -132,7 +135,7 @@ export function GraphPage() {
           </button>
           <button
             type="button"
-            className={`${iconButton} ${controlsOpen ? 'ring-2 ring-indigo-400/60' : ''}`}
+            className={`${iconButton} ${controlsOpen ? 'ring-2 ring-focus' : ''}`}
             onClick={() => setControlsOpen((v) => !v)}
             aria-expanded={controlsOpen}
             aria-label={t('graph.settings')}
@@ -153,6 +156,7 @@ export function GraphPage() {
         <div className="absolute bottom-3 left-3 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-1 sm:max-w-xl">
           {view.legend.map((entry) => {
             const active = !!entry.query && settings.search.trim() === entry.query;
+
             return (
               <button
                 key={`${entry.label}-${entry.color}`}
@@ -160,13 +164,13 @@ export function GraphPage() {
                 disabled={!entry.query}
                 onClick={() => entry.query && update({ search: active ? '' : entry.query })}
                 title={entry.query ? t('graph.legendFilter', { query: entry.query }) : undefined}
-                className={`flex items-center gap-1.5 rounded-full border bg-white/90 px-2 py-0.5 text-[11px] text-neutral-700 shadow-sm backdrop-blur enabled:hover:bg-white dark:bg-neutral-900/90 dark:text-neutral-300 dark:enabled:hover:bg-neutral-800 ${
-                  active ? 'border-indigo-400' : 'border-neutral-200 dark:border-neutral-800'
+                className={`flex items-center gap-1.5 rounded-full border bg-surface px-2 py-0.5 text-[11px] text-foreground shadow-sm backdrop-blur enabled:hover:bg-surface dark:bg-surface dark:text-muted dark:enabled:hover:bg-surface-muted ${
+                  active ? 'border-accent' : 'border-border dark:border-border'
                 }`}
               >
                 <span className="h-2.5 w-2.5 rounded-full" style={{ background: entry.color }} aria-hidden="true" />
                 <span className="max-w-40 truncate">{entry.label}</span>
-                <span className="tabular-nums text-neutral-400">{entry.count}</span>
+                <span className="tabular-nums text-muted">{entry.count}</span>
               </button>
             );
           })}
@@ -175,13 +179,13 @@ export function GraphPage() {
 
       {/* Touch: the tapped node, with the way to open it. */}
       {selected && (
-        <div className="absolute inset-x-3 bottom-12 mx-auto flex max-w-sm items-center gap-2 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm shadow-lg dark:border-neutral-800 dark:bg-neutral-900">
+        <div className="absolute inset-x-3 bottom-12 mx-auto flex max-w-sm items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm shadow-lg dark:border-border dark:bg-surface">
           <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: selected.color }} aria-hidden="true" />
-          <span className="min-w-0 flex-1 truncate text-neutral-800 dark:text-neutral-100" title={selected.path}>
+          <span className="min-w-0 flex-1 truncate text-foreground dark:text-foreground" title={selected.path}>
             {selected.title}
           </span>
           {(isPageNode(selected) || selected.kind === 'tag') && (
-            <button type="button" onClick={() => open(selected)} className="shrink-0 rounded bg-indigo-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-indigo-500">
+            <button type="button" onClick={() => open(selected)} className="shrink-0 rounded bg-accent px-2.5 py-1 text-xs font-medium text-accent-foreground hover:bg-accent">
               {isPageNode(selected) ? t('graph.open') : t('graph.searchTag')}
             </button>
           )}
@@ -189,7 +193,7 @@ export function GraphPage() {
             <Link
               to={`/s/${encodeURIComponent(selected.space ?? space)}/graph?page=${encodeURIComponent(selected.id)}`}
               onClick={() => setSelected(null)}
-              className="shrink-0 rounded px-2 py-1 text-xs text-indigo-600 hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-950/50"
+              className="shrink-0 rounded px-2 py-1 text-xs text-accent hover:bg-accent-muted dark:text-accent dark:hover:bg-accent-muted"
             >
               {t('graph.local.short')}
             </Link>

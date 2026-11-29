@@ -1,0 +1,115 @@
+{
+  "newVersion": {
+    "message": "{{productName}} 有新版本可用。"
+  },
+  "auth": {
+    "connectionError": "无法连接到 {{productName}} 服务器。",
+    "login": {
+      "title": "登录 {{productName}}",
+      "firstAccountHint": "正在设置此 {{productName}}？",
+      "ssoError": {
+        "tenant": "您的组织无权登录此 {{productName}}。请使用已获授权的组织的 Microsoft 帐户，或联系管理员。"
+      }
+    },
+    "setup": {
+      "subtitle": "只有被设为此 {{productName}} 首位管理员的地址才能在此注册。该帐户将成为实例管理员。"
+    }
+  },
+  "errors": {
+    "requiresInstanceAdmin": "需要 {{productName}} 管理员权限。",
+    "lastInstanceAdmin": "这是最后一位活跃的 {{productName}} 管理员 — 请先指定另一位管理员。"
+  },
+  "admin": {
+    "spaces": {
+      "system": "{{productName}}"
+    }
+  },
+  "routes": {
+    "root": {
+      "connectionError": "无法连接到 {{productName}} 服务器。请确保服务器正在运行，然后重新加载页面。",
+      "welcome": "欢迎使用 {{productName}}"
+    }
+  },
+  "members": {
+    "visibility": {
+      "confirmInstanceBody": "此 {{productName}} 的每位活跃用户无需邀请即可阅读此空间。编辑权限仅限于明确指定的成员。"
+    }
+  },
+  "sidebar": {
+    "scanSettings": {
+      "ignoreHint": "{{productName}} 跳过的顶级文件和文件夹，每行一个名称。\"*\" 匹配任意字符；末尾带 \"/\" 表示仅匹配文件夹。磁盘上的文件不会被更改。",
+      "lightHint": "仅影响 {{productName}} 从现在起写入的内容；文件已有的 ID 保持不变。"
+    },
+    "spaceMenu": {
+      "assistantKey": "{{productName}} AI 密钥"
+    },
+    "createSpace": {
+      "vaultDetected": "检测到 Obsidian 仓库：{{productName}} 不会在您的文件中添加 ID，并忽略 .obsidian/ 和 .trash/",
+      "lightFootprintHint": "{{productName}} 绝不会在您的文件中添加 ID — 页面 ID 仅存储在其自身的数据库中。适用于 Obsidian 仓库或产品仓库中的文档文件夹。"
+    }
+  },
+  "tokens": {
+    "connected": {
+      "empty": "尚未连接任何应用。在 Claude 或 ChatGPT 中将 {{productName}} 添加为连接器，它将显示在此处。",
+      "confirmBody": "\"{{name}}\" 将立即失去对 {{productName}} 的访问权限。您稍后可以重新连接。"
+    }
+  },
+  "feedback": {
+    "privacy": "发送至 {{productName}} 团队，包含页面地址（不含查询参数）、页面类型、应用版本和您的浏览器信息。页面文本不会包含在内。"
+  },
+  "oauth": {
+    "consent": {
+      "heading": "{{app}} 想要使用您的 {{productName}}"
+    }
+  },
+  "access": {
+    "addPerson": {
+      "inviteHint": "{{productName}} 将为此地址创建一个邀请链接。对方在接受邀请时选择名称和密码。"
+    }
+  },
+  "assistant": {
+    "menu": {
+      "label": "{{productName}} AI"
+    },
+    "settings": {
+      "title": "{{productName}} AI (Cursor)",
+      "personalDisabled": "此实例使用由管理员管理的共享 {{productName}} AI 密钥。"
+    },
+    "sharedKey": {
+      "titleInstance": "共享 {{productName}} AI 密钥",
+      "titleSpace": "此空间的 {{productName}} AI 密钥"
+    },
+    "chat": {
+      "title": "{{productName}} AI",
+      "placeholder": "询问关于 {{productName}} 的问题…"
+    }
+  },
+  "publicSite": {
+    "poweredBy": "由 {{productName}} 提供支持",
+    "formReadOnly": "此表单只能在 {{productName}} 内填写 — 请登录后提交。",
+    "notPublic": {
+      "hint": "该站点可能已取消发布，或地址有误。如果您有帐户，请登录后在 {{productName}} 中打开。"
+    },
+    "ask": {
+      "notConfigured": "此站点尚未设置 {{productName}} AI。",
+      "poweredBy": "由 {{productName}} AI 提供支持"
+    }
+  },
+  "publish": {
+    "primaryHostAuto": "自动",
+    "primaryHostPath": "此 {{productName}} 上的地址",
+    "visibility": {
+      "instanceHint": "此 {{productName}} 实例的每位已登录用户均可阅读。"
+    },
+    "site": {
+      "pathUrl": "此 {{productName}} 上的地址",
+      "domainHint": "将 CNAME 指向 {{mainHost}}，并在反向代理中将主机路由到 {{productName}}",
+      "allowAssistant": "允许访客向 {{productName}} AI 询问此空间（使用空间或实例共享密钥）"
+    }
+  },
+  "spaceSettings": {
+    "appearance": {
+      "hooksHint": "这些钩子在 {{productName}} 版本之间保持不变；其他类名可能会更改。"
+    }
+  }
+}

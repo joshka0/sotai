@@ -1,0 +1,85 @@
+FAIL: Temporal properties were violated.
+  1. initial state
+       pc = [mover |-> "mStart", w1 |-> "start"]
+       rev = [a |-> 1, b |-> 1]
+       ixRev = [a |-> 1, b |-> 1]
+       ixText = [a |-> 1, b |-> 1]
+       ixMeta = [a |-> 1, b |-> 1]
+       ixFm = [a |-> 1, b |-> 1]
+       lnk = (<<"b", "a">> :> 1)
+       lnkGen = (<<"b", "a">> :> 1)
+       frg = (<<"b", "a">> :> 1)
+       pathVer = [a |-> 1, b |-> 1]
+       gen = [s1 |-> 1]
+       lockC = [a |-> "none", b |-> "none"]
+       lockI = [a |-> {}, b |-> {}]
+       lockL = [a |-> "none", b |-> "none"]
+       conns = [mover |-> 0, w1 |-> 0]
+       fails = 0
+       aborts = 0
+       ext = [ rd |-> [t |-> 0, done |-> FALSE, m |-> 0, f |-> 0],
+  2. content tx: connect
+       pc = [mover |-> "mStart", w1 |-> "lockC"]
+       conns = [mover |-> 0, w1 |-> 1]
+  3. rename: authz tx BEGIN
+       pc = [mover |-> "mLockCa", w1 |-> "lockC"]
+       conns = [mover |-> 1, w1 |-> 1]
+  4. rename: moved page content lock
+       pc = [mover |-> "mLockIa", w1 |-> "lockC"]
+       lockC = [a |-> "mover", b |-> "none"]
+  5. content tx: SELECT page_content FOR UPDATE
+       pc = [mover |-> "mLockIa", w1 |-> "commit"]
+       lockC = [a |-> "mover", b |-> "w1"]
+  6. content tx: body, rev COMMIT
+       pc = [mover |-> "mLockIa", w1 |-> "read"]
+       rev = [a |-> 1, b |-> 2]
+       lockC = [a |-> "mover", b |-> "none"]
+       conns = [mover |-> 1, w1 |-> 0]
+  7. rename: moved page pages_index lock
+       pc = [mover |-> "mResAll", w1 |-> "read"]
+       lockI = [a |-> {<<"mover", "U">>}, b |-> {}]
+  8. index: read the committed body
+       pc = [mover |-> "mResAll", w1 |-> "stamp"]
+  9. index: UPDATE pages_index title, search text
+       pc = [mover |-> "mResAll", w1 |-> "p1begin"]
+       ixText = [a |-> 1, b |-> 2]
+ 10. index phase 1: BEGIN
+       pc = [mover |-> "mResAll", w1 |-> "p1lockI"]
+       conns = [mover |-> 1, w1 |-> 1]
+ 11. index phase 1: pages_index FOR NO KEY UPDATE
+       pc = [mover |-> "mResAll", w1 |-> "p1lockL"]
+       lockI = [a |-> {<<"mover", "U">>}, b |-> {<<"w1", "NKU">>}]
+ 12. index phase 1: DELETE own link rows
+       pc = [mover |-> "mResAll", w1 |-> "p1commit"]
+       lockL = [a |-> "none", b |-> "w1"]
+ 13. index phase 1: rows, front matter COMMIT
+       pc = [mover |-> "mResAll", w1 |-> "resRead"]
+       ixMeta = [a |-> 1, b |-> 2]
+       ixFm = [a |-> 1, b |-> 2]
+       lnk = (<<"b", "a">> :> -1)
+       frg = (<<"b", "a">> :> -1)
+       lockI = [a |-> {<<"mover", "U">>}, b |-> {}]
+       lockL = [a |-> "none", b |-> "none"]
+       conns = [mover |-> 1, w1 |-> 0]
+ 14. rename: resolveSpaceLinks locks link rows
+       lockL = [a |-> "none", b |-> "mover"]
+ 15. resolve: statement snapshot of targets and headings
+       pc = [mover |-> "mResAll", w1 |-> "resLock"]
+       conns = [mover |-> 1, w1 |-> 1]
+ 16. rename: COMMIT
+       pc = [mover |-> "mDone", w1 |-> "resLock"]
+       lnk = (<<"b", "a">> :> 2)
+       frg = (<<"b", "a">> :> 1)
+       pathVer = [a |-> 2, b |-> 1]
+       lockC = [a |-> "none", b |-> "none"]
+       lockI = [a |-> {}, b |-> {}]
+       lockL = [a |-> "none", b |-> "none"]
+       conns = [mover |-> 0, w1 |-> 1]
+ 17. resolve: locks link rows
+       lockL = [a |-> "none", b |-> "w1"]
+ 18. resolve: link kinds and fragments written
+       pc = [mover |-> "mDone", w1 |-> "done"]
+       lnk = (<<"b", "a">> :> 1)
+       lockL = [a |-> "none", b |-> "none"]
+       conns = [mover |-> 0, w1 |-> 0]
+     stuttering: nothing else happens

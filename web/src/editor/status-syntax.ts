@@ -18,7 +18,7 @@ import { parseStatusAt } from '@shared/status';
 /** Longest tag the parser will look at; a label this long is not a status. */
 const MAX_TAG = 200;
 
-export const FolioStatus: MarkdownConfig = {
+export const SotaiStatus: MarkdownConfig = {
   defineNodes: [{ name: 'StatusTag' }],
   parseInline: [
     {
@@ -26,8 +26,10 @@ export const FolioStatus: MarkdownConfig = {
       parse(cx, next, pos) {
         if (next !== 58 /* ':' */ || cx.char(pos + 1) !== 115 /* 's' */) return -1;
         const parsed = parseStatusAt(cx.slice(pos, Math.min(cx.end, pos + MAX_TAG)));
+
         // An empty label is a directive remark would render as nothing; keep it text.
         if (!parsed || parsed.label === '') return -1;
+
         return cx.addElement(cx.elt('StatusTag', pos, pos + parsed.length));
       },
       // Before Link/Escape so nothing else claims the `[` that follows, and

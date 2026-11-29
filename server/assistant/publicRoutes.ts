@@ -1,5 +1,5 @@
 /**
- * "Ask Folio AI" on a public site (13.10.2026) — anonymous visitors of a
+ * "Ask Sotai AI" on a public site (13.10.2026) — anonymous visitors of a
  * published space ask questions about THAT space. Routes under
  * /api/public/spaces/:slug/assistant/**, registered in server/index.ts OUTSIDE
  * the session scope, next to registerPublicSiteRoutes. Nothing here reads
@@ -27,12 +27,20 @@
  * constant time. A wrong token, a conversation of another space and an unknown
  * id are all the same 404, for runs, events, stop and the message history.
  *
- * Cost control: the key is the space's shared key, else the instance key, else
- * CURSOR_API_KEY (never a personal key — the system user has none), and starting
- * a run is limited per IP and per space per hour (PUBLIC_ASSISTANT_RUNS_PER_HOUR,
- * PUBLIC_ASSISTANT_SPACE_RUNS_PER_HOUR) BEFORE anything else is done.
+ * Runtime: the instance runtime. Off refuses a start (409)
+ * before the rate limit, a conversation row or a provider is touched
+ * (admission.ts). A conversation never moves to another runtime: a
+ * continuation under another runtime starts a new conversation with a new
+ * guest token, like a signed-in start.
+ *
+ * Cost control: starting a run is limited per IP and per space per hour
+ * (PUBLIC_ASSISTANT_RUNS_PER_HOUR, PUBLIC_ASSISTANT_SPACE_RUNS_PER_HOUR) BEFORE
+ * anything else is done. Under Cursor the key is the space's shared key, else
+ * the instance key, else CURSOR_API_KEY (never a personal key — the system
+ * user has none); Bedrock uses the deployment's AWS credentials; the agent
+ * service uses its own.
  */
-import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import {
   publicAssistantRunBodySchema,
@@ -43,26 +51,31 @@ import {
 } from '../../shared/contracts.js';
 import * as authStore from '../auth/store.js';
 import { assertNotDemo } from '../demo.js';
-import { conflict, HttpError, notFound } from '../errors.js';
+import { HttpError, notFound } from '../errors.js';
 import { getPublicSpace, isPublicPage, type PublicSpace } from '../publicSites.js';
 import { rateLimited, retryAfterSeconds } from '../rateLimit.js';
 import * as storage from '../storage.js';
 import { parseBody, queryString } from '../validate.js';
-import { cursorRuntimeAvailable } from './cursorRuntime.js';
-import { resolveApiKey, streamRunEvents } from './routes.js';
+import { admitRuntime, newConversationRuntime } from './admission.js';
+import { streamRunEvents } from './routes.js';
+import { requireRuntimeOn } from './runtimePolicy.js';
+import { serializeMessage } from './runStore.js';
 import * as runs from './runs.js';
 import * as assistantStore from './store.js';
 import type { AssistantConversationRow } from './store.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const HOUR_MS = 3_600_000;
+
 const IP_BUCKET = 'public-assistant-ip';
+
 const SPACE_BUCKET = 'public-assistant-space';
 
-export const PUBLIC_ASSISTANT_NO_KEY_MESSAGE = 'Folio AI is not configured for this site';
 
 function positiveIntEnv(name: string, fallback: number): number {
   const n = Math.floor(Number((process.env[name] ?? '').trim()));
+
   return Number.isFinite(n) && n > 0 ? n : fallback;
 }
 
@@ -80,14 +93,18 @@ export function publicRunsPerSpacePerHour(): number {
 async function requireAssistantSite(request: FastifyRequest): Promise<PublicSpace> {
   const { slug } = request.params as { slug: string };
   const site = await getPublicSpace(slug);
+
   if (!site || !site.allowAssistant) throw notFound('space');
+
   return site;
 }
 
 /** The public visitor system user; 503 if the migration's row is missing (e.g. an email clash prevented its insert). */
 async function requirePublicVisitor(): Promise<User> {
   const user = await authStore.findUserById(authStore.PUBLIC_VISITOR_USER_ID);
+
   if (!user || !user.isSystem || user.disabled) throw new HttpError(503, 'the public assistant is not available on this instance');
+
   return user;
 }
 
@@ -100,6 +117,7 @@ function guestTokenMatches(presented: string | undefined, storedHash: string): b
   if (!presented) return false;
   const a = Buffer.from(hashGuestToken(presented), 'hex');
   const b = Buffer.from(storedHash, 'hex');
+
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
@@ -107,13 +125,16 @@ function guestTokenMatches(presented: string | undefined, storedHash: string): b
 async function findGuestConversation(id: string, space: string, guestToken: string | undefined): Promise<AssistantConversationRow | null> {
   if (!UUID_RE.test(id)) return null;
   const found = await assistantStore.findPublicConversation(id, authStore.PUBLIC_VISITOR_USER_ID, space);
+
   if (!found || !guestTokenMatches(guestToken, found.guestTokenHash)) return null;
+
   return found.conversation;
 }
 
 /** May the holder of `guestToken` on site `space` see this run? Only a run of the public visitor in a conversation of this space with this token. */
 async function guestOwnsRun(run: { userId: string; conversationId: string }, space: string, guestToken: string | undefined): Promise<boolean> {
   if (run.userId !== authStore.PUBLIC_VISITOR_USER_ID) return false;
+
   return (await findGuestConversation(run.conversationId, space, guestToken)) !== null;
 }
 
@@ -125,6 +146,7 @@ async function guestOwnsRun(run: { userId: string; conversationId: string }, spa
 function runStartThrottled(request: FastifyRequest, reply: FastifyReply, space: string): boolean {
   let bucket: string;
   let key: string;
+
   if (rateLimited(IP_BUCKET, request.ip, publicRunsPerIpPerHour(), HOUR_MS)) {
     [bucket, key] = [IP_BUCKET, request.ip];
   } else if (rateLimited(SPACE_BUCKET, space, publicRunsPerSpacePerHour(), HOUR_MS)) {
@@ -132,19 +154,24 @@ function runStartThrottled(request: FastifyRequest, reply: FastifyReply, space: 
   } else {
     return false;
   }
+
   void reply
     .status(429)
     .header('Retry-After', String(retryAfterSeconds(bucket, key, HOUR_MS)))
     .send({ error: 'too many questions, try again later' });
+
   return true;
 }
 
 /** A `pageId` from the visitor counts only when it is a public page of this site; anything else is dropped (null), never an error. */
 async function publicPageIdOrNull(pageId: string | undefined, space: string): Promise<string | null> {
   const id = pageId?.trim();
+
   if (!id || id.startsWith('dir:')) return null;
   const entry = await storage.getEntry(id).catch(() => undefined);
+
   if (!entry || entry.space !== space || !(await isPublicPage(entry))) return null;
+
   return entry.id;
 }
 
@@ -152,21 +179,22 @@ export function registerPublicAssistantRoutes(app: FastifyInstance): void {
   app.post('/api/public/spaces/:slug/assistant/runs', async (request, reply): Promise<PublicAssistantRunStarted | FastifyReply> => {
     assertNotDemo('The AI assistant');
     const site = await requireAssistantSite(request);
+    await requireRuntimeOn();
+
     // Limits before any real work (key decryption, conversation rows, the provider).
     if (runStartThrottled(request, reply, site.slug)) return reply;
-    if (!cursorRuntimeAvailable()) throw new HttpError(503, 'Cursor SDK requires Node.js 22.13 or newer');
     const body = parseBody(publicAssistantRunBodySchema, request.body);
 
     const visitor = await requirePublicVisitor();
-    // The system user has no personal key, so this is space -> instance -> CURSOR_API_KEY.
-    const resolved = await resolveApiKey(visitor.id, site.slug);
-    if (!resolved) throw conflict(PUBLIC_ASSISTANT_NO_KEY_MESSAGE);
+    const selection = await admitRuntime(visitor, site.slug, true);
 
     let conversation: AssistantConversationRow;
     let guestToken: string;
-    if (body.conversationId) {
-      const found = await findGuestConversation(body.conversationId, site.slug, body.guestToken);
-      if (!found) throw notFound('assistant conversation');
+    const found = body.conversationId ? await findGuestConversation(body.conversationId, site.slug, body.guestToken) : null;
+
+    if (body.conversationId && !found) throw notFound('assistant conversation');
+
+    if (found && found.runtime === selection.runtime) {
       conversation = found;
       guestToken = body.guestToken!;
     } else {
@@ -176,8 +204,7 @@ export function registerPublicAssistantRoutes(app: FastifyInstance): void {
         space: site.slug,
         guestTokenHash: hashGuestToken(guestToken),
         title: body.message.slice(0, 80),
-        cursorAgentId: `agent-${randomUUID()}`,
-        model: await assistantStore.getModel(visitor.id),
+        ...(await newConversationRuntime(selection, visitor.id)),
       });
     }
 
@@ -189,10 +216,12 @@ export function registerPublicAssistantRoutes(app: FastifyInstance): void {
       currentPath: null,
       space: site.slug,
       pageId: await publicPageIdOrNull(body.pageId, site.slug),
-      apiKey: resolved.apiKey,
+      selection,
       publicSpace: site.slug,
     });
+
     reply.status(202);
+
     return { runId, conversationId, guestToken };
   });
 
@@ -200,6 +229,7 @@ export function registerPublicAssistantRoutes(app: FastifyInstance): void {
     assertNotDemo('The AI assistant');
     const site = await requireAssistantSite(request);
     const { runId } = request.params as { runId: string };
+
     if (!UUID_RE.test(runId)) throw notFound('assistant run');
     const guestToken = queryString(request.query, 'guestToken') || undefined;
     const since = Number(queryString(request.query, 'since')) || 0;
@@ -212,9 +242,12 @@ export function registerPublicAssistantRoutes(app: FastifyInstance): void {
     const { runId } = request.params as { runId: string };
     const body = parseBody(publicAssistantStopBodySchema, request.body ?? {});
     const run = UUID_RE.test(runId) ? runs.peek(runId) : null;
+
     if (!run || !(await guestOwnsRun(run, site.slug, body.guestToken))) throw notFound('active assistant run');
+
     if (!(await runs.stop(runId, authStore.PUBLIC_VISITOR_USER_ID))) throw notFound('active assistant run');
     reply.status(202);
+
     return { stopped: true };
   });
 
@@ -223,10 +256,12 @@ export function registerPublicAssistantRoutes(app: FastifyInstance): void {
     const site = await requireAssistantSite(request);
     const { id } = request.params as { id: string };
     const conversation = await findGuestConversation(id, site.slug, queryString(request.query, 'guestToken') || undefined);
+
     if (!conversation) throw notFound('assistant conversation');
     const messages = await assistantStore.listMessages(conversation.id);
+
     return {
-      messages: messages.map((m) => ({ id: m.id, role: m.role, content: m.content, createdAt: m.createdAt.toISOString() })),
+      messages: messages.map(serializeMessage),
       activeRunId: runs.getActiveRunForConversation(conversation.id)?.runId ?? null,
     };
   });

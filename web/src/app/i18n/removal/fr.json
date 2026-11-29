@@ -1,0 +1,11 @@
+{
+  "admin": {
+    "removeUser": {
+      "action": "Supprimer l'utilisateur",
+      "title": "Supprimer {{name}} ?",
+      "warning": "La suppression d'un utilisateur est irréversible.",
+      "consequence": "Cela supprime définitivement les données personnelles et l'accès. Le contenu et l'historique de l'équipe restent sous Ancien membre.",
+      "self": "Vous supprimez votre propre compte. Vous allez être déconnecté."
+    }
+  }
+}

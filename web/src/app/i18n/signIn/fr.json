@@ -1,0 +1,31 @@
+{
+  "auth": {
+    "login": {
+      "subtitle": "Connectez-vous pour continuer.",
+      "failed": "Impossible de se connecter",
+      "signingIn": "Connexion en cours…",
+      "submit": "Se connecter",
+      "microsoft": "Se connecter avec Microsoft",
+      "emailToggle": "Se connecter avec email et mot de passe",
+      "continuing": "Poursuite en cours…",
+      "firstAccount": "Créer le premier compte",
+      "ssoError": {
+        "generic": "Impossible de se connecter avec Microsoft. Veuillez réessayer.",
+        "code": "Code d'erreur : {{code}}",
+        "cancelled": "La connexion Microsoft a été annulée ou vous n'avez pas approuvé la demande. Réessayez et approuvez-la.",
+        "consent": "Microsoft nécessite une approbation avant que vous puissiez vous connecter. Demandez à un administrateur de votre organisation d'approuver {{productName}} dans Microsoft, puis réessayez.",
+        "interaction": "Microsoft vous a demandé de vous reconnecter avant de pouvoir continuer. Réessayez.",
+        "unavailable": "Microsoft n'est pas disponible pour le moment. Attendez une minute, puis réessayez.",
+        "setup": "La connexion Microsoft n'est pas configurée correctement pour ce {{productName}}. Demandez à un administrateur de vérifier.",
+        "expired": "La connexion Microsoft ne s'est pas terminée ou a pris trop de temps. Recommencez depuis cette page.",
+        "profile": "Microsoft n'a pas renvoyé votre profil. Réessayez. Si cela échoue encore, demandez à un administrateur.",
+        "noEmail": "Microsoft n'a pas fourni d'adresse email vérifiée pour votre compte. Demandez à un administrateur de votre organisation d'en ajouter ou d'en vérifier une.",
+        "accountExists": "Un compte avec cet email existe déjà et n'est pas lié à Microsoft. Connectez-vous plutôt avec votre email et votre mot de passe.",
+        "noAccount": "Il n'y a pas de compte pour cette connexion Microsoft. Les comptes sont créés uniquement sur invitation : demandez une invitation à un administrateur.",
+        "disabled": "Ce compte est désactivé. Demandez à un administrateur de l'activer.",
+        "systemAccount": "Ceci est un compte système. Il ne peut pas se connecter.",
+        "failure": "{{productName}} n'a pas pu terminer la connexion. Réessayez. Si cela échoue encore, donnez ce code à un administrateur : {{code}}"
+      }
+    }
+  }
+}

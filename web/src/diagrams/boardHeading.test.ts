@@ -1,5 +1,5 @@
 /**
- * Pure coverage for boardHeading.ts ("Make heading"). The Excalidraw package is mocked with the
+ * Pure coverage for boardHeading.ts and boardHeadingPlan.ts ("Make heading"). The Excalidraw package is mocked with the
  * smallest stand-ins; real measurement, grouping and undo are checked live in a browser harness.
  */
 import { describe, expect, it, vi } from 'vitest';
@@ -25,25 +25,26 @@ vi.mock('@excalidraw/excalidraw', () => ({
   })),
 }));
 
+import { applyMakeHeading, headingTarget } from './boardHeading';
 import {
-  applyMakeHeading,
   headingFontSize,
-  headingTarget,
   planHeadingSplit,
   splitHeadingText,
   wrapToWidth,
   type HeadingSource,
   type MeasureText,
-} from './boardHeading';
+} from './boardHeadingPlan';
 
 /** 10px per character at size 20; 1.25 line height. */
 const measure: MeasureText = (text, fontSize) => {
   const lines = text.split('\n');
+
   return { width: Math.max(...lines.map((l) => l.length)) * fontSize * 0.5, height: lines.length * fontSize * 1.25 };
 };
 
 function source(over: Partial<HeadingSource> = {}): HeadingSource {
   const originalText = over.originalText ?? 'Title line\nBody line one\nBody line two';
+
   return {
     x: 100,
     y: 200,
@@ -150,6 +151,7 @@ describe('planHeadingSplit', () => {
     expect(plan.heading.width).toBe(200);
     expect(plan.body.width).toBe(200);
     expect(plan.heading.text.split('\n').length).toBeGreaterThan(1);
+
     for (const line of plan.heading.text.split('\n')) expect(measure(line, 28).width).toBeLessThanOrEqual(200);
     expect(plan.heading.originalText).toBe('A very long heading that needs wrapping');
   });
@@ -164,6 +166,7 @@ describe('planHeadingSplit', () => {
       }),
       measure,
     )!;
+
     expect(plan.body.text).toBe('alpha beta\ngamma delta');
     expect(plan.body.originalText).toBe('alpha beta gamma delta');
   });
@@ -178,6 +181,7 @@ describe('planHeadingSplit', () => {
       }),
       measure,
     )!;
+
     expect(plan.body.text).toBe('body text\nhere');
   });
 
@@ -186,6 +190,7 @@ describe('planHeadingSplit', () => {
       source({ originalText: 'Head\nalpha beta', text: 'something else entirely', width: 60, autoResize: false }),
       measure,
     )!;
+
     for (const line of plan.body.text.split('\n')) expect(measure(line, 20).width).toBeLessThanOrEqual(60);
     expect(plan.body.text.replace(/\n/g, ' ')).toBe('alpha beta');
   });
@@ -197,18 +202,22 @@ describe('planHeadingSplit', () => {
     const plan = planHeadingSplit(s, measure)!;
     expect(plan.heading.angle).toBe(angle);
     expect(plan.body.angle).toBe(angle);
+
     // Distance between the two part centres is unchanged by rotation.
     const dist = (p: typeof plan) =>
       Math.hypot(
         p.heading.x + p.heading.width / 2 - (p.body.x + p.body.width / 2),
         p.heading.y + p.heading.height / 2 - (p.body.y + p.body.height / 2),
       );
+
     expect(dist(plan)).toBeCloseTo(dist(upright));
+
     // A quarter turn clockwise rotates the heading-to-body vector (vx, vy) to (-vy, vx).
     const vec = (p: typeof plan) => ({
       x: p.body.x + p.body.width / 2 - (p.heading.x + p.heading.width / 2),
       y: p.body.y + p.body.height / 2 - (p.heading.y + p.heading.height / 2),
     });
+
     const before = vec(upright);
     const after = vec(plan);
     expect(after.x).toBeCloseTo(-before.y);
@@ -310,6 +319,7 @@ describe('applyMakeHeading', () => {
       expect(applyMakeHeading(api as never, 't1')).toBeNull();
       expect(api.updateScene).not.toHaveBeenCalled();
     }
+
     const api = fakeApi([]);
     expect(applyMakeHeading(api as never, 'nope')).toBeNull();
   });

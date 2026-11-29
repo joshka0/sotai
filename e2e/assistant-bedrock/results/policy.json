@@ -1,0 +1,188 @@
+{
+  "results": [
+    {
+      "id": "P01",
+      "name": "fresh instance remains Off despite usable local AWS credentials",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "P02",
+      "name": "Off ignores poisoned keys at all three stored levels and environment",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "P03.runs",
+      "name": "stale signed-in start refuses Off",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "P03.stream",
+      "name": "stale signed-in start refuses Off",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "P04",
+      "name": "onboarding AI-off selects the runtime",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "P05",
+      "name": "Off closes admission before it acknowledges quiescence",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "P06",
+      "name": "Off suppresses late stream completion",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "P07",
+      "name": "blocked terminal persistence bounds Off failure and keeps policy Off",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "P08",
+      "name": "runtime change cancels instead of switching an active turn to Cursor",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "P09",
+      "name": "model save preserves active admission snapshot",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "P10.provider",
+      "name": "member and admin reject override field provider",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "P10.model",
+      "name": "member and admin reject override field model",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "P10.region",
+      "name": "member and admin reject override field region",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "P10.endpoint",
+      "name": "member and admin reject override field endpoint",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "P10.apiKey",
+      "name": "member and admin reject override field apiKey",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "P10.unexpected",
+      "name": "member and admin reject override field unexpected",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "P11.cookies",
+      "name": "member, space manager and anonymous caller cannot select runtime",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "P11.tokens",
+      "name": "valid admin PAT and OAuth cannot select runtime",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "P12",
+      "name": "demo refuses policy changes and Ask before provider work",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "P13",
+      "name": "unreadable stored policy cannot activate a default runtime",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "P14",
+      "name": "settings and disabled Cursor operations never load Cursor or decrypt keys",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "P15",
+      "name": "Bedrock access error never falls back despite an environment Cursor key",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "P16",
+      "name": "deleting retained personal Cursor key does not disable Bedrock",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    }
+  ]
+}

@@ -1,4 +1,6 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type Ref } from 'react';
+import { fetchOnce, WriteOutcomeUnknownError } from '../app/api-transport';
+import { isPrincipalRetired } from '../app/expectedPrincipal';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18next from 'i18next';
 import {
@@ -26,13 +28,15 @@ import type {
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types';
 import * as Y from 'yjs';
 import '@excalidraw/excalidraw/index.css';
-import { AlertCircle, Maximize, RotateCw } from 'lucide-react';
+import { Maximize } from 'lucide-react';
+import { SaveStateChip, type SaveState } from './SaveStateChip';
+import { captureSession, isCurrentSession, sessionSignal, signalUnauthorized } from '../app/fk/session/unauthorized';
 import type { PageDoc, SharedPagePayload, ShareLinkMode, SpaceRole } from '@shared/contracts';
 import { usePagePresence, usePublishPagePresence } from '../app/presence';
 import { useOptionalSessionUser } from '../app/collabIdentity';
 import { getLocalPage, onLocalPageSynced } from '../app/offline';
-import { useColorScheme } from './colorScheme';
-import { useConnectivity } from '../app/offline/connectivity';
+import { useColorScheme } from './useScheme';
+import { useBoardLoadState } from './useBoardLoadState';
 import { createAutosaveScheduler, type AutosaveScheduler } from './autosaveScheduler';
 import { getBoardEndpoints } from './boardEndpoints';
 import {
@@ -41,8 +45,8 @@ import {
   useBoardPeers,
   useBoardSynced,
   anonUser,
-  throttledPointerPublisher,
 } from './boardCollab';
+import { useBoardPointerPublisher } from './useBoardPointerPublisher';
 import {
   BOARD_LOCAL_ORIGIN,
   applyLocalBoardFields,
@@ -56,7 +60,7 @@ import {
 } from './boardYdoc';
 import { mapToExcalidrawLangCode } from './langCode';
 import { interceptHelpDialogClick } from './helpDialogLinks';
-import { folioLibraryAdapter } from './libraries/libraryPersistence';
+import { sotaiLibraryAdapter } from './libraries/libraryPersistence';
 import { BoardModeToggle } from './BoardModeToggle';
 import {
   COMPACT_VIEWPORT_QUERY,
@@ -76,6 +80,7 @@ import {
   topOffsetClearing,
 } from './boardChromeLayout';
 import { readStoredViewport, createViewportPersister, type ViewportPersister } from './boardViewport';
+import { applyStoredViewport, measuredCanvasSize, windowCanvasSize } from './boardCanvasViewport';
 import {
   FIT_FILL,
   FIT_MAX_ZOOM,
@@ -91,28 +96,14 @@ import { downloadBlob } from './download';
 import { exportFilename } from './exportFilename';
 import { BoardReactions } from './BoardReactions';
 import { BoardHeadingAction } from './BoardHeadingAction';
-import { StickyNotePalette, STICKY_NOTE_DRAG_MIME } from './StickyNotePalette';
-import { createStickyNoteElements, screenToSceneCoords, type StickyNoteColorId } from './boardStickyNotes';
+import { StickyNotePalette } from './StickyNotePalette';
+import { createStickyNoteElements, screenToSceneCoords } from './boardStickyNotes';
+import { STICKY_NOTE_DRAG_MIME, type StickyNoteColorId } from './boardStickyPalette';
 import { openStickyTextEditor, soleSelection } from './boardStickyEdit';
 import { trackBoardEdit } from '../analytics';
 import './i18n/register';
 
 const AUTOSAVE_DELAY_MS = 1500;
-/**
- * A failed autosave (e.g. a transient 502/503/504 during a redeploy, per the
- * P0 report) must not just sit there until the user happens to draw
- * something else — that "next edit resaves everything since" path already
- * falls out of the scheduler's own version gate (its `lastSavedVersion` is
- * bumped optimistically inside runSave regardless of whether `save()`
- * actually succeeded, so a later real edit still looks dirty and re-fires).
- * This is the fallback for "the failed save WAS the user's last action":
- * retry it unattended after a short wait instead of leaving it stuck on the
- * manual retry button.
- *
- * Round 29: only the SHARE path still uses this REST scheduler at all — see
- * this file's module docblock below.
- */
-const AUTOSAVE_ERROR_RETRY_MS = 10_000;
 /**
  * Fallback height for the chrome row when it hasn't been measured yet (jsdom,
  * or the very first paint) — just enough to keep the "new board" hint from
@@ -161,54 +152,6 @@ const SYNC_FULL_SCENE_INTERVAL_MS = 20_000;
  */
 const ELEMENTS_WRITE_THROTTLE_MS = 250;
 
-/** The canvas container's size when it has been laid out, else null (jsdom, a hidden or collapsed container). */
-function measuredCanvasSize(container: HTMLElement | null): CanvasSize | null {
-  if (!container) return null;
-  const rect = container.getBoundingClientRect();
-  const size = { width: rect.width, height: rect.height };
-  return isCanvasMeasured(size) ? size : null;
-}
-
-/** Best guess for the canvas before it exists: the window. Only used to judge whether a saved viewport still looks at the content. */
-function windowCanvasSize(): CanvasSize {
-  return { width: window.innerWidth || 1280, height: window.innerHeight || 800 };
-}
-
-/**
- * Merges a saved viewport (if any) into an initialData appState. A stored
- * viewport always wins over Excalidraw's own default view — see
- * boardViewport.ts's docblock for why this lives in localStorage rather than
- * the file. `zoom.value` is a branded NormalizedZoomValue at Excalidraw's own
- * type level; boardViewport.ts stores a plain number (it has no dependency on
- * excalidraw's types), so the re-brand happens here, at the one place that
- * actually needs it.
- */
-function applyStoredViewport(
-  appState: ExcalidrawInitialDataState['appState'],
-  viewport: ReturnType<typeof readStoredViewport>,
-): ExcalidrawInitialDataState['appState'] {
-  if (!viewport) return appState;
-  return {
-    ...appState,
-    scrollX: viewport.scrollX,
-    scrollY: viewport.scrollY,
-    zoom: { value: viewport.zoom as NormalizedZoomValue },
-  };
-}
-
-/**
- * Must match UNAUTHORIZED_EVENT in web/src/app/api.ts byte-for-byte.
- * diagrams/ can't import from app/ (that's the exact app/<->markdown/
- * circular-import edge api.ts's own comment on this event warns about), so
- * every module outside app/ that wants a 401 to drop the app back to the
- * login screen has to redeclare this event name and dispatch it by hand.
- */
-const UNAUTHORIZED_EVENT = 'folio:unauthorized';
-
-function reportUnauthorized(): void {
-  window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
-}
-
 export interface BoardCanvasProps {
   pageId: string;
   /**
@@ -241,36 +184,6 @@ export interface BoardCanvasProps {
   onEditingChange?: (editing: boolean) => void;
 }
 
-type LoadState =
-  | { status: 'loading' }
-  | {
-      status: 'ready';
-      initialData: ExcalidrawInitialDataState;
-      isNew: boolean;
-      editable: boolean;
-      /**
-       * The page's own `path`/`title` (PageMeta). Used only to name PNG/SVG
-       * exports (exportFilename.ts); '' is a safe default (exportFilename
-       * falls back to a generic name), so missing metadata never breaks the
-       * load. On the collab path these can arrive AFTER 'ready' (the scene
-       * itself never waits on this fetch — see the module docblock) and get
-       * folded in later; see the metadata effect below.
-       */
-      path: string;
-      title: string;
-    }
-  | { status: 'error'; reason: 'unauthorized' | 'invalid-link' | 'failed' };
-
-type SaveState =
-  | 'idle'
-  | 'saving'
-  | 'saved'
-  | 'error'
-  | 'unauthorized'
-  | 'invalid-link'
-  | 'connecting'
-  | 'connected'
-  | 'offline';
 
 /**
  * The real Excalidraw board editor. This module is the one that pulls in
@@ -366,9 +279,7 @@ type SaveState =
 export default function BoardCanvas({ pageId, shareToken, shareMode, onEditingChange }: BoardCanvasProps) {
   const { t } = useTranslation('diagrams');
   const scheme = useColorScheme();
-  const [load, setLoad] = useState<LoadState>({ status: 'loading' });
-  const connectivity = useConnectivity();
-  const [reloadTick, setReloadTick] = useState(0);
+  const { load, setLoad, connectivity, reloadTick, setReloadTick } = useBoardLoadState();
   const [saveState, setSaveState] = useState<SaveState>('idle');
   const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
   const [showNewHint, setShowNewHint] = useState(false);
@@ -440,8 +351,6 @@ export default function BoardCanvas({ pageId, shareToken, shareMode, onEditingCh
   const saveChipRef = useRef<HTMLDivElement | null>(null);
   const schedulerRef = useRef<AutosaveScheduler | null>(null);
   const initialVersionRef = useRef<number | null>(null);
-  /** Pending unattended retry after a failed save — see AUTOSAVE_ERROR_RETRY_MS. Share path only. */
-  const errorRetryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mountedRef = useRef(true);
   // Owner report ("fit to screen / saving the zoom is missing"): true
   // exactly when the load effect just decided this page has no saved
@@ -482,8 +391,6 @@ export default function BoardCanvas({ pageId, shareToken, shareMode, onEditingCh
    * `load.initialData.elements` specifically is unsafe.
    */
   const lastSyncedSceneVersionRef = useRef<number>(0);
-  /** Collab path only — throttles cursor broadcasts (CURSOR_SYNC_TIMEOUT); built/torn down alongside the session below. */
-  const pointerPublisherRef = useRef<ReturnType<typeof throttledPointerPublisher> | null>(null);
   /** Collab path only — coalesces rapid local element writes (see createThrottledElementsWriter's own docblock); built/torn down alongside the session below. */
   const elementsWriterRef = useRef<ThrottledElementsWriter | null>(null);
 
@@ -558,7 +465,7 @@ export default function BoardCanvas({ pageId, shareToken, shareMode, onEditingCh
   const presencePeople = usePagePresence(session?.awareness ?? null, session?.user ?? null);
   usePublishPagePresence(presencePeople);
 
-  // Live language switching (round 18): Folio's language switcher calls
+  // Live language switching (round 18): Sotai's language switcher calls
   // i18next.changeLanguage() with no page reload, so the board's own UI
   // (toolbar/menus/dialogs — everything langCode drives) has to pick that
   // up the same way every other zone's i18n does: subscribe once, keep the
@@ -577,8 +484,8 @@ export default function BoardCanvas({ pageId, shareToken, shareMode, onEditingCh
   // libraries.excalidraw.com lands on this same page with #addLibrary=<url>
   // in the hash; this hook (a) checks for that hash on mount and again on
   // every hashchange, fetching and installing the referenced library, and
-  // (b) hydrates + persists the sidebar's item list via folioLibraryAdapter
-  // (localStorage, folio:-prefixed — see libraryPersistence.ts), which is
+  // (b) hydrates + persists the sidebar's item list via sotaiLibraryAdapter
+  // (localStorage, sotai:-prefixed — see libraryPersistence.ts), which is
   // also where the three bundled preset libraries get folded in. A no-op
   // (its own effect body bails out immediately) while excalidrawAPI is null
   // — i.e. during 'loading'/'error', when <Excalidraw> isn't even mounted —
@@ -588,7 +495,7 @@ export default function BoardCanvas({ pageId, shareToken, shareMode, onEditingCh
   // (see the installed package's dist/dev/index.js — useHandleLibrary calls
   // `promiseTry(AdapterTransaction.getLibraryItems, adapter, "load")`
   // *synchronously*, inside the effect body, before wrapping the result in a
-  // Promise) runs folioLibraryAdapter.load() — and therefore
+  // Promise) runs sotaiLibraryAdapter.load() — and therefore
   // getPresetLibraryItems()'s one-time normalization of the three bundled
   // .excalidrawlib files — synchronously inside a passive-effect flush
   // triggered by Excalidraw mounting. Measured cost of that normalization
@@ -622,7 +529,7 @@ export default function BoardCanvas({ pageId, shareToken, shareMode, onEditingCh
    * client from trying.
    */
   const canWrite = load.status === 'ready' && load.editable;
-  useHandleLibrary({ excalidrawAPI: isEditingNow ? excalidrawApi : null, adapter: folioLibraryAdapter });
+  useHandleLibrary({ excalidrawAPI: isEditingNow ? excalidrawApi : null, adapter: sotaiLibraryAdapter });
 
   // Resets everything that a fresh load needs a clean slate for. Runs first
   // among the load-related effects (declaration order = commit order for
@@ -717,12 +624,10 @@ export default function BoardCanvas({ pageId, shareToken, shareMode, onEditingCh
       }
 
       let svg = '';
-      let serverMode: ShareLinkMode | undefined;
       let path = '';
       let title = '';
       try {
         const payload = (await res.json()) as Partial<SharedPagePayload>;
-        serverMode = payload.mode;
         svg = typeof payload.page?.svg === 'string' ? payload.page.svg : '';
         path = typeof payload.page?.path === 'string' ? payload.page.path : '';
         title = typeof payload.page?.title === 'string' ? payload.page.title : '';
@@ -731,13 +636,9 @@ export default function BoardCanvas({ pageId, shareToken, shareMode, onEditingCh
         return;
       }
 
-      // Editable only if BOTH the caller-supplied shareMode prop AND the
-      // server's own resolved mode say 'edit' — a caller passing the wrong
-      // prop degrades to read-only, never the other way around. The scene
-      // itself is NOT built from `svg` any more: it comes from the collab
-      // room below, same as a signed-in board, so it is live from frame one.
+      // Share links are viewer-only. The live scene comes from the collab room.
       void svg;
-      if (!cancelled) setShareAccess({ editable: shareMode === 'edit' && serverMode === 'edit', path, title });
+      if (!cancelled) setShareAccess({ editable: false, path, title });
     })();
 
     return () => {
@@ -751,7 +652,7 @@ export default function BoardCanvas({ pageId, shareToken, shareMode, onEditingCh
   // never blocks 'ready' and never puts the board into an 'error' state (the
   // module docblock explains why) — path/title simply stay '' (exportFilename
   // already has a generic fallback for that), and a genuine 401 still bounces
-  // the app back to login via reportUnauthorized().
+  // the current session back to the auth gate.
   useEffect(() => {
     if (shareToken) return;
     // A board created offline is not on the server, so there is nothing to
@@ -766,24 +667,25 @@ export default function BoardCanvas({ pageId, shareToken, shareMode, onEditingCh
       return;
     }
     let cancelled = false;
+    const stamp = captureSession();
     const { loadUrl } = getBoardEndpoints({ pageId });
 
     (async () => {
       let res: Response;
       try {
-        res = await fetch(loadUrl);
+        res = await (stamp ? fetch(loadUrl, { signal: sessionSignal(stamp) }) : fetch(loadUrl));
       } catch {
         return;
       }
-      if (cancelled) return;
+      if (cancelled || (stamp && !isCurrentSession(stamp))) return;
       if (res.status === 401) {
-        reportUnauthorized();
+        signalUnauthorized(stamp);
         return;
       }
       if (!res.ok) return;
       try {
         const doc = (await res.json()) as Partial<PageDoc>;
-        if (cancelled) return;
+        if (cancelled || (stamp && !isCurrentSession(stamp))) return;
         const path = typeof doc.path === 'string' ? doc.path : '';
         const title = typeof doc.title === 'string' ? doc.title : '';
         metaRef.current = { path, title };
@@ -976,23 +878,7 @@ export default function BoardCanvas({ pageId, shareToken, shareMode, onEditingCh
     excalidrawApi.updateScene({ collaborators });
   }, [useCollab, excalidrawApi, peers]);
 
-  // Collab path: one throttled cursor publisher per live session (see
-  // throttledPointerPublisher's own docblock for why a raw publish-per-
-  // pointermove was part of the "everything jumps" symptom) — torn down and
-  // rebuilt whenever the session itself changes, and cancelled on unmount so
-  // no trailing call fires against a destroyed session.
-  useEffect(() => {
-    if (!useCollab || !session) {
-      pointerPublisherRef.current = null;
-      return;
-    }
-    const publisher = throttledPointerPublisher(session);
-    pointerPublisherRef.current = publisher;
-    return () => {
-      publisher.cancel();
-      pointerPublisherRef.current = null;
-    };
-  }, [useCollab, session]);
+  const pointerPublisherRef = useBoardPointerPublisher(useCollab, session);
 
   // Collab path: one throttled elements writer per live session — see
   // createThrottledElementsWriter's own docblock for the reliability gap
@@ -1038,11 +924,9 @@ export default function BoardCanvas({ pageId, shareToken, shareMode, onEditingCh
     if (load.status !== 'ready' || !load.editable) return;
     // A fresh attempt (manual retry, the next debounced save, or the
     // unattended retry below) supersedes any earlier one still pending.
-    if (errorRetryTimerRef.current !== null) {
-      clearTimeout(errorRetryTimerRef.current);
-      errorRetryTimerRef.current = null;
-    }
+    if (isPrincipalRetired()) return;
     const { saveUrl } = getBoardEndpoints({ pageId, shareToken });
+    if (!saveUrl) return;
     if (mountedRef.current) setSaveState('saving');
     try {
       const elements = api.getSceneElements();
@@ -1053,7 +937,7 @@ export default function BoardCanvas({ pageId, shareToken, shareMode, onEditingCh
         appState: { ...appState, exportBackground: true, exportEmbedScene: true },
         files,
       });
-      const res = await fetch(saveUrl, {
+      const res = await fetchOnce(saveUrl, {
         method: 'PUT',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ svg: svgElement.outerHTML }),
@@ -1073,19 +957,8 @@ export default function BoardCanvas({ pageId, shareToken, shareMode, onEditingCh
         setSaveState('saved');
         setLastSavedAt(new Date());
       }
-    } catch {
-      if (mountedRef.current) {
-        setSaveState('error');
-        // Don't strand the scene on the manual retry button alone — this was
-        // very plausibly a transient 502/503/504 from a PaaS redeploy window
-        // (see api.ts's own retry for the same class of error), and if this
-        // failed save was the user's last edit there may be no future
-        // onChange to trigger the scheduler's own retry-on-next-change path.
-        errorRetryTimerRef.current = setTimeout(() => {
-          errorRetryTimerRef.current = null;
-          void performSave();
-        }, AUTOSAVE_ERROR_RETRY_MS);
-      }
+    } catch (error) {
+      if (mountedRef.current) setSaveState(error instanceof WriteOutcomeUnknownError ? 'outcome-unknown' : 'error');
     }
   }
 
@@ -1301,7 +1174,7 @@ export default function BoardCanvas({ pageId, shareToken, shareMode, onEditingCh
 
   /**
    * Shared appState override for all three export actions below: white
-   * background always — including in Folio's own dark theme, agreed with
+   * background always — including in Sotai's own dark theme, agreed with
    * the owner — and never Excalidraw's dark-mode color-inversion filter,
    * which exists purely for *viewing* the canvas comfortably and has
    * nothing to do with what an exported picture should look like.
@@ -1336,7 +1209,7 @@ export default function BoardCanvas({ pageId, shareToken, shareMode, onEditingCh
    * BoardExportMenu's SVG action — same rationale as exportBoardPng.
    * exportEmbedScene: true so the downloaded file embeds the real scene
    * (same mechanism performSave already relies on above), meaning it can be
-   * dragged back into Excalidraw *or* re-opened as a Folio board later —
+   * dragged back into Excalidraw *or* re-opened as a Sotai board later —
    * not just a static picture.
    */
   async function exportBoardSvg(): Promise<void> {
@@ -1426,10 +1299,6 @@ export default function BoardCanvas({ pageId, shareToken, shareMode, onEditingCh
     return () => {
       schedulerRef.current?.flush();
       viewportPersisterRef.current?.flush();
-      if (errorRetryTimerRef.current !== null) {
-        clearTimeout(errorRetryTimerRef.current);
-        errorRetryTimerRef.current = null;
-      }
     };
   }, []);
 
@@ -1617,11 +1486,11 @@ export default function BoardCanvas({ pageId, shareToken, shareMode, onEditingCh
           : 'board.loadFailed';
     return (
       <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center text-sm">
-        <p className="max-w-sm text-neutral-600 dark:text-neutral-400">{t(reasonKey)}</p>
+        <p className="max-w-sm text-muted dark:text-muted">{t(reasonKey)}</p>
         <button
           type="button"
           onClick={() => setReloadTick((tick) => tick + 1)}
-          className="rounded border border-neutral-300 px-3 py-1.5 text-xs hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800"
+          className="rounded border border-border px-3 py-1.5 text-xs hover:bg-surface-muted dark:border-border dark:hover:bg-surface-muted"
         >
           {t('board.reload')}
         </button>
@@ -1673,7 +1542,7 @@ export default function BoardCanvas({ pageId, shareToken, shareMode, onEditingCh
       onPointerDownCapture={touchCanvas}
       onWheelCapture={touchCanvas}
       onKeyDownCapture={touchCanvas}
-      // Excalidraw's Help dialog "Found an issue?" opens Folio's report dialog instead of Excalidraw's GitHub (helpDialogLinks.ts).
+      // Excalidraw's Help dialog "Found an issue?" opens Sotai's report dialog instead of Excalidraw's GitHub (helpDialogLinks.ts).
       onClickCapture={(event) =>
         void interceptHelpDialogClick(event, () => apiRef.current?.updateScene({ appState: { openDialog: null } } as never))
       }
@@ -1813,7 +1682,7 @@ export default function BoardCanvas({ pageId, shareToken, shareMode, onEditingCh
               onClick={fitBoardToScreen}
               aria-label={t('board.fitToScreen')}
               title={t('board.fitToScreen')}
-              className="inline-flex items-center rounded-full border border-neutral-300 bg-white/90 p-1.5 text-neutral-600 shadow-sm backdrop-blur transition-colors hover:text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-500 dark:border-neutral-700 dark:bg-neutral-900/80 dark:text-neutral-300 dark:hover:text-neutral-100"
+              className="inline-flex items-center rounded-full border border-border bg-surface p-1.5 text-muted shadow-sm backdrop-blur transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus dark:border-border dark:bg-surface dark:text-muted dark:hover:text-foreground"
             >
               <Maximize size={12} />
             </button>
@@ -1836,7 +1705,7 @@ export default function BoardCanvas({ pageId, shareToken, shareMode, onEditingCh
         // under whichever corner the row ended up in, never its own separate offset.
         <div
           style={{ top: chromeOffsets.hintTop, right: chromeOffsets.right }}
-          className="pointer-events-none absolute z-10 rounded-full border border-neutral-300 bg-white/80 px-2.5 py-1 text-xs text-neutral-500 shadow-sm backdrop-blur dark:border-neutral-700 dark:bg-neutral-900/70 dark:text-neutral-400"
+          className="pointer-events-none absolute z-10 rounded-full border border-border bg-surface px-2.5 py-1 text-xs text-muted shadow-sm backdrop-blur dark:border-border dark:bg-surface dark:text-muted"
         >
           {t('board.newBoardHint')}
         </div>
@@ -1850,98 +1719,6 @@ export default function BoardCanvas({ pageId, shareToken, shareMode, onEditingCh
           innerRef={saveChipRef}
         />
       )}
-    </div>
-  );
-}
-
-function SaveStateChip({
-  state,
-  lastSavedAt,
-  onRetry,
-  bottom,
-  innerRef,
-}: {
-  state: SaveState;
-  lastSavedAt: Date | null;
-  onRetry: () => void;
-  /** Measured clearance above Excalidraw's own bottom island — see BoardCanvas's layout effect and boardChromeLayout.ts. */
-  bottom: number;
-  /** So the measurement can read this chip's real rect; null while the chip is in its 'idle' (unrendered) state. */
-  innerRef: Ref<HTMLDivElement>;
-}) {
-  const { t } = useTranslation('diagrams');
-  if (state === 'idle') return null;
-
-  const time = lastSavedAt?.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) ?? null;
-  const isProblem = state === 'error' || state === 'unauthorized' || state === 'invalid-link' || state === 'offline';
-
-  return (
-    // `bottom` is measured, not the old hard-coded `bottom-14` (Round 25b-1
-    // §3): 3.5rem was tuned for Excalidraw's desktop bottom-right "help"
-    // island, but in its mobile layout Excalidraw draws a full-width tool
-    // island along the bottom instead, and the chip landed 6px inside it.
-    // BoardCanvas measures whichever of the two is actually there.
-    // pointer-events-none on both this wrapper and the pill below: this chip
-    // is a passive status readout, not a control, so it must never be able
-    // to intercept a click meant for Excalidraw's own UI beneath/around it
-    // (the help button in particular, given how close the two now sit) —
-    // the one genuinely interactive bit, the retry button in the 'error'
-    // state, opts itself back in below.
-    <div ref={innerRef} style={{ bottom }} className="pointer-events-none absolute right-3 z-10">
-      <div
-        className={
-          'pointer-events-none flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs shadow-sm backdrop-blur ' +
-          (isProblem
-            ? 'border-red-300 bg-red-50/90 text-red-800 dark:border-red-900/60 dark:bg-red-950/70 dark:text-red-200'
-            : 'border-neutral-300 bg-white/90 text-neutral-600 dark:border-neutral-700 dark:bg-neutral-900/80 dark:text-neutral-300')
-        }
-      >
-        {state === 'saving' && (
-          <>
-            <RotateCw size={12} className="animate-spin" />
-            <span>{t('board.save.saving')}</span>
-          </>
-        )}
-        {state === 'saved' && <span>{time ? t('board.save.savedAt', { time }) : t('board.save.saved')}</span>}
-        {state === 'error' && (
-          <>
-            <AlertCircle size={12} />
-            <span>{t('board.save.failed')}</span>
-            <button
-              type="button"
-              onClick={onRetry}
-              className="pointer-events-auto ml-1 underline decoration-dotted underline-offset-2 hover:opacity-80"
-            >
-              {t('board.save.retry')}
-            </button>
-          </>
-        )}
-        {state === 'unauthorized' && (
-          <>
-            <AlertCircle size={12} />
-            <span>{t('board.sessionExpired')}</span>
-          </>
-        )}
-        {state === 'invalid-link' && (
-          <>
-            <AlertCircle size={12} />
-            <span>{t('board.invalidLink')}</span>
-          </>
-        )}
-        {state === 'connecting' && (
-          <>
-            <RotateCw size={12} className="animate-spin" />
-            <span>{t('board.save.connecting')}</span>
-          </>
-        )}
-        {state === 'connected' && <span>{t('board.save.connected')}</span>}
-        {state === 'offline' && (
-          <>
-            <AlertCircle size={12} />
-            <span>{t('board.save.offline')}</span>
-          </>
-        )}
-      </div>
     </div>
   );
 }

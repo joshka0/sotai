@@ -15,9 +15,10 @@ import type { MarkdownConfig } from '@lezer/markdown';
 import { tags } from '@lezer/highlight';
 
 const UnderlineDelim = { resolve: 'Underline', mark: 'UnderlineMark' };
+
 const Punctuation = /[!-/:-@[-`{-~¡§«¶·»¿‐-‧‰-⁞⸀-⹿]/;
 
-export const FolioUnderline: MarkdownConfig = {
+export const SotaiUnderline: MarkdownConfig = {
   defineNodes: [
     { name: 'Underline', style: { 'Underline/...': tags.special(tags.content) } },
     { name: 'UnderlineMark', style: tags.processingInstruction },
@@ -27,6 +28,7 @@ export const FolioUnderline: MarkdownConfig = {
       name: 'Underline',
       parse(cx, next, pos) {
         if (next !== 43 /* '+' */ || cx.char(pos + 1) !== 43 || cx.char(pos + 2) === 43) return -1;
+
         if (pos > 0 && cx.char(pos - 1) === 43) return -1;
         const before = cx.slice(pos - 1, pos);
         const after = cx.slice(pos + 2, pos + 3);
@@ -36,6 +38,7 @@ export const FolioUnderline: MarkdownConfig = {
         const pAfter = Punctuation.test(after);
         const canOpen = !sAfter && (!pAfter || sBefore || pBefore);
         const canClose = !sBefore && (!pBefore || sAfter || pAfter);
+
         return cx.addDelimiter(UnderlineDelim, pos, pos + 2, canOpen, canClose);
       },
       after: 'Emphasis',

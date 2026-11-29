@@ -1,5 +1,5 @@
 /**
- * F-04 — an uploaded SVG used to be served as an active document on Folio's
+ * F-04 — an uploaded SVG used to be served as an active document on Sotai's
  * own origin: the upload took the client's multipart MIME type at face value
  * and GET /a/:sha/:filename sent every `image/*` inline with that stored type
  * and no sandboxing policy, so `image/svg+xml` opened as a document that
@@ -16,28 +16,33 @@ import * as fastifyCookieModule from '@fastify/cookie';
 import * as fastifyMultipartModule from '@fastify/multipart';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { registerAssetRoute } from './assetRoute.js';
-import * as authStore from './auth/store.js';
+import * as authStore from './fixture.js';
 import * as session from './auth/session.js';
 import { setUpTestSchema, deleteTestSpace } from './db/testSchema.js';
 import { HttpError } from './errors.js';
 import { findChromium } from './export/pdf.js';
 import { registerRoutes } from './routes.js';
-import * as storage from './storage.js';
+import * as storage from './fixture.js';
+import { sessionHeadersFor } from './auth/testSessions.js';
+import { requireIdentity } from './auth/identity.js';
 
 const SANDBOX_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox";
 
 // 1x1 PNG / minimal JPEG / PDF headers: only the leading bytes matter for type detection.
 const PNG_BYTES = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+
 const JPEG_BYTES = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]), Buffer.from('JFIF\0marker-jpeg-test')]);
+
 const PDF_BYTES = Buffer.from('%PDF-1.4\n% marker pdf for the serving test\n%%EOF\n');
 
 const svgWithScript = (marker: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><script>document.documentElement.setAttribute('data-ran', 'yes')</script><rect width="40" height="20" fill="#333"/><!-- ${marker} --></svg>`;
 
 function multipartBody(filename: string, mime: string, content: Buffer): { payload: Buffer; headers: Record<string, string> } {
-  const boundary = '----folio-serving-test';
+  const boundary = '----sotai-serving-test';
   const head = Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="${filename}"\r\nContent-Type: ${mime}\r\n\r\n`);
   const tail = Buffer.from(`\r\n--${boundary}--\r\n`);
+
   return { payload: Buffer.concat([head, content, tail]), headers: { 'content-type': `multipart/form-data; boundary=${boundary}` } };
 }
 
@@ -46,41 +51,45 @@ async function buildApp(): Promise<FastifyInstance> {
   app.decorateRequest('authUser', null);
   app.setErrorHandler((err, _request, reply) => {
     if (err instanceof HttpError) return reply.status(err.status).send({ error: err.message });
+
     return reply.status(500).send({ error: err instanceof Error ? err.message : 'internal error' });
   });
   await app.register(fastifyCookieModule.default);
   await app.register(fastifyMultipartModule.default, { limits: { fileSize: 50 * 1024 * 1024 } });
   registerAssetRoute(app); // public, like in server/index.ts
   await app.register(async (protectedScope) => {
-    protectedScope.addHook('onRequest', session.requireSession);
+    protectedScope.addHook('onRequest', requireIdentity);
     registerRoutes(protectedScope);
   });
+
   return app;
 }
 
 describe('GET /a/:sha/:filename — what an uploaded file is served as (F-04)', () => {
   let teardownSchema: () => Promise<void>;
   let app: FastifyInstance;
-  let editorCookie: string;
+  let editorHeaders: Record<string, string>;
   let space: string;
 
   async function upload(filename: string, claimedMime: string, content: Buffer): Promise<{ url: string; sha256: string }> {
     const { payload, headers } = multipartBody(filename, claimedMime, content);
-    const res = await app.inject({ method: 'POST', url: `/api/spaces/${space}/assets`, payload, headers: { ...headers, cookie: editorCookie } });
+    const res = await app.inject({ method: 'POST', url: `/api/spaces/${space}/assets`, payload, headers: { ...headers, ...editorHeaders } });
     expect(res.statusCode).toBe(201);
+
     return res.json() as { url: string; sha256: string };
   }
 
   async function fetchAsset(url: string) {
     const res = await app.inject({ method: 'GET', url }); // no cookie: the route is public by design
     expect(res.statusCode).toBe(200);
+
     return res;
   }
 
   beforeAll(async () => {
     teardownSchema = await setUpTestSchema();
-    const editor = await authStore.createUser({ email: `asset-serving-${Date.now()}@test.local`, name: 'Editor', passwordHash: 'x', isAdmin: false });
-    editorCookie = `${session.SESSION_COOKIE_NAME}=${(await authStore.createSession(editor.id)).token}`;
+    const editor = await authStore.createUser({ email: `asset-serving-${Date.now()}@test.local`, name: 'Editor', isAdmin: false });
+    editorHeaders = await sessionHeadersFor(editor.id);
     space = (await storage.createSpace(`Asset Serving ${Date.now()}`, editor.id)).slug;
     await authStore.setMembership(space, editor.id, 'editor');
     app = await buildApp();
@@ -115,6 +124,7 @@ describe('GET /a/:sha/:filename — what an uploaded file is served as (F-04)', 
 
   it('does not let a "image/png" label turn HTML bytes into anything but a download', async () => {
     const html = Buffer.from('<!doctype html><html><body><script>document.title = "ran"</script>html-labelled-png</body></html>');
+
     for (const filename of ['page.png', 'page.html', 'page']) {
       const body = Buffer.concat([html, Buffer.from(`\n<!-- ${filename} -->`)]);
       const { url } = await upload(filename, 'image/png', body);
@@ -138,6 +148,7 @@ describe('GET /a/:sha/:filename — what an uploaded file is served as (F-04)', 
       ['fake.svg', 'image/svg+xml'], // named and labelled SVG, but the document element is <html>
       ['notes.bin', 'application/x-something-odd'],
     ];
+
     for (const [filename, claimed] of cases) {
       const { url } = await upload(filename, claimed, Buffer.from(`<html><script>1</script></html><!-- ${filename} ${claimed} -->`));
       const res = await fetchAsset(url);
@@ -242,14 +253,14 @@ describe('GET /a/... in a real browser (F-04)', () => {
   let base = '';
   let chromium: string | undefined;
   let svgUrl = '';
-  let editorCookie = '';
+  let editorHeaders: Record<string, string>;
   let space = '';
 
   beforeAll(async () => {
     chromium = await findChromium();
     teardownSchema = await setUpTestSchema();
-    const editor = await authStore.createUser({ email: `asset-serving-browser-${Date.now()}@test.local`, name: 'Editor', passwordHash: 'x', isAdmin: false });
-    editorCookie = `${session.SESSION_COOKIE_NAME}=${(await authStore.createSession(editor.id)).token}`;
+    const editor = await authStore.createUser({ email: `asset-serving-browser-${Date.now()}@test.local`, name: 'Editor', isAdmin: false });
+    editorHeaders = await sessionHeadersFor(editor.id);
     space = (await storage.createSpace(`Asset Serving Browser ${Date.now()}`, editor.id)).slug;
     await authStore.setMembership(space, editor.id, 'editor');
     app = await buildApp();
@@ -258,7 +269,7 @@ describe('GET /a/... in a real browser (F-04)', () => {
     base = `http://127.0.0.1:${(app.server.address() as AddressInfo).port}`;
 
     const { payload, headers } = multipartBody('browser.svg', 'image/svg+xml', Buffer.from(svgWithScript('browser-test')));
-    const res = await app.inject({ method: 'POST', url: `/api/spaces/${space}/assets`, payload, headers: { ...headers, cookie: editorCookie } });
+    const res = await app.inject({ method: 'POST', url: `/api/spaces/${space}/assets`, payload, headers: { ...headers, ...editorHeaders } });
     svgUrl = (res.json() as { url: string }).url;
   }, 30_000);
 
@@ -271,11 +282,13 @@ describe('GET /a/... in a real browser (F-04)', () => {
   it('opening the SVG directly does not run its script, while the same file still renders through <img>', async (ctx) => {
     if (!chromium) return ctx.skip();
     const { launch } = await import('puppeteer-core');
+
     const browser = await launch({
       executablePath: chromium,
       headless: true,
       args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--disable-gpu'],
     });
+
     try {
       const direct = await browser.newPage();
       await direct.goto(`${base}${svgUrl}`, { waitUntil: 'load' });

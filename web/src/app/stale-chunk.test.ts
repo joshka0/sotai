@@ -22,7 +22,7 @@ import {
 
 describe('isStaleChunkError', () => {
   it('recognizes every known browser wording', () => {
-    expect(isStaleChunkError(new Error('Failed to fetch dynamically imported module: https://folio.example/assets/x.js'))).toBe(true);
+    expect(isStaleChunkError(new Error('Failed to fetch dynamically imported module: https://sotai.example/assets/x.js'))).toBe(true);
     expect(isStaleChunkError(new Error('error loading dynamically imported module'))).toBe(true);
     expect(isStaleChunkError(new TypeError('Importing a module script failed'))).toBe(true);
     expect(isStaleChunkError(new Error('Unable to preload CSS for /assets/x.css'))).toBe(true);
@@ -39,7 +39,7 @@ describe('isStaleChunkError', () => {
   });
 });
 
-const chunkError = (name: string) => new Error(`Failed to fetch dynamically imported module: https://folio.example/assets/${name}.js`);
+const chunkError = (name: string) => new Error(`Failed to fetch dynamically imported module: https://sotai.example/assets/${name}.js`);
 
 describe('staleChunkKey', () => {
   it('is the chunk path when the message names it, ignoring origin and query', () => {
@@ -74,9 +74,10 @@ describe('tryReloadForStaleChunk', () => {
 
   /** What a reload does to the page: module state is gone, sessionStorage stays. */
   const reloadHappened = () => {
-    const stored = sessionStorage.getItem('folio:stale-chunk-reloads');
+    const stored = sessionStorage.getItem('sotai:stale-chunk-reloads');
     resetStaleChunkStateForTests();
-    if (stored) sessionStorage.setItem('folio:stale-chunk-reloads', stored);
+
+    if (stored) sessionStorage.setItem('sotai:stale-chunk-reloads', stored);
   };
 
   it('does nothing for a non-stale-chunk error', () => {
@@ -135,6 +136,7 @@ describe('tryReloadForStaleChunk', () => {
       expect(tryReloadForStaleChunk(chunkError(name))).toBe(true);
       reloadHappened();
     }
+
     expect(tryReloadForStaleChunk(chunkError('d'))).toBe(false);
     expect(reloadSpy).toHaveBeenCalledTimes(3);
   });
@@ -143,6 +145,7 @@ describe('tryReloadForStaleChunk', () => {
     const spy = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new Error('denied');
     });
+
     expect(tryReloadForStaleChunk(chunkError('Grid-a'))).toBe(true);
     spy.mockRestore();
   });
@@ -163,11 +166,13 @@ describe('tryReloadForStaleChunk', () => {
 
   it('a background import that fails reloads nobody and rejects nothing', async () => {
     const err = chunkError('Board-b');
+
     const result = await quietImport(async () => {
       // What vite:preloadError's listener would do while the import is in flight.
       expect(tryReloadForStaleChunk(err)).toBe(false);
       throw err;
     });
+
     expect(result).toBeUndefined();
     expect(reloadSpy).not.toHaveBeenCalled();
   });

@@ -18,13 +18,17 @@
  */
 
 const TAG_RE = /#([\p{L}\p{N}\p{M}_\-/]+)/gu;
+
 const HEX_COLOUR_RE = /^(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 
 /** A tag as indexed: lowercased, no `#`, no surrounding or doubled `/`; null when it is not a tag (no letter; a hex colour). */
 export function normalizeTag(raw: string): string | null {
   const tag = raw.replace(/^#+/, '').trim().replace(/\/{2,}/g, '/').replace(/^\/+|\/+$/g, '').toLowerCase();
+
   if (!tag || !/\p{L}/u.test(tag)) return null;
+
   if (HEX_COLOUR_RE.test(tag) && (/\d/.test(tag) || /^(.)\1*$/.test(tag))) return null;
+
   return tag;
 }
 
@@ -48,12 +52,16 @@ export function findTags(source: string, before?: string): TagMatch[] {
   const out: TagMatch[] = [];
   const re = new RegExp(TAG_RE);
   let m: RegExpExecArray | null;
+
   while ((m = re.exec(source)) !== null) {
     const prev = m.index === 0 ? before : source[m.index - 1];
+
     if (prev !== undefined && !/\s/.test(prev)) continue;
     const tag = normalizeTag(m[1]);
+
     if (!tag) continue;
     out.push({ index: m.index, length: m[0].length, tag });
   }
+
   return out;
 }

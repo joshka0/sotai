@@ -1,0 +1,90 @@
+captainVersion: 4
+services:
+    $$cap_appname:
+        image: ghcr.io/joshka0/sotai:$$cap_sotai_version
+        environment:
+            NODE_ENV: production
+            PORT: 4870
+            # kingfisher:ignore
+            DATABASE_URL: postgresql://sotai:$$cap_db_password@srv-captain--$$cap_appname-db:5432/sotai
+            REDIS_URL: redis://srv-captain--$$cap_appname-redis:6379
+            PUBLIC_URL: http://$$cap_appname.$$cap_root_domain
+            ASSET_BACKEND: local
+            FOLIO_SECRET: $$cap_sotai_secret
+            FOLIO_BOOTSTRAP_ADMIN_EMAIL: $$cap_bootstrap_admin_email
+            ENTRA_TENANT_ID: $$cap_entra_tenant_id
+            ENTRA_CLIENT_ID: $$cap_entra_client_id
+            ENTRA_CLIENT_SECRET: $$cap_entra_client_secret
+            CURSOR_API_KEY: $$cap_cursor_api_key
+            CURSOR_AGENT_WORKSPACE_ROOT: /app/data/assistant/workspaces
+            CURSOR_AGENT_STATE_DIR: /app/data/assistant/state
+        volumes:
+            - $$cap_appname-data:/app/data
+        depends_on:
+            - $$cap_appname-db
+            - $$cap_appname-redis
+        caproverExtra:
+            containerHttpPort: '4870'
+            websocketSupport: 'true'
+    $$cap_appname-db:
+        image: postgres:17-alpine
+        environment:
+            POSTGRES_USER: sotai
+            POSTGRES_PASSWORD: $$cap_db_password
+            POSTGRES_DB: sotai
+        volumes:
+            - $$cap_appname-db-data:/var/lib/postgresql/data
+        caproverExtra:
+            notExposeAsWebApp: 'true'
+    $$cap_appname-redis:
+        image: redis:7-alpine
+        command: redis-server --save '' --appendonly no
+        caproverExtra:
+            notExposeAsWebApp: 'true'
+caproverOneClickApp:
+    variables:
+        - id: $$cap_sotai_version
+          label: Sotai version
+          defaultValue: latest
+          description: Image tag. Use a release such as v0.1.0 to update only when you choose. Tags https://github.com/joshka0/sotai/pkgs/container/sotai
+          validRegex: /^([^\s^\/])+$/
+        - id: $$cap_db_password
+          label: Database password
+          defaultValue: $$cap_gen_random_hex(24)
+          description: Password of the PostgreSQL user. Generated for you. It is applied when the database is first created.
+          validRegex: /^[0-9a-f]{20,}$/
+        - id: $$cap_sotai_secret
+          label: Sotai secret
+          defaultValue: $$cap_gen_random_hex(32)
+          description: Encrypts saved AI keys. Generated for you. Never change it afterwards.
+          validRegex: /^[0-9a-f]{32,}$/
+        - id: $$cap_bootstrap_admin_email
+          label: First administrator email
+          description: This address can create the first account once, without an invitation. The account becomes the administrator.
+        - id: $$cap_entra_tenant_id
+          label: '[OPTIONAL] Microsoft Entra tenant IDs'
+          description: For "Sign in with Microsoft". Comma-separated tenant IDs that may sign in. Redirect URI to register in Entra is the https address of the app plus /api/auth/callback/entra
+        - id: $$cap_entra_client_id
+          label: '[OPTIONAL] Microsoft Entra client ID'
+        - id: $$cap_entra_client_secret
+          label: '[OPTIONAL] Microsoft Entra client secret'
+        - id: $$cap_cursor_api_key
+          label: '[OPTIONAL] Cursor API key'
+          description: Shared key for the AI assistant. Without it each person adds their own key.
+    instructions:
+        start: |-
+            Sotai is a collaborative wiki: page content is in Postgres, edited together in real time.
+            This installs Sotai with its own PostgreSQL and Redis and one persistent volume.
+            It needs about 2 GB of RAM on the CapRover server.
+        end: |-
+            Sotai is deployed as $$cap_appname.
+
+            IMPORTANT:
+            1. It takes about a minute to start. Until then you may see a 502 page.
+            2. Open the app's page in CapRover and enable HTTPS, then change the PUBLIC_URL environment variable to the https:// address and save. Sotai builds invitation links from it, and signing in over HTTPS needs it.
+            3. Open the address; the first account you create is the administrator.
+            4. Websocket support is switched on for the app (real-time editing needs it).
+    displayName: Sotai
+    isOfficial: false
+    description: Collaborative wiki with real-time editing, access rights, history and an MCP server for AI agents.
+    documentation: https://github.com/joshka0/sotai/blob/main/docs/INSTALL.md

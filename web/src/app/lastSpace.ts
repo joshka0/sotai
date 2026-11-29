@@ -4,7 +4,7 @@
  *
  * The bug this exists for (owner, 11.09): every route outside the space
  * shell — /admin/access, /trash — offers a "back" link to `/`, and `/` is
- * RootRedirect, which sent everyone to `spaces[0]`. Open a page in your
+ * the root redirect, which sent everyone to `spaces[0]`. Open a page in your
  * fourth space, go to settings, come back: you land in the FIRST space, with
  * no hint that anything moved. The redirect wasn't wrong so much as
  * uninformed; it had no idea where you came from.
@@ -12,18 +12,19 @@
  * Deliberately localStorage rather than a React context: the value has to
  * outlive a full page load (a bookmarked `/`, a reload, tomorrow morning),
  * which no in-memory channel does. It is a NAVIGATION convenience holding a
- * slug the user just visited — never an access decision: RootRedirect only
+ * slug the user just visited — never an access decision: the root redirect (home/page/target.ts) only
  * honours it when the slug is still in the spaces list the SERVER returned
  * for this user, so a revoked (or renamed, or deleted) space quietly falls
  * back to the old behaviour instead of bouncing anyone into a 404 or a
  * space they can no longer open.
  */
 
-const LAST_SPACE_KEY = 'folio:last-space';
+const LAST_SPACE_KEY = 'sotai:last-space';
 
 /** Records the space the user is currently in. Safe to call on every render path — storage failures (private mode, disabled site data) are non-events. */
 export function rememberLastSpace(slug: string): void {
   if (!slug) return;
+
   try {
     localStorage.setItem(LAST_SPACE_KEY, slug);
   } catch {

@@ -14,6 +14,7 @@ function makeHost(): { host: HTMLElement; canvas: HTMLCanvasElement } {
   canvas.className = 'excalidraw__canvas interactive';
   host.appendChild(canvas);
   document.body.appendChild(host);
+
   return { host, canvas };
 }
 

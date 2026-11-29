@@ -1,0 +1,34 @@
+{
+  "product": "9c964432528c6d4c8f29e6c135337d405d5c7f1b",
+  "oldSync": "2845896c9fa7934c5462b6d8732aa4556d0b47b5",
+  "preparedSync": "9c964432528c6d4c8f29e6c135337d405d5c7f1b",
+  "status": "prepared only; parent and second formal review pending",
+  "coverageAdditions": [
+    "server/auth/microsoftSignIn.ts",
+    "web/src/app/offline/flushDirtyDoc.ts"
+  ],
+  "classes": {
+    "already covered": 12,
+    "no modeled effect": 23,
+    "same AST": 32
+  },
+  "transportAudit": {
+    "mainExit": 1,
+    "oldSyncExit": 0,
+    "mainRawSocketCandidate": "web/src/app/fk/agentSurface/relayClient.ts:22",
+    "directFetchBypasses": 0
+  },
+  "browser": {
+    "registrationExit": 0,
+    "registered": 13,
+    "executed": 0
+  },
+  "evidenceDirectory": "<evidence-dir>/9c964432",
+  "evidenceFiles": {
+    "sources-server": "review-rebind-9c964432-sources-server.json",
+    "sources-client": "review-rebind-9c964432-sources-client.json",
+    "formal-results": "review-rebind-9c964432-formal-results.json",
+    "formal-inputs": "review-rebind-9c964432-formal-inputs.json",
+    "runtime": "review-rebind-9c964432-runtime.json"
+  }
+}

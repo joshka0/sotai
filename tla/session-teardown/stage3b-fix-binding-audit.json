@@ -1,0 +1,45 @@
+{
+  "previous_binding": "020a8b6504b75dabfadd6f716661df03efe37eea",
+  "previous_failed_review": "2e9f89a7a0869cd11c2e9c8a88e1208432f57949",
+  "native_withdrawal_fix": "5cece6f9af2d0864a5a3ebfb0b67147aa169a592",
+  "reviewed_product": "a7a94286008fd0691fbbe48484819b739d96f6fd",
+  "bound_sites": 51,
+  "todo_sites": 0,
+  "unchanged_anchors": 40,
+  "moved_sites": [
+    {
+      "binding": "GENERATION_CAPTURE_SITE",
+      "previous": "web/src/app/api.ts:159",
+      "bound": "web/src/app/api.ts:153"
+    },
+    {
+      "binding": "ISLAND_WITHDRAW_AND_RELEASE_SITE",
+      "previous": "web/src/app/fk/root/bridge.ts:185",
+      "bound": "web/src/app/fk/root/bridge.ts:269"
+    },
+    {
+      "binding": "RETIREMENT_FAILURE_VIEW_SITE",
+      "previous": "web/src/app/fk/root/ReactIsland.tsx:78",
+      "bound": "web/src/app/fk/root/ReactIsland.tsx:94"
+    },
+    {
+      "binding": "ROOT_LOGOUT_LATCH_SITE",
+      "previous": "web/src/app/fk/root/ReactIsland.tsx:133",
+      "bound": "web/src/app/fk/root/ReactIsland.tsx:149"
+    },
+    {
+      "binding": "INVITE_MATCH_SITE",
+      "previous": "web/src/app/fk/root/bridge.ts:16",
+      "bound": "web/src/app/fk/root/bridge.ts:18"
+    }
+  ],
+  "new_sites": {
+    "NATIVE_SHELL_FRAME_SITE": "web/src/app/fk/root/view.tsx:83",
+    "NATIVE_SHELL_LEASE_SITE": "web/src/app/fk/root/bridge.ts:186",
+    "RETIREMENT_TITLE_SITE": "web/src/app/fk/root/program.tsx:51",
+    "NATIVE_TITLE_GUARD_SITE": "web/src/app/fk/root/view.tsx:177",
+    "LAZY_PRIVATE_PROVIDER_SITE": "web/src/app/fk/root/ReactIsland.tsx:28",
+    "LAZY_ROUTE_ISLAND_SITE": "web/src/app/fk/root/islandRoute.tsx:9"
+  },
+  "f01_bridge_diagnostic_checks": 16
+}

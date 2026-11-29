@@ -8,9 +8,8 @@
     "skipLibCheck": true,
     "noEmit": true,
     "resolveJsonModule": true,
-    "baseUrl": ".",
-    "paths": { "@shared/*": ["shared/*"] },
+    "paths": { "@shared/*": ["./shared/*"] },
     "types": ["node"]
   },
-  "include": ["server", "shared", "db"]
+  "include": ["server", "shared", "db", "scripts/translate-i18n.ts", "scripts/i18nChecks.pure.ts", "scripts/i18nChecks.pure.test.ts", "scripts/check-theme-r5.ts", "e2e/theme/r5.ts"]
 }

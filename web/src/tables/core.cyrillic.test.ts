@@ -9,6 +9,7 @@ import { applySearch, foldText, inferColumns, uniqueColumnId } from './core';
  */
 describe('tables core: Cyrillic text', () => {
   const textColumn: TableColumn = { id: 'task', name: 'Task', type: 'text' };
+
   const rows = (...values: Array<TableRow['values']>): TableRow[] =>
     values.map((value, index) => ({ id: `r${index}`, values: value }));
 

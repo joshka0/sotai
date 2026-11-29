@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
+import { dateLocale } from '../app/formatDate';
 
 /**
  * Local drafts for forms — the shared plumbing behind both sides of the
@@ -11,8 +12,9 @@ import { useCallback, useEffect, useRef } from 'react';
  * an older build, malformed JSON) degrades to "no draft" and never throws.
  */
 
-const BUILDER_PREFIX = 'folio:form-builder-draft';
-const ANSWERS_PREFIX = 'folio:form-answers';
+const BUILDER_PREFIX = 'sotai:form-builder-draft';
+
+const ANSWERS_PREFIX = 'sotai:form-answers';
 
 /** Drafts older than this are treated as abandoned and ignored. */
 export const DRAFT_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
@@ -42,14 +44,20 @@ export interface StoredDraft<T> {
 export function readDraft<T>(key: string, now: number = Date.now()): StoredDraft<T> | null {
   try {
     const raw = window.localStorage.getItem(key);
+
     if (!raw) return null;
     const parsed = JSON.parse(raw) as { v?: unknown; savedAt?: unknown; data?: unknown };
+
     if (!parsed || typeof parsed !== 'object' || parsed.v !== 1) return null;
+
     if (typeof parsed.savedAt !== 'number' || !parsed.data || typeof parsed.data !== 'object') return null;
+
     if (now - parsed.savedAt > DRAFT_MAX_AGE_MS) {
       removeDraft(key);
+
       return null;
     }
+
     return { savedAt: parsed.savedAt, data: parsed.data as T };
   } catch {
     return null;
@@ -77,10 +85,13 @@ export function formatDraftTime(savedAt: number, language: string, now: number =
   const at = new Date(savedAt);
   const today = new Date(now);
   const sameDay = at.getFullYear() === today.getFullYear() && at.getMonth() === today.getMonth() && at.getDate() === today.getDate();
+
   try {
+    const locale = dateLocale(language);
+
     return sameDay
-      ? at.toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit' })
-      : at.toLocaleString(language, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      ? at.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
+      : at.toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   } catch {
     return at.toISOString();
   }
@@ -119,10 +130,13 @@ export function useDraftAutosave<T>(key: string | undefined, value: T, options: 
   const commit = useCallback(() => {
     pending.current = false;
     const { key: k, value: v, persist: p, enabled: e } = latest.current;
+
     if (!k || !e || suspended.current) return;
     const serialized = JSON.stringify([p, v]);
+
     if (serialized === lastSerialized.current) return;
     lastSerialized.current = serialized;
+
     if (p) writeDraft(k, v);
     else removeDraft(k);
   }, []);
@@ -130,15 +144,19 @@ export function useDraftAutosave<T>(key: string | undefined, value: T, options: 
   useEffect(() => {
     if (!key || !enabled || suspended.current) return undefined;
     const serialized = JSON.stringify([persist, value]);
+
     // First run (or first run after resume/enable): the value on screen IS what is stored
     // (or what was just discarded) — adopt it as the baseline instead of rewriting it.
     if (lastSerialized.current === null) {
       lastSerialized.current = serialized;
+
       return undefined;
     }
+
     if (serialized === lastSerialized.current) return undefined;
     pending.current = true;
     const timer = window.setTimeout(commit, delayMs);
+
     return () => window.clearTimeout(timer);
   }, [key, value, persist, enabled, delayMs, commit]);
 
@@ -146,8 +164,10 @@ export function useDraftAutosave<T>(key: string | undefined, value: T, options: 
     const flush = () => {
       if (pending.current) commit();
     };
+
     window.addEventListener('pagehide', flush);
     window.addEventListener('beforeunload', flush);
+
     return () => {
       window.removeEventListener('pagehide', flush);
       window.removeEventListener('beforeunload', flush);
@@ -159,8 +179,10 @@ export function useDraftAutosave<T>(key: string | undefined, value: T, options: 
     suspended.current = true;
     pending.current = false;
     lastSerialized.current = null;
+
     if (latest.current.key) removeDraft(latest.current.key);
   }, []);
+
   const resume = useCallback(() => {
     suspended.current = false;
     lastSerialized.current = null;
@@ -177,11 +199,14 @@ export function useDraftAutosave<T>(key: string | undefined, value: T, options: 
 export function useBeforeUnloadWarning(active: boolean): void {
   useEffect(() => {
     if (!active) return undefined;
+
     const warn = (event: BeforeUnloadEvent) => {
       event.preventDefault();
       event.returnValue = '';
     };
+
     window.addEventListener('beforeunload', warn);
+
     return () => window.removeEventListener('beforeunload', warn);
   }, [active]);
 }

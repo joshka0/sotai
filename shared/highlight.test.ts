@@ -18,6 +18,7 @@ const text = (value: string): Text => ({ type: 'text', value });
 function render(children: RootContent[]): string {
   const tree: Root = { type: 'root', children };
   rehypeHighlight()(tree);
+
   return unified().use(rehypeStringify).stringify(tree) as unknown as string;
 }
 
@@ -25,37 +26,37 @@ describe('resolveHighlightColor / highlightClass', () => {
   it('defaults to yellow with no token', () => {
     expect(resolveHighlightColor(undefined)).toBe('yellow');
     expect(resolveHighlightColor(null)).toBe('yellow');
-    expect(highlightClass(undefined)).toBe('folio-hl folio-hl-yellow');
+    expect(highlightClass(undefined)).toBe('sotai-hl sotai-hl-yellow');
   });
 
   it('accepts every palette token', () => {
     expect(resolveHighlightColor('green')).toBe('green');
-    expect(highlightClass('teal')).toBe('folio-hl folio-hl-teal');
+    expect(highlightClass('teal')).toBe('sotai-hl sotai-hl-teal');
   });
 
   it('falls back to yellow for an unrecognised token', () => {
     expect(resolveHighlightColor('neon')).toBe('yellow');
-    expect(highlightClass('neon')).toBe('folio-hl folio-hl-yellow');
+    expect(highlightClass('neon')).toBe('sotai-hl sotai-hl-yellow');
   });
 });
 
 describe('rehypeHighlight', () => {
   it('wraps a highlight fully inside one text node', () => {
-    expect(render([text('a ==b== c')])).toBe('a <mark class="folio-hl folio-hl-yellow">b</mark> c');
+    expect(render([text('a ==b== c')])).toBe('a <mark class="sotai-hl sotai-hl-yellow">b</mark> c');
   });
 
   it('wraps a highlight whose markers sit in different text nodes, carrying other inline markup between them', () => {
     const strong: Element = { type: 'element', tagName: 'strong', properties: {}, children: [text('bold')] };
     const html = render([text('=='), strong, text(' and plain==')]);
-    expect(html).toBe('<mark class="folio-hl folio-hl-yellow"><strong>bold</strong> and plain</mark>');
+    expect(html).toBe('<mark class="sotai-hl sotai-hl-yellow"><strong>bold</strong> and plain</mark>');
   });
 
   it('applies a colour token and strips the {.token} annotation from the output', () => {
-    expect(render([text('a ==b=={.green} c')])).toBe('a <mark class="folio-hl folio-hl-green">b</mark> c');
+    expect(render([text('a ==b=={.green} c')])).toBe('a <mark class="sotai-hl sotai-hl-green">b</mark> c');
   });
 
   it('falls back to yellow for an unknown token, still dropping the {.token} text', () => {
-    expect(render([text('a ==b=={.nope} c')])).toBe('a <mark class="folio-hl folio-hl-yellow">b</mark> c');
+    expect(render([text('a ==b=={.nope} c')])).toBe('a <mark class="sotai-hl sotai-hl-yellow">b</mark> c');
   });
 
   it('does not treat a run of three or more "=" as a marker', () => {
@@ -83,7 +84,7 @@ describe('rehypeHighlight', () => {
 
   it('handles more than one highlight in the same text node', () => {
     expect(render([text('==a== and ==b=={.blue}')])).toBe(
-      '<mark class="folio-hl folio-hl-yellow">a</mark> and <mark class="folio-hl folio-hl-blue">b</mark>',
+      '<mark class="sotai-hl sotai-hl-yellow">a</mark> and <mark class="sotai-hl sotai-hl-blue">b</mark>',
     );
   });
 });
@@ -102,18 +103,25 @@ describe('groupLegacyMarkupSpans + splitHighlightMarkers (docx.ts\'s mdast path)
     type: string;
     value?: string;
   }
+
   const t = (value: string): Node => ({ type: 'text', value });
   const html = (value: string): Node => ({ type: 'html', value });
+
   const adapter: HighlightTextAdapter<Node> = {
     getText: (n) => (n.type === 'text' ? n.value : undefined),
     makeText: (value) => ({ type: 'text', value }),
   };
+
   const markTag = (n: Node): 'open' | 'close' | undefined => {
     if (n.type !== 'html' || n.value === undefined) return undefined;
+
     if (/^<mark(?:\s[^>]*)?>$/i.test(n.value)) return 'open';
+
     if (/^<\/mark\s*>$/i.test(n.value)) return 'close';
+
     return undefined;
   };
+
   const resolve = (nodes: readonly Node[]): HighlightItem<Node>[] =>
     splitHighlightMarkers(groupLegacyMarkupSpans(nodes, markTag), adapter);
 
@@ -123,10 +131,12 @@ describe('groupLegacyMarkupSpans + splitHighlightMarkers (docx.ts\'s mdast path)
     expect(items[0]).toEqual({ type: 'text', value: 'foo ' });
     const group = items[1];
     expect(isHighlightGroup(group)).toBe(true);
+
     if (isHighlightGroup(group)) {
       expect(group.token).toBe('yellow');
       expect(group.children).toEqual([{ type: 'text', value: 'bar' }]);
     }
+
     expect(items[2]).toEqual({ type: 'text', value: ' baz' });
   });
 

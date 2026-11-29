@@ -1,0 +1,18 @@
+{
+  "sidebar": {
+    "newBoard": "Новая доска"
+  },
+  "switcher": {
+    "createBoard": "Создать доску"
+  },
+  "trash": {
+    "kinds": {
+      "board": "Доска"
+    }
+  },
+  "graph": {
+    "kinds": {
+      "board": "Доски"
+    }
+  }
+}

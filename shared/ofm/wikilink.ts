@@ -33,12 +33,15 @@ export function splitWikilinkInner(inner: string): WikilinkInner {
   const bar = inner.indexOf('|');
   let left = bar === -1 ? inner : inner.slice(0, bar);
   let aliasPart = bar === -1 ? '' : inner.slice(bar);
+
   if (left.endsWith('\\')) {
     // `[[Note\|alias]]` — the pipe is escaped for a table cell; the backslash stays with the alias part.
     left = left.slice(0, -1);
     aliasPart = `\\${aliasPart}`;
   }
+
   const hash = left.indexOf('#');
+
   return {
     pathRaw: hash === -1 ? left : left.slice(0, hash),
     fragmentPart: hash === -1 ? '' : left.slice(hash),
@@ -59,6 +62,7 @@ export function wikilinkParts(inner: string): WikilinkParts {
   const { pathRaw, fragmentPart, aliasPart } = splitWikilinkInner(inner);
   const fragment = fragmentPart.slice(1).trim();
   const alias = aliasPart.replace(/^\\?\|/, '').trim();
+
   return { path: pathRaw.trim(), fragment: fragment || null, alias: alias || null };
 }
 
@@ -68,6 +72,7 @@ export function wikilinkParts(inner: string): WikilinkParts {
 
 function safeDecode(s: string): string {
   if (!s.includes('%')) return s;
+
   try {
     return decodeURIComponent(s);
   } catch {
@@ -83,13 +88,18 @@ function safeDecode(s: string): string {
 export function fragmentInfo(fragment: string | null): { fragment: string; kind: LinkFragmentKind; key: string } | null {
   if (fragment === null) return null;
   const trimmed = fragment.trim();
+
   if (!trimmed) return null;
+
   if (trimmed.startsWith('^')) {
     const id = trimmed.slice(1).trim();
+
     return id ? { fragment: trimmed, kind: 'block', key: id.toLowerCase() } : null;
   }
+
   const last = safeDecode(trimmed).split('#').filter((s) => s.trim()).pop() ?? '';
   const key = slugifyHeading(last);
+
   return key ? { fragment: trimmed, kind: 'heading', key } : null;
 }
 
@@ -97,11 +107,12 @@ export function fragmentInfo(fragment: string | null): { fragment: string; kind:
 // Embeds
 // ---------------------------------------------------------------------------
 
-/** Extensions Folio draws as an <img> (the web's `resolveAssetSrc` knows the same set). */
+/** Extensions Sotai draws as an <img> (the web's `resolveAssetSrc` knows the same set). */
 export const IMAGE_EMBED_EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'gif', 'bmp', 'svg', 'webp', 'avif']);
 
 export function extensionOf(linkPath: string): string {
   const m = /\.([a-z0-9]+)$/i.exec(linkPath);
+
   return m ? m[1].toLowerCase() : '';
 }
 
@@ -110,7 +121,9 @@ export type EmbedTargetKind = 'image' | 'file' | 'note';
 /** What `![[path]]` embeds: an image, another file (pdf, audio, video ...: a link), or a note (no extension or `.md`). */
 export function embedTargetKind(linkPath: string): EmbedTargetKind {
   const ext = extensionOf(linkPath);
+
   if (ext === '' || ext === 'md') return 'note';
+
   return IMAGE_EMBED_EXTENSIONS.has(ext) ? 'image' : 'file';
 }
 
@@ -129,7 +142,9 @@ export function parseImageEmbedAlias(alias: string | null): ImageEmbedSize {
   const segments = alias.split('|').map((s) => s.trim());
   const last = segments[segments.length - 1];
   const size = /^(\d{1,5})(?:x(\d{1,5}))?$/.exec(last);
+
   if (!size) return { alt: segments.join(' | ') };
+
   return {
     alt: segments.slice(0, -1).join(' | '),
     width: Number(size[1]),
@@ -150,6 +165,8 @@ export function noteNameOf(linkPath: string): string {
 /** What a wikilink shows when it has no alias: `Note`, `Note > Heading`, `Note > ^block`; a same-page `[[#Heading]]` shows just `Heading`. */
 export function wikilinkDefaultLabel(path: string, fragment: string | null): string {
   const frag = fragment ? safeDecode(fragment) : null;
+
   if (!path) return frag ?? '';
+
   return frag ? `${path} > ${frag}` : path;
 }

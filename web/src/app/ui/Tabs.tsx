@@ -1,14 +1,17 @@
+import { Tabs as HeroTabs } from '@heroui/react';
+
 /**
- * Small segmented tab strip — round 27's "Access" page (§6) is the first
- * caller (three tabs: People / Matrix / Spaces). No shared tab primitive
- * existed in web/src/app/ui before this; NOT the same component as
- * web/src/tables/ui's own Tabs (a different, zone-scoped agent's build for
- * the tables feature) — this one is plain Tailwind, matching the rest of
- * web/src/app/ui/**'s hand-rolled style rather than importing across zones.
+ * Small segmented tab strip, as wide as its tabs — round 27's "Access" page (§6) is the first
+ * caller (three tabs: People / Matrix / Spaces). It renders the strip only:
+ * callers show the selected content themselves. NOT the same component as
+ * web/src/tables/ui's own Tabs (a different, zone-scoped build for the tables
+ * feature).
  */
 export interface TabItem {
   key: string;
   label: string;
+  /** Shown muted after the label: "Spaces 13". */
+  count?: number;
 }
 
 export interface TabsProps {
@@ -20,23 +23,16 @@ export interface TabsProps {
 
 export function Tabs({ items, active, onSelect, className }: TabsProps) {
   return (
-    <div role="tablist" className={`flex items-center gap-1 border-b border-neutral-200 dark:border-neutral-800 ${className ?? ''}`}>
-      {items.map((item) => (
-        <button
-          key={item.key}
-          type="button"
-          role="tab"
-          aria-selected={active === item.key}
-          onClick={() => onSelect(item.key)}
-          className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
-            active === item.key
-              ? 'border-neutral-900 text-neutral-900 dark:border-white dark:text-white'
-              : 'border-transparent text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200'
-          }`}
-        >
-          {item.label}
-        </button>
-      ))}
-    </div>
+    <HeroTabs variant="secondary" selectedKey={active} onSelectionChange={(key) => onSelect(String(key))} className={`w-fit ${className ?? ''}`}>
+      <HeroTabs.List>
+        {items.map((item) => (
+          <HeroTabs.Tab key={item.key} id={item.key} className="whitespace-nowrap">
+            {item.label}
+            {item.count !== undefined && <span className="ml-1.5 text-muted">{item.count}</span>}
+            <HeroTabs.Indicator />
+          </HeroTabs.Tab>
+        ))}
+      </HeroTabs.List>
+    </HeroTabs>
   );
 }

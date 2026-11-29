@@ -77,11 +77,14 @@ export async function collectSubtree(
   async function walk(nodes: storage.SubtreeNode[], depth: number): Promise<void> {
     for (const node of nodes) {
       if (ids.has(node.id)) continue; // defensive: a cycle is unreachable through getSubtree, but never loop on one
+
       if (prunedPageIds?.has(node.id)) continue; // neither counted nor descended into: its whole subtree is out
       const entry = entriesById.get(node.id);
+
       if (!entry) continue; // indexed a moment ago, gone now — skip rather than fail the whole export
 
       ids.add(node.id);
+
       if (pages.length >= maxPages) omitted++;
       else pages.push({ entry, depth });
 
@@ -143,7 +146,9 @@ export function subtreeFromCollected(collected: CollectedSubtree): storage.Subtr
   for (const { entry, depth } of collected.pages) {
     if (depth === 0) continue;
     const node: storage.SubtreeNode = { id: entry.id, space: entry.space, path: entry.relPath, title: entry.title, children: [] };
+
     if (entry.icon) node.icon = entry.icon;
+
     if (depth === 1) rootChildren.push(node);
     else parents[depth - 2]?.children.push(node); // parent always exists (DFS order); `?.` is pure defence
     parents[depth - 1] = node;

@@ -1,4 +1,4 @@
-# Folio — the whole stack on one machine: the app, PostgreSQL and Redis.
+# Sotai — the whole stack on one machine: the app, PostgreSQL and Redis.
 #
 #   docker compose up -d        then open http://localhost:4870
 #
@@ -10,13 +10,13 @@
 #   docker compose --profile https up -d
 
 # A project name of its own, so this stack never shares containers or volumes
-# with another compose project that happens to live in a folder named "folio".
-name: folio-selfhost
+# with another compose project that happens to live in a folder named "sotai".
+name: sotai-selfhost
 
 services:
   app:
     build: .
-    image: folio:local
+    image: sotai:local
     restart: unless-stopped
     ports:
       # Bound to this machine only when FOLIO_BIND=127.0.0.1 (use that behind
@@ -25,32 +25,35 @@ services:
     environment:
       NODE_ENV: production
       PORT: '4870'
-      DATABASE_URL: postgresql://folio:${POSTGRES_PASSWORD:-folio}@postgres:5432/folio
+      # kingfisher:ignore
+      DATABASE_URL: postgresql://sotai:${POSTGRES_PASSWORD:-sotai}@postgres:5432/sotai
       REDIS_URL: redis://redis:6379
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:4870}
-      ASSET_BACKEND: local
+      OCR_MAX_PAGES: ${OCR_MAX_PAGES:-50}
+      ASSET_BACKEND: ${ASSET_BACKEND:-local}
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-}
       # Left empty, a random secret is generated on first start and kept on
       # the data volume (see the command below).
       FOLIO_SECRET: ${FOLIO_SECRET:-}
-      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
-      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
-      GOOGLE_ALLOWED_DOMAINS: ${GOOGLE_ALLOWED_DOMAINS:-}
-      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
-      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
-      # Link previews in Slack and Microsoft Teams (see docs/CHAT-PREVIEWS.md);
-      # empty means off.
-      FOLIO_SLACK_SIGNING_SECRET: ${FOLIO_SLACK_SIGNING_SECRET:-}
-      FOLIO_SLACK_BOT_TOKEN: ${FOLIO_SLACK_BOT_TOKEN:-}
-      FOLIO_SLACK_CLIENT_ID: ${FOLIO_SLACK_CLIENT_ID:-}
-      FOLIO_SLACK_CLIENT_SECRET: ${FOLIO_SLACK_CLIENT_SECRET:-}
-      FOLIO_SLACK_TEAM_ID: ${FOLIO_SLACK_TEAM_ID:-}
-      FOLIO_TEAMS_APP_ID: ${FOLIO_TEAMS_APP_ID:-}
-      FOLIO_TEAMS_TENANT_ID: ${FOLIO_TEAMS_TENANT_ID:-}
-      FOLIO_TEAMS_APP_PASSWORD: ${FOLIO_TEAMS_APP_PASSWORD:-}
+      # Sign-in (see docs/INSTALL.md); all optional, empty means off or the default.
+      FOLIO_BOOTSTRAP_ADMIN_EMAIL: ${FOLIO_BOOTSTRAP_ADMIN_EMAIL:-}
+      FOLIO_SESSION_TTL_SECONDS: ${FOLIO_SESSION_TTL_SECONDS:-}
+      ENTRA_TENANT_ID: ${ENTRA_TENANT_ID:-}
+      ENTRA_CLIENT_ID: ${ENTRA_CLIENT_ID:-}
+      ENTRA_CLIENT_SECRET: ${ENTRA_CLIENT_SECRET:-}
+      ENTRA_ISSUER: ${ENTRA_ISSUER:-}
       # Public sites (see docs/INSTALL.md); all optional, empty means the
       # default or off.
       PUBLIC_SITES_DOMAIN: ${PUBLIC_SITES_DOMAIN:-}
       PUBLIC_EXPORT_PER_MINUTE: ${PUBLIC_EXPORT_PER_MINUTE:-}
+      AGENT_SERVICE_URL: ${AGENT_SERVICE_URL:-}
+      AGENT_SERVICE_AUDIENCE: ${AGENT_SERVICE_AUDIENCE:-}
+      TASK_REMINDER_TIME_ZONE: ${TASK_REMINDER_TIME_ZONE:-Europe/Helsinki}
+      TASK_DONE_STATES: ${TASK_DONE_STATES:-Done,Closed,Cancelled}
       PUBLIC_ASSISTANT_RUNS_PER_HOUR: ${PUBLIC_ASSISTANT_RUNS_PER_HOUR:-}
       PUBLIC_ASSISTANT_SPACE_RUNS_PER_HOUR: ${PUBLIC_ASSISTANT_SPACE_RUNS_PER_HOUR:-}
       CURSOR_API_KEY: ${CURSOR_API_KEY:-}
@@ -74,7 +77,6 @@ services:
       # Optional; empty or unset means off (the server reads an empty value as
       # "not set").
       TRUST_PROXY: ${TRUST_PROXY:-}
-      FOLIO_DEFAULT_REPO_URL: ${FOLIO_DEFAULT_REPO_URL:-}
       # Public-demo mode for running your own demo (see docs/INSTALL.md).
       FOLIO_DEMO_MODE: ${FOLIO_DEMO_MODE:-}
       FOLIO_DEMO_ACCOUNTS: ${FOLIO_DEMO_ACCOUNTS:-}
@@ -84,27 +86,27 @@ services:
       FOLIO_DEMO_MCP_WRITES_PER_HOUR: ${FOLIO_DEMO_MCP_WRITES_PER_HOUR:-}
       # Assistant run deadlines in milliseconds; empty keeps the built-in
       # defaults (5 min Ask, 30 min Agent, 10 min idle).
-      CURSOR_AGENT_TIMEOUT_MS: ${CURSOR_AGENT_TIMEOUT_MS:-}
-      CURSOR_AGENT_TIMEOUT_MS_AGENT: ${CURSOR_AGENT_TIMEOUT_MS_AGENT:-}
-      CURSOR_AGENT_IDLE_TIMEOUT_MS: ${CURSOR_AGENT_IDLE_TIMEOUT_MS:-}
+      ASSISTANT_ASK_TIMEOUT_MS: ${ASSISTANT_ASK_TIMEOUT_MS:-}
+      ASSISTANT_AGENT_TIMEOUT_MS: ${ASSISTANT_AGENT_TIMEOUT_MS:-}
+      ASSISTANT_IDLE_TIMEOUT_MS: ${ASSISTANT_IDLE_TIMEOUT_MS:-}
     entrypoint: ['/sbin/tini', '--', '/bin/sh', '-c']
     command:
       - |
         set -e
         if [ -z "$$FOLIO_SECRET" ]; then
-          secret_file=/app/data/.folio-secret
+          secret_file=/app/data/.sotai-secret
           if [ ! -s "$$secret_file" ]; then
             umask 077
             node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('hex'))" > "$$secret_file"
-            echo "folio: generated a new secret in $$secret_file"
+            echo "sotai: generated a new secret in $$secret_file"
           fi
           FOLIO_SECRET="$$(cat "$$secret_file")"
           export FOLIO_SECRET
         fi
-        exec npx tsx server/index.ts
+        exec node --import tsx server/index.ts
     volumes:
-      # The content itself: git repositories of the spaces, uploaded files.
-      - folio-data:/app/data
+      # Local assets, generated secret and assistant state.
+      - sotai-data:/app/data
     depends_on:
       postgres:
         condition: service_healthy
@@ -126,13 +128,13 @@ services:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: folio
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-folio}
-      POSTGRES_DB: folio
+      POSTGRES_USER: sotai
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sotai}
+      POSTGRES_DB: sotai
     volumes:
-      - folio-pg:/var/lib/postgresql/data
+      - sotai-pg:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U folio -d folio']
+      test: ['CMD-SHELL', 'pg_isready -U sotai -d sotai']
       interval: 5s
       timeout: 5s
       retries: 20
@@ -163,7 +165,7 @@ services:
       - app
 
 volumes:
-  folio-data:
-  folio-pg:
+  sotai-data:
+  sotai-pg:
   caddy-data:
   caddy-config:

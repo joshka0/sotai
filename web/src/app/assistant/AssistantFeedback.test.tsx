@@ -11,8 +11,9 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { MemoryRouter } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import i18next from 'i18next';
-import type { AssistantConversation, AssistantSettings } from '@shared/contracts';
+import type { AssistantConversation, CursorAssistantSettings } from '@shared/contracts';
 import { ToastProvider } from '../ui/Toast';
+import { FixedSession } from '../fk/session/acceptance.steps';
 import { AssistantPanel } from './AssistantPanel';
 
 beforeAll(async () => {
@@ -33,8 +34,8 @@ vi.mock('./runState', () => ({
   }),
 }));
 
-const SETTINGS: AssistantSettings = {
-  provider: 'CURSOR',
+const SETTINGS: CursorAssistantSettings = {
+  runtime: 'cursor',
   model: 'auto',
   apiKeyConfigured: true,
   apiKeySource: 'personal',
@@ -45,7 +46,9 @@ const SETTINGS: AssistantSettings = {
 };
 
 const CONVERSATION_ID = '9a1c1f0e-2b6e-4f7b-9d2a-1c1c1c1c1c01';
+
 const ANSWER_ID = '9a1c1f0e-2b6e-4f7b-9d2a-1c1c1c1c1c02';
+
 const SECOND_ANSWER_ID = '9a1c1f0e-2b6e-4f7b-9d2a-1c1c1c1c1c03';
 
 function conversation(overrides: Partial<AssistantConversation> = {}): AssistantConversation {
@@ -73,25 +76,36 @@ interface Stub {
 function stubApi(chat: AssistantConversation, options: { feedbackStatus?: number } = {}): Stub {
   // Like the server, remember the stored rating so a refetch after the PUT agrees with it.
   const stored = new Map<string, 'up' | 'down' | null>();
+
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === 'string' ? input : input.toString();
     const method = init?.method ?? 'GET';
+
     if (url === '/api/assistant/settings') return jsonResponse(SETTINGS);
+
     if (url.startsWith('/api/assistant/chat')) {
       return jsonResponse({ ...chat, messages: chat.messages.map((m) => (stored.has(m.id) ? { ...m, feedback: stored.get(m.id) } : m)) });
     }
+
     if (url === '/api/assistant/conversations') return jsonResponse({ items: [] });
+
     if (url === '/api/spaces') return jsonResponse({ spaces: [] });
+
     if (method === 'PUT' && url.includes('/feedback')) {
       if (options.feedbackStatus && options.feedbackStatus >= 400) return jsonResponse({ error: 'boom' }, options.feedbackStatus);
       const body = JSON.parse(String(init?.body));
       stored.set(ANSWER_ID, body.rating);
+
       return jsonResponse({ messageId: ANSWER_ID, rating: body.rating });
     }
+
     if (method === 'POST' && url.includes('/survey')) return jsonResponse({ ok: true }, 201);
+
     return jsonResponse({ error: 'not found' }, 404);
   });
+
   vi.stubGlobal('fetch', fetchMock);
+
   return {
     fetchMock,
     calls: (method, urlPart) =>
@@ -105,13 +119,14 @@ function renderPanel() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
-      <ToastProvider>
+      <FixedSession><ToastProvider>
         <MemoryRouter>
           <AssistantPanel open onClose={() => {}} />
         </MemoryRouter>
-      </ToastProvider>
+      </ToastProvider></FixedSession>
     </QueryClientProvider>,
   );
+
   return client;
 }
 
@@ -152,6 +167,7 @@ describe('assistant answer feedback', () => {
         messages: [{ id: ANSWER_ID, role: 'assistant', content: 'Answer', createdAt: '2026-10-01T10:00:05.000Z', feedback: 'up' }],
       }),
     );
+
     renderPanel();
     const down = await screen.findByRole('button', { name: 'Not helpful' });
     expect(screen.getByRole('button', { name: 'Helpful answer' }).getAttribute('aria-pressed')).toBe('true');

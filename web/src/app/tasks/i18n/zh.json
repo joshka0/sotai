@@ -1,0 +1,8 @@
+{
+  "notifications": {
+    "task": {
+      "assigned": "{{name}} 将您分配给“{{page}}”",
+      "assignedAnonymous": "您被分配给“{{page}}”"
+    }
+  }
+}

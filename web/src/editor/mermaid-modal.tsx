@@ -44,17 +44,23 @@ export function MermaidModal({ request, onClose }: { request: MermaidEditRequest
 
   const save = useCallback(() => {
     const anchor = view.state.field(blockAnchorField, false);
+
     if (anchor === null || anchor === undefined) {
       showToast(view, t('mermaid.deleted'));
       close();
+
       return;
     }
+
     const fence = mermaidFenceAt(view.state.doc, syntaxTree(view.state), anchor);
+
     if (!fence) {
       showToast(view, t('mermaid.changed'));
       close();
+
       return;
     }
+
     const body = draft.replace(/\s+$/, '');
     view.dispatch({
       changes: { from: fence.from, to: fence.to, insert: `${fence.open}\n${body}\n${fence.close}` },
@@ -68,7 +74,9 @@ export function MermaidModal({ request, onClose }: { request: MermaidEditRequest
 
   useEffect(() => {
     const parent = hostRef.current;
+
     if (!parent) return;
+
     const draftView = new EditorView({
       state: EditorState.create({
         doc: request.code,
@@ -91,8 +99,10 @@ export function MermaidModal({ request, onClose }: { request: MermaidEditRequest
       }),
       parent,
     });
+
     draftViewRef.current = draftView;
     draftView.focus();
+
     return () => {
       draftViewRef.current = null;
       draftView.destroy();
@@ -108,30 +118,34 @@ export function MermaidModal({ request, onClose }: { request: MermaidEditRequest
    */
   const applyVisualEdit = useCallback((next: string) => {
     const draftView = draftViewRef.current;
+
     if (!draftView) return;
     const current = draftView.state.doc.toString();
     const change = minimalReplace(current, next);
+
     if (!change) return;
     draftView.dispatch({ changes: change });
   }, []);
 
   const applyTemplate = (code: string) => {
     const draftView = draftViewRef.current;
+
     if (!draftView) return;
     const current = draftView.state.doc.toString();
+
     if (current.trim() && !window.confirm(t('mermaid.replaceConfirm'))) return;
     draftView.dispatch({ changes: { from: 0, to: current.length, insert: code } });
     draftView.focus();
   };
 
   const templates = (
-    <div className="folio-modal__templates">
-      <span className="folio-modal__templates-label">{t('mermaid.templates')}</span>
+    <div className="sotai-modal__templates">
+      <span className="sotai-modal__templates-label">{t('mermaid.templates')}</span>
       {mermaidTemplates().map((template) => (
         <button
           key={template.id}
           type="button"
-          className="folio-modal__chip"
+          className="sotai-modal__chip"
           onClick={() => applyTemplate(template.code)}
         >
           {template.label}
@@ -154,8 +168,8 @@ export function MermaidModal({ request, onClose }: { request: MermaidEditRequest
       onSave={save}
       toolbar={templates}
     >
-      <div className="folio-modal__pane folio-modal__pane--code" ref={hostRef} />
-      <div className="folio-modal__pane folio-modal__pane--visual">
+      <div className="sotai-modal__pane sotai-modal__pane--code" ref={hostRef} />
+      <div className="sotai-modal__pane sotai-modal__pane--visual">
         <MermaidVisualPane code={draft} onCodeChange={applyVisualEdit} />
       </div>
     </ModalShell>
@@ -165,12 +179,12 @@ export function MermaidModal({ request, onClose }: { request: MermaidEditRequest
 const modalEditorTheme = EditorView.theme({
   '&': { height: '100%', fontSize: '13px', backgroundColor: 'transparent' },
   '&.cm-focused': { outline: 'none' },
-  '.cm-scroller': { fontFamily: 'var(--folio-ed-mono)', lineHeight: '1.6' },
-  '.cm-content': { caretColor: 'var(--folio-ed-caret)' },
+  '.cm-scroller': { fontFamily: 'var(--sotai-ed-mono)', lineHeight: '1.6' },
+  '.cm-content': { caretColor: 'var(--sotai-ed-caret)' },
   '.cm-gutters': {
     backgroundColor: 'transparent',
     border: 'none',
-    color: 'var(--folio-ed-faint)',
+    color: 'var(--sotai-ed-faint)',
   },
 });
 
@@ -179,5 +193,6 @@ export function useMermaidModal() {
   const [request, setRequest] = useState<MermaidEditRequest | null>(null);
   const services = useMemo(() => ({ openMermaidEditor: setRequest }), []);
   const close = useCallback(() => setRequest(null), []);
+
   return { request, services, close };
 }

@@ -37,11 +37,17 @@ const rect = (left: number, top: number, width: number, height: number): EdgeRec
 // Measured in Chrome on the real app, 1440x900 with the app sidebar open,
 // board in "Edit". The canvas container starts at y=100.
 const CONTAINER_TOP = 100;
+
 const CONTAINER_BOTTOM = 900;
+
 const CONTAINER_1440 = rect(0, CONTAINER_TOP, 1440, CONTAINER_BOTTOM - CONTAINER_TOP);
+
 const CHROME_ROW_1440 = rect(1086, 112, 342, 30);
+
 const TOOL_ISLAND_1440 = rect(585, 116, 550, 44);
+
 const LIBRARY_TRIGGER_1440 = rect(1167, 116, 257, 36);
+
 const HAMBURGER_1440 = rect(296, 116, 36, 36);
 
 // Mobile-shaped container (375px wide) for the QA-3 finding №2/№3 cases —

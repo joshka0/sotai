@@ -23,7 +23,9 @@ export function seedFavorites(emojis: string[] | undefined): string[] {
  */
 export function toggleFavorite(favorites: readonly string[], emoji: string, starred: boolean): string[] {
   const has = favorites.includes(emoji);
+
   if (has === starred) return favorites as string[];
+
   return starred ? [...favorites, emoji] : favorites.filter((existing) => existing !== emoji);
 }
 
@@ -60,6 +62,8 @@ export function decideFavoriteWrites(serverEmojis: string[] | undefined, emoji: 
   if (serverEmojis && serverEmojis.length > 0) {
     return [{ emoji, starred }];
   }
+
   const materialized = toggleFavorite(seedFavorites(serverEmojis), emoji, starred);
+
   return materialized.map((e) => ({ emoji: e, starred: true }));
 }

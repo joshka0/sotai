@@ -5,8 +5,10 @@ export function pathToNode(nodes: readonly TreeNode[], id: string): TreeNode[] |
   for (const node of nodes) {
     if (node.id === id) return [node];
     const below = pathToNode(node.children, id);
+
     if (below) return [node, ...below];
   }
+
   return null;
 }
 

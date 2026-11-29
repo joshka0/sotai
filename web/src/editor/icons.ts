@@ -79,6 +79,8 @@ const PATHS = {
   // indent-increase / indent-decrease, verbatim.
   indentIncrease: ['M21 5H11', 'M21 12H11', 'M21 19H11', 'm3 8 4 4-4 4'],
   indentDecrease: ['M21 5H11', 'M21 12H11', 'M21 19H11', 'm7 8-4 4 4 4'],
+  // A comment on a selection (comment-anchors.ts) — lucide's message-square.
+  comment: ['M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'],
 } as const;
 
 export type IconName = keyof typeof PATHS;
@@ -119,7 +121,7 @@ export function createIcon(name: IconName, badge?: string): SVGSVGElement {
 export function iconButton(name: IconName, label: string, onClick: () => void): HTMLButtonElement {
   const button = document.createElement('button');
   button.type = 'button';
-  button.className = 'folio-iconbtn';
+  button.className = 'sotai-iconbtn';
   button.title = label;
   button.setAttribute('aria-label', label);
   button.appendChild(createIcon(name));
@@ -129,5 +131,6 @@ export function iconButton(name: IconName, label: string, onClick: () => void): 
     event.stopPropagation();
     onClick();
   });
+
   return button;
 }

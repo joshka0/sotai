@@ -1,0 +1,23 @@
+{
+  "assistant": {
+    "runtime": {
+      "legend": "Assistant runtime",
+      "off": "Off",
+      "cursor": "Cursor",
+      "bedrock": "Amazon Bedrock",
+      "model": "Model",
+      "save": "Save",
+      "saved": "Assistant runtime saved.",
+      "saveFailed": "Couldn't save the assistant runtime.",
+      "shutdownIncomplete": "The runtime is saved, but some running answers didn't stop in time.",
+      "loadFailed": "Couldn't load the assistant runtime.",
+      "isOff": "The assistant is off on this instance.",
+      "credentials": "AWS access",
+      "readiness": {
+        "unchecked": "Not checked yet",
+        "ready": "Ready",
+        "unavailable": "Unavailable"
+      }
+    }
+  }
+}

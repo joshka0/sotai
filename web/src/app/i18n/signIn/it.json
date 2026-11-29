@@ -1,0 +1,31 @@
+{
+  "auth": {
+    "login": {
+      "subtitle": "Accedi per continuare.",
+      "failed": "Impossibile accedere",
+      "signingIn": "Accesso in corso…",
+      "submit": "Accedi",
+      "microsoft": "Accedi con Microsoft",
+      "emailToggle": "Accedi con email e password",
+      "continuing": "Continuando…",
+      "firstAccount": "Crea il primo account",
+      "ssoError": {
+        "generic": "Impossibile accedere con Microsoft. Riprova.",
+        "code": "Codice errore: {{code}}",
+        "cancelled": "L'accesso con Microsoft è stato annullato o non hai approvato la richiesta. Riprova e approvala.",
+        "consent": "Microsoft richiede l'approvazione prima di poter accedere. Chiedi a un amministratore della tua organizzazione di approvare {{productName}} in Microsoft, poi riprova.",
+        "interaction": "Microsoft ti ha chiesto di accedere di nuovo prima di poter continuare. Riprova.",
+        "unavailable": "Microsoft non è disponibile al momento. Attendi un minuto, poi riprova.",
+        "setup": "L'accesso con Microsoft non è configurato correttamente per questo {{productName}}. Chiedi a un amministratore di verificarlo.",
+        "expired": "L'accesso con Microsoft non è stato completato o ha richiesto troppo tempo. Ricomincia da questa pagina.",
+        "profile": "Microsoft non ha restituito il tuo profilo. Riprova. Se il problema persiste, chiedi a un amministratore.",
+        "noEmail": "Microsoft non ha fornito un indirizzo email verificato per il tuo account. Chiedi a un amministratore della tua organizzazione di aggiungerne o verificarne uno.",
+        "accountExists": "Esiste già un account con questa email e non è collegato a Microsoft. Accedi invece con email e password.",
+        "noAccount": "Non esiste un account per questo accesso Microsoft. Gli account vengono creati solo su invito: chiedi a un amministratore un invito.",
+        "disabled": "Questo account è disattivato. Chiedi a un amministratore di attivarlo.",
+        "systemAccount": "Questo è un account di sistema. Non può accedere.",
+        "failure": "{{productName}} non è riuscito a completare l'accesso. Riprova. Se il problema persiste, fornisci a un amministratore questo codice: {{code}}"
+      }
+    }
+  }
+}

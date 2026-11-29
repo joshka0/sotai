@@ -20,6 +20,7 @@ describe('sanitizeExportCss (SSRF boundary)', () => {
         'body { color: red; }',
       ].join('\n'),
     );
+
     expect(css).not.toMatch(/@import/i);
     expect(css).not.toContain('evil.example');
     expect(css).not.toContain('169.254.169.254');
@@ -39,6 +40,7 @@ describe('sanitizeExportCss (SSRF boundary)', () => {
         '.g { background: url(/files/space/logo.png); }',
       ].join('\n'),
     );
+
     expect(css).not.toContain('evil.example');
     expect(css).not.toContain('10.0.0.5');
     expect(css).not.toContain('/etc/passwd');
@@ -86,6 +88,7 @@ describe('header/footer templates', () => {
     const out = sanitizeHeaderFooterHtml(
       '<div onclick="steal()"><script>fetch("https://evil.example")</script><img src="https://evil.example/pixel.png">ok</div>',
     );
+
     expect(out).not.toContain('onclick');
     expect(out).not.toContain('script');
     expect(out).not.toContain('evil.example');
@@ -103,6 +106,7 @@ describe('header/footer templates', () => {
       space: 'Docs',
       date: '2026-08-27',
     });
+
     expect(out).toContain('<span class="pageNumber"></span>');
     expect(out).toContain('<span class="totalPages"></span>');
     expect(out).toContain('A &amp; B'); // escaped, never injected

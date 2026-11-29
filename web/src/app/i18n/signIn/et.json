@@ -1,0 +1,31 @@
+{
+  "auth": {
+    "login": {
+      "subtitle": "Jätkamiseks logi sisse.",
+      "failed": "Sisselogimine ebaõnnestus",
+      "signingIn": "Sisselogimine…",
+      "submit": "Logi sisse",
+      "microsoft": "Logi sisse Microsoftiga",
+      "emailToggle": "Logi sisse e-posti ja parooliga",
+      "continuing": "Jätkamine…",
+      "firstAccount": "Loo esimene konto",
+      "ssoError": {
+        "generic": "Microsoftiga sisselogimine ebaõnnestus. Proovi uuesti.",
+        "code": "Veakood: {{code}}",
+        "cancelled": "Microsofti sisselogimine tühistati või sa ei kinnitanud taotlust. Proovi uuesti ja kinnita see.",
+        "consent": "Microsoft vajab enne sisselogimist kinnitust. Palu oma organisatsiooni administraatoril {{productName}} Microsoftis kinnitada, seejärel proovi uuesti.",
+        "interaction": "Microsoft palus sul enne jätkamist uuesti sisse logida. Proovi uuesti.",
+        "unavailable": "Microsoft pole praegu saadaval. Oota hetk ja proovi uuesti.",
+        "setup": "Microsofti sisselogimine pole selle {{productName}} jaoks õigesti seadistatud. Palu administraatoril seda kontrollida.",
+        "expired": "Microsofti sisselogimine ei lõppenud või võttis liiga kaua aega. Alusta uuesti sellelt lehelt.",
+        "profile": "Microsoft ei tagastanud sinu profiili. Proovi uuesti. Kui see jätkuvalt ebaõnnestub, palu administraatorilt abi.",
+        "noEmail": "Microsoft ei andnud sinu konto jaoks kinnitatud e-posti aadressi. Palu oma organisatsiooni administraatoril see lisada või kinnitada.",
+        "accountExists": "Selle e-postiga konto on juba olemas ja see pole Microsoftiga lingitud. Logi sisse hoopis oma e-posti ja parooliga.",
+        "noAccount": "Selle Microsofti sisselogimise jaoks pole kontot. Kontosid luuakse ainult kutse alusel: palu administraatorilt kutset.",
+        "disabled": "See konto on keelatud. Palu administraatoril see sisse lülitada.",
+        "systemAccount": "See on süsteemikonto. See ei saa sisse logida.",
+        "failure": "{{productName}} ei saanud sisselogimist lõpule viia. Proovi uuesti. Kui see jätkuvalt ebaõnnestub, anna administraatorile see kood: {{code}}"
+      }
+    }
+  }
+}

@@ -5,14 +5,20 @@
  * It lives as a second `upgrade` listener next to collab.attachToServer:
  * both return EARLY for a path that is not theirs (`/collab` there,
  * `/events` here), so the order of registration does not matter and the
- * editor's socket stays untouched. Authorization is the same as in collab: a
- * raw upgrade never passes through Fastify/@fastify/cookie, so the cookie is
- * parsed by hand (session.parseCookieHeader + session.userForToken). A PAT
+ * editor's socket stays untouched. Authorization is the same as in collab:
+ * Identity's `socket` surface, the browser session cookie only. A token
  * deliberately does not come here — as with /collab, this is a browser thing.
+ * The socket ends with its session (sign-out, the user disabled): see
+ * auth/liveConnections.ts.
  */
 import type { Server as HttpServer } from 'node:http';
 import * as WS from 'ws';
-import * as session from '../auth/session.js';
+import { resolveIdentity } from '../auth/identity.js';
+import { admitSocketOrigin, admitSocketPrincipal } from '../auth/socketPrincipal.js';
+import { prepareSocketAdmission } from '../auth/socketAdmission.js';
+import { registerLiveConnection } from '../auth/liveConnections.js';
+import { watchAccess } from '../authorization/live.js';
+import { requestFor } from '../authorization/identity.js';
 import type { NotificationSocketEvent } from '../../shared/contracts.js';
 
 /**
@@ -39,29 +45,40 @@ const sessionTokenOf = new WeakMap<WS.WebSocket, string>();
 function register(userId: string, token: string, conn: WS.WebSocket): void {
   sessionTokenOf.set(conn, token);
   let set = connectionsByUser.get(userId);
+
   if (!set) {
     set = new Set();
     connectionsByUser.set(userId, set);
   }
+
   set.add(conn);
+  conn.send(JSON.stringify({ type: 'ping' } satisfies NotificationSocketEvent));
 
   const ping = setInterval(() => {
     if (conn.readyState === conn.OPEN) conn.send(JSON.stringify({ type: 'ping' } satisfies NotificationSocketEvent));
   }, PING_INTERVAL_MS);
+
   // unref: the ping timer must not keep the process alive by itself.
   ping.unref?.();
 
   const teardown = (): void => {
     clearInterval(ping);
     const current = connectionsByUser.get(userId);
+
     if (!current) return;
     current.delete(conn);
+
     // An empty Set would stay in the map forever — for an instance with a
     // thousand users that is a slow leak that never shows itself as a failure.
     if (current.size === 0) connectionsByUser.delete(userId);
   };
 
-  conn.on('close', teardown);
+  const unregister = registerLiveConnection({ userId, sessionToken: token, close: (code, reason) => conn.close(code, reason) });
+  void requestFor({id:userId}).then(req=>watchAccess(req,null,1,rank=>{if(!rank)conn.close(4401,'access ended');})).then(unwatch=>{if(conn.readyState===conn.CLOSED)unwatch();else conn.on('close',unwatch);});
+  conn.on('close', () => {
+    unregister();
+    teardown();
+  });
   conn.on('error', teardown);
 }
 
@@ -72,10 +89,13 @@ function register(userId: string, token: string, conn: WS.WebSocket): void {
  */
 export function sendToUser(userId: string, event: NotificationSocketEvent): void {
   const set = connectionsByUser.get(userId);
+
   if (!set || set.size === 0) return;
   const payload = JSON.stringify(event);
+
   for (const conn of set) {
     if (conn.readyState !== conn.OPEN) continue;
+
     try {
       conn.send(payload);
     } catch {
@@ -87,12 +107,15 @@ export function sendToUser(userId: string, event: NotificationSocketEvent): void
 /** The distinct session tokens of every open connection — the input of the "who may hear about this space" question. */
 export function openSessionTokens(): string[] {
   const tokens = new Set<string>();
+
   for (const set of connectionsByUser.values()) {
     for (const conn of set) {
       const token = sessionTokenOf.get(conn);
+
       if (token !== undefined && conn.readyState === conn.OPEN) tokens.add(token);
     }
   }
+
   return [...tokens];
 }
 
@@ -100,10 +123,13 @@ export function openSessionTokens(): string[] {
 export function sendToSessions(tokens: ReadonlySet<string>, event: NotificationSocketEvent): void {
   if (tokens.size === 0) return;
   const payload = JSON.stringify(event);
+
   for (const set of connectionsByUser.values()) {
     for (const conn of set) {
       const token = sessionTokenOf.get(conn);
+
       if (token === undefined || !tokens.has(token) || conn.readyState !== conn.OPEN) continue;
+
       try {
         conn.send(payload);
       } catch {
@@ -123,25 +149,46 @@ function rejectUpgrade(socket: { write: (chunk: string) => void; destroy: () => 
   socket.destroy();
 }
 
+let eventServer: WS.WebSocketServer | undefined;
+
+/** Shutdown: closes every /events socket and accepts none more. */
+export async function closeEventSockets(): Promise<void> {
+  const current = eventServer;
+  eventServer = undefined;
+
+  if (!current) return;
+
+  for (const client of current.clients) client.terminate();
+  await new Promise<void>((resolve) => current.close(() => resolve()));
+}
+
 export function attachToServer(httpServer: HttpServer): void {
   const wss = new WS.WebSocketServer({ noServer: true });
+  eventServer = wss;
   httpServer.on('upgrade', (req, socket, head) => {
     void (async () => {
       const url = new URL(req.url ?? '/', 'http://internal');
+
       // An early return for paths that are not ours — otherwise this
       // listener would cut /collab connections, which the neighbor serves.
       if (url.pathname !== '/events') return;
 
-      const cookies = session.parseCookieHeader(req.headers.cookie);
-      const token = cookies[session.SESSION_COOKIE_NAME];
-      const user = await session.userForToken(token);
-      if (!user || user.disabled || !token) {
+      if (!admitSocketOrigin(req, socket)) return;
+
+      const identity = await resolveIdentity(req.headers, 'socket');
+
+      if (!admitSocketPrincipal(identity, req, url, wss, socket, head)) return;
+
+      if (!identity) {
         rejectUpgrade(socket, 401, 'Unauthorized');
+
         return;
       }
 
-      wss.handleUpgrade(req, socket, head, (conn) => {
-        register(user.id, token, conn);
+      await prepareSocketAdmission(identity, req, socket, async () => () => {
+        wss.handleUpgrade(req, socket, head, (conn) => {
+          register(identity.user.id, identity.credentialId, conn);
+        });
       });
     })().catch(() => {
       rejectUpgrade(socket, 500, 'Internal Server Error');

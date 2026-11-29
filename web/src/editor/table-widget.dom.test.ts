@@ -77,7 +77,7 @@ function mount(source = SIMPLE): Harness {
       // What CodeMirror does for us in the editor: the block changed, so the
       // widget is re-rendered in place (which is also what carries the pending
       // focus from one cell to the next).
-      if (dom) new TableWidget(state.doc.toString(), 'uk').updateDOM(dom, view);
+      if (dom) new TableWidget(state.doc.toString(), 'de').updateDOM(dom, view);
       // And what it does TO us: an update it cannot anchor pins the scroller to
       // the bottom (ViewState.update / EditorView.measure, `scrollAnchorPos < 0`
       // ⇒ `scrollTop = scrollHeight`). That is the jump the widget defends
@@ -88,7 +88,7 @@ function mount(source = SIMPLE): Harness {
     dom: document.body,
   } as unknown as EditorView;
 
-  const widget = new TableWidget(source, 'uk');
+  const widget = new TableWidget(source, 'de');
   const root = widget.toDOM(view);
   dom = root;
   document.body.append(root);
@@ -278,7 +278,7 @@ describe('text the browser put outside the cell-text span', () => {
     const h = mount(['| a | b |', '| --- | --- |', '|  | 2 |'].join('\n'));
     const field = openCell(h, 0, 0);
     typeBare(field, 'xyz ((');
-    expect(document.querySelector('.folio-emoji-pop')).toBeTruthy();
+    expect(document.querySelector('.sotai-emoji-pop')).toBeTruthy();
   });
 });
 
@@ -616,7 +616,7 @@ describe('cell mini-slash', () => {
     field.value = '';
     field.setSelectionRange(0, 0);
     type(field, '/');
-    return document.querySelector<HTMLElement>('.folio-tablemenu')!;
+    return document.querySelector<HTMLElement>('.sotai-tablemenu')!;
   };
 
   it('opens on a slash at the start of a line', () => {
@@ -630,13 +630,13 @@ describe('cell mini-slash', () => {
     field.value = 'and';
     field.setSelectionRange(3, 3);
     type(field, '/');
-    expect(document.querySelector('.folio-tablemenu')).toBeNull();
+    expect(document.querySelector('.sotai-tablemenu')).toBeNull();
   });
 
   it('writes a bullet line that renders as a list', () => {
     const h = mount();
     const menu = openSlash(h);
-    mouse(menu.querySelectorAll('.folio-tablemenu__item')[0], 'click');
+    mouse(menu.querySelectorAll('.sotai-tablemenu__item')[0], 'click');
 
     const field = h.field();
     expect(field.value).toBe('• ');
@@ -653,7 +653,7 @@ describe('cell mini-slash', () => {
   it('writes checklist lines with real checkboxes that write back', () => {
     const h = mount();
     const menu = openSlash(h);
-    mouse(menu.querySelectorAll('.folio-tablemenu__item')[1], 'click');
+    mouse(menu.querySelectorAll('.sotai-tablemenu__item')[1], 'click');
 
     const field = h.field();
     expect(field.value).toBe('[ ] ');
@@ -670,7 +670,7 @@ describe('cell mini-slash', () => {
   it('numbers a numbered list and counts on from the line before', () => {
     const h = mount();
     const menu = openSlash(h);
-    mouse(menu.querySelectorAll('.folio-tablemenu__item')[2], 'click');
+    mouse(menu.querySelectorAll('.sotai-tablemenu__item')[2], 'click');
 
     const field = h.field();
     expect(field.value).toBe('1. ');
@@ -690,7 +690,7 @@ describe('cell mini-slash', () => {
     for (const [menuIndex, marker, tag] of [[3, '# ', 'h1'], [4, '## ', 'h2'], [5, '### ', 'h3']] as const) {
       const h = mount();
       const menu = openSlash(h);
-      mouse(menu.querySelectorAll('.folio-tablemenu__item')[menuIndex], 'click');
+      mouse(menu.querySelectorAll('.sotai-tablemenu__item')[menuIndex], 'click');
       const field = h.field();
       expect(field.value).toBe(marker);
       type(field, 'Title');
@@ -703,7 +703,7 @@ describe('cell mini-slash', () => {
   it('inserts an inline link placeholder with the label selected, not a block item', () => {
     const h = mount();
     const menu = openSlash(h);
-    const items = menu.querySelectorAll('.folio-tablemenu__item');
+    const items = menu.querySelectorAll('.sotai-tablemenu__item');
     // The one INLINE entry, after the block/line items — see table-widget.ts's
     // `openSlash`: everything else in the main slash menu (table, image,
     // callout, mermaid…) has no shape inside a single cell, so it is left out
@@ -722,7 +722,7 @@ describe('cell mini-slash', () => {
   it('Enter on an empty item ends the list instead of growing it', () => {
     const h = mount();
     const menu = openSlash(h);
-    mouse(menu.querySelectorAll('.folio-tablemenu__item')[0], 'click');
+    mouse(menu.querySelectorAll('.sotai-tablemenu__item')[0], 'click');
     const field = h.field();
     type(field, 'only');
     press(field, 'Enter');
@@ -740,14 +740,14 @@ describe('formatting inside a cell', () => {
     field.setSelectionRange(0, 4);
     document.dispatchEvent(new Event('selectionchange'));
 
-    const bar = document.querySelector<HTMLElement>('.cm-folio-format')!;
+    const bar = document.querySelector<HTMLElement>('.cm-sotai-format')!;
     expect(bar).toBeTruthy();
     // Six formats plus the link. No block quote inside a cell — a pipe row
     // cannot hold one.
     // …plus the highlight colour chevron (24.09.2026).
-    expect(bar.querySelectorAll('.cm-folio-format__btn')).toHaveLength(8);
+    expect(bar.querySelectorAll('.cm-sotai-format__btn')).toHaveLength(8);
 
-    mouse(bar.querySelectorAll('.cm-folio-format__btn')[0], 'click');
+    mouse(bar.querySelectorAll('.cm-sotai-format__btn')[0], 'click');
     expect(field.value).toBe('**word**');
     commit(field);
     expect(h.text()).toContain('**word**');
@@ -760,8 +760,8 @@ describe('formatting inside a cell', () => {
     field.setSelectionRange(0, 4);
     document.dispatchEvent(new Event('selectionchange'));
 
-    const bar = document.querySelector<HTMLElement>('.cm-folio-format')!;
-    const link = [...bar.querySelectorAll('.cm-folio-format__btn')].find(
+    const bar = document.querySelector<HTMLElement>('.cm-sotai-format')!;
+    const link = [...bar.querySelectorAll('.cm-sotai-format__btn')].find(
       (button) => button.getAttribute('aria-label') === 'Link',
     )!;
     mouse(link, 'click');
@@ -893,8 +893,8 @@ describe('handles', () => {
     mouse(h.dom.querySelector('.cm-md-handle--col .cm-md-handle__btn')!, 'mousedown', { clientX: 10 });
     mouse(document, 'mouseup', { clientX: 10 });
 
-    const menu = document.querySelector<HTMLElement>('.folio-tablemenu')!;
-    const labels = [...menu.querySelectorAll('.folio-tablemenu__label')].map((n) => n.textContent);
+    const menu = document.querySelector<HTMLElement>('.sotai-tablemenu')!;
+    const labels = [...menu.querySelectorAll('.sotai-tablemenu__label')].map((n) => n.textContent);
     expect(labels).toEqual([
       'Align left',
       'Align centre',
@@ -910,14 +910,14 @@ describe('handles', () => {
     const h = mount();
     mouse(h.dom.querySelector('.cm-md-handle--col .cm-md-handle__btn')!, 'mousedown', { clientX: 10 });
     mouse(document, 'mouseup', { clientX: 10 });
-    mouse(document.querySelectorAll('.folio-tablemenu__item')[1], 'click');
+    mouse(document.querySelectorAll('.sotai-tablemenu__item')[1], 'click');
     expect(parseGfmTable(h.text())?.align).toEqual(['center', null]);
   });
 
   it('deletes a row from the row menu', () => {
     const h = mount();
     mouse(h.dom.querySelector('.cm-md-handle--row .cm-md-handle__btn')!, 'mousedown', { clientX: 10 });
-    const items = document.querySelectorAll('.folio-tablemenu__item');
+    const items = document.querySelectorAll('.sotai-tablemenu__item');
     mouse(items[items.length - 1], 'click');
     expect(parseGfmTable(h.text())?.rows).toEqual([]);
   });
@@ -984,7 +984,7 @@ describe('column drag', () => {
     mouse(document, 'mouseup', { clientX: 72 });
 
     expect(h.text()).toBe(SIMPLE);
-    expect(document.querySelector('.folio-tablemenu')).toBeTruthy();
+    expect(document.querySelector('.sotai-tablemenu')).toBeTruthy();
   });
 });
 
@@ -995,8 +995,8 @@ describe('merged cells', () => {
 
   /** A menu entry by its visible label. */
   const item = (label: string): HTMLElement =>
-    [...document.querySelectorAll<HTMLElement>('.folio-tablemenu__item')].find(
-      (button) => button.querySelector('.folio-tablemenu__label')?.textContent === label,
+    [...document.querySelectorAll<HTMLElement>('.sotai-tablemenu__item')].find(
+      (button) => button.querySelector('.sotai-tablemenu__label')?.textContent === label,
     )!;
 
   const openRowMenu = (h: Harness, index: number) => {
@@ -1068,7 +1068,7 @@ describe('cell backgrounds and column widths', () => {
   const GRID = ['| a | b |', '| --- | --- |', '| 1 | 2 |'].join('\n');
 
   const swatch = (label: string): HTMLElement =>
-    document.querySelector<HTMLElement>(`.folio-tablemenu__swatch[aria-label="${label}"]`)!;
+    document.querySelector<HTMLElement>(`.sotai-tablemenu__swatch[aria-label="${label}"]`)!;
 
   it('paints the selected column and writes the metadata line above the table', () => {
     const h = mount(GRID);
@@ -1077,14 +1077,14 @@ describe('cell backgrounds and column widths', () => {
     mouse(swatch('Yellow'), 'click');
 
     const lines = h.text().split('\n');
-    expect(lines[0]).toBe('[//]: # (folio-table: bg=HA:yellow,A1:yellow)');
+    expect(lines[0]).toBe('[//]: # (sotai-table: bg=HA:yellow,A1:yellow)');
     expect(lines[1]).toBe('');
-    expect(h.cell(HEADER_ROW, 0).className).toContain('folio-bg-yellow');
+    expect(h.cell(HEADER_ROW, 0).className).toContain('sotai-bg-yellow');
   });
 
   it('clears a background through the palette’s empty swatch', () => {
-    const h = mount(['[//]: # (folio-table: bg=A1:green)', '', GRID].join('\n'));
-    expect(h.cell(0, 0).className).toContain('folio-bg-green');
+    const h = mount(['[//]: # (sotai-table: bg=A1:green)', '', GRID].join('\n'));
+    expect(h.cell(0, 0).className).toContain('sotai-bg-green');
 
     mouse(h.dom.querySelectorAll('.cm-md-handle--row .cm-md-handle__btn')[0], 'mousedown', { clientX: 10 });
     mouse(swatch('No background'), 'click');
@@ -1092,15 +1092,15 @@ describe('cell backgrounds and column widths', () => {
   });
 
   it('keeps the metadata line through an unrelated structural edit', () => {
-    const h = mount(['[//]: # (folio-table: bg=A1:green)', '', GRID].join('\n'));
+    const h = mount(['[//]: # (sotai-table: bg=A1:green)', '', GRID].join('\n'));
     mouse(h.dom.querySelectorAll<HTMLElement>('.cm-md-table-barbtn')[0], 'click'); // add row
     const lines = h.text().split('\n');
-    expect(lines[0]).toBe('[//]: # (folio-table: bg=A1:green)');
+    expect(lines[0]).toBe('[//]: # (sotai-table: bg=A1:green)');
     expect(lines).toHaveLength(6);
   });
 
   it('renders declared widths onto the colgroup', () => {
-    const h = mount(['[//]: # (folio-table: w=1:30%,2:70%)', '', GRID].join('\n'));
+    const h = mount(['[//]: # (sotai-table: w=1:30%,2:70%)', '', GRID].join('\n'));
     const cols = h.dom.querySelectorAll<HTMLElement>('colgroup col');
     expect([...cols].map((col) => col.style.width)).toEqual(['30%', '70%']);
     expect(h.dom.querySelector<HTMLElement>('.cm-md-grid')?.dataset.sized).toBe('true');
@@ -1139,7 +1139,7 @@ describe('cell backgrounds and column widths', () => {
     mouse(document, 'mousemove', { clientX: 170 });
     mouse(document, 'mouseup', { clientX: 170 });
 
-    expect(h.text().split('\n')[0]).toBe('[//]: # (folio-table: w=1:75%,2:25%)');
+    expect(h.text().split('\n')[0]).toBe('[//]: # (sotai-table: w=1:75%,2:25%)');
   });
 });
 
@@ -1158,17 +1158,17 @@ describe('table display width', () => {
     expect(h.dom.dataset.display).toBe('narrow');
 
     mouse(buttons()[1], 'click');
-    expect(h.text().split('\n')[0]).toBe('[//]: # (folio-table: display=medium)');
+    expect(h.text().split('\n')[0]).toBe('[//]: # (sotai-table: display=medium)');
     expect(h.dom.dataset.display).toBe('medium');
     expect(buttons().map((button) => button.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false']);
 
     mouse(buttons()[2], 'click');
-    expect(h.text().split('\n')[0]).toBe('[//]: # (folio-table: display=full)');
+    expect(h.text().split('\n')[0]).toBe('[//]: # (sotai-table: display=full)');
     expect(h.dom.dataset.display).toBe('full');
 
     mouse(buttons()[0], 'click');
     expect(parseGfmTable(h.text())?.attrs).toBeUndefined();
-    expect(h.text()).not.toContain('folio-table:');
+    expect(h.text()).not.toContain('sotai-table:');
     expect(h.dom.dataset.display).toBe('narrow');
   });
 
@@ -1182,12 +1182,12 @@ describe('table display width', () => {
     mouse(document, 'mousemove', { clientX: 120 });
     mouse(document, 'mouseup', { clientX: 120 });
 
-    expect(h.text().split('\n')[0]).toBe('[//]: # (folio-table: w=1:50px,2:50px)');
+    expect(h.text().split('\n')[0]).toBe('[//]: # (sotai-table: w=1:50px,2:50px)');
     expect(h.dom.querySelector<HTMLElement>('.cm-md-grid')?.dataset.pixelSized).toBe('true');
   });
 
   it('grows a full-width table past its viewport from the right edge', async () => {
-    const h = await mountLaidOut(['[//]: # (folio-table: display=full)', '', SIMPLE].join('\n'));
+    const h = await mountLaidOut(['[//]: # (sotai-table: display=full)', '', SIMPLE].join('\n'));
     const lines = h.dom.querySelectorAll<HTMLElement>('.cm-md-edge--col .cm-md-edge__line');
     expect(lines[2].dataset.resize).toBe('true');
 
@@ -1196,12 +1196,12 @@ describe('table display width', () => {
     mouse(document, 'mouseup', { clientX: 320 });
 
     expect(h.text().split('\n')[0]).toBe(
-      '[//]: # (folio-table: display=full; w=1:150px,2:150px)',
+      '[//]: # (sotai-table: display=full; w=1:150px,2:150px)',
     );
   });
 
   it('leaves the outer edge fixed in medium mode', async () => {
-    const h = await mountLaidOut(['[//]: # (folio-table: display=medium)', '', SIMPLE].join('\n'));
+    const h = await mountLaidOut(['[//]: # (sotai-table: display=medium)', '', SIMPLE].join('\n'));
     const lines = h.dom.querySelectorAll<HTMLElement>('.cm-md-edge--col .cm-md-edge__line');
     expect(lines[1].dataset.resize).toBe('true');
     expect(lines[2].dataset.resize).toBeUndefined();
@@ -1538,24 +1538,24 @@ describe('inserting a column', () => {
   });
 
   it('re-addresses w= and leaves no column without a width', () => {
-    const h = mount(['[//]: # (folio-table: w=1:30%,2:70%)', '', SIMPLE].join('\n'));
+    const h = mount(['[//]: # (sotai-table: w=1:30%,2:70%)', '', SIMPLE].join('\n'));
     mouse(h.dom.querySelectorAll<HTMLElement>('.cm-md-edge--col .cm-md-edge__btn')[1], 'click');
 
     // A map that named every column but the new one would hand the newcomer
     // whatever is left of 100% — nothing — and the column would arrive invisible.
-    expect(h.text().split('\n')[0]).toBe('[//]: # (folio-table: w=1:20%,2:33%,3:47%)');
+    expect(h.text().split('\n')[0]).toBe('[//]: # (sotai-table: w=1:20%,2:33%,3:47%)');
     const widths = [...h.dom.querySelectorAll<HTMLElement>('colgroup col')].map((c) => c.style.width);
     expect(widths).toEqual(['20%', '33%', '47%']);
   });
 
   it('carries cell backgrounds across, metadata line and all', () => {
-    const h = mount(['[//]: # (folio-table: bg=B1:green)', '', SIMPLE].join('\n'));
-    expect(h.cell(0, 1).className).toContain('folio-bg-green');
+    const h = mount(['[//]: # (sotai-table: bg=B1:green)', '', SIMPLE].join('\n'));
+    expect(h.cell(0, 1).className).toContain('sotai-bg-green');
     mouse(h.dom.querySelectorAll<HTMLElement>('.cm-md-edge--col .cm-md-edge__btn')[1], 'click');
 
-    expect(h.text().split('\n')[0]).toBe('[//]: # (folio-table: bg=C1:green)');
+    expect(h.text().split('\n')[0]).toBe('[//]: # (sotai-table: bg=C1:green)');
     expect(parseGfmTable(h.text())?.header).toEqual(['a', '', 'b']);
-    expect(h.cell(0, 2).className).toContain('folio-bg-green');
+    expect(h.cell(0, 2).className).toContain('sotai-bg-green');
   });
 
   it('works just the same on a table with no metadata line', () => {
@@ -1579,14 +1579,14 @@ describe('the cell context menu', () => {
     return event;
   };
 
-  const menu = (): HTMLElement | null => document.querySelector<HTMLElement>('.folio-tablemenu');
+  const menu = (): HTMLElement | null => document.querySelector<HTMLElement>('.sotai-tablemenu');
 
   const labels = (): string[] =>
-    [...document.querySelectorAll('.folio-tablemenu__label')].map((n) => n.textContent ?? '');
+    [...document.querySelectorAll('.sotai-tablemenu__label')].map((n) => n.textContent ?? '');
 
   const item = (label: string): HTMLElement =>
-    [...document.querySelectorAll<HTMLElement>('.folio-tablemenu__item')].find(
-      (button) => button.querySelector('.folio-tablemenu__label')?.textContent === label,
+    [...document.querySelectorAll<HTMLElement>('.sotai-tablemenu__item')].find(
+      (button) => button.querySelector('.sotai-tablemenu__label')?.textContent === label,
     )!;
 
   const selected = (h: Harness): number => h.dom.querySelectorAll('[data-selected="true"]').length;
@@ -1614,7 +1614,7 @@ describe('the cell context menu', () => {
       'Delete row',
       'Delete column',
     ]);
-    expect(document.querySelectorAll('.folio-tablemenu__swatch').length).toBeGreaterThan(0);
+    expect(document.querySelectorAll('.sotai-tablemenu__swatch').length).toBeGreaterThan(0);
   });
 
   it('a right click does not open the cell for editing', () => {
@@ -1791,15 +1791,15 @@ describe('cell paste: a URL over selected text', () => {
 
   it('writes an address with a parenthesis in <…> form, and the cell still reads it back', () => {
     const h = mount();
-    const field = select(h, 'see Folio now', 'Folio');
-    pasteIn(field, 'https://en.wikipedia.org/wiki/Folio_(book)');
-    const linked = 'see [Folio](<https://en.wikipedia.org/wiki/Folio_(book)>) now';
+    const field = select(h, 'see Sotai now', 'Sotai');
+    pasteIn(field, 'https://en.wikipedia.org/wiki/Sotai_(book)');
+    const linked = 'see [Sotai](<https://en.wikipedia.org/wiki/Sotai_(book)>) now';
     expect(field.value).toBe(linked);
 
     // The cell parser reads one link, not a link plus stray `>)` text...
     const link = field.querySelector<HTMLElement>('.cm-md-link');
-    expect(link?.textContent).toBe('Folio');
-    expect(field.textContent).toBe('see Folio now');
+    expect(link?.textContent).toBe('Sotai');
+    expect(field.textContent).toBe('see Sotai now');
 
     // ...and what gets committed is the same markdown.
     commit(field);

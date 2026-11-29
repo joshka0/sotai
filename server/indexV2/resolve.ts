@@ -3,10 +3,10 @@
  * wave 1b; files since wave 3) — pure functions, no database. The same rules
  * run at parse time with no pages and no files known (the provisional kind of
  * a freshly indexed link: never 'page') and in the resolution phase with the
- * space's pages and files (store.ts resolveLinks), so a link means the same
+ * space's pages and files (store.ts resolveOwnLinks), so a link means the same
  * thing whichever phase looked at it.
  *
- * A Folio app URL (16.10.2026) comes first: `/s/<space>/p/<id>` (root-relative,
+ * A Sotai app URL (16.10.2026) comes first: `/s/<space>/p/<id>` (root-relative,
  * or absolute on the instance host — PUBLIC_URL's), `/s/<space>` and
  * `/s/<space>/d/<folder>` name a page by id or route, in this space or another
  * (parseAppLink / classifyAppLink below).
@@ -49,8 +49,10 @@ import { isAssetLinkPath, resolveWikilinkPath, type PagePathIndex } from '../wik
  */
 export function resolveRelative(baseDir: string, href: string): string | null {
   const segments = baseDir ? baseDir.split('/') : [];
+
   for (const seg of href.split('/')) {
     if (seg === '' || seg === '.') continue;
+
     if (seg === '..') {
       if (segments.length === 0) return null;
       segments.pop();
@@ -58,6 +60,7 @@ export function resolveRelative(baseDir: string, href: string): string | null {
       segments.push(seg);
     }
   }
+
   return segments.join('/');
 }
 
@@ -72,6 +75,7 @@ export function resolveRelative(baseDir: string, href: string): string | null {
 export function tolerantLinkPaths(resolvedPath: string): string[] {
   const out: string[] = [];
   let decoded = resolvedPath;
+
   if (resolvedPath.includes('%')) {
     try {
       decoded = resolveRelative('', decodeURIComponent(resolvedPath)) ?? resolvedPath;
@@ -79,8 +83,11 @@ export function tolerantLinkPaths(resolvedPath: string): string[] {
       /* a malformed escape: the path stays as written */
     }
   }
+
   if (decoded !== resolvedPath) out.push(decoded);
+
   for (const p of new Set([resolvedPath, decoded])) if (p && !/\.md$/i.test(p)) out.push(`${p}.md`);
+
   return out;
 }
 
@@ -89,6 +96,7 @@ export function markdownLinkCandidates(resolvedPath: string): string[] {
   const isMd = /\.md$/i.test(resolvedPath);
   const out = isMd ? [resolvedPath] : [resolvedPath, resolvedPath ? `${resolvedPath}/index.md` : 'index.md'];
   out.push(...tolerantLinkPaths(resolvedPath));
+
   return [...new Set(out.filter(Boolean))];
 }
 
@@ -118,9 +126,9 @@ export interface FileLookup {
 }
 
 /**
- * Folio's own app URLs (16.10.2026, prod: a space of 35 pages linked the Folio way showed 0 links in the graph).
+ * Sotai's own app URLs (16.10.2026, prod: a space of 35 pages linked the Sotai way showed 0 links in the graph).
  * What the UI writes or a reader pastes: "Copy link" in the tree (`<origin>/s/<space>/p/<id>`), a pasted page URL,
- * the assistant's and MCP's `/s/<space>/p/<id>` — the forms App.tsx routes and web/src/markdown/folioLinks.ts
+ * the assistant's and MCP's `/s/<space>/p/<id>` — the forms App.tsx routes and web/src/markdown/sotaiLinks.ts
  * renders as in-app links:
  *   /s/<space>/p/<id>[/][?…][#fragment]   a page by id (in ANY space: the id decides, not the slug)
  *   /s/<space>[/]                          the space home (its root index.md / README.md)
@@ -132,7 +140,9 @@ export interface FileLookup {
 export type AppLinkRef = { space: string; kind: 'page'; id: string } | { space: string; kind: 'dir'; dir: string };
 
 const APP_PAGE_RE = /^\/s\/([^/]+)\/p\/([^/]+)\/?$/;
+
 const APP_DIR_RE = /^\/s\/([^/]+)\/d\/(.+?)\/?$/;
+
 const APP_SPACE_RE = /^\/s\/([^/]+)\/?$/;
 
 /** Cheap shape test (no host check): a root-relative or absolute http(s) URL whose path starts with `/s/<space>`. */
@@ -142,20 +152,24 @@ export const APP_LINK_SHAPE = /^(?:https?:\/\/[^/?#\s]+)?\/s\/[^/?#\s]+/i;
 export function parseAppLink(href: string, host: string): AppLinkRef | null {
   const trimmed = href.trim();
   let pathname: string;
+
   if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
     pathname = trimmed.split(/[?#]/)[0];
   } else if (/^https?:\/\//i.test(trimmed) && host) {
     let url: URL;
+
     try {
       url = new URL(trimmed);
     } catch {
       return null;
     }
+
     if (url.hostname.toLowerCase().replace(/\.$/, '') !== host) return null;
     pathname = url.pathname;
   } else {
     return null;
   }
+
   const decode = (s: string): string | null => {
     try {
       return decodeURIComponent(s);
@@ -163,38 +177,52 @@ export function parseAppLink(href: string, host: string): AppLinkRef | null {
       return null;
     }
   };
+
   let m = APP_PAGE_RE.exec(pathname);
+
   if (m) {
     const space = decode(m[1]);
     const id = decode(m[2]);
+
     return space && id ? { space, kind: 'page', id } : null;
   }
+
   m = APP_DIR_RE.exec(pathname);
+
   if (m) {
     const space = decode(m[1]);
     const parts = m[2].split('/').map(decode);
+
     if (!space || parts.some((p) => p === null)) return null;
     const dir = resolveRelative('', parts.join('/'));
+
     return dir === null ? null : { space, kind: 'dir', dir };
   }
+
   m = APP_SPACE_RE.exec(pathname);
+
   if (m) {
     const space = decode(m[1]);
+
     return space ? { space, kind: 'dir', dir: '' } : null;
   }
+
   return null;
 }
 
 /** The app route of `ref`, the way an unresolved (or cross-space) app link is recorded as its target_path. */
 export function appLinkRoute(ref: AppLinkRef): string {
   const space = encodeURIComponent(ref.space);
+
   if (ref.kind === 'page') return `/s/${space}/p/${encodeURIComponent(ref.id)}`;
+
   return ref.dir ? `/s/${space}/d/${ref.dir.split('/').map(encodeURIComponent).join('/')}` : `/s/${space}`;
 }
 
 /** The page a folder route (or the space home, `dir` '') opens — storage.ts resolve()'s order: the path, its index.md / README.md, a same-named page. */
 export function appDirCandidates(dir: string): string[] {
   if (!dir) return ['index.md', 'README.md'];
+
   return [dir, `${dir}/index.md`, `${dir}/README.md`, `${dir}.md`, `${dir}.table.md`, `${dir}.form.md`, `${dir}.excalidraw.svg`];
 }
 
@@ -232,6 +260,7 @@ export const NO_FILES: FileLookup = { has: () => false, wikiIndex: EMPTY_PATH_IN
 
 function safeDecode(s: string): string {
   if (!s.includes('%')) return s;
+
   try {
     return decodeURIComponent(s);
   } catch {
@@ -248,40 +277,28 @@ export function appFilesPath(linkPath: string, space: string): string | null {
   const prefix = `/files/${space}/`;
   const bare = linkPath.split('#')[0].split('?')[0];
   let rest: string | null = null;
+
   if (bare.startsWith(prefix)) rest = bare.slice(prefix.length);
   else if (safeDecode(bare).startsWith(prefix)) rest = safeDecode(bare).slice(prefix.length);
+
   if (rest === null) return null;
   const resolved = resolveRelative('', safeDecode(rest));
+
   return resolved ? resolved : null;
 }
 
-/** The paths a markdown-style link to the non-page `resolvedPath` may name among the files: as written, then percent-decoded. */
+/**
+ * The paths a markdown-style link to the non-page `resolvedPath` may name among the files: percent-decoded first,
+ * because the link is a URL path and /files decodes it the same way, then as written for a file whose name holds a
+ * literal `%` sequence that no other file decodes to.
+ */
 export function fileLinkCandidates(resolvedPath: string): string[] {
-  const out = [resolvedPath];
-  if (resolvedPath.includes('%')) {
-    const decoded = resolveRelative('', safeDecode(resolvedPath));
-    if (decoded && decoded !== resolvedPath) out.push(decoded);
-  }
-  return out;
+  if (!resolvedPath.includes('%')) return [resolvedPath];
+  const decoded = resolveRelative('', safeDecode(resolvedPath));
+
+  return decoded && decoded !== resolvedPath ? [decoded, resolvedPath] : [resolvedPath];
 }
 
-/**
- * A canvas file card (syntax 'canvas'): JSON Canvas paths are from the vault
- * (space) root and Obsidian opens exactly that path — no relative rule, no
- * name lookup, so a card whose note moved outside Folio is unresolved (the
- * canvas file is not rewritten in a light-footprint space). The page at the
- * path -> 'page'; a file of the space there -> 'asset'; otherwise
- * 'unresolved'. At parse time (no files known) a non-`.md` path is 'asset',
- * provisionally, like a markdown link.
- */
-function classifyCanvasPath(linkPath: string, pages: PageLookup): LinkTarget {
-  const resolved = resolveRelative('', linkPath);
-  if (!resolved) return { kind: 'unresolved', targetPath: linkPath, targetPageId: null };
-  const id = pages.idAt(resolved);
-  if (id) return { kind: 'page', targetPath: resolved, targetPageId: id };
-  if (pages.files) return { kind: pages.files.has(resolved) ? 'asset' : 'unresolved', targetPath: resolved, targetPageId: null };
-  return { kind: /\.md$/i.test(resolved) ? 'unresolved' : 'asset', targetPath: resolved, targetPageId: null };
-}
 
 /**
  * An app link: a page by id, wherever it lives (another space's page is a 'page' too); a folder route / the space
@@ -291,15 +308,22 @@ function classifyCanvasPath(linkPath: string, pages: PageLookup): LinkTarget {
  */
 function classifyAppLink(ref: AppLinkRef, pages: PageLookup): LinkTarget {
   const route = appLinkRoute(ref);
+
   if (!pages.app) return { kind: 'unresolved', targetPath: route, targetPageId: null };
+
   if (ref.kind === 'page') {
     const hit = pages.app.byId(ref.id);
+
     if (!hit) return { kind: 'unresolved', targetPath: route, targetPageId: null };
     const targetPath = hit.space === pages.space ? hit.path : appLinkRoute({ space: hit.space, kind: 'page', id: ref.id });
+
     return { kind: 'page', targetPath, targetPageId: ref.id };
   }
+
   const hit = pages.app.dirPage(ref.space, ref.dir);
+
   if (!hit) return { kind: 'unresolved', targetPath: route, targetPageId: null };
+
   return { kind: 'page', targetPath: ref.space === pages.space ? hit.path : appLinkRoute({ space: ref.space, kind: 'page', id: hit.id }), targetPageId: hit.id };
 }
 
@@ -311,43 +335,62 @@ export interface LinkTarget {
 
 /** What the link `linkPath` (as written, no fragment) of a page in `sourceDir` points at among `pages`. */
 export function classifyLinkTarget(syntax: LinkSyntax, linkPath: string, sourceDir: string, pages: PageLookup): LinkTarget {
-  if (syntax === 'canvas') return classifyCanvasPath(linkPath, pages);
   if (!isWikiSyntax(syntax)) {
     const app = parseAppLink(linkPath, pages.appHost ?? '');
+
     if (app) return classifyAppLink(app, pages);
   }
+
   const appPath = pages.space !== undefined && linkPath.startsWith('/') ? appFilesPath(linkPath, pages.space) : null;
+
   if (appPath === null && isExternalHref(linkPath)) return { kind: 'external', targetPath: linkPath, targetPageId: null };
   const files = pages.files;
+
   if (isWikiSyntax(syntax) && appPath === null) {
     const hit = resolveWikilinkPath(pages.wikiIndex, sourceDir, linkPath);
+
     if (hit !== null) return { kind: 'page', targetPath: hit, targetPageId: pages.idAt(hit) };
+
     if (files) {
       const file = resolveWikilinkPath(files.wikiIndex, sourceDir, linkPath);
+
       if (file !== null) return { kind: 'asset', targetPath: file, targetPageId: null };
+
       return { kind: 'unresolved', targetPath: isAssetLinkPath(linkPath) ? linkPath : unresolvedWikiPath(linkPath), targetPageId: null };
     }
+
     if (isAssetLinkPath(linkPath)) return { kind: 'asset', targetPath: linkPath, targetPageId: null };
+
     return { kind: 'unresolved', targetPath: unresolvedWikiPath(linkPath), targetPageId: null };
   }
+
   const resolved = appPath ?? resolveRelative(sourceDir, linkPath);
+
   if (resolved === null) return { kind: 'unresolved', targetPath: linkPath, targetPageId: null };
+
   for (const candidate of markdownLinkCandidates(resolved)) {
     const id = pages.idAt(candidate);
+
     if (id) return { kind: 'page', targetPath: resolved, targetPageId: id };
   }
+
   if (files) {
     for (const candidate of fileLinkCandidates(resolved)) {
       if (files.has(candidate)) return { kind: 'asset', targetPath: candidate, targetPageId: null };
     }
+
     if (appPath === null) {
       const byName = resolveWikilinkPath(files.wikiIndex, sourceDir, linkPath);
+
       if (byName !== null) return { kind: 'asset', targetPath: byName, targetPageId: null };
     }
+
     for (const candidate of fileLinkCandidates(resolved)) {
       if (files.isFolder(candidate)) return { kind: 'asset', targetPath: resolved, targetPageId: null };
     }
+
     return { kind: 'unresolved', targetPath: resolved, targetPageId: null };
   }
+
   return { kind: /\.md$/i.test(resolved) ? 'unresolved' : 'asset', targetPath: resolved, targetPageId: null };
 }

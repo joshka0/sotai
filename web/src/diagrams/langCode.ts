@@ -1,27 +1,29 @@
+import type { UiLanguage } from '@shared/contracts';
+
 /**
- * Round 18 — maps Folio's UI language (i18next.language: 'uk' | 'en',
- * see shared/contracts.ts's UiLanguage) to the `langCode` prop Excalidraw
- * expects for its own interface (toolbar, menus, dialogs, tooltips).
+ * Sotai's interface language -> the `langCode` Excalidraw expects for its own
+ * interface (toolbar, menus, dialogs, tooltips).
  *
- * Excalidraw's bundled locales use BCP-47-ish codes that don't always match
- * Folio's two-letter ones — 'uk' -> 'uk-UA' is a real,
- * shipped locale file in this version of @excalidraw/excalidraw (see the
- * uk-UA-*.js chunks under this package's dist build,
- * alongside dev and prod locales directories); 'en' matches as-is (it's
- * Excalidraw's own defaultLang.code).
+ * Excalidraw's bundled locales use region codes ('de-DE', 'zh-CN'); only its
+ * English one is bare. Portuguese is Brazilian, as in the date locale. Estonian
+ * has no Excalidraw locale, so a board editor under it shows English.
  */
+export const EXCALIDRAW_LANG_CODES: Readonly<Partial<Record<UiLanguage, string>>> = {
+  en: 'en',
+  es: 'es-ES',
+  fr: 'fr-FR',
+  de: 'de-DE',
+  pt: 'pt-BR',
+  it: 'it-IT',
+  zh: 'zh-CN',
+  ja: 'ja-JP',
+  ru: 'ru-RU',
+  sv: 'sv-SE',
+};
+
 export function mapToExcalidrawLangCode(i18nextLanguage: string | null | undefined): string {
   const base = (i18nextLanguage ?? '').slice(0, 2).toLowerCase();
-  switch (base) {
-    case 'uk':
-      return 'uk-UA';
-    case 'en':
-      return 'en';
-    default:
-      // i18next.language should always be one of uk/en here (Folio's
-      // central i18n constrains it via supportedLngs — see
-      // web/src/i18n/index.ts), but fall back to Excalidraw's own default
-      // rather than passing through something it won't recognize.
-      return 'en';
-  }
+
+  // i18next.language is one of our languages (web/src/i18n/index.ts sets supportedLngs); anything else gets Excalidraw's default.
+  return (Object.hasOwn(EXCALIDRAW_LANG_CODES, base) ? EXCALIDRAW_LANG_CODES[base as UiLanguage] : undefined) ?? 'en';
 }

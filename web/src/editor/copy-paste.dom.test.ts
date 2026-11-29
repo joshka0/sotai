@@ -3,13 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
 import { EditorState } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
-import { FolioHighlight } from './highlight-syntax';
-import { FolioUnderline } from './underline-syntax';
-import { FolioStatus } from './status-syntax';
+import { SotaiHighlight } from './highlight-syntax';
+import { SotaiUnderline } from './underline-syntax';
+import { SotaiStatus } from './status-syntax';
 import { noSetextHeadings } from './markdown-setup';
 import { clipboardHtml } from './copy-html';
 import { copyMarkdown } from './copy-markdown';
-import { convertClipboardHtml, htmlHasRichFormatting, isFolioClipboardHtml } from './html-paste';
+import { convertClipboardHtml, htmlHasRichFormatting, isSotaiClipboardHtml } from './html-paste';
 import { markdownPasteChooser } from './paste-chooser';
 import { assetUploads } from './uploads';
 import { liveModeFacet, pageContextFacet } from './live-preview';
@@ -19,12 +19,13 @@ const CTX = { space: 'eng', pagePath: 'page.md', pageId: 'P1' };
 function mount(doc: string, live = true): { view: EditorView; done: () => void } {
   const host = document.createElement('div');
   document.body.appendChild(host);
+
   const view = new EditorView({
     parent: host,
     state: EditorState.create({
       doc,
       extensions: [
-        markdown({ base: markdownLanguage, extensions: [FolioHighlight, FolioUnderline, FolioStatus, noSetextHeadings] }),
+        markdown({ base: markdownLanguage, extensions: [SotaiHighlight, SotaiUnderline, SotaiStatus, noSetextHeadings] }),
         liveModeFacet.of(live),
         pageContextFacet.of(CTX),
         markdownPasteChooser(),
@@ -33,11 +34,13 @@ function mount(doc: string, live = true): { view: EditorView; done: () => void }
       ],
     }),
   });
+
   return { view, done: () => (view.destroy(), host.remove()) };
 }
 
 function clipboard(initial: Record<string, string> = {}) {
   const data: Record<string, string> = { ...initial };
+
   return {
     data,
     files: [] as File[],
@@ -54,6 +57,7 @@ function fire(view: EditorView, type: 'copy' | 'cut' | 'paste', transfer = clipb
   const event = new Event(type, { bubbles: true, cancelable: true });
   Object.defineProperty(event, 'clipboardData', { value: transfer });
   view.contentDOM.dispatchEvent(event);
+
   return { event, transfer };
 }
 
@@ -68,7 +72,7 @@ describe('copy / cut in Live edit', () => {
     expect(transfer.data['text/plain']).toBe('**==SELECTED==**');
     expect(transfer.data['text/html']).toContain('<strong><mark');
     expect(transfer.data['text/html']).toContain('SELECTED');
-    expect(isFolioClipboardHtml(transfer.data['text/html'])).toBe(true);
+    expect(isSotaiClipboardHtml(transfer.data['text/html'])).toBe(true);
     expect(view.state.doc.toString()).toBe(doc); // copy never edits
     done();
   });
@@ -100,22 +104,23 @@ describe('clipboardHtml', () => {
     const html = clipboardHtml(
       '==hl=={.green} :status[Done]{color=green} [a](https://e.com/x) [b](/s/eng/p)',
       CTX,
-      'https://folio.test',
+      'https://sotai.test',
     );
+
     expect(html).toMatch(/<mark[^>]*background-color: ?(?:#d3f9d8|rgb\(211, 249, 216\))/);
-    expect(html).toMatch(/folio-status--green[^>]*style="[^"]*background-color/);
+    expect(html).toMatch(/sotai-status--green[^>]*style="[^"]*background-color/);
     expect(html).toContain('href="https://e.com/x"');
-    expect(html).toContain('href="https://folio.test/s/eng/p"');
+    expect(html).toContain('href="https://sotai.test/s/eng/p"');
   });
 
   it('an inline selection has no paragraph wrapper; a block one does', () => {
-    expect(clipboardHtml('**x** y', CTX, 'https://f')).toMatch(/^<span data-folio-clip="1"><strong>x<\/strong> y<\/span>$/);
-    expect(clipboardHtml('# T\n\ntext', CTX, 'https://f')).toMatch(/^<div data-folio-clip="1"><h1/);
+    expect(clipboardHtml('**x** y', CTX, 'https://f')).toMatch(/^<span data-sotai-clip="1"><strong>x<\/strong> y<\/span>$/);
+    expect(clipboardHtml('# T\n\ntext', CTX, 'https://f')).toMatch(/^<div data-sotai-clip="1"><h1/);
   });
 });
 
 describe('paste into Live edit', () => {
-  it('Folio copy round-trips as exact markdown (HTML twin is ignored)', () => {
+  it('Sotai copy round-trips as exact markdown (HTML twin is ignored)', () => {
     const src = mount('x **==hi==**{.a} :status[Done]{color=green} [l](https://e.com "t")');
     const text = src.view.state.doc.toString();
     src.view.dispatch({ selection: { anchor: 2, head: text.length } });
@@ -130,12 +135,13 @@ describe('paste into Live edit', () => {
     dst.done();
   });
 
-  it('Reading-mode HTML (Folio classes) becomes markdown with highlight colour, status and links', () => {
+  it('Reading-mode HTML (Sotai classes) becomes markdown with highlight colour, status and links', () => {
     const html =
-      '<p>a <strong>b</strong> <em>i</em> <del>s</del> <mark class="folio-hl folio-hl-green">hl</mark> ' +
-      '<mark class="folio-hl folio-hl-yellow">y</mark> <ins>u</ins> <u>v</u> <code>c</code> ' +
-      '<span class="folio-status folio-status--green">Done</span> <span class="folio-status folio-status--grey">Todo</span> ' +
+      '<p>a <strong>b</strong> <em>i</em> <del>s</del> <mark class="sotai-hl sotai-hl-green">hl</mark> ' +
+      '<mark class="sotai-hl sotai-hl-yellow">y</mark> <ins>u</ins> <u>v</u> <code>c</code> ' +
+      '<span class="sotai-status sotai-status--green">Done</span> <span class="sotai-status sotai-status--grey">Todo</span> ' +
       '<a href="https://e.com/x">link</a></p>';
+
     expect(htmlHasRichFormatting(html)).toBe(true);
     const out = convertClipboardHtml(html)!.markdown;
     expect(out).toBe(
@@ -152,7 +158,7 @@ describe('paste into Live edit', () => {
 
   it('a Reading-mode HTML-only clipboard is converted on paste', () => {
     const { view, done } = mount('');
-    const html = '<p>a <strong>b</strong> <mark class="folio-hl folio-hl-red">c</mark></p>';
+    const html = '<p>a <strong>b</strong> <mark class="sotai-hl sotai-hl-red">c</mark></p>';
     const { event } = fire(view, 'paste', clipboard({ 'text/html': html, 'text/plain': 'a b c' }));
     expect(event.defaultPrevented).toBe(true);
     expect(view.state.doc.toString()).toBe('a **b** ==c=={.red}');

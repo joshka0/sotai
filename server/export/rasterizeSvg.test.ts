@@ -17,6 +17,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { closeBrowser, findChromium, rasterizeSvg } from './pdf.js';
 
 const NS = 'xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"';
+
 const BOX = 'width="80" height="40"';
 
 /** One SVG (or markup the SVG is spliced into) per way a document can ask for a URL. */
@@ -59,16 +60,21 @@ describe('F-06 rasterizeSvg makes no network requests', () => {
 
   beforeAll(async () => {
     chromium = await findChromium();
+
     if (!chromium) {
       // eslint-disable-next-line no-console
       console.warn('[F-06] no system chromium on this machine — rasterizeSvg network tests skipped (set CHROMIUM_PATH to run them)');
     }
+
     server = http.createServer((req, res) => {
       requests.push(req.url ?? '');
+
       if (req.url === '/redirect') {
         res.writeHead(302, { location: '/after-redirect.png' }).end();
+
         return;
       }
+
       res.writeHead(200, { 'content-type': 'image/svg+xml' }).end('<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>');
     });
     server.on('connection', () => {
@@ -94,12 +100,14 @@ describe('F-06 rasterizeSvg makes no network requests', () => {
     if (!chromium) return ctx.skip();
     const { launch } = await import('puppeteer-core');
     const browser = await launch({ executablePath: chromium, headless: true, args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--disable-gpu'] });
+
     try {
       const page = await browser.newPage();
       await page.setContent(`<!doctype html><img src="${base}/control.png">`, { waitUntil: 'load' });
     } finally {
       await browser.close().catch(() => {});
     }
+
     expect(requests).toContain('/control.png');
     expect(connections).toBeGreaterThan(0);
   }, 60_000);
@@ -107,16 +115,20 @@ describe('F-06 rasterizeSvg makes no network requests', () => {
   it('sends nothing to the network for any way an SVG (or markup around it) can ask for a URL', async (ctx) => {
     if (!chromium) return ctx.skip();
     const leaks: Record<string, string[]> = {};
+
     for (const [name, svg] of Object.entries(vectors(base))) {
       const png = await rasterizeSvg(svg, 200);
       // The picture itself may or may not come out; what must hold is that the server saw nothing.
       await new Promise((resolve) => setTimeout(resolve, 100));
+
       // A bare TCP connection counts too: preconnect opens one without sending a request.
       if (requests.length > 0 || connections > 0) leaks[name] = [...requests, `${connections} connection(s)`];
       requests = [];
       connections = 0;
+
       if (png) expect(png.subarray(1, 4).toString('latin1'), name).toBe('PNG');
     }
+
     expect(leaks).toEqual({});
   }, 240_000);
 
@@ -138,11 +150,14 @@ describe('F-06 rasterizeSvg makes no network requests', () => {
     expect([png!.readUInt32BE(16), png!.readUInt32BE(20)]).toEqual([160, 80]);
     // The first pixel of the first row is the same whatever filter type the encoder picked (nothing precedes it).
     const idat: Buffer[] = [];
+
     for (let at = 8; at < png!.length; ) {
       const length = png!.readUInt32BE(at);
+
       if (png!.toString('latin1', at + 4, at + 8) === 'IDAT') idat.push(png!.subarray(at + 8, at + 8 + length));
       at += 12 + length;
     }
+
     const pixel = inflateSync(Buffer.concat(idat)).subarray(1, 4);
     expect([...pixel]).toEqual([255, 0, 0]);
     expect(requests).toEqual([]);

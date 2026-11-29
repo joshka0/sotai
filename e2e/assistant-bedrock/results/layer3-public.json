@@ -1,0 +1,103 @@
+{
+  "results": [
+    {
+      "id": "U10.guest-boundaries",
+      "name": "guest token owns continuation, history, events and Stop only on its site",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: layer 3 public Ask admission",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "U10.stop",
+      "name": "valid guest Stop cancels a running Bedrock request",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: layer 3 public Ask admission",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "U11.visible",
+      "name": "public read_page is confined to the published page set",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: layer 3 public Ask admission",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "U11.private",
+      "name": "public read_page is confined to the published page set",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: layer 3 public Ask admission",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "U11.restricted",
+      "name": "public read_page is confined to the published page set",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: layer 3 public Ask admission",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "U11.rules",
+      "name": "public read_page is confined to the published page set",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: layer 3 public Ask admission",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "U11.base",
+      "name": "public query_base cannot disclose properties",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: layer 3 public Ask admission",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "U07.layer3",
+      "name": "public policy changes after discovery block subsequent page reads and history",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: layer 3 public Ask admission",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "U12.ip",
+      "name": "public 429 and Retry-After precede run and provider side effects",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: layer 3 public Ask admission",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "U12.space",
+      "name": "public 429 and Retry-After precede run and provider side effects",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: layer 3 public Ask admission",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "S17.public",
+      "name": "public report retains visitor and model provenance with scoped analytics",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: layer 3 public Ask admission",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    }
+  ]
+}

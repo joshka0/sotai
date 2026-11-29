@@ -46,7 +46,7 @@ describe('convertClipboardHtml', () => {
     expect(converted.markdown).toContain('++underlined++');
     expect(converted.markdown).toContain('==highlighted==');
     expect(converted.markdown).toContain('[link](https://example.com)');
-    expect(converted.markdown).toContain('folio-table: bg=HA:blue,HB:blue; w=1:18%,2:82%');
+    expect(converted.markdown).toContain('sotai-table: bg=HA:blue,HB:blue; w=1:18%,2:82%');
     expect(converted.markdown).toContain('| **Kind** | **Example** |');
     expect(converted.markdown).toContain('• one<br>  • two');
     expect(converted.markdown).not.toContain('data:image');
@@ -77,6 +77,7 @@ describe('convertClipboardHtml', () => {
     const html = `
       <p style="background-color:#f2f2f2"><span style="font-family:Consolas">first</span></p>
       <p style="background-color:#f2f2f2"><span style="font-family:Consolas">second</span></p>`;
+
     expect(convertClipboardHtml(html)?.markdown).toBe('```\nfirst\nsecond\n```');
   });
 
@@ -84,6 +85,7 @@ describe('convertClipboardHtml', () => {
     const converted = convertClipboardHtml(
       '<script>alert(1)</script><p><a href="javascript:alert(2)">safe text</a></p>',
     )!;
+
     expect(converted.markdown).toBe('safe text');
   });
 });
@@ -148,6 +150,7 @@ describe('rich paste integration', () => {
   it('intercepts the paste event for rich HTML instead of falling back to the markdown-shaped plain text', () => {
     const host = document.createElement('div');
     document.body.appendChild(host);
+
     const view = new EditorView({
       parent: host,
       state: EditorState.create({
@@ -181,6 +184,7 @@ describe('rich paste integration', () => {
   it('leaves a markdown paste alone when its HTML twin carries no real formatting', () => {
     const host = document.createElement('div');
     document.body.appendChild(host);
+
     const view = new EditorView({
       parent: host,
       state: EditorState.create({
@@ -220,7 +224,8 @@ describe('rich paste integration (image + upload)', () => {
   it('intercepts text/html, inserts markdown and uploads embedded images', async () => {
     const host = document.createElement('div');
     document.body.appendChild(host);
-    const upload = vi.fn().mockResolvedValue('/a/deadbeef/pasted-image.png');
+    const upload = vi.fn().mockResolvedValue({ sha256: 'de'.repeat(32), size: 3, filename: 'pasted-image.png', contentType: 'image/png', insertion: 'image', url: '/a/deadbeef/pasted-image.png' });
+
     const view = new EditorView({
       parent: host,
       state: EditorState.create({
@@ -249,14 +254,14 @@ describe('rich paste integration (image + upload)', () => {
     await vi.waitFor(() => expect(view.state.doc.toString()).toContain('/a/deadbeef/pasted-image.png'));
     expect(event.defaultPrevented).toBe(true);
     expect(view.state.doc.toString()).toContain('before\n**Workshop title**');
-    expect(upload).toHaveBeenCalledWith('eng', expect.objectContaining({ name: 'pasted-image-01.png' }));
+    expect(upload).toHaveBeenCalledWith('eng', 'P1', expect.objectContaining({ name: 'pasted-image-01.png' }), expect.any(AbortSignal));
 
     view.destroy();
     host.remove();
   });
 
   it('removes a whole markdown image when its upload fails', () => {
-    const marker = 'folio-clipboard-image://one/0';
+    const marker = 'sotai-clipboard-image://one/0';
     const text = `a ![pasted image](${marker}) b`;
     const edit = replaceClipboardImageEdit(text, marker, '')!;
     expect(text.slice(0, edit.from) + edit.insert + text.slice(edit.to)).toBe('a  b');

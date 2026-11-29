@@ -28,6 +28,7 @@ describe('createAutosaveScheduler', () => {
     vi.useFakeTimers();
     const version = 5;
     const save = vi.fn();
+
     const scheduler = createAutosaveScheduler({
       delayMs: 1500,
       getVersion: () => version,
@@ -44,6 +45,7 @@ describe('createAutosaveScheduler', () => {
     vi.useFakeTimers();
     let version = 1;
     const save = vi.fn();
+
     const scheduler = createAutosaveScheduler({
       delayMs: 1500,
       getVersion: () => version,
@@ -63,6 +65,7 @@ describe('createAutosaveScheduler', () => {
     vi.useFakeTimers();
     let version = 1;
     const save = vi.fn();
+
     const scheduler = createAutosaveScheduler({
       delayMs: 1500,
       getVersion: () => version,

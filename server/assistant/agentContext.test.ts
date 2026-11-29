@@ -5,14 +5,15 @@ describe('capAgentContext (pure — no DB)', () => {
   it('joins every page when everything fits under the cap', () => {
     const result = capAgentContext([
       { path: '.agent/tone.md', markdown: '# Tone\n\nBe concise.' },
-      { path: '.agent/tools.md', markdown: '# Tools\n\nPrefer read_page over guessing.' },
+      { path: '.agent/tools.md', markdown: '# Tools\n\nPrefer sotai_read_page over guessing.' },
     ]);
+
     expect(result.pagesUsed).toBe(2);
     expect(result.truncated).toBe(false);
     expect(result.blob).toContain('.agent/tone.md');
     expect(result.blob).toContain('.agent/tools.md');
     expect(result.blob).toContain('Be concise.');
-    expect(result.blob).toContain('Prefer read_page over guessing.');
+    expect(result.blob).toContain('Prefer sotai_read_page over guessing.');
   });
 
   it('cuts at a page boundary once the cap is exceeded, never mid-page, and marks the truncation in the blob', () => {
@@ -21,6 +22,7 @@ describe('capAgentContext (pure — no DB)', () => {
       { path: '.agent/b.md', markdown: 'y'.repeat(40) },
       { path: '.agent/c.md', markdown: 'z'.repeat(40) },
     ];
+
     const result = capAgentContext(pages, 80);
 
     expect(result.truncated).toBe(true);
@@ -32,6 +34,7 @@ describe('capAgentContext (pure — no DB)', () => {
     for (let i = 0; i < result.pagesUsed; i++) {
       expect(result.blob).toContain(pages[i].markdown);
     }
+
     // ...and nothing past the cut made it in at all.
     for (let i = result.pagesUsed; i < pages.length; i++) {
       expect(result.blob).not.toContain(pages[i].markdown);

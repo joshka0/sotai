@@ -1,0 +1,19 @@
+{
+  "trash": {
+    "emptyOutcomeUnknown": "Kunde inte bekräfta om papperskorgen tömdes. Kontrollera listan innan du försöker igen.",
+    "filters": {
+      "from": "Från",
+      "to": "Till"
+    },
+    "pagination": {
+      "range": "{{from}}–{{to}} av {{total}}",
+      "prev": "Tillbaka",
+      "next": "Nästa"
+    },
+    "confirmName": {
+      "label": "Skriv namnet för att bekräfta",
+      "hint": "Ta bort för alltid aktiveras när namnet matchar.",
+      "matches": "Namnet matchar. Ta bort för alltid är på."
+    }
+  }
+}

@@ -10,7 +10,9 @@ export interface BacklinksProps {
 
 async function fetchBacklinks(pageId: string): Promise<{ backlinks: PageMeta[] }> {
   const res = await fetch(`/api/pages/${encodeURIComponent(pageId)}/backlinks`);
+
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
   return res.json() as Promise<{ backlinks: PageMeta[] }>;
 }
 
@@ -27,6 +29,7 @@ async function fetchBacklinks(pageId: string): Promise<{ backlinks: PageMeta[] }
 export function Backlinks({ pageId }: BacklinksProps) {
   const navigate = useNavigate();
   const { t } = useTranslation('markdown');
+
   const { data, isError } = useQuery({
     queryKey: ['backlinks', pageId],
     queryFn: () => fetchBacklinks(pageId),
@@ -36,11 +39,12 @@ export function Backlinks({ pageId }: BacklinksProps) {
   // Index v2 returns one entry per link (a page linking twice appears twice, with
   // its own context); the reading-view panel lists each source page once.
   const backlinks = Array.from(new Map((data?.backlinks ?? []).map((page) => [page.id, page])).values());
+
   if (isError || backlinks.length === 0) return null;
 
   return (
-    <div className="folio-backlinks">
-      <div className="folio-backlinks-title">{t('backlinks.title')}</div>
+    <div className="sotai-backlinks">
+      <div className="sotai-backlinks-title">{t('backlinks.title')}</div>
       <ul>
         {backlinks.map((page) => (
           <li key={page.id}>

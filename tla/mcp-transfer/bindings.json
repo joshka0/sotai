@@ -1,0 +1,162 @@
+{
+  "fileBytes": {
+    "expected": 52428800,
+    "source": "server/assetTransfer/limits.ts",
+    "capture": "^export const TRANSFER_MAX_FILE_BYTES = (\\d+);$"
+  },
+  "chunkBytes": {
+    "expected": 524288,
+    "source": "server/assetTransfer/limits.ts",
+    "capture": "^export const TRANSFER_CHUNK_BYTES = (\\d+);$"
+  },
+  "chunksPerFile": {
+    "expected": 100,
+    "source": "server/assetTransfer/limits.ts",
+    "capture": "^export const TRANSFER_MAX_CHUNKS = (\\d+);$"
+  },
+  "encodedChunkCharacters": {
+    "expected": 699052,
+    "source": "server/assetTransfer/limits.ts",
+    "capture": "^export const TRANSFER_ENCODED_CHUNK_CHARACTERS = (\\d+);$"
+  },
+  "requestBytes": {
+    "expected": 1048576,
+    "source": "server/demoLimits.ts",
+    "capture": "^export const DEMO_MCP_MAX_BODY_BYTES = (\\d+);$"
+  },
+  "userSessions": {
+    "expected": 2,
+    "source": "server/assetTransfer/limits.ts",
+    "capture": "^export const TRANSFER_USER_SESSIONS = (\\d+);$"
+  },
+  "globalSessions": {
+    "expected": 16,
+    "source": "server/assetTransfer/limits.ts",
+    "capture": "^export const TRANSFER_GLOBAL_SESSIONS = (\\d+);$"
+  },
+  "userReservedBytes": {
+    "expected": 104857600,
+    "source": "server/assetTransfer/limits.ts",
+    "capture": "^export const TRANSFER_USER_RESERVED_BYTES = (\\d+);$"
+  },
+  "globalReservedBytes": {
+    "expected": 838860800,
+    "source": "server/assetTransfer/limits.ts",
+    "capture": "^export const TRANSFER_GLOBAL_RESERVED_BYTES = (\\d+);$"
+  },
+  "assemblySlots": {
+    "expected": 2,
+    "source": "server/assetTransfer/limits.ts",
+    "capture": "^export const TRANSFER_ASSEMBLY_SLOTS = (\\d+);$"
+  },
+  "assembliesPerUpload": {
+    "expected": 1,
+    "source": "server/assetTransfer/permits.ts",
+    "capture": "SELECT (pg_try_advisory_lock)\\(\\$1, \\$\\{hashed \\? \\'hashtext\\(\\$2\\)\\' : \\'\\$2::int\\'\\}\\) AS ok",
+    "derive": "exclusiveUploadLock"
+  },
+  "decodesPerProcess": {
+    "expected": 4,
+    "source": "server/assetTransfer/limits.ts",
+    "capture": "^export const TRANSFER_DECODES_PER_PROCESS = (\\d+);$"
+  },
+  "idleMs": {
+    "expected": 3600000,
+    "source": "server/assetTransfer/limits.ts",
+    "capture": "^export const TRANSFER_IDLE_MS = (\\d+);$"
+  },
+  "absoluteMs": {
+    "expected": 86400000,
+    "source": "server/assetTransfer/limits.ts",
+    "capture": "^export const TRANSFER_ABSOLUTE_MS = (\\d+);$"
+  },
+  "receiptMs": {
+    "expected": 86400000,
+    "source": "server/assetTransfer/limits.ts",
+    "capture": "^export const TRANSFER_RECEIPT_MS = (\\d+);$"
+  },
+  "userRecords": {
+    "expected": 1000,
+    "source": "server/assetTransfer/limits.ts",
+    "capture": "^export const TRANSFER_USER_RECORDS = (\\d+);$"
+  },
+  "globalRecords": {
+    "expected": 10000,
+    "source": "server/assetTransfer/limits.ts",
+    "capture": "^export const TRANSFER_GLOBAL_RECORDS = (\\d+);$"
+  },
+  "cleanupMs": {
+    "expected": 60000,
+    "source": "server/assetTransfer/limits.ts",
+    "capture": "^export const TRANSFER_CLEANUP_MS = (\\d+);$"
+  },
+  "storeTimeoutMs": {
+    "expected": 30000,
+    "source": "server/assets.ts",
+    "capture": "^export const ASSET_STORE_TIMEOUT_MS = (\\d+);$"
+  },
+  "lockOrder": {
+    "expected": [
+      "authorizationQueue",
+      "enabledUser",
+      "globalReservation",
+      "userReservation",
+      "session"
+    ],
+    "source": "server/assetTransfer/limits.ts",
+    "capture": "^export const TRANSFER_LOCK_ORDER = (\\[[^\\]]*\\]) as const;$"
+  },
+  "uploadAdvisoryNamespace": {
+    "expected": null,
+    "source": "server/assetTransfer/limits.ts",
+    "capture": "^export const TRANSFER_UPLOAD_PERMIT_NAMESPACE = (\\d+);$"
+  },
+  "slotAdvisoryNamespace": {
+    "expected": null,
+    "source": "server/assetTransfer/limits.ts",
+    "capture": "^export const TRANSFER_SLOT_PERMIT_NAMESPACE = (\\d+);$"
+  },
+  "otherAdvisoryNamespaces": {
+    "expected": null,
+    "derive": "namespaceList",
+    "sources": [
+      {
+        "source": "server/authorization/store.ts",
+        "capture": "^export const AUTHORIZATION_QUEUE_NAMESPACE = (\\d+);$"
+      },
+      {
+        "source": "server/taskReminders/scanner.ts",
+        "capture": "^const SCAN_LOCK_NAMESPACE = (\\d+);$"
+      },
+      {
+        "source": "server/entraSync/runStore.ts",
+        "capture": "^const SYNC_LOCK_NAMESPACE = (\\d+);$"
+      }
+    ]
+  },
+  "schemaFileBytes": {
+    "expected": 52428800,
+    "source": "db/migrations/061_content_ingest.sql",
+    "capture": "^  size bigint NOT NULL CHECK \\(size BETWEEN 0 AND (\\d+)\\),$"
+  },
+  "schemaChunkBytes": {
+    "expected": 524288,
+    "source": "db/migrations/061_content_ingest.sql",
+    "capture": "^  bytes bytea NOT NULL CHECK \\(octet_length\\(bytes\\) BETWEEN 1 AND (\\d+)\\),$"
+  },
+  "permitProbeIdleMs": {
+    "expected": 10000,
+    "source": "server/assetTransfer/limits.ts",
+    "capture": "^export const TRANSFER_PERMIT_PROBE_IDLE_MS = (\\d+);$"
+  },
+  "permitProbeIntervalMs": {
+    "expected": 5000,
+    "source": "server/assetTransfer/limits.ts",
+    "capture": "^export const TRANSFER_PERMIT_PROBE_INTERVAL_MS = (\\d+);$"
+  },
+  "permitProbeCount": {
+    "expected": 3,
+    "source": "server/assetTransfer/limits.ts",
+    "capture": "^export const TRANSFER_PERMIT_PROBE_COUNT = (\\d+);$"
+  }
+}

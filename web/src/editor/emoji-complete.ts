@@ -19,7 +19,9 @@ import { fuzzyScore } from './fuzzy';
 
 /** Shortcodes need two letters before they mean anything; `((` opens at once. */
 const MIN_COLON_QUERY = 2;
+
 const QUERY_CHARS = /^[\p{L}\p{N}_-]*$/u;
+
 const WORDISH = /[\p{L}\p{N}]/u;
 
 export type EmojiTriggerKind = 'colon' | 'paren';
@@ -36,22 +38,30 @@ export interface EmojiTrigger {
 /** `:name` — only after a boundary, so `http://x` never opens the picker. */
 export function findColonQuery(before: string): EmojiTrigger | null {
   const colon = before.lastIndexOf(':');
+
   if (colon < 0) return null;
+
   if (colon > 0 && WORDISH.test(before[colon - 1])) return null;
   const query = before.slice(colon + 1);
+
   if (query.length < MIN_COLON_QUERY) return null;
+
   if (!QUERY_CHARS.test(query)) return null;
+
   return { kind: 'colon', from: colon + 1, triggerLength: 1, query };
 }
 
 /** `((` — opens immediately, with or without a query. */
 export function findParenQuery(before: string): EmojiTrigger | null {
   const open = before.lastIndexOf('((');
+
   if (open < 0) return null;
   const query = before.slice(open + 2);
+
   // Anything that is not a plain word character means the author is typing
   // something else — nested parens, a formula — so step aside.
   if (!QUERY_CHARS.test(query)) return null;
+
   return { kind: 'paren', from: open + 2, triggerLength: 2, query };
 }
 
@@ -59,7 +69,9 @@ export function findParenQuery(before: string): EmojiTrigger | null {
 export function findEmojiTrigger(before: string): EmojiTrigger | null {
   const paren = findParenQuery(before);
   const colon = findColonQuery(before);
+
   if (paren && colon) return paren.from >= colon.from ? paren : colon;
+
   return paren ?? colon;
 }
 
@@ -70,9 +82,12 @@ export function findEmojiTrigger(before: string): EmojiTrigger | null {
  */
 export function closingColonExpansion(before: string): { from: number; emoji: string } | null {
   const match = findColonQuery(before);
+
   if (!match) return null;
   const entry = emojiByName(match.query);
+
   if (!entry) return null;
+
   return { from: match.from - 1, emoji: entry.emoji };
 }
 
@@ -101,6 +116,7 @@ export function rankEmoji(
   // A favourite the name map does not know (the shared picker's grid is larger
   // than ours) still deserves a row — it just has no searchable name.
   const known = new Set(entries.map((entry) => entry.emoji));
+
   const extras: EmojiEntry[] = query
     ? []
     : favourites
@@ -109,14 +125,17 @@ export function rankEmoji(
 
   for (const entry of [...entries, ...extras]) {
     let match: number | null = null;
+
     if (!query) {
       match = 0;
     } else {
       for (const candidate of [entry.name, ...entry.aliases]) {
         const value = fuzzyScore(query, candidate);
+
         if (value !== null && (match === null || value > match)) match = value;
       }
     }
+
     if (match === null) continue;
 
     const favourite = favourites.indexOf(entry.emoji);
@@ -126,6 +145,7 @@ export function rankEmoji(
   }
 
   ranked.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+
   return ranked.slice(0, limit);
 }
 
@@ -140,7 +160,8 @@ export const emojiFavouritesFacet = Facet.define<readonly string[], readonly str
   combine: (values) => values[values.length - 1] ?? DEFAULT_EMOJI_FAVORITES,
 });
 
-const FAVOURITES_KEY = 'folio.emoji.favorites';
+const FAVOURITES_KEY = 'sotai.emoji.favorites';
+
 const FAVOURITES_MAX = 16;
 
 /**
@@ -152,9 +173,11 @@ export function emojiFavourites(): string[] {
   try {
     const raw = localStorage.getItem(FAVOURITES_KEY);
     const parsed = raw ? (JSON.parse(raw) as unknown) : null;
+
     const stored = Array.isArray(parsed)
       ? parsed.filter((item): item is string => typeof item === 'string')
       : [];
+
     // Until the author picks anything, the shared defaults are the favourites.
     return stored.length > 0 ? stored : [...DEFAULT_EMOJI_FAVORITES];
   } catch {
@@ -174,23 +197,26 @@ export function rememberEmoji(emoji: string): void {
 /* ------------------------------------------------------------ codemirror -- */
 
 interface EmojiCompletion extends Completion {
-  folioEmoji?: string;
+  sotaiEmoji?: string;
 }
 
 /** `:name` and `((` completions inside the document. */
 export function emojiCompletions(context: CompletionContext): CompletionResult | null {
   const line = context.state.doc.lineAt(context.pos);
   const trigger = findEmojiTrigger(line.text.slice(0, context.pos - line.from));
+
   if (!trigger) return null;
 
   const favourites = context.state.facet(emojiFavouritesFacet);
+
   const options: EmojiCompletion[] = rankEmoji(trigger.query, favourites).map((entry) => ({
     label: entry.name,
     // No `detail`: the glyph is already the row icon, and CodeMirror would
     // render it a second time on the right.
     apply: applyEmoji(entry.emoji, trigger.triggerLength),
-    folioEmoji: entry.emoji,
+    sotaiEmoji: entry.emoji,
   }));
+
   if (options.length === 0) return null;
 
   return {
@@ -220,17 +246,19 @@ export function emojiClosingColon(): Extension {
     if (text !== ':') return false;
     const line = view.state.doc.lineAt(from);
     const expansion = closingColonExpansion(line.text.slice(0, from - line.from));
+
     if (!expansion) return false;
     rememberEmoji(expansion.emoji);
     view.dispatch({
       changes: { from: line.from + expansion.from, to, insert: expansion.emoji },
       userEvent: 'input.type',
     });
+
     return true;
   });
 }
 
 /** The emoji for a completion row, used by the shared option renderer. */
 export function emojiOf(completion: Completion): string | undefined {
-  return (completion as EmojiCompletion).folioEmoji;
+  return (completion as EmojiCompletion).sotaiEmoji;
 }

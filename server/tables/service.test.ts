@@ -9,7 +9,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { setUpTestSchema, deleteTestSpace } from '../db/testSchema.js';
-import * as storage from '../storage.js';
+import * as storage from '../fixture.js';
 import * as service from './service.js';
 import type { TableColumn } from '../../shared/contracts.js';
 
@@ -24,6 +24,7 @@ describe('server/tables/service.ts (real fs + real PG)', () => {
 
   const OWNER: TableColumn = { id: 'owner', name: 'Owner', type: 'text' };
   const WEEK: TableColumn = { id: 'week', name: 'Week', type: 'select', options: [{ value: 'W8', color: 'blue' }, { value: 'W9', color: 'green' }] };
+
   const STATUS: TableColumn = {
     id: 'status',
     name: 'Status',
@@ -38,6 +39,7 @@ describe('server/tables/service.ts (real fs + real PG)', () => {
   async function makeTable(title: string, columns: TableColumn[] = [OWNER, WEEK, STATUS]) {
     const space = await storage.createSpace(`${title} ${Date.now()}`, null);
     const meta = await storage.createPage({ space: space.slug, parentPath: '', title, kind: 'table', columns });
+
     return { spaceSlug: space.slug, pageId: meta.id };
   }
 
@@ -48,11 +50,13 @@ describe('server/tables/service.ts (real fs + real PG)', () => {
   describe('rows', () => {
     it('insertRows mints ids, fills column defaults, and persists to the file', async () => {
       const { spaceSlug, pageId } = await makeTable('Insert Rows');
+
       try {
         const { rows } = await service.insertRows(pageId, [
           { owner: 'alice', week: 'W8', status: 'PLANNING' },
           { owner: 'bob' }, // week/status omitted -> default (null, since these columns have no `default`)
         ]);
+
         expect(rows).toHaveLength(2);
         expect(rows[0].id).toMatch(/^[0-9a-z]{8}$/);
         expect(rows[1].values).toEqual({ owner: 'bob', week: null, status: null });
@@ -68,6 +72,7 @@ describe('server/tables/service.ts (real fs + real PG)', () => {
     it('insertRows gives an unfilled checkbox false (what the grid\'s own "add row" gives), not null', async () => {
       const done: TableColumn = { id: 'done', name: 'Done', type: 'checkbox' };
       const { spaceSlug, pageId } = await makeTable('Insert Checkbox', [OWNER, done]);
+
       try {
         const { rows } = await service.insertRows(pageId, [{ owner: 'alice' }, { owner: 'bob', done: true }]);
         expect(rows.map((r) => r.values)).toEqual([
@@ -81,6 +86,7 @@ describe('server/tables/service.ts (real fs + real PG)', () => {
 
     it('updateRowCells patches only the given columns, leaving the rest untouched', async () => {
       const { spaceSlug, pageId } = await makeTable('Update Row');
+
       try {
         const { rows } = await service.insertRows(pageId, [{ owner: 'alice', week: 'W8', status: 'PLANNING' }]);
         const updated = await service.updateRowCells(pageId, rows[0].id, { status: 'DONE' });
@@ -94,6 +100,7 @@ describe('server/tables/service.ts (real fs + real PG)', () => {
 
     it('deleteRow removes exactly that row; a missing rowId 404s', async () => {
       const { spaceSlug, pageId } = await makeTable('Delete Row');
+
       try {
         const { rows } = await service.insertRows(pageId, [{ owner: 'alice' }, { owner: 'bob' }]);
         await service.deleteRow(pageId, rows[0].id);
@@ -108,6 +115,7 @@ describe('server/tables/service.ts (real fs + real PG)', () => {
 
     it('bulkRows updates or deletes several rows at once, silently ignoring unknown ids', async () => {
       const { spaceSlug, pageId } = await makeTable('Bulk Rows');
+
       try {
         const { rows } = await service.insertRows(pageId, [{ owner: 'a' }, { owner: 'b' }, { owner: 'c' }]);
         const updateResult = await service.bulkRows(pageId, [rows[0].id, rows[1].id, 'ghost-id'], { status: 'DONE' });
@@ -127,6 +135,7 @@ describe('server/tables/service.ts (real fs + real PG)', () => {
 
     it('enforces the hard row-count limit (spec §13) instead of silently accepting an oversized insert', async () => {
       const { spaceSlug, pageId } = await makeTable('Row Limit', [OWNER]);
+
       try {
         // Seed the doc directly at just past the hard limit rather than really inserting
         // 20,000+ rows through the service (slow) — insertRows' OWN limit check runs
@@ -150,6 +159,7 @@ describe('server/tables/service.ts (real fs + real PG)', () => {
   describe('columns', () => {
     it('addColumn derives a stable [a-z0-9_]{1,32} id from the name (translit), with _2 on collision', async () => {
       const { spaceSlug, pageId } = await makeTable('Add Column', [OWNER]);
+
       try {
         const col1 = await service.addColumn(pageId, { name: 'Start date', type: 'date' });
         expect(col1.id).toMatch(/^[a-z0-9_]{1,32}$/);
@@ -168,6 +178,7 @@ describe('server/tables/service.ts (real fs + real PG)', () => {
 
     it('updateColumn on a type change converts existing row values and reports converted/cleared counts', async () => {
       const { spaceSlug, pageId } = await makeTable('Column Type Change', [{ id: 'n', name: 'N', type: 'text' }]);
+
       try {
         await service.insertRows(pageId, [{ n: '42' }, { n: 'not-a-number' }, { n: null }]);
         const result = await service.updateColumn(pageId, 'n', { type: 'number' });
@@ -185,6 +196,7 @@ describe('server/tables/service.ts (real fs + real PG)', () => {
 
     it('deleteColumn drops the column from rows AND scrubs it out of every view\'s hidden/order/sort/filter', async () => {
       const { spaceSlug, pageId } = await makeTable('Delete Column');
+
       try {
         await service.insertRows(pageId, [{ owner: 'a', week: 'W8', status: 'DONE' }]);
         await service.addView(pageId, {
@@ -219,6 +231,7 @@ describe('server/tables/service.ts (real fs + real PG)', () => {
   describe('views', () => {
     it('deleteView refuses to delete the last remaining view (spec §5)', async () => {
       const { spaceSlug, pageId } = await makeTable('Last View');
+
       try {
         const doc = await storage.readFreshTableDoc(pageId);
         expect(doc.views).toHaveLength(1); // the auto-created default view
@@ -230,6 +243,7 @@ describe('server/tables/service.ts (real fs + real PG)', () => {
 
     it('addView + deleteView works once there is more than one view', async () => {
       const { spaceSlug, pageId } = await makeTable('Two Views');
+
       try {
         const extra = await service.addView(pageId, { name: 'Second view', columns: { hidden: [], order: [], width: {} }, sort: [], filter: { op: 'and', rules: [] }, frozen: 0, rowHeight: 'short' });
         const doc = await storage.readFreshTableDoc(pageId);
@@ -252,12 +266,14 @@ describe('server/tables/service.ts (real fs + real PG)', () => {
   describe('queryRows', () => {
     it('applies a view\'s filter/sort, supports overriding q/limit/offset, and reports total vs page size', async () => {
       const { spaceSlug, pageId } = await makeTable('Query Rows');
+
       try {
         await service.insertRows(pageId, [
           { owner: 'alice', week: 'W9', status: 'DONE' },
           { owner: 'bob', week: 'W8', status: 'PLANNING' },
           { owner: 'carol', week: 'W8', status: 'IN PROG' },
         ]);
+
         const view = await service.addView(pageId, {
           name: 'W8 only',
           columns: { hidden: [], order: [], width: {} },
@@ -291,6 +307,7 @@ describe('server/tables/service.ts (real fs + real PG)', () => {
   describe('export / import', () => {
     it('exportTable(csv) renders exactly the columns/rows of the requested scope', async () => {
       const { spaceSlug, pageId } = await makeTable('Export CSV', [OWNER, WEEK]);
+
       try {
         await service.insertRows(pageId, [{ owner: 'alice', week: 'W8' }]);
         const result = await service.exportTable(pageId, { format: 'csv', scope: 'all' });
@@ -304,6 +321,7 @@ describe('server/tables/service.ts (real fs + real PG)', () => {
     it('export(yaml) -> import(yaml, mode:replace) round-trips a table (spec §10: byte-for-byte-equivalent structure)', async () => {
       const src = await makeTable('YAML Export Source', [OWNER, WEEK]);
       const dst = await makeTable('YAML Import Target', [OWNER]); // deliberately a DIFFERENT starting schema
+
       try {
         await service.insertRows(src.pageId, [{ owner: 'alice', week: 'W8' }, { owner: 'bob', week: 'W9' }]);
         const exported = await service.exportTable(src.pageId, { format: 'yaml', scope: 'all' });
@@ -322,6 +340,7 @@ describe('server/tables/service.ts (real fs + real PG)', () => {
 
     it('importTable(csv, mode: append) matches by header name and leaves the existing schema untouched', async () => {
       const { spaceSlug, pageId } = await makeTable('CSV Import Append', [OWNER, WEEK]);
+
       try {
         await service.insertRows(pageId, [{ owner: 'existing', week: 'W8' }]);
         const csv = 'Owner,Week\r\nalice,W9\r\nbob,W8\r\n';
@@ -338,11 +357,13 @@ describe('server/tables/service.ts (real fs + real PG)', () => {
 
     it('inferImportColumns proposes types from a pasted grid without writing anything (spec §10.1)', async () => {
       const { spaceSlug, pageId } = await makeTable('Infer Preview');
+
       try {
         const grid = [
           ['Task', 'Status', 'Done'],
           ...Array.from({ length: 20 }, (_, i) => [`Task ${i}`, i % 2 === 0 ? 'DONE' : 'PLANNING', i % 2 === 0 ? 'x' : '']),
         ];
+
         const columns = service.inferImportColumns(grid);
         expect(columns.map((c) => c.type)).toEqual(['text', 'status', 'checkbox']);
 
@@ -356,14 +377,15 @@ describe('server/tables/service.ts (real fs + real PG)', () => {
   });
 
   // -------------------------------------------------------------------
-  // Table creation helper (used by the folio_table_create MCP tool)
+  // Table creation helper (used by the sotai_table_create MCP tool)
   // -------------------------------------------------------------------
 
   describe('createTable', () => {
     it('creates a table page with the given column schema', async () => {
       const space = await storage.createSpace(`Create Table Helper ${Date.now()}`, null);
+
       try {
-        const meta = await service.createTable(space.slug, '', 'Helper Table', [OWNER]);
+        const meta = await service.createTable(storage.fixtureActor(), space.slug, '', 'Helper Table', [OWNER]);
         expect(meta.kind).toBe('table');
         const doc = await storage.readFreshTableDoc(meta.id);
         expect(doc.columns.map((c) => c.id)).toEqual(['owner']);

@@ -1,6 +1,6 @@
 /**
  * The hover card for a glossary term (glossaryTerms.ts wraps every occurrence
- * in `<abbr class="folio-glossary-term" title="…">`).
+ * in `<abbr class="sotai-glossary-term" title="…">`).
  *
  * Why not just leave the browser's own `title` tooltip: the owner hovered a
  * term on prod and saw nothing (11.09). Native tooltips wait about a second,
@@ -21,21 +21,27 @@
  * pipeline emits a real `<abbr title>` instead of a bare span.
  */
 
-const TERM_SELECTOR = '.folio-glossary-term';
+const TERM_SELECTOR = '.sotai-glossary-term';
+
 const TITLE_DATA = 'glossaryTitle';
+
 /** Long enough not to flash while the pointer crosses a paragraph, short enough to feel like an answer. */
 const SHOW_DELAY_MS = 150;
+
 /** Breathing room from the term and from the viewport edges. */
 const GAP = 6;
 
 function readDescription(el: HTMLElement): string | null {
   const stored = el.dataset[TITLE_DATA];
+
   if (stored) return stored;
   const title = el.getAttribute('title');
+
   if (!title) return null;
   // Move it: see the module docblock (no duplicate native tooltip).
   el.dataset[TITLE_DATA] = title;
   el.removeAttribute('title');
+
   return title;
 }
 
@@ -47,9 +53,11 @@ function place(tip: HTMLElement, term: HTMLElement): void {
   left = Math.max(left, GAP);
   // Below the word, flipping above when there is no room down there.
   let top = anchor.bottom + GAP;
+
   if (top + box.height > document.documentElement.clientHeight - GAP) {
     top = Math.max(GAP, anchor.top - GAP - box.height);
   }
+
   tip.style.left = `${Math.round(left)}px`;
   tip.style.top = `${Math.round(top)}px`;
 }
@@ -67,18 +75,20 @@ export function attachGlossaryTooltips(container: HTMLElement): () => void {
       clearTimeout(timer);
       timer = null;
     }
+
     tip?.remove();
     tip = null;
   };
 
   const show = (term: HTMLElement): void => {
     const description = readDescription(term);
+
     if (!description) return;
     hide();
     timer = setTimeout(() => {
       timer = null;
       const node = document.createElement('div');
-      node.className = 'folio-glossary-tip';
+      node.className = 'sotai-glossary-tip';
       node.setAttribute('role', 'tooltip');
       node.textContent = description;
       document.body.appendChild(node);
@@ -89,10 +99,13 @@ export function attachGlossaryTooltips(container: HTMLElement): () => void {
 
   const onOver = (event: Event): void => {
     const target = (event.target as HTMLElement | null)?.closest?.(TERM_SELECTOR);
+
     if (target instanceof HTMLElement) show(target);
   };
+
   const onOut = (event: Event): void => {
     const from = (event.target as HTMLElement | null)?.closest?.(TERM_SELECTOR);
+
     if (from) hide();
   };
 

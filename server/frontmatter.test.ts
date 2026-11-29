@@ -1,5 +1,5 @@
 /**
- * server/frontmatter.ts — Folio edits only its own front matter keys (id,
+ * server/frontmatter.ts — Sotai edits only its own front matter keys (id,
  * order, status, icon, cover) and keeps every other key byte for byte: the
  * keys of Docusaurus/MkDocs/Hugo/Jekyll, their quoting, comments and lists.
  * Pure: no PG, no fs (see frontmatterPreserve.test.ts for the storage paths).
@@ -16,7 +16,7 @@ const FOREIGN = [
   'tags:',
   '  - intro',
   '  - setup',
-  'keywords: [docs, folio, "a, b"]',
+  'keywords: [docs, sotai, "a, b"]',
   'authors:',
   '- name: Ann',
   '  url: https://example.com/ann # her site',
@@ -39,20 +39,20 @@ function file(lines: string[], body = '# Hello\n\nText.\n'): string {
 }
 
 describe('mergeFrontmatter', () => {
-  it('adds Folio keys at the end of a foreign block and leaves every foreign line untouched', () => {
+  it('adds Sotai keys at the end of a foreign block and leaves every foreign line untouched', () => {
     const raw = file(FOREIGN);
     const out = mergeFrontmatter(raw, { id: 'ID1', icon: 'rocket' }, '# Hello\n\nText.\n');
     expect(out).toBe(file([...FOREIGN, 'id: ID1', 'icon: rocket']));
   });
 
-  it('updates and removes a Folio key in place, keeping its position and everything around it', () => {
+  it('updates and removes a Sotai key in place, keeping its position and everything around it', () => {
     const raw = file(['title: Hi', 'icon: cat', 'order: 3', 'tags: [a, b] # inline list', 'id: X']);
     const out = mergeFrontmatter(raw, { id: 'X', icon: 'dog' }, '# Hello\n\nText.\n');
     // order removed (undefined), icon replaced where it was, id unchanged (same value -> same spelling)
     expect(out).toBe(file(['title: Hi', 'icon: dog', 'tags: [a, b] # inline list', 'id: X']));
   });
 
-  it('a save that changes nothing keeps the file byte-identical, the user’s own quoting of Folio keys included', () => {
+  it('a save that changes nothing keeps the file byte-identical, the user’s own quoting of Sotai keys included', () => {
     const raw = file(["id: '01ABC'", 'status: "draft"', ...FOREIGN]);
     expect(mergeFrontmatter(raw, { id: '01ABC', status: 'draft' }, '# Hello\n\nText.\n')).toBe(raw);
   });
@@ -63,26 +63,26 @@ describe('mergeFrontmatter', () => {
     expect(mergeFrontmatter(raw, { id: null }, '# Hello\n\nText.\n')).toBe(file(['title: T']));
   });
 
-  it('a save never clears a Folio-named key whose value Folio does not write — it is another tool’s data', () => {
+  it('a save never clears a Sotai-named key whose value Sotai does not write — it is another tool’s data', () => {
     const raw = file(['title: Old API', 'status: deprecated', "order: '2'", 'icon: 42', 'cover: ""']);
     expect(mergeFrontmatter(raw, {}, '# Hello\n\nText.\n')).toBe(raw);
-    // A value Folio did write is still cleared.
+    // A value Sotai did write is still cleared.
     expect(mergeFrontmatter(file(['title: T', 'status: draft', 'order: 3', 'icon: cat']), {}, '# Hello\n\nText.\n')).toBe(file(['title: T']));
     // And an explicit new value still replaces the foreign one.
     expect(mergeFrontmatter(raw, { status: 'archived' }, '# Hello\n\nText.\n')).toBe(raw.replace('status: deprecated', 'status: archived'));
   });
 
-  it('no block and nothing to write -> no block at all; Folio keys only -> a fresh block, id first', () => {
+  it('no block and nothing to write -> no block at all; Sotai keys only -> a fresh block, id first', () => {
     expect(mergeFrontmatter('# Plain\n', {}, '# Plain\n')).toBe('# Plain\n');
     expect(mergeFrontmatter(undefined, {}, '# New')).toBe('# New\n');
     expect(mergeFrontmatter('# Plain\n', { id: 'N1', order: 2 }, '# Plain\n')).toBe('---\nid: N1\norder: 2\n---\n# Plain\n');
   });
 
-  it('a block left empty by removing Folio’s only key disappears', () => {
+  it('a block left empty by removing Sotai’s only key disappears', () => {
     expect(mergeFrontmatter(file(['icon: 🚀']), {}, '# Hello\n')).toBe('# Hello\n');
   });
 
-  it('a Folio key spelled as a block list (column-0 dashes) is replaced whole', () => {
+  it('a Sotai key spelled as a block list (column-0 dashes) is replaced whole', () => {
     const raw = file(['title: T', 'status:', '- draft', 'tags:', '- a', '- b']);
     const out = mergeFrontmatter(raw, { status: 'published' }, '# Hello\n\nText.\n');
     expect(out).toBe(file(['title: T', 'status: published', 'tags:', '- a', '- b']));
@@ -115,7 +115,7 @@ describe('mergeFrontmatter', () => {
     // mixed inside the body too, and no final newline: each line as it was
     const body = '# H\r\nlf line\ncrlf line\r\nlast';
     expect(mergeFrontmatter(body, {}, '# H\nlf line\ncrlf line\nlast, edited')).toBe('# H\r\nlf line\ncrlf line\r\nlast, edited');
-    // a Folio key added to an LF block over a CRLF body: the new line is LF like the block
+    // a Sotai key added to an LF block over a CRLF body: the new line is LF like the block
     expect(mergeFrontmatter(raw, { icon: 'x' }, '# Hello\n\nLine one\nLine two\nLine three\n')).toBe(
       '---\ntitle: T\ntags: [a]\nicon: x\n---\r\n# Hello\r\n\r\nLine one\r\nLine two\r\nLine three\r\n',
     );
@@ -132,17 +132,17 @@ describe('mergeFrontmatter', () => {
   it('an unparseable foreign block is kept verbatim; only the body changes', () => {
     const raw = '---\ntitle: Fix: login\n---\n# Old\n';
     expect(mergeFrontmatter(raw, { id: 'ID', icon: 'x' }, '# New\n')).toBe('---\ntitle: Fix: login\n---\n# New\n');
-    // An unparseable file is edited as its raw text: the body already holds the block.
-    expect(mergeFrontmatter(raw, { id: 'ID' }, '---\ntitle: Fix: login\n---\n# Edited\n')).toBe('---\ntitle: Fix: login\n---\n# Edited\n');
+    // The body is never a whole file: a body that starts with the same block keeps that text under the stored block.
+    expect(mergeFrontmatter(raw, { id: 'ID' }, '---\ntitle: Fix: login\n---\n# Edited\n')).toBe('---\ntitle: Fix: login\n---\n---\ntitle: Fix: login\n---\n# Edited\n');
   });
 
-  it("an unparseable block made only of Folio's keys is Folio's own and is rewritten", () => {
+  it("an unparseable block made only of Sotai's keys is Sotai's own and is rewritten", () => {
     const raw = '---\nid: A\nicon: : x\n---\n# Body\n';
     expect(mergeFrontmatter(raw, { id: 'A' }, '# Body\n')).toBe('---\nid: A\n---\n# Body\n');
   });
 
   it('never drops data even when the block cannot be edited line by line (falls back to a re-serialization)', () => {
-    // A Folio key nested in a flow mapping on one line cannot be located as a top-level line.
+    // A Sotai key nested in a flow mapping on one line cannot be located as a top-level line.
     const raw = '---\n{title: T, icon: old}\n---\n# Body\n';
     const out = mergeFrontmatter(raw, { icon: 'new' }, '# Body\n');
     expect(out).toContain('title: T');

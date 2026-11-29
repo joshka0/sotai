@@ -55,6 +55,7 @@ export type { Canvas, CanvasEditor } from './mermaid-ops';
 export function plusAnchor(container: HTMLElement, target: Element): { left: number; top: number } {
   const host = container.getBoundingClientRect();
   const rect = target.getBoundingClientRect();
+
   return {
     left: rect.left + rect.width / 2 - host.left + container.scrollLeft,
     top: rect.bottom - host.top + container.scrollTop,
@@ -76,12 +77,15 @@ export function plusAnchor(container: HTMLElement, target: Element): { left: num
 export function edgeAnchor(container: HTMLElement, target: Element): { left: number; top: number } {
   const host = container.getBoundingClientRect();
   const path = target as SVGPathElement;
+
   if (typeof path.getPointAtLength === 'function' && typeof path.getScreenCTM === 'function') {
     try {
       const length = path.getTotalLength();
       const ctm = path.getScreenCTM();
+
       if (ctm && length > 0) {
         const point = path.getPointAtLength(length / 2);
+
         return {
           left: ctm.a * point.x + ctm.c * point.y + ctm.e - host.left + container.scrollLeft,
           top: ctm.b * point.x + ctm.d * point.y + ctm.f - host.top + container.scrollTop,
@@ -91,7 +95,9 @@ export function edgeAnchor(container: HTMLElement, target: Element): { left: num
       /* not a laid-out path — fall through to the box */
     }
   }
+
   const rect = target.getBoundingClientRect();
+
   return {
     left: rect.left + rect.width / 2 - host.left + container.scrollLeft,
     top: rect.top + rect.height / 2 - host.top + container.scrollTop,
@@ -102,6 +108,7 @@ export function edgeAnchor(container: HTMLElement, target: Element): { left: num
 function centreOf(container: HTMLElement, target: Element): { left: number; top: number } {
   const host = container.getBoundingClientRect();
   const rect = target.getBoundingClientRect();
+
   return {
     left: rect.left + rect.width / 2 - host.left + container.scrollLeft,
     top: rect.top + rect.height / 2 - host.top + container.scrollTop,
@@ -131,6 +138,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 /** `CSS.escape` where it exists; a quoted-attribute escape everywhere else. */
 function escapeValue(value: string): string {
   const css = (globalThis as { CSS?: { escape?: (s: string) => string } }).CSS;
+
   return typeof css?.escape === 'function' ? css.escape(value) : value.replace(/["\\]/g, '\\$&');
 }
 
@@ -155,7 +163,7 @@ export function attachCanvasAffordances({
   const hitTest = elementAt ?? ((x: number, y: number) => document.elementFromPoint(x, y));
 
   const group = document.createElement('div');
-  group.className = 'folio-mermaid-affordance';
+  group.className = 'sotai-mermaid-affordance';
   group.hidden = true;
 
   const button = (className: string, icon: 'plus' | 'link', title: string): HTMLButtonElement => {
@@ -168,16 +176,17 @@ export function attachCanvasAffordances({
     // font the canvas draws labels in and sit off-centre in the circle.
     el.appendChild(createIcon(icon));
     group.appendChild(el);
+
     return el;
   };
 
-  const plus = button('folio-mermaid-plus', 'plus', '');
-  const link = button('folio-mermaid-link', 'link', linkTitle);
+  const plus = button('sotai-mermaid-plus', 'plus', '');
+  const link = button('sotai-mermaid-link', 'link', linkTitle);
   container.appendChild(group);
 
   /** The ghost edge drawn while a link is being dragged. */
   const ghost = document.createElementNS(SVG_NS, 'svg');
-  ghost.setAttribute('class', 'folio-mermaid-ghost');
+  ghost.setAttribute('class', 'sotai-mermaid-ghost');
   ghost.setAttribute('aria-hidden', 'true');
   const ghostLine = document.createElementNS(SVG_NS, 'line');
   ghost.appendChild(ghostLine);
@@ -212,16 +221,21 @@ export function attachCanvasAffordances({
   const onOver = (event: MouseEvent): void => {
     if (dragging) return;
     const target = event.target as Element | null;
+
     if (!target || typeof target.closest !== 'function') return;
+
     // Travelling from the node onto the buttons themselves must not dismiss them.
     if (group.contains(target)) return;
     const hit = target.closest('[data-mw-entity]');
     const entityId = hit?.getAttribute('data-mw-entity');
     const intent = hit && entityId ? plusIntent(editor, entityId) : null;
+
     if (!hit || !intent) {
       hide();
+
       return;
     }
+
     show(hit, intent);
   };
 
@@ -229,6 +243,7 @@ export function attachCanvasAffordances({
     event.preventDefault();
     event.stopPropagation();
     const intent = anchored;
+
     if (!intent) return;
     // The canvas re-renders from scratch, so the coordinates written on the
     // group are stale the moment the op lands.
@@ -240,9 +255,9 @@ export function attachCanvasAffordances({
 
   const markTarget = (element: Element | null): void => {
     if (marked === element) return;
-    marked?.removeAttribute('data-folio-link-target');
+    marked?.removeAttribute('data-sotai-link-target');
     marked = element;
-    marked?.setAttribute('data-folio-link-target', 'true');
+    marked?.setAttribute('data-sotai-link-target', 'true');
   };
 
   /** The connectable node under a viewport point, or null. */
@@ -251,7 +266,9 @@ export function attachCanvasAffordances({
     const hit = hitTest(x, y);
     const el = hit && typeof hit.closest === 'function' ? hit.closest('[data-mw-entity]') : null;
     const id = el?.getAttribute('data-mw-entity');
+
     if (!el || !id || id === dragging.sourceId || nodeFamily(id) !== dragging.family) return null;
+
     return { id, el };
   };
 
@@ -268,8 +285,8 @@ export function attachCanvasAffordances({
     dragging = null;
     markTarget(null);
     ghost.style.display = 'none';
-    container.classList.remove('folio-mermaid--linking');
-    group.classList.remove('folio-mermaid-affordance--dragging');
+    container.classList.remove('sotai-mermaid--linking');
+    group.classList.remove('sotai-mermaid-affordance--dragging');
     document.removeEventListener('pointermove', onPointerMove, true);
     document.removeEventListener('pointerup', onPointerUp, true);
     document.removeEventListener('keydown', onKeyDown, true);
@@ -285,6 +302,7 @@ export function attachCanvasAffordances({
     const target = candidateAt(event.clientX, event.clientY)?.id;
     endDrag();
     hide();
+
     if (source && target) connectEntities(editor, source, target);
   }
 
@@ -298,8 +316,10 @@ export function attachCanvasAffordances({
 
   const onLinkDown = (event: PointerEvent): void => {
     const intent = anchored;
+
     if (!intent || intent.kind !== 'grow') return;
     const family = nodeFamily(intent.entityId);
+
     if (!family) return;
     event.preventDefault();
     event.stopPropagation();
@@ -310,10 +330,10 @@ export function attachCanvasAffordances({
       family,
       from: source ? centreOf(container, source) : { left: 0, top: 0 },
     };
-    container.classList.add('folio-mermaid--linking');
+    container.classList.add('sotai-mermaid--linking');
     // The group must stop hit-testing so `elementFromPoint` sees the canvas
     // under it; pointer capture keeps delivering the move/up events regardless.
-    group.classList.add('folio-mermaid-affordance--dragging');
+    group.classList.add('sotai-mermaid-affordance--dragging');
     ghost.style.display = '';
     drawGhost(event.clientX, event.clientY);
 
@@ -324,6 +344,7 @@ export function attachCanvasAffordances({
         /* synthetic pointer (tests) — document listeners carry the drag */
       }
     }
+
     document.addEventListener('pointermove', onPointerMove, true);
     document.addEventListener('pointerup', onPointerUp, true);
     document.addEventListener('keydown', onKeyDown, true);

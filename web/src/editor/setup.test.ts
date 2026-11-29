@@ -12,6 +12,7 @@ import { markdownEditorExtensions } from './markdown-setup';
 
 function makeState(live: boolean, doc: string) {
   const mode = new Compartment();
+
   return EditorState.create({
     doc,
     extensions: [
@@ -54,6 +55,7 @@ describe('editor extensions', () => {
       true,
       'intro\n\n<details><summary>Head</summary>\n\n| a | b |\n| - | - |\n| 1 | 2 |\n\n</details>\n\nafter\n',
     );
+
     expect(state.doc.lines).toBe(12);
   });
 
@@ -66,12 +68,16 @@ describe('editor extensions', () => {
     const names = (state: EditorState): string[] => {
       const out: string[] = [];
       syntaxTree(state).iterate({ enter: (node) => void out.push(node.name) });
+
       return out;
     };
+
     const typeAtEnd = (doc: string, text: string): EditorState => {
       const state = makeState(true, doc);
+
       return state.update({ changes: { from: state.doc.length, insert: text } }).state;
     };
+
     const DOC = '## Heading\n\nDS\nlong paragraph with **bold tail**\n';
 
     it('does not turn the paragraph above into a setext heading', () => {

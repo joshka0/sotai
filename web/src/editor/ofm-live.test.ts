@@ -8,16 +8,17 @@
 import { Text } from '@codemirror/state';
 import { GFM, parser } from '@lezer/markdown';
 import { describe, expect, it } from 'vitest';
-import { FolioHighlight } from './highlight-syntax';
+import { SotaiHighlight } from './highlight-syntax';
 import { computeInlineSpecs, type InlineSpec, type Span } from './live-decorations';
 import { computeOfmSpecs, ofmClaims, ofmContains, ofmOwned, ofmOwns } from './ofm-live';
-import { FolioUnderline } from './underline-syntax';
+import { SotaiUnderline } from './underline-syntax';
 
-const md = parser.configure([GFM, FolioHighlight, FolioUnderline]);
+const md = parser.configure([GFM, SotaiHighlight, SotaiUnderline]);
 
 /** Build the (doc, tree) snapshot the decoration computation works from. */
 function snapshot(source: string, ranges?: Span[]) {
   const doc = Text.of(source.split('\n'));
+
   return {
     doc,
     tree: md.parse(source),
@@ -225,6 +226,7 @@ describe('tags', () => {
       '<https://example.com/a#frag>',
       '[ref #tag]: https://example.com',
     ];
+
     for (const src of none) expect(covered(src, 'cm-md-tag'), src).toEqual([]);
     // Prose next to the link is still prose.
     expect(covered('[a](u) #tag', 'cm-md-tag')).toEqual(['#tag']);
@@ -379,6 +381,7 @@ describe('modes and visible ranges', () => {
 
   it('never emits an empty or negative mark (CodeMirror would throw)', () => {
     const odd = ['[[ ]]', '[[|]]', '![[ |x]]', '%%%%', '$$ $$', '[[a|  ]]', '[[a\\|]]'];
+
     for (const source of odd) {
       for (const spec of ofm(source).specs) {
         if (spec.kind === 'mark') expect(spec.to, source).toBeGreaterThan(spec.from);

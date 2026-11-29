@@ -1,8 +1,8 @@
 /**
  * Some PaaS platforms hand PUBLIC_URL to the container as a bare host — e.g.
- * a `${SERVICE_FQDN_APP}`-style variable resolves to "folio.example.com",
+ * a `${SERVICE_FQDN_APP}`-style variable resolves to "sotai.example.com",
  * with NO scheme at all. shares.ts/invites.ts then built links like
- * "folio.example.com/share/<token>" straight from that value —
+ * "sotai.example.com/share/<token>" straight from that value —
  * syntactically a RELATIVE path, not an absolute URL, so browsers/chat
  * clients never linkify it and a literal click resolves against whatever
  * page the link was pasted into instead of the real host.
@@ -24,9 +24,11 @@
  */
 export function normalizePublicUrl(url: string): string {
   const trimmed = url.trim().replace(/^\/+/, ''); // defensive: a stray leading "//" must not become "https:////host"
+
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed)) return trimmed;
   const host = trimmed.split('/')[0];
   const scheme = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(host) ? 'http' : 'https';
+
   return `${scheme}://${trimmed}`;
 }
 
@@ -40,17 +42,20 @@ export function normalizePublicUrl(url: string): string {
 export function publicUrlOrOrigin(originFallback: string): string {
   const raw = process.env.PUBLIC_URL;
   const base = raw ? normalizePublicUrl(raw) : originFallback;
+
   return base.replace(/\/$/, '');
 }
 
 /**
  * The instance's own host from PUBLIC_URL (lowercase, no port, no trailing dot), '' when PUBLIC_URL is unset or
- * does not parse. The page index (indexV2/resolve.ts parseAppLink) reads an absolute URL on this host as a Folio
+ * does not parse. The page index (indexV2/resolve.ts parseAppLink) reads an absolute URL on this host as a Sotai
  * app link — the same host publicSites.ts mainHost() gives the chat link previews.
  */
 export function instanceHost(): string {
   const raw = process.env.PUBLIC_URL;
+
   if (!raw || !raw.trim()) return '';
+
   try {
     return new URL(normalizePublicUrl(raw)).hostname.toLowerCase().replace(/\.$/, '');
   } catch {

@@ -15,10 +15,12 @@ import { issueMessage, issuePath, parseBody, queryString } from './validate.js';
 function messageFor(schema: { parse: (v: unknown) => unknown }, body: unknown): string {
   try {
     parseBody(schema, body);
+
     return '(no error thrown)';
   } catch (err) {
     expect(err).toBeInstanceOf(HttpError);
     expect((err as HttpError).status).toBe(400);
+
     return (err as HttpError).message;
   }
 }

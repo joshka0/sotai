@@ -1,0 +1,10 @@
+[
+  {
+    "check": "plants-final",
+    "command": [
+      "python3",
+      "quint/state-machines/plants.py"
+    ],
+    "exit": 1
+  }
+]

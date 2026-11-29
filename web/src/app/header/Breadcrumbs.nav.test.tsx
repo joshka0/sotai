@@ -16,7 +16,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import i18next from 'i18next';
 import { ToastProvider } from '../ui/Toast';
-import { Breadcrumbs } from './Breadcrumbs';
+import { BreadcrumbsRetarget } from '../fk/shell/retarget.steps';
 import '../i18n/register';
 
 beforeAll(async () => {
@@ -29,15 +29,16 @@ afterEach(() => {
 });
 
 function jsonResponse(body: unknown, status = 200): Response {
-  return { ok: status >= 200 && status < 300, status, json: () => Promise.resolve(body) } as Response;
+  return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 }
 
 function LocationProbe() {
   const location = useLocation();
+
   return <div data-testid="location">{location.pathname}</div>;
 }
 
-function renderCrumbs(
+async function renderCrumbs(
   resolveResponse: () => Response,
   options: { pagePath?: string; tree?: unknown } = {},
 ) {
@@ -47,9 +48,13 @@ function renderCrumbs(
     vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
       calls.push(url);
+
       if (url.startsWith('/api/resolve')) return resolveResponse();
+
       if (url.endsWith('/tree')) return jsonResponse(options.tree ?? { tree: [] });
+
       if (url.startsWith('/api/spaces')) return jsonResponse({ spaces: [{ slug: 'demo', name: 'Demo' }] });
+
       return jsonResponse({ error: 'not found' }, 404);
     }),
   );
@@ -63,7 +68,7 @@ function renderCrumbs(
             <Route
               path="/s/demo/*"
               element={
-                <Breadcrumbs space="demo" pagePath={options.pagePath ?? 'handbook/onboarding/day-one.md'} title="Day One" pageId="page-1" canRename={false} />
+                <BreadcrumbsRetarget space="demo" header={{ pagePath: options.pagePath ?? 'handbook/onboarding/day-one.md', title: 'Day One', pageId: 'page-1' }} canRename={false} />
               }
             />
           </Routes>
@@ -71,6 +76,8 @@ function renderCrumbs(
       </ToastProvider>
     </QueryClientProvider>,
   );
+  await screen.findByRole('button', { name: 'Demo' });
+
   return { calls };
 }
 
@@ -78,7 +85,7 @@ const path = () => screen.getByTestId('location').textContent;
 
 describe('Breadcrumbs — ancestor navigation', () => {
   it('uses the current parent page title instead of humanizing its old storage slug', async () => {
-    renderCrumbs(
+    await renderCrumbs(
       () => jsonResponse({ id: 'parent', path: 'new-page.md' }),
       {
         pagePath: 'new-page/profiles.md',
@@ -105,7 +112,7 @@ describe('Breadcrumbs — ancestor navigation', () => {
   });
 
   it('asks the server to resolve the DIRECTORY, not "<dir>/index.md"', async () => {
-    const { calls } = renderCrumbs(() => jsonResponse({ id: 'page-handbook', path: 'handbook/index.md' }));
+    const { calls } = await renderCrumbs(() => jsonResponse({ id: 'page-handbook', path: 'handbook/index.md' }));
     fireEvent.click(screen.getByRole('button', { name: 'Handbook' }));
     await waitFor(() => expect(calls.some((c) => c.startsWith('/api/resolve'))).toBe(true));
     const resolveCall = calls.find((c) => c.startsWith('/api/resolve'))!;
@@ -115,19 +122,19 @@ describe('Breadcrumbs — ancestor navigation', () => {
   });
 
   it('navigates to the resolved page when the directory has one', async () => {
-    renderCrumbs(() => jsonResponse({ id: 'page-handbook', path: 'handbook/index.md' }));
+    await renderCrumbs(() => jsonResponse({ id: 'page-handbook', path: 'handbook/index.md' }));
     fireEvent.click(screen.getByRole('button', { name: 'Handbook' }));
     await waitFor(() => expect(path()).toBe('/s/demo/p/page-handbook'));
   });
 
   it('falls through to the folder listing when the directory has no page (was: a toast and no navigation)', async () => {
-    renderCrumbs(() => jsonResponse({ error: 'page not found' }, 404));
+    await renderCrumbs(() => jsonResponse({ error: 'page not found' }, 404));
     fireEvent.click(screen.getByRole('button', { name: 'Onboarding' }));
     await waitFor(() => expect(path()).toBe('/s/demo/d/handbook/onboarding'));
   });
 
   it('keeps the toast for a real failure, localized rather than raw English (QA-3 #9)', async () => {
-    renderCrumbs(() => jsonResponse({ error: 'requires viewer+ role in this space' }, 403));
+    await renderCrumbs(() => jsonResponse({ error: 'requires viewer+ role in this space' }, 403));
     fireEvent.click(screen.getByRole('button', { name: 'Handbook' }));
     await waitFor(() => expect(screen.getByText(/Needs the “Viewer” role/)).toBeTruthy());
     expect(path()).toBe('/s/demo/p/page-1');

@@ -49,11 +49,15 @@ interface Surroundings {
 function surroundings(state: EditorState, pos: number, side: -1 | 1): Surroundings {
   const tree = ensureSyntaxTree(state, Math.min(state.doc.length, pos + 1), 50) ?? syntaxTree(state);
   const found: Surroundings = { plain: false, inTable: false, cell: null };
+
   for (let node: SyntaxNode | null = tree.resolve(pos, side); node; node = node.parent) {
     if (PLAIN_NODES.has(node.name)) found.plain = true;
+
     if (node.name === 'Table') found.inTable = true;
+
     if (node.name === 'TableCell' && found.cell === null) found.cell = `${node.from}-${node.to}`;
   }
+
   return found;
 }
 
@@ -63,21 +67,28 @@ function surroundings(state: EditorState, pos: number, side: -1 | 1): Surroundin
  */
 export function pasteLinkEdit(state: EditorState, url: string): FormatEdit | null {
   const range = state.selection.main;
+
   if (state.selection.ranges.length !== 1 || range.empty || state.readOnly) return null;
 
   const line = state.doc.lineAt(range.from);
+
   if (range.to > line.to) return null; // one line only; blocks and cells further apart are plain too
 
   const first = surroundings(state, range.from, 1);
   const last = surroundings(state, range.to, -1);
+
   if (first.plain || last.plain) return null;
+
   // A table row in source mode: both ends must sit in the same cell.
   if ((first.inTable || last.inTable) && (first.cell === null || first.cell !== last.cell)) return null;
+
   // ...and a `|` in the address would split the row.
   if ((first.inTable || last.inTable) && url.includes('|')) return null;
 
   const edit = linkOverSelectionEdit(line.text, range.from - line.from, range.to - line.from, url);
+
   if (!edit) return null;
+
   return {
     changes: edit.changes.map((change) => ({
       from: change.from + line.from,
@@ -97,11 +108,15 @@ export function pasteLinkEdit(state: EditorState, url: string): FormatEdit | nul
 export const pasteLinkOverSelection: Extension = EditorView.domEventHandlers({
   paste(event, view) {
     const data = event.clipboardData;
+
     if (!data || (data.files && data.files.length > 0)) return false;
+
     if (view.state.selection.main.empty) return false;
     const url = pastedUrl(data.getData('text/plain') ?? '');
+
     if (!url) return false;
     const edit = pasteLinkEdit(view.state, url);
+
     if (!edit) return false;
 
     event.preventDefault();
@@ -112,6 +127,7 @@ export const pasteLinkOverSelection: Extension = EditorView.domEventHandlers({
       // One transaction: a single undo brings the original text back.
       userEvent: 'input.paste',
     });
+
     return true;
   },
 });

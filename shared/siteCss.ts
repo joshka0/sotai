@@ -32,6 +32,7 @@
  *      root-relative, other relative paths, other data: types — becomes `none`.
  */
 import { SITE_ASSET_NAME_RE, SITE_CSS_MAX_BYTES } from './contracts.js';
+import { rewriteLegacyCss } from './legacyMarkers.pure.js';
 
 export interface SanitizedSiteCss {
   css: string;
@@ -52,7 +53,9 @@ function byteLength(s: string): number {
 /** A url target that names a file of `.folio/assets/`, or null. */
 export function siteAssetNameFromRef(target: string): string | null {
   const m = /^(?:\.\/)?(?:assets\/)?([^/\\?#]+)$/.exec(target.trim());
+
   if (!m) return null;
+
   return SITE_ASSET_NAME_RE.test(m[1]) ? m[1] : null;
 }
 
@@ -60,10 +63,13 @@ function decodeLetterEscapes(css: string): string {
   return css.replace(/\\(?:([0-9a-fA-F]{1,6})(?:\r\n|[ \t\r\n\f])?|([^\r\n\f0-9a-fA-F]))/g, (whole, hex?: string, ch?: string) => {
     if (hex !== undefined) {
       const cp = parseInt(hex, 16);
+
       if ((cp >= 0x41 && cp <= 0x5a) || (cp >= 0x61 && cp <= 0x7a)) return String.fromCharCode(cp);
+
       // Keep it, but terminate it explicitly so a decoded letter right after it cannot extend the hex run.
       return `\\${hex} `;
     }
+
     return ch !== undefined && /[A-Za-z]/.test(ch) ? ch : whole;
   });
 }
@@ -79,54 +85,71 @@ function readString(css: string, i: number): { value: string; end: number } | nu
   const quote = css[i];
   let value = '';
   let j = i + 1;
+
   while (j < css.length) {
     const c = css[j];
+
     if (c === '\\' && j + 1 < css.length) {
       value += css[j + 1];
       j += 2;
       continue;
     }
+
     if (c === quote) return { value, end: j + 1 };
+
     if (c === '\n') return null;
     value += c;
     j++;
   }
+
   return null;
 }
 
 function skipWs(css: string, i: number): number {
   while (i < css.length && /[ \t\r\n\f]/.test(css[i])) i++;
+
   return i;
 }
 
 export function sanitizeSiteCss(input: string, opts: SanitizeSiteCssOptions): SanitizedSiteCss {
   const warnings: string[] = [];
+
   if (byteLength(input) > SITE_CSS_MAX_BYTES) {
     warnings.push(`site.css is larger than ${Math.round(SITE_CSS_MAX_BYTES / 1024)} KB, so it is not applied`);
+
     return { css: '', warnings };
   }
 
   // NUL becomes U+FFFD, as the CSS tokenizer does (and it is our placeholder marker below).
-  let css = input.replace(/\u0000/g, '\uFFFD').replace(/\/\*[\s\S]*?(?:\*\/|$)/g, ' ');
+  // A stored sheet keeps its old selectors: they are read as the current names.
+  let css = rewriteLegacyCss(input).replace(/\u0000/g, '\uFFFD').replace(/\/\*[\s\S]*?(?:\*\/|$)/g, ' ');
   css = decodeLetterEscapes(css);
 
   let imports = 0;
   css = css.replace(/@import\b[^;{}]*(?:;|(?=[{}])|$)/gi, () => {
     imports++;
+
     return '';
   });
+
   if (imports > 0) warnings.push(`@import is not allowed (${imports} removed)`);
 
   const blocked: string[] = [];
   let blockedCount = 0;
+
   const judge = (raw: string): TargetVerdict => {
     const target = raw.trim();
+
     if (/^data:(?:image|font)\//i.test(target)) return { kind: 'keep' };
+
     if (/^#[\w-]+$/.test(target)) return { kind: 'keep' };
     const name = siteAssetNameFromRef(target);
+
     if (name) return { kind: 'rewrite', url: opts.assetUrl(name) };
     blockedCount++;
+
     if (blocked.length < MAX_TARGET_WARNINGS) blocked.push(target.length > 80 ? `${target.slice(0, 77)}...` : target);
+
     return { kind: 'block' };
   };
 
@@ -135,8 +158,10 @@ export function sanitizeSiteCss(input: string, opts: SanitizeSiteCssOptions): Sa
   let out = '';
   let pos = 0;
   let unclosed = false;
+
   for (let m = FN_RE.exec(css); m; m = FN_RE.exec(css)) {
     const start = m.index;
+
     // `myurl(` / `--src(` are other identifiers, not the function.
     if (start > 0 && /[\w-]/.test(css[start - 1])) continue;
     const fn = m[1].toLowerCase();
@@ -146,32 +171,40 @@ export function sanitizeSiteCss(input: string, opts: SanitizeSiteCssOptions): Sa
     if (fn === 'url' || fn === 'src') {
       i = skipWs(css, i);
       let target: string;
+
       if (css[i] === '"' || css[i] === "'") {
         const s = readString(css, i);
+
         if (!s) {
           unclosed = true;
           pos = css.length;
           break;
         }
+
         target = s.value;
         i = skipWs(css, s.end);
+
         // src() may carry modifiers after the string; skip to the closing paren.
         while (i < css.length && css[i] !== ')') i++;
       } else {
         const close = css.indexOf(')', i);
+
         if (close === -1) {
           unclosed = true;
           pos = css.length;
           break;
         }
+
         target = css.slice(i, close);
         i = close;
       }
+
       if (css[i] !== ')') {
         unclosed = true;
         pos = css.length;
         break;
       }
+
       const v = judge(target);
       out += v.kind === 'keep' ? `url(${quoteCssString(target.trim())})` : v.kind === 'rewrite' ? `url(${quoteCssString(v.url)})` : 'none';
       pos = i + 1;
@@ -184,11 +217,15 @@ export function sanitizeSiteCss(input: string, opts: SanitizeSiteCssOptions): Sa
     let j = i;
     let body = '';
     const resolved: string[] = [];
+
     while (j < css.length && depth > 0) {
       const c = css[j];
+
       if (c === '"' || c === "'") {
         const s = readString(css, j);
+
         if (!s) break;
+
         if (depth === 1) {
           const v = judge(s.value);
           // A placeholder, so sanitizeNested below does not judge the rewritten url a second time.
@@ -197,27 +234,35 @@ export function sanitizeSiteCss(input: string, opts: SanitizeSiteCssOptions): Sa
         } else {
           body += quoteCssString(s.value);
         }
+
         j = s.end;
         continue;
       }
+
       if (c === '(') depth++;
+
       if (c === ')') {
         depth--;
+
         if (depth === 0) break;
       }
+
       body += c;
       j++;
     }
+
     if (depth !== 0) {
       unclosed = true;
       pos = css.length;
       break;
     }
+
     const inner = sanitizeNested(body, judge).replace(/\u0000(\d+)\u0000/g, (_w, n: string) => resolved[Number(n)] ?? '');
     out += css.slice(start, i) + inner + ')';
     pos = j + 1;
     FN_RE.lastIndex = pos;
   }
+
   out += css.slice(pos);
   out = out.replace(/<\s*\//g, '<\\/');
 
@@ -227,6 +272,7 @@ export function sanitizeSiteCss(input: string, opts: SanitizeSiteCssOptions): Sa
       `Only data: images and files of .folio/assets/ may be referenced; replaced with none: ${blocked.join(', ')}${more}`,
     );
   }
+
   if (unclosed) warnings.push('An unterminated url() or string was found; the rest of the file was dropped');
 
   return { css: out, warnings };
@@ -237,6 +283,7 @@ function sanitizeNested(body: string, judge: (raw: string) => TargetVerdict): st
   return body.replace(/(^|[^\w-])(url|src)\(\s*(?:"([^"]*)"|'([^']*)'|([^)'"]*))\s*\)/gi, (_w, pre: string, _fn, dq?: string, sq?: string, bare?: string) => {
     const target = dq ?? sq ?? bare ?? '';
     const v = judge(target);
+
     return pre + (v.kind === 'keep' ? `url(${quoteCssString(target.trim())})` : v.kind === 'rewrite' ? `url(${quoteCssString(v.url)})` : 'none');
   });
 }

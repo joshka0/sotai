@@ -1,3 +1,4 @@
+import { withPersonalDataWrite } from './auth/personalData.js';
 /**
  * Round 22b: per-user saved Confluence credentials (the owner doesn't want
  * to paste a Confluence token on every import). Same mechanism as
@@ -32,7 +33,7 @@ import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { query, queryOne } from './db/pool.js';
 import { decryptSecret, encryptSecret, hasSecretConfigured } from './secretCrypto.js';
-import { normalizeHost } from './userGitCredentials.js';
+import { normalizeHost } from './credentialHost.js';
 import { badRequest, HttpError } from './errors.js';
 
 export type ConfluenceCredentialKind = 'pat' | 'cloud';
@@ -60,6 +61,7 @@ export const saveConfluenceCredentialBodySchema = z
     message: 'email is required for a cloud (email + API token) Confluence credential',
     path: ['email'],
   });
+
 export type SaveConfluenceCredentialBody = z.infer<typeof saveConfluenceCredentialBodySchema>;
 
 interface CredRow {
@@ -81,12 +83,15 @@ function rowToInfo(row: CredRow): ConfluenceCredentialInfo {
     label: row.label ?? row.host,
     createdAt: new Date(row.created_at).toISOString(),
   };
+
   if (row.email) info.email = row.email;
+
   return info;
 }
 
 export async function listForUser(userId: string): Promise<ConfluenceCredentialInfo[]> {
   const rows = await query<CredRow>('SELECT * FROM confluence_credentials WHERE user_id = $1 ORDER BY created_at', [userId]);
+
   return rows.map(rowToInfo);
 }
 
@@ -110,29 +115,39 @@ export async function saveCredential(
   token: string,
   opts?: { email?: string; label?: string },
 ): Promise<ConfluenceCredentialInfo> {
-  if (!hasSecretConfigured()) {
-    throw new HttpError(500, 'FOLIO_SECRET is not configured on this server — Confluence credentials cannot be stored securely. Contact an administrator.');
-  }
-  const trimmedEmail = opts?.email?.trim() || undefined;
-  if (kind === 'cloud' && !trimmedEmail) {
-    throw badRequest('email is required for a cloud (email + API token) Confluence credential');
-  }
-  const normalizedHost = normalizeHost(host);
-  const tokenEnc = encryptSecret(token);
-  const row = await queryOne<CredRow>(
-    `INSERT INTO confluence_credentials (id, user_id, host, kind, email, token_enc, label)
-     VALUES ($1, $2, $3, $4, $5, $6, $7)
-     ON CONFLICT (user_id, host) DO UPDATE SET kind = EXCLUDED.kind, email = EXCLUDED.email, token_enc = EXCLUDED.token_enc, label = EXCLUDED.label
-     RETURNING *`,
-    [randomUUID(), userId, normalizedHost, kind, kind === 'cloud' ? trimmedEmail : null, tokenEnc, opts?.label?.trim() || null],
-  );
-  return rowToInfo(row!);
+  return withPersonalDataWrite(userId, async () => {
+    if (!hasSecretConfigured()) {
+      throw new HttpError(500, 'FOLIO_SECRET is not configured on this server — Confluence credentials cannot be stored securely. Contact an administrator.');
+    }
+
+    const trimmedEmail = opts?.email?.trim() || undefined;
+
+    if (kind === 'cloud' && !trimmedEmail) {
+      throw badRequest('email is required for a cloud (email + API token) Confluence credential');
+    }
+
+    const normalizedHost = normalizeHost(host);
+    const tokenEnc = encryptSecret(token);
+
+    const row = await queryOne<CredRow>(
+      `INSERT INTO confluence_credentials (id, user_id, host, kind, email, token_enc, label)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
+       ON CONFLICT (user_id, host) DO UPDATE SET kind = EXCLUDED.kind, email = EXCLUDED.email, token_enc = EXCLUDED.token_enc, label = EXCLUDED.label
+       RETURNING *`,
+      [randomUUID(), userId, normalizedHost, kind, kind === 'cloud' ? trimmedEmail : null, tokenEnc, opts?.label?.trim() || null],
+    );
+
+    return rowToInfo(row!);
+  });
 }
 
 /** True if a row was actually deleted (and it belonged to this user — deleting someone else's credential by id is never possible, not even a 403 that would confirm the id exists). */
 export async function deleteCredential(userId: string, id: string): Promise<boolean> {
-  const rows = await query('DELETE FROM confluence_credentials WHERE id = $1 AND user_id = $2 RETURNING id', [id, userId]);
-  return rows.length > 0;
+  return withPersonalDataWrite(userId, async () => {
+    const rows = await query('DELETE FROM confluence_credentials WHERE id = $1 AND user_id = $2 RETURNING id', [id, userId]);
+
+    return rows.length > 0;
+  });
 }
 
 export interface DecryptedConfluenceCredential {
@@ -144,20 +159,26 @@ export interface DecryptedConfluenceCredential {
 
 function rowToDecrypted(row: CredRow): DecryptedConfluenceCredential {
   const out: DecryptedConfluenceCredential = { token: decryptSecret(row.token_enc), kind: row.kind };
+
   if (row.email) out.email = row.email;
+
   return out;
 }
 
 /** Server-side only — see module doc comment. Used by confluenceImport.ts's resolveImportAuth (credentialId branch), never wired to an HTTP response. */
 export async function getDecryptedTokenById(userId: string, id: string): Promise<DecryptedConfluenceCredential | undefined> {
   const row = await queryOne<CredRow>('SELECT * FROM confluence_credentials WHERE id = $1 AND user_id = $2', [id, userId]);
+
   if (!row) return undefined;
+
   return rowToDecrypted(row);
 }
 
 /** Server-side only (see module doc comment) — by-host lookup, symmetric with userGitCredentials' own. Not wired to any silent auto-fallback in the import route (round 22b's SHELL flow always resolves "is this host already saved" itself from the full list and sends an explicit credentialId) — kept for parity and any future caller that wants a direct by-host lookup. */
 export async function getDecryptedTokenForHost(userId: string, host: string): Promise<DecryptedConfluenceCredential | undefined> {
   const row = await queryOne<CredRow>('SELECT * FROM confluence_credentials WHERE user_id = $1 AND host = $2', [userId, normalizeHost(host)]);
+
   if (!row) return undefined;
+
   return rowToDecrypted(row);
 }

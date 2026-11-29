@@ -25,13 +25,13 @@ describe('formatScopes', () => {
 
 describe('buildMcpSnippet', () => {
   it('builds the exact DEV-PLAN command shape with a real token', () => {
-    expect(buildMcpSnippet('https://folio.example.com', 'folio_pat_abc123')).toBe(
-      'claude mcp add folio --transport http https://folio.example.com/mcp --header "Authorization: Bearer folio_pat_abc123"',
+    expect(buildMcpSnippet('https://sotai.example.com', 'folio_pat_abc123')).toBe(
+      'claude mcp add sotai --transport http https://sotai.example.com/mcp --header "Authorization: Bearer folio_pat_abc123"',
     );
   });
 
   it('substitutes a placeholder when no fresh token is on screen', () => {
-    const snippet = buildMcpSnippet('https://folio.example.com', null);
+    const snippet = buildMcpSnippet('https://sotai.example.com', null);
     expect(snippet).toContain('Bearer <your token>');
     expect(snippet).not.toContain('folio_pat_');
   });
@@ -43,14 +43,14 @@ describe('buildMcpSnippet', () => {
 
 describe('buildMcpJson (round 9: Cursor/"Other" preset)', () => {
   it('builds the exact ~/.cursor/mcp.json shape with a real token', () => {
-    const json = buildMcpJson('https://folio.example.com', 'folio_pat_abc123');
+    const json = buildMcpJson('https://sotai.example.com', 'folio_pat_abc123');
     expect(JSON.parse(json)).toEqual({
-      mcpServers: { folio: { url: 'https://folio.example.com/mcp', headers: { Authorization: 'Bearer folio_pat_abc123' } } },
+      mcpServers: { sotai: { url: 'https://sotai.example.com/mcp', headers: { Authorization: 'Bearer folio_pat_abc123' } } },
     });
   });
 
   it('substitutes a placeholder when no fresh token is on screen', () => {
-    const json = buildMcpJson('https://folio.example.com', null);
+    const json = buildMcpJson('https://sotai.example.com', null);
     expect(json).toContain('Bearer <your token>');
   });
 });

@@ -31,7 +31,7 @@
 import * as storage from '../storage.js';
 import { isAgentPath } from '../agentPath.js';
 import { pageSourceMarkdown } from '../export/markdown.js';
-import * as pageAccess from '../pageAccess.js';
+import { assistantPageRole } from './readAccess.js';
 import type { User } from '../../shared/contracts.js';
 import { requireAssistantSpaceAccess } from './access.js';
 
@@ -72,18 +72,22 @@ export function capAgentContext(pages: readonly AgentContextPage[], maxChars: nu
   for (const page of pages) {
     const section = `<!-- ${page.path} -->\n\n${page.markdown.trim()}`;
     const cost = section.length + (sections.length > 0 ? SEPARATOR.length : 0);
+
     if (sections.length > 0 && used + cost > maxChars) {
       truncated = true;
       break;
     }
+
     sections.push(section);
     used += cost;
   }
 
   let blob = sections.join(SEPARATOR);
+
   if (truncated) {
-    blob += `\n\n<!-- folio-agent-rules: TRUNCATED at ~${maxChars} characters — ${sections.length} of ${pages.length} page(s) included -->`;
+    blob += `\n\n<!-- sotai-agent-rules: TRUNCATED at ~${maxChars} characters — ${sections.length} of ${pages.length} page(s) included -->`;
   }
+
   return { blob, pagesUsed: sections.length, truncated };
 }
 
@@ -98,26 +102,26 @@ export function capAgentContext(pages: readonly AgentContextPage[], maxChars: nu
  * instance-visible space; see ./access.ts.
  *
  * Which pages: the rules are meant for every member of the space, not only for
- * the admins who can open the `.agent` folder (docs/FEATURES.md: they are
- * mixed into every run of the space; the assistant is the one place a plain
- * member meets that text). So the folder's admin-only gate
- * (session.effectivePageRole) is deliberately NOT applied — `includeAgent:
- * true` below. What IS applied is page-level access: an `.agent` page
- * restricted to named people is skipped for everyone else, exactly as a
- * restricted ordinary page is hidden from them.
+ * the admins who can open the `.agent` folder. The assistant can include a
+ * rules page only when a grant, publication or share link allows its read.
+ * An admin-only read never includes the page (rule 123).
  */
 export async function buildAgentContext(user: User, space: string, baseUrl: string): Promise<CappedAgentContext & { totalPages: number }> {
   await requireAssistantSpaceAccess(user, space);
-  const readable = await pageAccess.readablePageIds(user.id, space, true);
-  const entries = (await storage.listEntries(space))
-    .filter((e) => isAgentPath(e.relPath) && readable.has(e.id))
+  const candidates = (await storage.listEntries(space)).filter((e) => isAgentPath(e.relPath));
+
+  const entries = (await Promise.all(candidates.map(async entry => (await assistantPageRole(user, entry)) ? entry : undefined)))
+    .filter((entry): entry is storage.PageIndexEntry => entry !== undefined)
     .sort((a, b) => a.relPath.localeCompare(b.relPath));
+
   if (entries.length === 0) return { blob: '', pagesUsed: 0, truncated: false, totalPages: 0 };
 
   const pages: AgentContextPage[] = [];
+
   for (const entry of entries) {
     const source = await pageSourceMarkdown(entry, { baseUrl });
     pages.push({ path: entry.relPath, markdown: source.markdown });
   }
+
   return { ...capAgentContext(pages), totalPages: entries.length };
 }

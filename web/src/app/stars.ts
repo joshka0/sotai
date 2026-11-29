@@ -18,13 +18,16 @@ export function applyStarToggle(stars: Stars, kind: StarKind, id: string, starre
   const listKey = kind === 'space' ? 'spaces' : 'pages';
   const list = stars[listKey];
   const has = list.includes(id);
+
   if (has === starred) return stars;
   const nextList = starred ? [...list, id] : list.filter((existing) => existing !== id);
+
   return { ...stars, [listKey]: nextList };
 }
 
 export function isStarred(stars: Stars | undefined, kind: StarKind, id: string): boolean {
   if (!stars) return false;
+
   return (kind === 'space' ? stars.spaces : stars.pages).includes(id);
 }
 
@@ -52,6 +55,7 @@ export function useToggleStar() {
       await queryClient.cancelQueries({ queryKey: STARS_KEY });
       const previous = queryClient.getQueryData<Stars>(STARS_KEY);
       queryClient.setQueryData<Stars>(STARS_KEY, (current) => applyStarToggle(current ?? EMPTY_STARS, kind, id, starred));
+
       return { previous };
     },
 

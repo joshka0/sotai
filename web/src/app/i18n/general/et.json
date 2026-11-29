@@ -1,0 +1,20 @@
+{
+  "auth": {
+    "userMenu": {
+      "general": "Üldine"
+    }
+  },
+  "admin": {
+    "general": {
+      "title": "Üldine",
+      "language": "Vaikimisi keel inimestele, kes pole seda valinud",
+      "languageNone": "Brauseri keel",
+      "saveFailed": "Vaikimisi keelt ei õnnestunud salvestada"
+    }
+  },
+  "settings": {
+    "language": {
+      "loadFailed": "Keel ei laadinud. Kontrolli ühendust ja proovi uuesti."
+    }
+  }
+}

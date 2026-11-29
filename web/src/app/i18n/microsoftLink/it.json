@@ -1,0 +1,21 @@
+{
+  "settings": {
+    "microsoft": {
+      "label": "Account Microsoft",
+      "loading": "Verifica in corso…",
+      "link": "Collega account Microsoft",
+      "starting": "Apertura di Microsoft…",
+      "linked": "Il tuo account Microsoft è collegato",
+      "error": {
+        "emailMismatch": "Quell'account Microsoft ha un altro indirizzo email. Accedi a Microsoft con lo stesso indirizzo di questo account.",
+        "tenant": "Gli account Microsoft della tua organizzazione non possono essere collegati qui.",
+        "linkedElsewhere": "Quell'account Microsoft è già collegato a un altro utente.",
+        "alreadyLinked": "A questo account è già collegato un altro account Microsoft.",
+        "notAllowed": "Questo account non può collegare un account Microsoft.",
+        "cancelled": "Il collegamento è stato annullato.",
+        "expired": "Il tentativo di collegamento è scaduto. Riprova.",
+        "failed": "Impossibile collegare l'account Microsoft (codice: {{code}})."
+      }
+    }
+  }
+}

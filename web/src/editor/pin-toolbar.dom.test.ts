@@ -8,6 +8,7 @@ import { EditorSelection, EditorState } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+  BLOCK_ITEMS,
   TOOLBAR_PRIMARY,
   blockItemById,
   runBlockCommand,
@@ -42,13 +43,16 @@ function mount(doc = '', at = doc.length): EditorView {
     }),
     parent: document.body,
   });
+
   views.push(view);
+
   return view;
 }
 
-const toolbar = (): HTMLElement | null => document.querySelector('.cm-folio-toolbar');
+const toolbar = (): HTMLElement | null => document.querySelector('.cm-sotai-toolbar');
+
 const commandButton = (id: string): HTMLButtonElement | null =>
-  document.querySelector<HTMLButtonElement>(`.cm-folio-toolbar__btn[data-command="${id}"]`);
+  document.querySelector<HTMLButtonElement>(`.cm-sotai-toolbar__btn[data-command="${id}"]`);
 
 const click = (node: Element): void => {
   node.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
@@ -73,16 +77,19 @@ describe('the strip', () => {
     // The floating selection bar, reused verbatim: six inline formats, the
     // link and the quote.
     // …plus the highlight colour chevron (24.09.2026) and the status tag.
-    expect(toolbar()!.querySelectorAll('.cm-folio-format__btn')).toHaveLength(10);
+    expect(toolbar()!.querySelectorAll('.cm-sotai-format__btn')).toHaveLength(10);
+
     for (const id of TOOLBAR_PRIMARY) expect(commandButton(id), id).toBeTruthy();
   });
 
   it('makes a link from the strip, over a selection made in the document', () => {
     const view = mount('word', 0);
     view.dispatch({ selection: EditorSelection.single(0, 4) });
-    const link = [...toolbar()!.querySelectorAll('.cm-folio-format__btn')].find(
+
+    const link = [...toolbar()!.querySelectorAll('.cm-sotai-format__btn')].find(
       (button) => button.getAttribute('aria-label') === 'Link',
     );
+
     expect(link, 'no link button in the pinned toolbar').toBeTruthy();
     click(link!);
     expect(view.state.doc.toString()).toBe('[word](url)');
@@ -94,16 +101,36 @@ describe('the strip', () => {
     expect(toolbarOverflowItems().map((item) => item.id)).not.toContain('link');
   });
 
-  it('offers the blocks the owner named, callouts and page tree included', () => {
+  it('shows text styles, headings, lists, Note, Warning, image, table and diagram in the strip, and the rest in More', () => {
     mount('hello');
-    for (const id of ['heading1', 'list', 'task', 'table', 'code', 'mermaid', 'image', 'note', 'warning', 'divider', 'pagetree']) {
-      expect(commandButton(id), id).toBeTruthy();
+    expect(toolbar()!.querySelectorAll('.cm-sotai-format__btn').length).toBeGreaterThan(0);
+
+    for (const id of ['heading1', 'heading2', 'heading3', 'list', 'ordered', 'task', 'note', 'warning', 'image', 'table', 'mermaid']) {
+      expect(commandButton(id), `${id} in the strip`).toBeTruthy();
+    }
+
+    const more = toolbarOverflowItems().map((item) => item.id);
+
+    for (const id of ['code', 'tip', 'important', 'divider', 'pagetree']) {
+      expect(more, `${id} in More`).toContain(id);
+      expect(commandButton(id), `${id} not in the strip`).toBeNull();
+    }
+  });
+
+  it('leaves no «/» block unreachable: each is a strip button, in More, or in the formatting group', () => {
+    mount('hello');
+    const more = new Set(toolbarOverflowItems().map((item) => item.id));
+    // quote, link and status are buttons of the formatting group, not of the block strip.
+    const formatting = new Set(['quote', 'link', 'status']);
+
+    for (const item of BLOCK_ITEMS) {
+      expect(commandButton(item.id) != null || more.has(item.id) || formatting.has(item.id), item.id).toBe(true);
     }
   });
 
   it('puts every remaining «/» command behind the overflow button', () => {
     mount('hello');
-    const buttons = toolbar()!.querySelectorAll('.cm-folio-toolbar__btn');
+    const buttons = toolbar()!.querySelectorAll('.cm-sotai-toolbar__btn');
     // One per primary command, plus indent/dedent (next to the list buttons,
     // not «/» commands of their own) and the «…» that opens the rest.
     expect(buttons).toHaveLength(TOOLBAR_PRIMARY.length + 2 + 1);
@@ -114,7 +141,7 @@ describe('the strip', () => {
 
   it('re-reads the pressed states as the caret moves', () => {
     const view = mount('**bold** plain');
-    const bold = () => toolbar()!.querySelector('.cm-folio-format__btn')!;
+    const bold = () => toolbar()!.querySelector('.cm-sotai-format__btn')!;
 
     view.dispatch({ selection: EditorSelection.single(2, 6) });
     expect(bold().getAttribute('aria-pressed')).toBe('true');
@@ -255,9 +282,9 @@ describe('pin and unpin', () => {
     toggleToolbar(view);
     expect(isToolbarPinned(view.state)).toBe(false);
     expect(toolbar()).toBeNull();
-    expect(localStorage.getItem('folio.editor.toolbar')).toBe('off');
+    expect(localStorage.getItem('sotai.editor.toolbar')).toBe('off');
 
-    const hint = document.querySelector('.folio-editor__toast');
+    const hint = document.querySelector('.sotai-editor__toast');
     expect(hint?.textContent).toContain(toolbarHotkeyLabel());
     expect(hint?.textContent).toContain('/');
   });
@@ -266,21 +293,21 @@ describe('pin and unpin', () => {
     const view = mount('hello');
 
     toggleToolbar(view);
-    document.querySelector('.folio-editor__toast')?.remove();
+    document.querySelector('.sotai-editor__toast')?.remove();
     toggleToolbar(view);
     toggleToolbar(view);
 
-    expect(document.querySelector('.folio-editor__toast')).toBeNull();
+    expect(document.querySelector('.sotai-editor__toast')).toBeNull();
   });
 
   it('starts unpinned when that is what was stored, and comes back on the hotkey', () => {
-    localStorage.setItem('folio.editor.toolbar', 'off');
+    localStorage.setItem('sotai.editor.toolbar', 'off');
     const view = mount('hello');
     expect(toolbar()).toBeNull();
 
     toggleToolbar(view);
     expect(toolbar()).toBeTruthy();
-    expect(localStorage.getItem('folio.editor.toolbar')).toBe('on');
+    expect(localStorage.getItem('sotai.editor.toolbar')).toBe('on');
   });
 
   it('binds a hotkey no browser has already claimed', () => {
@@ -292,7 +319,7 @@ describe('pin and unpin', () => {
 
   it('unpins from the button on the strip itself', () => {
     const view = mount('hello');
-    click(document.querySelector('.cm-folio-toolbar__unpin')!);
+    click(document.querySelector('.cm-sotai-toolbar__unpin')!);
     expect(isToolbarPinned(view.state)).toBe(false);
   });
 });
@@ -319,7 +346,7 @@ describe('the way back, now in the chrome row', () => {
     toggleToolbar(view);
 
     expect(toolbar()).toBeNull();
-    expect(document.querySelector('.cm-folio-toolbar-tab')).toBeNull();
+    expect(document.querySelector('.cm-sotai-toolbar-tab')).toBeNull();
   });
 
   it('publishes every toggle to whoever is rendering the button', () => {
@@ -348,29 +375,29 @@ describe('the way back, now in the chrome row', () => {
 
     expect(isToolbarPinned(view.state)).toBe(true);
     expect(toolbar()).not.toBeNull();
-    expect(localStorage.getItem('folio.editor.toolbar')).toBe('on');
+    expect(localStorage.getItem('sotai.editor.toolbar')).toBe('on');
   });
 
   it('reads back as hidden on a fresh load of a page left unpinned', () => {
     // The reload path: no toast fires on this visit, so what the button renders
     // from is the only thing telling the reader the strip is merely hidden.
-    localStorage.setItem('folio.editor.toolbar', 'off');
+    localStorage.setItem('sotai.editor.toolbar', 'off');
     const view = mount('hello');
 
     expect(isToolbarPinned(view.state)).toBe(false);
     expect(toolbarPinnedNow()).toBe(false);
-    expect(document.querySelector('.folio-editor__toast')).toBeNull();
+    expect(document.querySelector('.sotai-editor__toast')).toBeNull();
   });
 
   it('does not depend on the one-off hint having been seen', () => {
     // Second unpin ever: the hint is spent (it is deliberately once-only), and
     // the button still has to be the answer.
-    localStorage.setItem('folio.editor.toolbar.hinted', 'yes');
+    localStorage.setItem('sotai.editor.toolbar.hinted', 'yes');
     const view = mount('hello');
 
     toggleToolbar(view);
 
-    expect(document.querySelector('.folio-editor__toast')).toBeNull();
+    expect(document.querySelector('.sotai-editor__toast')).toBeNull();
     toggleToolbarPinned();
     expect(isToolbarPinned(view.state)).toBe(true);
   });

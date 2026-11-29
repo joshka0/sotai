@@ -4,7 +4,7 @@
  * `/events` socket refetches the page's properties (and its base views) — unless this tab
  * already holds that etag, the page is not open here, or a save of it is in flight — and
  * the panel shows another user's change without a reload, never over a field its own user
- * is typing into. Also: `status` in a light-footprint space (folioKeys without `status`) is
+ * is typing into. Also: `status` in a light-footprint space (sotaiKeys without `status`) is
  * an ordinary, editable text property.
  */
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -36,24 +36,32 @@ function stubServer(initial: PagePropertiesResponse) {
       const url = String(input);
       const method = init?.method ?? 'GET';
       const body = init?.body ? JSON.parse(String(init.body)) : undefined;
+
       if (url === '/api/pages/p1/properties') {
         calls.push({ method, body });
+
         if (method === 'PUT') {
           state.n += 1;
           state.current = { ...state.current, properties: { id: '01ABC', ...body.properties }, etag: `etag-${state.n}` };
         }
+
         return json(state.current);
       }
-      if (url.startsWith('/api/spaces/demo/property-types')) return json({ types: {}, source: 'folio', known: [] });
+
+      if (url.startsWith('/api/spaces/demo/property-types')) return json({ types: {}, source: 'sotai', known: [] });
+
       return json({ error: 'not found' }, 404);
     }),
   );
+
   /** Another user's write: the server state moves, and the frame the server would send. */
   const remoteWrite = (properties: Record<string, unknown>) => {
     state.n += 1;
     state.current = { ...state.current, properties: { id: '01ABC', ...properties }, etag: `etag-${state.n}` };
+
     return { type: 'page-properties' as const, space: 'demo', pageId: 'p1', etag: state.current.etag };
   };
+
   return { state, calls, remoteWrite };
 }
 
@@ -66,6 +74,7 @@ function renderPanel() {
       </ToastProvider>
     </QueryClientProvider>,
   );
+
   return client;
 }
 
@@ -110,10 +119,10 @@ describe('applyPagePropertiesFrame', () => {
     const client = new QueryClient();
     client.setQueryData(['page-properties', 'p1'], payload({}, 'e1'));
     const invalidate = vi.spyOn(client, 'invalidateQueries');
-    markSaving('p1', true);
+    markSaving(client, 'p1', true);
     applyPagePropertiesFrame(client, { type: 'page-properties', space: 'demo', pageId: 'p1', etag: 'e9' });
     expect(invalidate).not.toHaveBeenCalledWith({ queryKey: ['page-properties', 'p1'] });
-    markSaving('p1', false);
+    markSaving(client, 'p1', false);
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['page-properties', 'p1'] });
   });
 
@@ -144,11 +153,11 @@ describe('the panel, live', () => {
     const server = stubServer(payload({ owner: 'dana' }, 'etag-1'));
     const client = renderPanel();
     await openPanel();
-    expect((screen.getByRole('textbox', { name: 'owner' }) as HTMLInputElement).value).toBe('dana');
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'owner' }).value).toBe('dana');
 
     const frame = server.remoteWrite({ owner: 'dana', priority: 'high' });
     act(() => applyPagePropertiesFrame(client, frame));
-    expect(((await screen.findByRole('textbox', { name: 'priority' })) as HTMLInputElement).value).toBe('high');
+    expect((await screen.findByRole<HTMLInputElement>('textbox', { name: 'priority' })).value).toBe('high');
 
     // Our own save: the frame that follows carries the etag this tab already holds.
     const owner = screen.getByRole('textbox', { name: 'owner' });
@@ -167,13 +176,13 @@ describe('the panel, live', () => {
     const client = renderPanel();
     await openPanel();
 
-    const owner = screen.getByRole('textbox', { name: 'owner' }) as HTMLInputElement;
+    const owner = screen.getByRole<HTMLInputElement>('textbox', { name: 'owner' });
     await userEvent.clear(owner);
     await userEvent.type(owner, 'marcus');
 
     // Meanwhile Dana changes the same key AND another one.
     act(() => applyPagePropertiesFrame(client, server.remoteWrite({ owner: 'dana-2', stage: 'two' })));
-    await waitFor(() => expect((screen.getByRole('textbox', { name: 'stage' }) as HTMLInputElement).value).toBe('two'));
+    await waitFor(() => expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'stage' }).value).toBe('two'));
     expect(owner.value).toBe('marcus');
     expect(within(screen.getByRole('group', { name: 'owner' })).getByRole('status').textContent).toMatch(/Someone else changed this to “dana-2”/);
 
@@ -189,7 +198,7 @@ describe('the panel, live', () => {
     const server = stubServer(payload({ owner: 'dana' }, 'etag-1'));
     const client = renderPanel();
     await openPanel();
-    const owner = screen.getByRole('textbox', { name: 'owner' }) as HTMLInputElement;
+    const owner = screen.getByRole<HTMLInputElement>('textbox', { name: 'owner' });
     await userEvent.clear(owner);
     await userEvent.type(owner, 'mine');
     act(() => applyPagePropertiesFrame(client, server.remoteWrite({ owner: 'theirs' })));
@@ -203,7 +212,7 @@ describe('the panel, live', () => {
     const server = stubServer(payload({ owner: 'dana' }, 'etag-1'));
     const client = renderPanel();
     await openPanel();
-    const owner = screen.getByRole('textbox', { name: 'owner' }) as HTMLInputElement;
+    const owner = screen.getByRole<HTMLInputElement>('textbox', { name: 'owner' });
     await userEvent.click(owner);
     act(() => applyPagePropertiesFrame(client, server.remoteWrite({ owner: 'dana-2' })));
     await waitFor(() => expect(owner.value).toBe('dana-2'));
@@ -214,7 +223,7 @@ describe('the panel, live', () => {
     const server = stubServer(payload({ owner: 'dana', stage: 'one' }, 'etag-1'));
     const client = renderPanel();
     await openPanel();
-    const stage = screen.getByRole('textbox', { name: 'stage' }) as HTMLInputElement;
+    const stage = screen.getByRole<HTMLInputElement>('textbox', { name: 'stage' });
     await userEvent.clear(stage);
     await userEvent.type(stage, 'three');
     act(() => applyPagePropertiesFrame(client, server.remoteWrite({ owner: 'dana' })));
@@ -228,10 +237,10 @@ describe('the panel, live', () => {
 
 describe('status in a light-footprint space', () => {
   it('is an ordinary text property: `doing` is editable, not foreign, no draft/published/archived picker', async () => {
-    const server = stubServer(payload({ status: 'doing' }, 'etag-1', { types: { status: 'text' }, folioKeys: ['id', 'order', 'icon', 'cover'] }));
+    const server = stubServer(payload({ status: 'doing' }, 'etag-1', { types: { status: 'text' }, sotaiKeys: ['id', 'order', 'icon', 'cover'] }));
     renderPanel();
     await openPanel();
-    const status = screen.getByRole('textbox', { name: 'status' }) as HTMLInputElement;
+    const status = screen.getByRole<HTMLInputElement>('textbox', { name: 'status' });
     expect(status.value).toBe('doing');
     expect(screen.queryByRole('combobox', { name: 'status' })).toBeNull();
     await userEvent.clear(status);
@@ -241,14 +250,14 @@ describe('status in a light-footprint space', () => {
   });
 
   it('even `draft` there is plain text', async () => {
-    stubServer(payload({ status: 'draft' }, 'etag-1', { folioKeys: ['id', 'order', 'icon', 'cover'] }));
+    stubServer(payload({ status: 'draft' }, 'etag-1', { sotaiKeys: ['id', 'order', 'icon', 'cover'] }));
     renderPanel();
     await openPanel();
-    expect((screen.getByRole('textbox', { name: 'status' }) as HTMLInputElement).value).toBe('draft');
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'status' }).value).toBe('draft');
   });
 
-  it('in a native space (status among folioKeys) the draft/published/archived picker stays', async () => {
-    stubServer(payload({ status: 'draft' }, 'etag-1', { folioKeys: ['id', 'order', 'status', 'icon', 'cover'] }));
+  it('in a native space (status among sotaiKeys) the draft/published/archived picker stays', async () => {
+    stubServer(payload({ status: 'draft' }, 'etag-1', { sotaiKeys: ['id', 'order', 'status', 'icon', 'cover'] }));
     renderPanel();
     await openPanel();
     expect(screen.getByRole('combobox', { name: 'status' })).toBeTruthy();

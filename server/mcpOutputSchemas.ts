@@ -1,3 +1,4 @@
+import { pdfOcrFields } from '../shared/contracts.js';
 /**
  * `outputSchema` of every MCP tool (spec 2025-06-18, "Structured content"). The tools answer in two forms at
  * once: `structuredContent` (validated by the SDK against these schemas) and the same data as JSON text in
@@ -11,12 +12,16 @@
  * are plain strings for the same reason — the enums live in shared/contracts.ts and can grow.
  */
 import { z } from 'zod';
+import { tableOutputSchemas } from './mcpTableOutputSchemas.js';
+
+/** A save that committed while its page index did not finish in time (ADR 0025). */
+const indexPendingOutput = z.literal(true).optional().describe('The save committed; search, links and metadata follow within 90 seconds');
 
 export const pageMetaOutput = z.looseObject({
   id: z.string().describe('Page id'),
   space: z.string().describe('Space slug the page belongs to'),
   path: z.string().describe('Path relative to the space root'),
-  kind: z.string().describe('Page kind: doc, board, table, form, base, canvas, pdf or office'),
+  kind: z.string().describe('Page kind: doc, board, table, form, base, pdf or office'),
   title: z.string().describe('Page title'),
   order: z.number().describe('Position among its siblings'),
   status: z.string().describe('Page status'),
@@ -40,14 +45,6 @@ const linkRefOutput = z.looseObject({
   context: z.string().describe('The source line, trimmed'),
 });
 
-const columnOutput = z.looseObject({
-  id: z.string().describe('Column id — what the folio_table_* tools take as a key'),
-  name: z.string().describe('Column title'),
-  type: z.string().describe('Column type (text, number, select, status, date, checkbox, ...)'),
-  description: z.string().optional().describe('Hint shown in the column header'),
-  options: z.array(z.looseObject({})).optional().describe('Allowed values of a select or status column'),
-});
-
 const formOutput = z
   .looseObject({
     title: z.string().describe('Form title'),
@@ -69,13 +66,8 @@ const formOutput = z
   })
   .describe('The form definition');
 
-const cellValueOutput = z.union([z.string(), z.number(), z.boolean(), z.array(z.string()), z.null()]);
-const rowOutput = z.looseObject({
-  id: z.string().describe('Row id'),
-  values: z.record(z.string(), cellValueOutput).describe('Cell values keyed by column id'),
-});
-
 type TreeNodeOutput = z.infer<typeof pageMetaOutput> & { children: TreeNodeOutput[] };
+
 const treeNodeOutput: z.ZodType<TreeNodeOutput> = z.lazy(() =>
   pageMetaOutput.extend({ children: z.array(treeNodeOutput).describe('Child pages') }),
 );
@@ -87,9 +79,10 @@ export interface TagNodeOutput {
   total: number;
   children: TagNodeOutput[];
 }
+
 const tagNodeOutput: z.ZodType<TagNodeOutput> = z.lazy(() =>
   z.looseObject({
-    tag: z.string().describe('The whole tag, lowercase, hierarchy as a/b — what tag: searches and rename_tag take'),
+    tag: z.string().describe('The whole tag, lowercase, hierarchy as a/b — what tag: searches and sotai_rename_tag take'),
     name: z.string().describe('Last segment of the tag'),
     pages: z.number().describe('Pages the caller can open that carry exactly this tag'),
     total: z.number().describe('Pages the caller can open that carry this tag or one of its children'),
@@ -100,12 +93,12 @@ const tagNodeOutput: z.ZodType<TagNodeOutput> = z.lazy(() =>
 const propertiesStateOutput = {
   properties: z.record(z.string(), z.unknown()).describe('The page\'s properties after the call, as the API returns them (dates as text)'),
   types: z.record(z.string(), z.string()).describe('Effective type of each key: text, number, checkbox, date, datetime, list, tags, aliases'),
-  foreign: z.array(z.string()).describe('Folio-owned keys (order, status, icon, cover, id) holding a value Folio would not write itself; they are kept as they are'),
+  foreign: z.array(z.string()).describe('App-owned keys (order, status, icon, cover, id) holding a value the app would not write itself; they are kept as they are'),
   readOnly: z.array(z.string()).describe('Keys that cannot be edited (id of a document)'),
 };
 
 export const outputSchemas = {
-  list_spaces: {
+  sotai_list_spaces: {
     spaces: z
       .array(
         z.looseObject({
@@ -117,23 +110,27 @@ export const outputSchemas = {
       )
       .describe('Spaces the caller can see'),
   },
-  list_tree: { tree: z.array(treeNodeOutput).describe('Top-level pages of the space; each carries its children') },
-  read_page: {
+  sotai_list_tree: { tree: z.array(treeNodeOutput).describe('Top-level pages of the space; each carries its children') },
+  sotai_read_page: {
+    ...z.object(pdfOcrFields).partial().shape,
+    ocrTruncated: z.boolean().optional().describe('True when PDF OCR exceeds the 32768 UTF-16-unit response limit; the search index retains the full text'),
     ...pageMetaOutput.shape,
     markdown: z.string().optional().describe('Document body as Markdown (doc pages)'),
     svg: z.string().optional().describe('Raw SVG source (board pages when no layout summary applies)'),
     scene: z.record(z.string(), z.unknown()).nullable().optional().describe('Board layout summary: shapes, arrows, texts, frames, layout rows/cols, bounds; null when the board has no readable scene'),
-    note: z.string().optional().describe('Why the content is not returned (PDF/Office file, unreadable board)'),
-    outline: z.string().optional().describe('Obsidian canvas pages (kind "canvas"): a readable Markdown outline — groups with their cards (text, notes, files, links; geometry and colour), then the connections. Read-only'),
+    note: z.string().optional().describe('Why content is unavailable'),
     form: formOutput.optional().describe('Form pages (kind "form"): settings, fields and the paired table'),
-    etag: z.string().optional().describe('Form pages: pass it to update_form'),
+    etag: z.string().optional().describe('Form pages: pass it to sotai_update_form'),
   },
-  page: pageMetaOutput.shape,
-  board_ops: {
+  page: {
+    ...pageMetaOutput.shape,
+    indexPending: indexPendingOutput,
+  },
+  sotai_board_ops: {
     summary: z.string().describe('What the operations changed'),
     elements: z.record(z.string(), z.unknown()).describe('Layout summary of the board after the operations'),
   },
-  search_pages: {
+  sotai_search_pages: {
     hits: z
       .array(
         z.looseObject({
@@ -142,30 +139,30 @@ export const outputSchemas = {
           path: z.string().describe('Path relative to the space root'),
           title: z.string().describe('Page title'),
           snippet: z.string().describe('Matching excerpt'),
-          kind: z.string().optional().describe('Page kind: doc, board, table, form, pdf, office or canvas'),
+          kind: z.string().optional().describe('Page kind: doc, board, table, form, pdf or office'),
           tags: z.array(z.string()).optional().describe('Normalized tags of the page (lowercase, hierarchy as a/b)'),
         }),
       )
       .describe('Matching pages, best first (operator-only queries: most recently changed first)'),
   },
-  search: {
+  sotai_search: {
     results: z
-      .array(z.looseObject({ id: z.string().describe('Page id — pass it to fetch'), title: z.string().describe('Page title'), url: z.string().describe('Link to the page in Folio') }))
+      .array(z.looseObject({ id: z.string().describe('Page id — pass it to fetch'), title: z.string().describe('Page title'), url: z.string().describe('Link to the page in this app') }))
       .describe('Matching pages'),
   },
-  fetch: {
+  sotai_fetch: {
     id: z.string().describe('Page id'),
     title: z.string().describe('Page title'),
     text: z.string().describe('Page content as Markdown'),
-    url: z.string().describe('Link to the page in Folio'),
+    url: z.string().describe('Link to the page in this app'),
     metadata: z.looseObject({ space: z.string(), path: z.string(), kind: z.string(), updatedAt: z.string() }).describe('Space, path, kind and last change of the page'),
   },
-  resolve_folio_url: {
+  sotai_resolve_url: {
     ...pageMetaOutput.shape,
-    parentPathForChildren: z.string().describe('Pass as parentPath to create_page to add a child under this page'),
+    parentPathForChildren: z.string().describe('Pass as parentPath to sotai_create_page to add a child under this page'),
     note: z.string().describe('Reminder to work within this page'),
   },
-  get_backlinks: {
+  sotai_get_backlinks: {
     backlinks: z
       .array(
         pageMetaOutput.extend({
@@ -177,7 +174,7 @@ export const outputSchemas = {
       )
       .describe('Links into the given page, one entry per link, with the source page'),
   },
-  get_page_metadata: {
+  sotai_get_page_metadata: {
     id: z.string().describe('Page id'),
     space: z.string().describe('Space slug'),
     path: z.string().describe('Path relative to the space root'),
@@ -194,7 +191,7 @@ export const outputSchemas = {
     backlinkCount: z.number().describe('Links into this page from pages the caller can see'),
     metaVersion: z.number().describe('Version of the parser that indexed the page'),
   },
-  list_unresolved_links: {
+  sotai_list_unresolved_links: {
     links: z
       .array(
         z.looseObject({
@@ -211,12 +208,12 @@ export const outputSchemas = {
       .describe('Unresolved links, sorted by target path, then source path'),
     total: z.number().describe('Unresolved links in the space before limit/offset'),
   },
-  list_orphans: {
+  sotai_list_orphans: {
     pages: z
       .array(z.looseObject({ id: z.string(), path: z.string(), title: z.string(), updatedAt: z.string() }))
       .describe('Pages nothing the caller can see links to'),
   },
-  get_graph: {
+  sotai_get_graph: {
     nodes: z
       .array(
         z.looseObject({
@@ -237,25 +234,44 @@ export const outputSchemas = {
     limit: z.number(),
     center: z.string().optional().describe('The page the neighbourhood is around'),
   },
-  list_tags: {
+  sotai_list_tags: {
     tags: z.array(tagNodeOutput).describe('Tag tree of the space, in alphabetical order; a tag without pages of its own is listed when a child has some'),
     totalTags: z.number().describe('Tags matching the prefix, before the limit'),
     truncated: z.boolean().describe('True when tags were left out because of the limit'),
   },
-  rename_tag: {
+  sotai_list_my_tasks: {
+    tasks: z
+      .array(
+        z.looseObject({
+          id: z.string().describe('Page id'),
+          space: z.string().describe('Space slug'),
+          title: z.string().describe('Page title'),
+          path: z.string().describe('Path relative to the space root'),
+          url: z.string().describe('Link to the page'),
+          due: z.string().describe('Due date, YYYY-MM-DD, in the task time zone'),
+          state: z.string().nullable().describe('The front matter `state` as written, or null'),
+          overdue: z.boolean().describe('Due before today'),
+        }),
+      )
+      .describe('Open tasks assigned to the caller, earliest due date first'),
+    total: z.number().describe('Matching tasks, before the limit'),
+    truncated: z.boolean().describe('True when tasks were left out because of the limit'),
+  },
+  sotai_rename_tag: {
     from: z.string().describe('The tag that was renamed, normalized'),
     to: z.string().describe('Its new name, normalized'),
     pagesChanged: z.number().describe('Pages whose tags were rewritten (body #tags, tags:/labels: front matter, sidecars)'),
     pagesSkipped: z.number().describe('Pages that carry the tag, that the caller can open but not edit (or that could not be written); they keep the old tag. Pages the caller cannot open are not counted'),
   },
-  set_page_properties: {
+  sotai_set_page_properties: {
     id: z.string().describe('Page id'),
     written: z.boolean().describe('False when the properties already were as asked: nothing was written'),
     changedKeys: z.array(z.string()).describe('Keys set or removed by this call'),
-    etag: z.string().nullable().describe('Etag of the properties after the call — pass it to the next set_page_properties; null when the page has no front matter'),
+    etag: z.string().nullable().describe('Etag of the properties after the call — pass it to the next sotai_set_page_properties; null when the page has no front matter'),
+    indexPending: indexPendingOutput,
     ...propertiesStateOutput,
   },
-  list_properties: {
+  sotai_list_properties: {
     properties: z
       .array(
         z.looseObject({
@@ -267,20 +283,21 @@ export const outputSchemas = {
         }),
       )
       .describe('Properties of the space, most used first'),
-    source: z.string().describe('Where the declared types came from: folio, obsidian or none'),
+    source: z.string().describe('Where the declared types came from: sotai, obsidian or none'),
     truncated: z.boolean().describe('True when keys were left out because of the cap'),
   },
-  save_base: {
+  sotai_save_base: {
     id: z.string().describe('Page id of the base'),
     space: z.string(),
     path: z.string().describe('Path of the .base file relative to the space root'),
     created: z.boolean().describe('True when a new base was created, false when an existing one was updated'),
     written: z.boolean().describe('False when the file already held exactly this YAML'),
     etag: z.string().describe('Etag of the file now — pass it as etag on the next update'),
+    indexPending: indexPendingOutput,
     warnings: z.array(z.string()).describe('Parts of the YAML that were read leniently (a view or filter of an unknown shape is ignored by the reader); the file keeps them as written'),
-    preview: z.looseObject({}).describe('The first view answered the way query_base does, at most 10 rows: view, views, columns, rows, total, truncated, warnings, error?'),
+    preview: z.looseObject({}).describe('The first view answered the way sotai_query_base does, at most 10 rows: view, views, columns, rows, total, truncated, warnings, error?'),
   },
-  query_base: {
+  sotai_query_base: {
     view: z.string().nullable().describe('The view answered (null: the base has no views, a default table)'),
     views: z.array(z.looseObject({ name: z.string(), type: z.string(), supported: z.boolean() })).describe('The views of the base'),
     columns: z.array(z.looseObject({ id: z.string(), label: z.string() })).describe('Property ids (note.x / file.x / formula.x) and their display names'),
@@ -294,68 +311,15 @@ export const outputSchemas = {
     warnings: z.array(z.string()),
     error: z.string().optional().describe('The base file could not be read'),
   },
-  page_history: {
-    revisions: z
-      .array(
-        z.looseObject({
-          sha: z.string().describe('Commit sha — pass it to page_at_sha'),
-          author: z.string().describe('Commit author'),
-          date: z.string().describe('Commit date, ISO timestamp'),
-          message: z.string().describe('Commit message'),
-        }),
-      )
-      .describe('Revisions of the page, newest first'),
-  },
-  page_at_sha: {
-    markdown: z.string().optional().describe('Body at that revision (doc and table pages)'),
-    svg: z.string().optional().describe('Raw SVG at that revision (board pages)'),
-    file: z.looseObject({ path: z.string(), ext: z.string(), size: z.number() }).optional().describe('Path, extension and size of a PDF/Office file at that revision'),
-  },
-  folio_table_list: pageList('tables', 'Data table pages'),
-  folio_table_schema: {
-    meta: z.looseObject({}).describe('Table metadata, including whether rows carry ids (rowIds mode)'),
-    columns: z.array(columnOutput).describe('Columns in display order'),
-    views: z.array(z.looseObject({})).describe('Saved views with their filter and sort'),
-    rowCount: z.number().describe('Number of rows in the table'),
-  },
-  folio_table_query: {
-    rows: z.array(rowOutput).optional().describe('Matching rows (format "json")'),
-    columns: z.array(columnOutput).optional().describe('Columns of the table (format "json")'),
-    markdown: z.string().optional().describe('Matching rows as a GFM table (format "markdown")'),
-    total: z.number().describe('Rows matching the query before limit/offset'),
-  },
-  folio_table_insert: {
-    rows: z.array(rowOutput).describe('The rows that were added, with their new ids'),
-    rowCountWarning: z.string().optional().describe('Set when the table is getting large'),
-  },
-  folio_table_update: {
-    id: z.string().optional().describe('Id of the updated row (update by rowId)'),
-    values: z.record(z.string(), cellValueOutput).optional().describe('The row after the update (update by rowId)'),
-    affected: z.number().optional().describe('Rows changed (update by filter)'),
-  },
-  folio_table_delete: { affected: z.number().describe('Rows deleted') },
-  folio_table_add_column: columnOutput.shape,
-  folio_table_create: pageMetaOutput.shape,
-  folio_table_update_column: {
-    column: columnOutput.describe('The column after the change'),
-    converted: z.number().describe('Values converted to the new type'),
-    cleared: z.number().describe('Values that could not be converted and were cleared'),
-  },
-  folio_table_delete_column: { deleted: z.string().describe('Id of the deleted column') },
-  folio_table_save_view: {
-    created: z.boolean().describe('True when a new view was added'),
-    view: z.looseObject({ id: z.string().describe('View id'), name: z.string() }).describe('The view after the call: filter, sort, columns (hidden, order), frozen, rowHeight'),
-  },
-  folio_table_delete_view: { deleted: z.string().describe('Id of the deleted view') },
+  sotai_table_list: pageList('tables', 'Data table pages'),
+  ...tableOutputSchemas,
+  sotai_table_create: pageMetaOutput.shape,
   form_write: {
     ...pageMetaOutput.shape,
     form: formOutput,
-    etag: z.string().describe('Etag of the form now — pass it to the next update_form'),
-    tableId: z.string().describe('Page id of the paired table (its rows are the answers)'),
+    etag: z.string().describe('Etag of the form now — pass it to the next sotai_update_form'),
+    tableId: z.string().nullable().describe('Paired table id, or null when unreadable'),
     columnsAdded: z.array(z.string()).describe('Ids of the columns this call added to the paired table'),
   },
-  convert_canvas_to_board: {
-    board: pageMetaOutput.describe('The new board page'),
-    report: z.looseObject({ losses: z.array(z.looseObject({ code: z.string(), count: z.number() })).describe('What the board could not carry over, by kind') }).describe('What the conversion lost'),
-  },
+
 } as const;

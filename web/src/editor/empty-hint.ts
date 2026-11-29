@@ -34,6 +34,7 @@ class EmptyHintWidget extends WidgetType {
     const wrap = document.createElement('div');
     wrap.className = 'cm-md-emptyhint';
     wrap.setAttribute('aria-hidden', 'true');
+
     for (const [key, messageKey] of LINES) {
       const line = document.createElement('div');
       line.className = 'cm-md-emptyhint__line';
@@ -43,17 +44,20 @@ class EmptyHintWidget extends WidgetType {
       line.append(kbd, document.createTextNode(t(messageKey)));
       wrap.appendChild(line);
     }
+
     return wrap;
   }
 }
 
 function build(text: string, length: number): DecorationSet {
   if (!isEffectivelyEmpty(text)) return Decoration.none;
+
   const hint = Decoration.widget({
     widget: new EmptyHintWidget(currentLanguage()),
     block: true,
     side: 1,
   });
+
   return Decoration.set([hint.range(length)]);
 }
 
@@ -62,7 +66,9 @@ export const emptyPageHint: Extension = StateField.define<DecorationSet>({
   create: (state) => build(state.doc.toString(), state.doc.length),
   update(value, tr) {
     const relanguaged = tr.effects.some((effect) => effect.is(languageChangedEffect));
+
     if (!tr.docChanged && !relanguaged) return value;
+
     return build(tr.state.doc.toString(), tr.state.doc.length);
   },
   provide: (field) => EditorView.decorations.from(field),

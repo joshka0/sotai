@@ -1,0 +1,141 @@
+[
+  {
+    "label": "pilot-routes",
+    "files": [
+      "server/expectedPrincipal.acceptance.test.ts"
+    ],
+    "exit": 0,
+    "passed": 46,
+    "failed": 0,
+    "skipped": 0,
+    "postgresCleanup": "expected-principal-tests-pg-40953"
+  },
+  {
+    "label": "main-sockets",
+    "files": [
+      "server/expectedPrincipal.acceptance.sockets.test.ts"
+    ],
+    "exit": 0,
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "postgresCleanup": "expected-principal-tests-pg-54848"
+  },
+  {
+    "label": "main-fence",
+    "files": [
+      "server/expectedPrincipal.acceptance.fence.test.ts"
+    ],
+    "exit": 0,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "postgresCleanup": "expected-principal-tests-pg-65793"
+  },
+  {
+    "label": "main-origin",
+    "files": [
+      "server/expectedPrincipal.acceptance.origin.test.ts"
+    ],
+    "exit": 0,
+    "passed": 15,
+    "failed": 0,
+    "skipped": 0,
+    "postgresCleanup": "expected-principal-tests-pg-66058"
+  },
+  {
+    "label": "main-credentials",
+    "files": [
+      "server/expectedPrincipal.acceptance.credentials.test.ts"
+    ],
+    "exit": 0,
+    "passed": 35,
+    "failed": 0,
+    "skipped": 0,
+    "postgresCleanup": "expected-principal-tests-pg-66926"
+  },
+  {
+    "label": "main-rooms",
+    "files": [
+      "server/expectedPrincipal.acceptance.rooms.test.ts"
+    ],
+    "exit": 0,
+    "passed": 8,
+    "failed": 0,
+    "skipped": 0,
+    "postgresCleanup": "expected-principal-tests-pg-67305"
+  },
+  {
+    "label": "main-completion",
+    "files": [
+      "server/expectedPrincipal.acceptance.completion.test.ts"
+    ],
+    "exit": 0,
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0,
+    "postgresCleanup": "expected-principal-tests-pg-68025"
+  },
+  {
+    "label": "main-socketPreparation",
+    "files": [
+      "server/expectedPrincipal.acceptance.socketPreparation.test.ts"
+    ],
+    "exit": 0,
+    "passed": 9,
+    "failed": 0,
+    "skipped": 0,
+    "postgresCleanup": "expected-principal-tests-pg-71526"
+  },
+  {
+    "label": "main-oauthRegistration",
+    "files": [
+      "server/expectedPrincipal.acceptance.oauthRegistration.test.ts"
+    ],
+    "exit": 0,
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0,
+    "postgresCleanup": "expected-principal-tests-pg-72573"
+  },
+  {
+    "label": "pilot-shared",
+    "files": [
+      "shared/expectedPrincipal.acceptance.test.ts"
+    ],
+    "exit": 0,
+    "passed": 9,
+    "failed": 0,
+    "skipped": 0
+  },
+  {
+    "label": "foldkit-pilot",
+    "files": [
+      "web/src/app/fk/session/network.acceptance.test.ts"
+    ],
+    "exit": 0,
+    "passed": 8,
+    "failed": 0,
+    "skipped": 0
+  },
+  {
+    "label": "foldkit-runtime",
+    "files": [
+      "web/src/app/offline/actions.retirement.acceptance.test.ts",
+      "web/src/app/offline/persistence.retirement.acceptance.test.ts",
+      "web/src/app/offline/retirement.acceptance.test.ts",
+      "web/src/app/offline/syncEngine.retirement.acceptance.test.ts",
+      "web/src/app/fk/root/recovery.acceptance.test.tsx",
+      "web/src/app/fk/root/relogin.runtime.test.ts",
+      "web/src/app/fk/root/shell-retirement.acceptance.runtime.test.tsx",
+      "web/src/app/fk/root/withdrawal.runtime.test.ts",
+      "web/src/app/fk/session/acceptance.story.test.ts",
+      "web/src/app/fk/session/cache.acceptance.test.tsx",
+      "web/src/app/fk/session/resources.acceptance.test.tsx"
+    ],
+    "exit": 0,
+    "passed": 101,
+    "failed": 0,
+    "skipped": 0
+  }
+]

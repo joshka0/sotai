@@ -8,9 +8,9 @@
 import { autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap } from '@codemirror/autocomplete';
 import { defaultKeymap } from '@codemirror/commands';
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
-import { FolioHighlight } from './highlight-syntax';
-import { FolioUnderline } from './underline-syntax';
-import { FolioStatus } from './status-syntax';
+import { SotaiHighlight } from './highlight-syntax';
+import { SotaiUnderline } from './underline-syntax';
+import { SotaiStatus } from './status-syntax';
 import { HighlightStyle, bracketMatching, indentOnInput, syntaxHighlighting } from '@codemirror/language';
 import { languages } from '@codemirror/language-data';
 import { highlightSelectionMatches, search, searchKeymap } from '@codemirror/search';
@@ -29,9 +29,9 @@ import { tags as t } from '@lezer/highlight';
 import type { MarkdownConfig } from '@lezer/markdown';
 import {
   fenceLanguages,
-  folioAddToOptions,
-  folioOptionClass,
-  folioTooltipClass,
+  sotaiAddToOptions,
+  sotaiOptionClass,
+  sotaiTooltipClass,
   slashMenu,
 } from './slash-menu';
 import { emojiClosingColon, emojiCompletions } from './emoji-complete';
@@ -54,67 +54,67 @@ import { wikilinkCompletions } from './wikilink';
  */
 export const noSetextHeadings: MarkdownConfig = { remove: ['SetextHeading'] };
 
-const folioHighlight = HighlightStyle.define([
+const sotaiHighlight = HighlightStyle.define([
   { tag: t.heading1, fontSize: '1.65em', fontWeight: '650', lineHeight: '1.3' },
   { tag: t.heading2, fontSize: '1.38em', fontWeight: '650', lineHeight: '1.3' },
   { tag: t.heading3, fontSize: '1.18em', fontWeight: '650' },
   { tag: t.heading4, fontSize: '1.05em', fontWeight: '650' },
-  { tag: [t.heading5, t.heading6], fontWeight: '650', color: 'var(--folio-ed-muted)' },
+  { tag: [t.heading5, t.heading6], fontWeight: '650', color: 'var(--sotai-ed-muted)' },
   { tag: t.strong, fontWeight: '650' },
   { tag: t.emphasis, fontStyle: 'italic' },
-  { tag: t.strikethrough, textDecoration: 'line-through', color: 'var(--folio-ed-muted)' },
-  { tag: t.link, color: 'var(--folio-ed-accent)' },
-  { tag: t.url, color: 'var(--folio-ed-muted)' },
+  { tag: t.strikethrough, textDecoration: 'line-through', color: 'var(--sotai-ed-muted)' },
+  { tag: t.link, color: 'var(--sotai-ed-accent)' },
+  { tag: t.url, color: 'var(--sotai-ed-muted)' },
   // The variable lets a callout line (editor.css) opt its body text back out of
   // the muted quote colour; nothing else defines it, so a plain quote is muted.
-  { tag: t.quote, color: 'var(--folio-ed-quote-fg, var(--folio-ed-muted))' },
-  { tag: t.monospace, fontFamily: 'var(--folio-ed-mono)', fontSize: '0.92em', color: 'var(--folio-ed-code)' },
-  { tag: t.labelName, fontFamily: 'var(--folio-ed-mono)', fontSize: '0.92em', color: 'var(--folio-ed-muted)' },
-  { tag: t.processingInstruction, color: 'var(--folio-ed-marker)' },
-  { tag: t.contentSeparator, color: 'var(--folio-ed-marker)' },
-  { tag: t.atom, color: 'var(--folio-ed-accent)' },
-  { tag: t.escape, color: 'var(--folio-ed-marker)' },
+  { tag: t.quote, color: 'var(--sotai-ed-quote-fg, var(--sotai-ed-muted))' },
+  { tag: t.monospace, fontFamily: 'var(--sotai-ed-mono)', fontSize: '0.92em', color: 'var(--sotai-ed-code)' },
+  { tag: t.labelName, fontFamily: 'var(--sotai-ed-mono)', fontSize: '0.92em', color: 'var(--sotai-ed-muted)' },
+  { tag: t.processingInstruction, color: 'var(--sotai-ed-marker)' },
+  { tag: t.contentSeparator, color: 'var(--sotai-ed-marker)' },
+  { tag: t.atom, color: 'var(--sotai-ed-accent)' },
+  { tag: t.escape, color: 'var(--sotai-ed-marker)' },
 
   // Embedded code inside fenced blocks.
-  { tag: [t.keyword, t.moduleKeyword, t.controlKeyword], color: 'var(--folio-ed-syn-keyword)' },
-  { tag: [t.string, t.special(t.string), t.regexp], color: 'var(--folio-ed-syn-string)' },
-  { tag: [t.number, t.bool, t.null], color: 'var(--folio-ed-syn-number)' },
-  { tag: [t.comment, t.lineComment, t.blockComment], color: 'var(--folio-ed-syn-comment)', fontStyle: 'italic' },
-  { tag: [t.function(t.variableName), t.function(t.propertyName)], color: 'var(--folio-ed-syn-func)' },
-  { tag: [t.typeName, t.className, t.namespace], color: 'var(--folio-ed-syn-type)' },
-  { tag: [t.propertyName, t.attributeName], color: 'var(--folio-ed-syn-prop)' },
-  { tag: [t.operator, t.punctuation, t.bracket], color: 'var(--folio-ed-muted)' },
-  { tag: t.invalid, color: 'var(--folio-ed-danger)' },
+  { tag: [t.keyword, t.moduleKeyword, t.controlKeyword], color: 'var(--sotai-ed-syn-keyword)' },
+  { tag: [t.string, t.special(t.string), t.regexp], color: 'var(--sotai-ed-syn-string)' },
+  { tag: [t.number, t.bool, t.null], color: 'var(--sotai-ed-syn-number)' },
+  { tag: [t.comment, t.lineComment, t.blockComment], color: 'var(--sotai-ed-syn-comment)', fontStyle: 'italic' },
+  { tag: [t.function(t.variableName), t.function(t.propertyName)], color: 'var(--sotai-ed-syn-func)' },
+  { tag: [t.typeName, t.className, t.namespace], color: 'var(--sotai-ed-syn-type)' },
+  { tag: [t.propertyName, t.attributeName], color: 'var(--sotai-ed-syn-prop)' },
+  { tag: [t.operator, t.punctuation, t.bracket], color: 'var(--sotai-ed-muted)' },
+  { tag: t.invalid, color: 'var(--sotai-ed-danger)' },
 ]);
 
-const folioTheme = EditorView.theme({
+const sotaiTheme = EditorView.theme({
   // `&` also matches the tooltip container CodeMirror appends to <body>
   // (it copies the editor's theme classes). Sizing must therefore stay on
   // `&.cm-editor` only — a 100%-tall body child adds phantom document height,
   // makes the window scrollable and swallows clicks over the app shell.
   '&': {
-    color: 'var(--folio-ed-fg)',
+    color: 'var(--sotai-ed-fg)',
     backgroundColor: 'transparent',
     fontSize: '15px',
   },
   '&.cm-editor': { height: '100%' },
   '&.cm-focused': { outline: 'none' },
   '.cm-scroller': {
-    fontFamily: 'var(--folio-ed-sans)',
+    fontFamily: 'var(--sotai-ed-sans)',
     lineHeight: '1.7',
     overflowY: 'auto',
   },
   '.cm-content': {
-    caretColor: 'var(--folio-ed-caret)',
+    caretColor: 'var(--sotai-ed-caret)',
     padding: '1.5rem 0 40vh',
-    maxWidth: 'var(--folio-ed-measure)',
+    maxWidth: 'var(--sotai-ed-measure)',
     margin: '0 auto',
     width: '100%',
   },
   '.cm-line': { padding: '0 1.5rem' },
-  '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'var(--folio-ed-caret)', borderLeftWidth: '2px' },
+  '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'var(--sotai-ed-caret)', borderLeftWidth: '2px' },
   '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection': {
-    backgroundColor: 'var(--folio-ed-selection)',
+    backgroundColor: 'var(--sotai-ed-selection)',
   },
   // The same color, but with a selector that does not lose to the base
   // CodeMirror theme. @codemirror/view has a rule of its own
@@ -130,42 +130,42 @@ const folioTheme = EditorView.theme({
   // that was taken. We repeat the structure of their selector so that our
   // color wins in both focus states and in both themes.
   '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground': {
-    backgroundColor: 'var(--folio-ed-selection)',
+    backgroundColor: 'var(--sotai-ed-selection)',
   },
-  '.cm-selectionMatch': { backgroundColor: 'var(--folio-ed-selection-match)' },
-  '.cm-placeholder': { color: 'var(--folio-ed-faint)', fontStyle: 'italic' },
+  '.cm-selectionMatch': { backgroundColor: 'var(--sotai-ed-selection-match)' },
+  '.cm-placeholder': { color: 'var(--sotai-ed-faint)', fontStyle: 'italic' },
   '.cm-panels': {
-    backgroundColor: 'var(--folio-ed-panel)',
-    color: 'var(--folio-ed-fg)',
+    backgroundColor: 'var(--sotai-ed-panel)',
+    color: 'var(--sotai-ed-fg)',
     border: 'none',
   },
-  '.cm-panels.cm-panels-top': { borderBottom: '1px solid var(--folio-ed-border)' },
+  '.cm-panels.cm-panels-top': { borderBottom: '1px solid var(--sotai-ed-border)' },
   '.cm-panel.cm-search input, .cm-panel.cm-search button, .cm-panel.cm-search label': {
-    fontFamily: 'var(--folio-ed-sans)',
+    fontFamily: 'var(--sotai-ed-sans)',
     fontSize: '12px',
   },
   '.cm-panel.cm-search input': {
-    backgroundColor: 'var(--folio-ed-bg)',
-    color: 'var(--folio-ed-fg)',
-    border: '1px solid var(--folio-ed-border)',
+    backgroundColor: 'var(--sotai-ed-bg)',
+    color: 'var(--sotai-ed-fg)',
+    border: '1px solid var(--sotai-ed-border)',
     borderRadius: '4px',
     padding: '2px 6px',
   },
-  '.cm-searchMatch': { backgroundColor: 'var(--folio-ed-selection-match)' },
-  '.cm-searchMatch.cm-searchMatch-selected': { backgroundColor: 'var(--folio-ed-selection)' },
+  '.cm-searchMatch': { backgroundColor: 'var(--sotai-ed-selection-match)' },
+  '.cm-searchMatch.cm-searchMatch-selected': { backgroundColor: 'var(--sotai-ed-selection)' },
   '.cm-tooltip': {
-    backgroundColor: 'var(--folio-ed-panel)',
-    border: '1px solid var(--folio-ed-border)',
+    backgroundColor: 'var(--sotai-ed-panel)',
+    border: '1px solid var(--sotai-ed-border)',
     borderRadius: '6px',
-    fontFamily: 'var(--folio-ed-sans)',
+    fontFamily: 'var(--sotai-ed-sans)',
     fontSize: '13px',
   },
   '.cm-tooltip-autocomplete > ul > li[aria-selected]': {
-    backgroundColor: 'var(--folio-ed-selection)',
-    color: 'var(--folio-ed-fg)',
+    backgroundColor: 'var(--sotai-ed-selection)',
+    color: 'var(--sotai-ed-fg)',
   },
   '.cm-matchingBracket, &.cm-focused .cm-matchingBracket': {
-    backgroundColor: 'var(--folio-ed-selection-match)',
+    backgroundColor: 'var(--sotai-ed-selection-match)',
     outline: 'none',
   },
 });
@@ -177,9 +177,9 @@ export function markdownEditorExtensions(): Extension {
     // merely STARTS with a URL, refuses a selection with formatting in it and
     // writes a `)` into the target unescaped. `pasteLinkOverSelection` below
     // does the same job by the rules in format.ts, shared with table cells.
-    markdown({ base: markdownLanguage, codeLanguages: languages, extensions: [FolioHighlight, FolioUnderline, FolioStatus, noSetextHeadings], pasteURLAsLink: false }),
-    syntaxHighlighting(folioHighlight),
-    folioTheme,
+    markdown({ base: markdownLanguage, codeLanguages: languages, extensions: [SotaiHighlight, SotaiUnderline, SotaiStatus, noSetextHeadings], pasteURLAsLink: false }),
+    syntaxHighlighting(sotaiHighlight),
+    sotaiTheme,
     EditorView.lineWrapping,
     EditorView.contentAttributes.of({ spellcheck: 'true', autocapitalize: 'sentences' }),
     highlightSpecialChars(),
@@ -194,9 +194,9 @@ export function markdownEditorExtensions(): Extension {
     autocompletion({
       override: [slashMenu, fenceLanguages, wikilinkCompletions, mentionCompletions, emojiCompletions],
       icons: false,
-      optionClass: folioOptionClass,
-      addToOptions: folioAddToOptions,
-      tooltipClass: folioTooltipClass,
+      optionClass: sotaiOptionClass,
+      addToOptions: sotaiAddToOptions,
+      tooltipClass: sotaiTooltipClass,
       maxRenderedOptions: 60,
     }),
     // Popups render into <body> with fixed positioning so neither the editor's
@@ -225,6 +225,7 @@ export function markdownEditorExtensions(): Extension {
     placeholder(() => {
       const dom = document.createElement('span');
       dom.textContent = translate('placeholder');
+
       return dom;
     }),
     // Above defaultKeymap so Mod-f/Mod-d reach search and completion first.

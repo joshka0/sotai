@@ -4,8 +4,8 @@
  * This is deliberately a *separate* concept from the page editor's
  * source/live/reading modes (web/src/editor/index.tsx, EditorMode/MODE_KEY —
  * not this zone, not touched here): boards get their own storage key
- * ('folio.board.mode', global — same "one key, not scoped per page" choice
- * PageEditor already made for 'folio.editor.mode') and their own two-state
+ * ('sotai.board.mode', global — same "one key, not scoped per page" choice
+ * PageEditor already made for 'sotai.editor.mode') and their own two-state
  * toggle, styled to match but implemented with this zone's own code.
  *
  * Kept as a plain, DOM-light module (localStorage aside) — no React — so the
@@ -14,7 +14,7 @@
  */
 export type BoardMode = 'view' | 'edit';
 
-export const BOARD_MODE_KEY = 'folio.board.mode';
+export const BOARD_MODE_KEY = 'sotai.board.mode';
 
 const MODES: readonly BoardMode[] = ['view', 'edit'];
 
@@ -30,10 +30,12 @@ export const DEFAULT_BOARD_MODE: BoardMode = 'view';
 export function readStoredBoardMode(fallback: BoardMode = DEFAULT_BOARD_MODE): BoardMode {
   try {
     const stored = localStorage.getItem(BOARD_MODE_KEY);
+
     if (stored && (MODES as readonly string[]).includes(stored)) return stored as BoardMode;
   } catch {
     /* storage unavailable — just fall back, same as PageEditor's readStoredMode */
   }
+
   return fallback;
 }
 
@@ -49,6 +51,7 @@ export const COMPACT_VIEWPORT_QUERY = '(max-width: 767px)';
 export function isCompactViewport(): boolean {
   try {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+
     return window.matchMedia(COMPACT_VIEWPORT_QUERY).matches;
   } catch {
     /* matchMedia present but unusable — treat as desktop, same spirit as readStoredBoardMode's storage fallback */
@@ -84,6 +87,7 @@ export function initialBoardMode(compact: boolean = isCompactViewport()): BoardM
  */
 export function storeBoardMode(mode: BoardMode, compact: boolean = isCompactViewport()): void {
   if (compact) return;
+
   try {
     localStorage.setItem(BOARD_MODE_KEY, mode);
   } catch {

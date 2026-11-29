@@ -91,16 +91,22 @@ function blockDecoration(spec: BlockSpec, ctx: PageContext, lang: string): Range
       return Decoration.replace({ widget: new TableWidget(spec.source, lang), block: true }).range(spec.from, spec.to);
     case 'html': {
       const widget = new HtmlBlockWidget(spec.html, ctx.space, ctx.pagePath, lang);
+
       return Decoration.replace({ widget, block: true }).range(spec.from, spec.to);
     }
+
     case 'pagetree': {
       const widget = new PagetreeWidget(ctx.pageId, spec.depth, lang);
+
       return Decoration.replace({ widget, block: true }).range(spec.from, spec.to);
     }
+
     case 'base': {
       const widget = new BaseFenceWidget(spec.code, ctx.space, ctx.pageId, lang);
+
       return Decoration.replace({ widget, block: true }).range(spec.from, spec.to);
     }
+
     case 'details': {
       const widget = new DetailsWidget(
         spec.summary,
@@ -110,8 +116,10 @@ function blockDecoration(spec: BlockSpec, ctx: PageContext, lang: string): Range
         ctx.pagePath,
         lang,
       );
+
       return Decoration.replace({ widget, block: true }).range(spec.from, spec.to);
     }
+
     case 'image': {
       const widget = new ImageWidget(
         spec.alt,
@@ -119,6 +127,7 @@ function blockDecoration(spec: BlockSpec, ctx: PageContext, lang: string): Range
         resolveAssetSrc(spec.src, ctx.space, ctx.pagePath, ctx.shareToken, ctx.attachment),
         spec.width,
       );
+
       return Decoration.replace({ widget, block: true }).range(spec.from, spec.to);
     }
   }
@@ -127,6 +136,7 @@ function blockDecoration(spec: BlockSpec, ctx: PageContext, lang: string): Range
 function buildBlockDecorations(state: EditorState): DecorationSet {
   if (!state.facet(liveModeFacet)) return Decoration.none;
   const ctx = state.facet(pageContextFacet);
+
   const specs = computeBlockSpecs({
     doc: state.doc,
     tree: syntaxTree(state),
@@ -136,6 +146,7 @@ function buildBlockDecorations(state: EditorState): DecorationSet {
     ranges: [{ from: 0, to: state.doc.length }],
     live: true,
   });
+
   return Decoration.set(
     specs.map((spec) => blockDecoration(spec, ctx, currentLanguage())),
     true,
@@ -154,6 +165,7 @@ const blockWidgets = StateField.define<DecorationSet>({
     ) {
       return buildBlockDecorations(tr.state);
     }
+
     return value;
   },
   provide: (field) => EditorView.decorations.from(field),
@@ -173,6 +185,7 @@ interface InlineDecorations {
 
 function buildInlineDecorations(view: EditorView): InlineDecorations {
   const state = view.state;
+
   const specs = computeInlineSpecs({
     doc: state.doc,
     tree: syntaxTree(state),
@@ -180,13 +193,17 @@ function buildInlineDecorations(view: EditorView): InlineDecorations {
     ranges: view.visibleRanges,
     live: state.facet(liveModeFacet),
   });
+
   const lang = currentLanguage();
   const ranges: Range<Decoration>[] = [];
   const atomicRanges: Range<Decoration>[] = [];
+
   for (const spec of specs) {
     const deco = inlineDecoration(spec, lang);
+
     if (!deco) continue;
     ranges.push(deco);
+
     // 'bullet' is the list marker's glyph: same story, the caret must not rest
     // inside the `-` it replaces.
     // 'status' is the badge of a `:status[…]` tag: one atom, the caret steps
@@ -200,6 +217,7 @@ function buildInlineDecorations(view: EditorView): InlineDecorations {
     // itself, not off the whole line it sits on).
     if (spec.kind === 'hide' || spec.kind === 'callout' || spec.kind === 'bullet' || spec.kind === 'status') atomicRanges.push(deco);
   }
+
   return { decorations: Decoration.set(ranges, true), atomic: Decoration.set(atomicRanges, true) };
 }
 

@@ -38,6 +38,7 @@ describe('annotateDialog', () => {
       { afterMessageId: 'a2', answer: 'partly', comment: 'meh', createdAt: '2026-10-01T10:06:00.000Z' },
       { afterMessageId: 'gone', answer: 'solved', comment: null, createdAt: '2026-10-01T10:07:00.000Z' },
     ];
+
     const result = annotateDialog(MESSAGES, surveys, []);
     expect(result.surveysAfter.get('a2')?.[0]?.comment).toBe('meh');
     expect(result.trailingSurveys.map((s) => s.afterMessageId)).toEqual(['gone']);
@@ -76,6 +77,7 @@ describe('spaceOptionLabels', () => {
       ],
       'deleted',
     );
+
     expect(Object.fromEntries(labels)).toEqual({ eng: 'Engineering', 'hr-1': 'People (hr-1)', 'hr-2': 'People (hr-2)', old: 'old (deleted)' });
   });
 });

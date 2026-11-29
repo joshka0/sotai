@@ -1,5 +1,5 @@
 /**
- * The client side of "Ask Folio AI" on a public site, minus React: where a visitor's conversation is
+ * The client side of "Ask Sotai AI" on a public site, minus React: where a visitor's conversation is
  * remembered, the adapter that maps the panel's four needs (start, events, stop, load) onto the
  * anonymous `/api/public/spaces/:slug/assistant/**` routes, and the wording of its failures. The state
  * machine that drives a run with an adapter is usePublicAsk.ts; the in-app panel's counterpart of this
@@ -8,7 +8,7 @@
  * Nothing here may touch a session: the visitor is anonymous, and the only credential is the guest token
  * of the one conversation (a bearer secret returned once, when the conversation is created).
  */
-import type { PublicAssistantConversation } from '@shared/contracts';
+import type { AssistantStep, PublicAssistantConversation } from '@shared/contracts';
 import { api, ApiError } from '../api';
 import { apiErrorText, type Translate } from '../errorText';
 
@@ -23,25 +23,30 @@ export interface PublicAskMessage {
   id: string;
   role: 'user' | 'assistant';
   content: string;
+  /** The answer's tool calls (name and input only for a public visitor, ADR 0027). */
+  steps?: AssistantStep[];
 }
 
 /** Per site: two sites on one host (path mode) must not share a conversation. */
 export function publicAskStorageKey(slug: string): string {
-  return `folio:public-ask:${slug}`;
+  return `sotai:public-ask:${slug}`;
 }
 
 /** The remembered conversation of this site, or null (none yet, storage unavailable, or unreadable). */
 export function readPublicAskSession(slug: string): PublicAskSession | null {
   try {
     const raw = localStorage.getItem(publicAskStorageKey(slug));
+
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<PublicAskSession> | null;
+
     if (typeof parsed?.conversationId === 'string' && typeof parsed.guestToken === 'string' && parsed.conversationId && parsed.guestToken) {
       return { conversationId: parsed.conversationId, guestToken: parsed.guestToken };
     }
   } catch {
     // Unreadable or storage blocked (private window): behave as a first visit.
   }
+
   return null;
 }
 
@@ -57,7 +62,7 @@ export function writePublicAskSession(slug: string, session: PublicAskSession | 
 
 /** A conversation as the server stored it, as bubbles. */
 export function messagesFromConversation(conversation: PublicAssistantConversation): PublicAskMessage[] {
-  return conversation.messages.map((m) => ({ id: m.id, role: m.role, content: m.content }));
+  return conversation.messages.map((m) => ({ id: m.id, role: m.role, content: m.content, ...(m.steps ? { steps: m.steps } : {}) }));
 }
 
 /**
@@ -91,8 +96,10 @@ export function createPublicAskAdapter(slug: string): PublicAskAdapter {
           ...(session ? { conversationId: session.conversationId, guestToken: session.guestToken } : {}),
           ...(pageId ? { pageId } : {}),
         });
+
       const remembered = readPublicAskSession(slug);
       let started;
+
       try {
         started = await attempt(remembered);
       } catch (error) {
@@ -101,7 +108,9 @@ export function createPublicAskAdapter(slug: string): PublicAskAdapter {
         if (remembered && error instanceof ApiError && error.status === 404) started = await attempt(null);
         else throw error;
       }
+
       writePublicAskSession(slug, { conversationId: started.conversationId, guestToken: started.guestToken });
+
       return { runId: started.runId, conversationId: started.conversationId };
     },
 
@@ -109,19 +118,24 @@ export function createPublicAskAdapter(slug: string): PublicAskAdapter {
 
     async stop(runId) {
       const session = readPublicAskSession(slug);
+
       if (session) await api.stopPublicAssistantRun(slug, runId, session.guestToken);
     },
 
     async load() {
       const session = readPublicAskSession(slug);
+
       if (!session) return null;
+
       try {
         return await api.getPublicAssistantConversation(slug, session.conversationId, session.guestToken);
       } catch (error) {
         if (error instanceof ApiError && error.status === 404) {
           writePublicAskSession(slug, null);
+
           return null;
         }
+
         throw error;
       }
     },
@@ -139,5 +153,6 @@ export function publicAskErrorText(t: Translate, error: unknown): string {
   if (error instanceof ApiError && error.status === 429 && error.retryAfter) {
     return t('publicSite.ask.rateLimitedIn', { count: Math.max(1, Math.ceil(error.retryAfter / 60)) });
   }
+
   return apiErrorText(t, error, 'assistant.chat.errors.generic');
 }

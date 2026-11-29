@@ -16,11 +16,11 @@ const KIND_STATEMENTS: Partial<Record<PageKind, string>> = {
   pdf: 'file.ext == "pdf"',
   office: '["docx", "xlsx", "pptx"].contains(file.ext)',
   base: 'file.ext == "base"',
+  artifact: 'file.ext == "html"',
   folder: 'false',
 };
 
 function kindStatement(kind: string): string | undefined {
-  if (kind === 'canvas') return 'file.ext == "canvas"';
   return (KIND_STATEMENTS as Record<string, string>)[kind];
 }
 
@@ -36,26 +36,36 @@ export interface SearchToBase {
 
 export function searchToBaseFilters(ast: SearchQueryAst): SearchToBase {
   const and: BaseFilter[] = [];
+
   for (const tag of ast.tags) and.push(`file.hasTag(${quoteString(tag)})`);
   const kinds = ast.kinds.map(kindStatement).filter((s): s is string => s !== undefined);
+
   if (kinds.length === 1) and.push(kinds[0]);
   else if (kinds.length > 1) and.push({ or: kinds });
+
   if (ast.statuses.length || ast.statusValues?.length) {
     const st = [
       ...ast.statuses.map((s) => (s === 'published' ? '(status.isEmpty() || status == "published")' : `status == ${quoteString(s)}`)),
       ...(ast.statusValues ?? []).map((s) => `status == ${quoteString(s)}`),
     ];
+
     and.push(st.length === 1 ? st[0] : { or: st });
   }
+
   const folders = ast.pathPrefixes.map((p) => `file.inFolder(${quoteString(p.replace(/\/+$/, ''))})`);
+
   if (folders.length === 1) and.push(folders[0]);
   else if (folders.length > 1) and.push({ or: folders });
+
   for (const prop of ast.props) {
     const ref = propertyRef(prop.key);
+
     if (prop.value === undefined) and.push(`file.hasProperty(${quoteString(prop.key)})`);
     else and.push(`${ref} == ${literal(prop.value)}`);
   }
+
   const dropped = [...ast.words, ...ast.phrases.map((p) => `"${p}"`), ...ast.excluded.map((e) => `-${e}`)];
+
   return { filters: and.length ? { and } : undefined, dropped };
 }
 
@@ -63,6 +73,7 @@ export function searchToBaseFilters(ast: SearchQueryAst): SearchToBase {
 export function baseConfigFromSearch(ast: SearchQueryAst, viewName: string): { config: BaseConfig; dropped: string[] } {
   const { filters, dropped } = searchToBaseFilters(ast);
   const order = ['file.name', ...ast.props.map((p) => p.key).filter((k, i, all) => all.indexOf(k) === i), 'file.mtime'];
+
   return {
     config: {
       ...(filters !== undefined ? { filters } : {}),

@@ -31,17 +31,19 @@ function stubView(doc = EXPAND): StubView {
       },
     } as unknown as EditorView,
   };
+
   return stub;
 }
 
 async function mount(html = EXPAND): Promise<{ dom: HTMLElement; stub: StubView }> {
   const stub = stubView(html);
-  const widget = new HtmlBlockWidget(html, 'eng', 'a.md', 'uk');
+  const widget = new HtmlBlockWidget(html, 'eng', 'a.md', 'de');
   let dom!: HTMLElement;
   await act(async () => {
     dom = widget.toDOM(stub.view);
     document.body.append(dom);
   });
+
   return { dom, stub };
 }
 

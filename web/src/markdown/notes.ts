@@ -39,7 +39,9 @@ function inlineText(nodes: readonly PhrasingContent[]): string {
 /** A checklist item's display text: its own paragraph, content only — never a nested sub-list/blockquote's. */
 function listItemText(node: ListItem): string {
   const first = node.children.find((child): child is Paragraph => child.type === 'paragraph');
+
   if (!first) return '';
+
   return inlineText(first.children).replace(/\s+/g, ' ').trim();
 }
 
@@ -58,21 +60,26 @@ function listItemText(node: ListItem): string {
  */
 function calloutPreview(node: Blockquote): { type: string; kind: CalloutKind; text: string } | null {
   const first = node.children[0];
+
   if (!first || first.type !== 'paragraph') return null;
   const firstInline = first.children[0];
+
   if (!firstInline || firstInline.type !== 'text') return null;
 
   const marker = matchCalloutMarker((firstInline as Text).value);
+
   if (!marker) return null;
   const rest = (firstInline as Text).value.slice(marker.length).replace(/^[ \t\u00a0]+/, '');
 
   const paragraphs = node.children.filter((child): child is Paragraph => child.type === 'paragraph');
+
   const lines = paragraphs
     .map((paragraph, index) => {
       const children =
         index === 0
           ? [{ ...(firstInline as Text), value: rest }, ...paragraph.children.slice(1)]
           : paragraph.children;
+
       return inlineText(children);
     })
     .join('\n')
@@ -80,6 +87,7 @@ function calloutPreview(node: Blockquote): { type: string; kind: CalloutKind; te
     .map((line) => line.trim());
 
   const text = lines.find((line) => line.length > 0);
+
   return { type: marker.type, kind: calloutKind(marker.type), text: text ?? calloutDisplayName(marker.type) };
 }
 
@@ -107,16 +115,22 @@ export function extractNotes(markdown: string): NoteEntry[] {
   visit(tree, (node) => {
     if (node.type === 'listItem') {
       const item = node as ListItem;
+
       if (typeof item.checked !== 'boolean') return;
       const start = item.position?.start?.offset;
+
       if (start === undefined) return;
       out.push({ kind: 'task', checked: item.checked, text: listItemText(item), pos: shift + start });
+
       return;
     }
+
     if (node.type === 'blockquote') {
       const preview = calloutPreview(node as Blockquote);
+
       if (!preview) return;
       const start = node.position?.start?.offset;
+
       if (start === undefined) return;
       out.push({ kind: preview.kind, checked: false, text: preview.text, pos: shift + start });
     }

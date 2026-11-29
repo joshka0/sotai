@@ -1,19 +1,19 @@
-# Render Blueprint for Folio: the app (published image), PostgreSQL, Key Value
-# (Redis-compatible) and a persistent disk for the Git repositories.
+# Render Blueprint for Sotai: the app (published image), PostgreSQL, Key Value
+# (Redis-compatible) and a persistent disk for local assets and assistant state.
 # Steps and limits: deploy/render/README.md
 #
 # A persistent disk exists only on paid web service plans, so this blueprint
 # cannot run on the free plan.
 services:
   - type: web
-    name: folio
+    name: sotai
     runtime: image
     image:
-      url: ghcr.io/evergreen-it-dev/folio:latest
+      url: ghcr.io/joshka0/sotai:latest
     plan: standard # 2 GB RAM. The smallest plan that is comfortable; `starter` (512 MB) is tight.
     healthCheckPath: /api/health
     disk:
-      name: folio-data
+      name: sotai-data
       mountPath: /app/data
       sizeGB: 10
     envVars:
@@ -23,43 +23,45 @@ services:
         value: '4870'
       - key: ASSET_BACKEND
         value: local
-      # Encrypts saved git tokens and personal AI keys. Generated once; never
+      # Encrypts saved AI keys. Generated once; never
       # change it afterwards.
       - key: FOLIO_SECRET
         generateValue: true
       - key: DATABASE_URL
         fromDatabase:
-          name: folio-db
+          name: sotai-db
           property: connectionString
       - key: REDIS_URL
         fromService:
           type: keyvalue
-          name: folio-cache
+          name: sotai-cache
           property: connectionString
       # Render asks for this when the Blueprint is created. Type the address
-      # the service will have, e.g. https://folio.onrender.com (the name of the
+      # the service will have, e.g. https://sotai.onrender.com (the name of the
       # service plus .onrender.com, or your custom domain). Links in
       # invitations and shared pages are built from it.
       - key: PUBLIC_URL
         sync: false
-      - key: GOOGLE_CLIENT_ID
+      - key: FOLIO_BOOTSTRAP_ADMIN_EMAIL
         sync: false
-      - key: GOOGLE_CLIENT_SECRET
+      - key: ENTRA_TENANT_ID
         sync: false
-      - key: GOOGLE_ALLOWED_DOMAINS
+      - key: ENTRA_CLIENT_ID
+        sync: false
+      - key: ENTRA_CLIENT_SECRET
         sync: false
       - key: CURSOR_API_KEY
         sync: false
 
   # Transient data only (presence, rate limits); no persistence needed.
   - type: keyvalue
-    name: folio-cache
+    name: sotai-cache
     plan: free
     maxmemoryPolicy: allkeys-lru
     ipAllowList: [] # internal connections only
 
 databases:
-  - name: folio-db
+  - name: sotai-db
     plan: basic-256mb
     postgresMajorVersion: '17'
     diskSizeGB: 5

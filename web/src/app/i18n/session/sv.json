@@ -1,0 +1,11 @@
+{
+  "auth": {
+    "retirementFailed": "Utloggningen kunde inte slutföras säkert.",
+    "retirementReload": "Den gamla sessionen kunde inte stängas. Ladda om för att fortsätta.",
+    "retirementVolatile": "Utloggningen kunde inte slutföras säkert. Osynkroniserade ändringar finns bara i den här fliken.",
+    "retirementUncertain": "Servern kan ha tagit emot dessa ändringar. Osynkroniserade ändringar kan finnas bara i den här fliken. Försök igen för att slutföra utloggningen.",
+    "retirementDiscard": "Kasta och logga ut",
+    "retirementDiscardConfirm_one": "Osynkroniserade ändringar på {{count}} sida finns bara i den här fliken. Kasta dem och logga ut?",
+    "retirementDiscardConfirm_other": "Osynkroniserade ändringar på {{count}} sidor finns bara i den här fliken. Kasta dem och logga ut?"
+  }
+}

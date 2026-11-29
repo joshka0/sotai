@@ -49,6 +49,7 @@ describe('toggleReaction (Y.Map)', () => {
     toggleReaction(b, b.getMap('reactions'), 'e1', '🎉', 'bob', undefined, () => 3);
     Y.applyUpdate(a, Y.encodeStateAsUpdate(b));
     Y.applyUpdate(b, Y.encodeStateAsUpdate(a));
+
     for (const doc of [a, b]) {
       const index = indexReactions(doc.getMap('reactions'));
       expect(index.get('e1')?.get('👍')).toEqual(['bob', 'alice']); // oldest first
@@ -97,6 +98,7 @@ describe('reactionTarget (when the add button shows)', () => {
   const arrow = rect({ id: 'arr', type: 'arrow' });
   const free = rect({ id: 'free', type: 'text', containerId: null });
   const scene = [a, b, label, arrow, free];
+
   const state = (over: Record<string, unknown> = {}, ids: string[] = ['a']) => ({
     selectedElementIds: Object.fromEntries(ids.map((id) => [id, true])),
     viewModeEnabled: false,
@@ -167,9 +169,11 @@ describe('reaction palette', () => {
 
 describe('chip placement under a shape', () => {
   const sticky = { strokeColor: 'transparent', strokeWidth: 1, roughness: 0 };
+
   /** Screen-space gap between the shape's bottom edge on screen and the chips row, at a given zoom. */
   const gapAt = (el: Parameters<typeof elementVisualOutset>[0], zoom: number, selected = false) => {
     const bottomPx = 400;
+
     return reactionChipsTop(bottomPx, elementVisualOutset(el), zoom, selected) - bottomPx;
   };
 

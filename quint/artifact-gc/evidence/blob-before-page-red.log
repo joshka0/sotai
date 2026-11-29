@@ -1,0 +1,126 @@
+[migrate] applied 001_init.sql
+[migrate] applied 002_git_native.sql
+[migrate] applied 003_icon_cover.sql
+[migrate] applied 004_is_index.sql
+[migrate] applied 005_normalize_local_status.sql
+[migrate] applied 006_ydoc_state.sql
+[migrate] applied 007_emoji_favorites.sql
+[migrate] applied 008_api_tokens.sql
+[migrate] applied 009_share_links.sql
+[migrate] applied 010_invites.sql
+[migrate] applied 011_user_lang.sql
+[migrate] applied 012_git_credentials.sql
+[migrate] applied 013_username.sql
+[migrate] applied 014_confluence_credentials.sql
+[migrate] applied 015_page_kind_table.sql
+[migrate] applied 016_space_visibility.sql
+[migrate] applied 017_share_include_children.sql
+[migrate] applied 018_trash_items.sql
+[migrate] applied 019_space_sync_actor.sql
+[migrate] applied 020_page_access.sql
+[migrate] applied 021_page_change_history.sql
+[migrate] applied 022_ai_assistant.sql
+[migrate] applied 023_page_change_delete.sql
+[migrate] applied 024_ai_runs.sql
+[migrate] applied 025_notifications.sql
+[migrate] applied 026_page_kind_pdf.sql
+[migrate] applied 027_google_oauth.sql
+[migrate] applied 028_page_kind_office.sql
+[migrate] applied 029_file_page_titles_with_extension.sql
+[migrate] applied 030_page_kind_form.sql
+[migrate] applied 031_tree_change_notify.sql
+[migrate] applied 032_assistant_feedback.sql
+[migrate] applied 033_audit_conversation_views_index.sql
+[migrate] applied 034_oauth.sql
+[migrate] applied 035_content_safety.sql
+[migrate] applied 036_git_credential_source.sql
+[migrate] applied 037_assistant_shared_keys.sql
+[migrate] applied 038_public_spaces.sql
+[migrate] applied 039_public_assistant.sql
+[migrate] applied 040_public_site_seo.sql
+[migrate] applied 041_space_scan_ignore.sql
+[migrate] applied 042_index_v2.sql
+[migrate] applied 043_space_files.sql
+[migrate] applied 044_saved_searches.sql
+[migrate] applied 045_chat_links.sql
+[migrate] applied 046_page_kind_canvas.sql
+[migrate] applied 047_page_kind_base.sql
+[migrate] applied 048_drop_ru_lang.sql
+[migrate] applied 049_page_properties_notify.sql
+[migrate] applied 050_better_auth.sql
+[migrate] applied 051_authorization.sql
+[migrate] applied 052_page_content.sql
+[migrate] applied 053_page_content_ydoc.sql
+[migrate] applied 054_blob_content.sql
+[migrate] applied 055_remove_canvas_kind.sql
+[migrate] applied 056_page_ocr.sql
+[migrate] applied 057_ocr_attempts.sql
+[migrate] applied 058_onboarding.sql
+[migrate] applied 059_assistant_runtime.sql
+[migrate] applied 060_page_comments.sql
+[migrate] applied 061_content_ingest.sql
+[migrate] applied 062_page_level_comment_threads.sql
+[migrate] applied 063_task_assigned_notifications.sql
+[migrate] applied 064_page_index_consistency.sql
+[migrate] applied 065_assistant_message_steps.sql
+[migrate] applied 066_entra_sync_runs.sql
+[migrate] applied 067_entra_sync_last_ok.sql
+[migrate] applied 068_entra_sync_generation.sql
+[migrate] applied 069_assistant_agent_runtime.sql
+[migrate] applied 070_task_reminders.sql
+[migrate] applied 071_more_languages.sql
+[migrate] applied 072_instance_language.sql
+[migrate] applied 073_admin_activity_indexes.sql
+[migrate] applied 074_account_email_proofs.sql
+[migrate] applied 077_sotai_notify_names.sql
+[migrate] applied 078_html_artifacts.sql
+[migrate] applied 079_page_version_ownership.sql
+[migrate] applied 080_remove_ukrainian.sql
+[migrate] applied 081_entra_delegated_upload.sql
+[migrate] applied 082_personal_spaces.sql
+[migrate] applied 083_welcome_tour_hint.sql
+Yjs was already imported. This breaks constructor checks and will lead to issues! - https://github.com/yjs/yjs/issues/438
+(node:1813577) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[migrate] extension "citext" already exists, skipping
+[migrate] extension "pg_trgm" already exists, skipping
+[migrate] extension "unaccent" already exists, skipping
+[migrate] constraint "spaces_visibility_check" of relation "spaces" does not exist, skipping
+[migrate] trigger "pages_index_tree_notify_rows" for relation "pages_index" does not exist, skipping
+[migrate] trigger "pages_index_tree_notify_update" for relation "pages_index" does not exist, skipping
+[migrate] trigger "page_access_tree_notify" for relation "page_access" does not exist, skipping
+[migrate] trigger "page_access_grants_tree_notify" for relation "page_access_grants" does not exist, skipping
+[migrate] constraint "git_credentials_source_check" of relation "git_credentials" does not exist, skipping
+[migrate] constraint "spaces_public_primary_host_check" of relation "spaces" does not exist, skipping
+[migrate] trigger "pages_index_properties_notify" for relation "pages_index" does not exist, skipping
+[migrate] constraint "notifications_reference_check" of relation "notifications" does not exist, skipping
+[migrate] 079 orphan page_versions: count=0, fingerprint=d41d8cd98f00b204e9800998ecf8427e, approval=0:d41d8cd98f00b204e9800998ecf8427e
+[migrate] 079 orphan page_versions removed: 0
+file:///mnt/ssd/tmp/egret-jos38/agc/quint/state-machines/node_modules/@firfi/quint-connect/dist/runner/replay-errors.js:27
+export const traceReplayError = (context, message, cause) => new TraceReplayError({
+                                                             ^
+
+TraceReplayError: Action handler failed: Error: LockOrderMismatch: waiting writer holds blob lock before page lock (could not obtain lock on row in relation "html_artifact_blobs")
+    at traceReplayError (file:///mnt/ssd/tmp/egret-jos38/agc/quint/state-machines/node_modules/@firfi/quint-connect/dist/runner/replay-errors.js:27:62)
+    at file:///mnt/ssd/tmp/egret-jos38/agc/quint/state-machines/node_modules/@firfi/quint-connect/dist/runner/replay-errors.js:37:215
+    at EffectPrimitive.effect_instruction_i1 (file:///mnt/ssd/tmp/egret-jos38/agc/quint/state-machines/node_modules/effect/dist/esm/internal/core-effect.js:72:16)
+    at file:///mnt/ssd/tmp/egret-jos38/agc/quint/state-machines/node_modules/effect/dist/esm/internal/fiberRuntime.js:983:46
+    at effect_internal_function (file:///mnt/ssd/tmp/egret-jos38/agc/quint/state-machines/node_modules/effect/dist/esm/Utils.js:333:12)
+    at FiberRuntime.Failure (file:///mnt/ssd/tmp/egret-jos38/agc/quint/state-machines/node_modules/effect/dist/esm/internal/fiberRuntime.js:983:22)
+    at file:///mnt/ssd/tmp/egret-jos38/agc/quint/state-machines/node_modules/effect/dist/esm/internal/fiberRuntime.js:1151:31
+    at Object.context (file:///mnt/ssd/tmp/egret-jos38/agc/quint/state-machines/node_modules/effect/dist/esm/internal/tracer.js:81:17)
+    at FiberRuntime.runLoop (file:///mnt/ssd/tmp/egret-jos38/agc/quint/state-machines/node_modules/effect/dist/esm/internal/fiberRuntime.js:1142:34)
+    at FiberRuntime.evaluateEffect (file:///mnt/ssd/tmp/egret-jos38/agc/quint/state-machines/node_modules/effect/dist/esm/internal/fiberRuntime.js:746:27) {
+  traceIndex: 0,
+  stepIndex: 2,
+  action: 'StartReplace',
+  _tag: 'TraceReplayError',
+  [cause]: Error: LockOrderMismatch: waiting writer holds blob lock before page lock (could not obtain lock on row in relation "html_artifact_blobs")
+      at startBlockedWrite (file:///mnt/ssd/tmp/egret-jos38/agc/quint/artifact-gc/replay.mjs:96:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async StartReplace (file:///mnt/ssd/tmp/egret-jos38/agc/quint/artifact-gc/replay.mjs:205:26)
+      at async Object.handler (file:///mnt/ssd/tmp/egret-jos38/agc/quint/artifact-gc/replay.mjs:225:64)
+      at async file:///mnt/ssd/tmp/egret-jos38/agc/quint/state-machines/node_modules/@firfi/quint-connect/dist/simple.js:35:13
+}
+
+Node.js v26.5.1

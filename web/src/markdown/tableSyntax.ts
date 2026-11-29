@@ -1,5 +1,5 @@
 /**
- * Round 17 — the normative syntax of folio's extended tables, in one place,
+ * Round 17 — the normative syntax of sotai's extended tables, in one place,
  * shared verbatim by the reading renderer (markdown/) and the editable grid
  * (editor/). Nothing here knows about hast, mdast or CodeMirror: it reads and
  * writes pipe rows and one metadata line, and computes the merge layout.
@@ -20,7 +20,7 @@
  *    entire content is `^^` continues the cell above it. GFM shows a literal
  *    `^^`, which is legible, and the data is intact.
  * 3. **cell background / column width** — a metadata line
- *    `[//]: # (folio-table: bg=A1:yellow; w=1:30%,2:70%)`, which is a link
+ *    `[//]: # (sotai-table: bg=A1:yellow; w=1:30%,2:70%)`, which is a link
  *    reference definition: every CommonMark implementation consumes it and
  *    renders nothing at all.
  *
@@ -29,10 +29,10 @@
  *    "right under the header delimiter". Measured against four independent
  *    parsers (remark-gfm, marked, pandoc's gfm reader, @lezer/markdown), a line
  *    inside the table body is NOT a definition there — it is a table row, and
- *    github would print `[//]: # (folio-table: …)` as the first row of the
+ *    github would print `[//]: # (sotai-table: …)` as the first row of the
  *    table. So we WRITE it above the table, followed by a blank line:
  *
- *        [//]: # (folio-table: bg=A1:yellow)
+ *        [//]: # (sotai-table: bg=A1:yellow)
  *
  *        | A | B |
  *        | - | - |
@@ -99,7 +99,7 @@ export function isBgToken(value: string): value is BgToken {
  * truth for what each token looks like, in both themes.
  */
 export function bgClass(token: BgToken): string {
-  return `folio-bg-${token}`;
+  return `sotai-bg-${token}`;
 }
 
 /* --------------------------------------------------------------- model --- */
@@ -191,7 +191,7 @@ export function parseCellKey(key: string): { row: number; col: number } | null {
  * (spacing, order, unknown keys) and strict about values — an unreadable line
  * degrades to "this table has no metadata", never to an error.
  */
-export const TABLE_ATTR_LINE = /^[ \t]*\[\/\/\]:[ \t]*#[ \t]*\((?:[ \t]*)folio-table:([^)]*)\)[ \t]*$/;
+export const TABLE_ATTR_LINE = /^\s*\[\/\/\]:[ \t]*#[ \t]*\(\s*(?:sotai|folio)-table:([^)]*)\)[ \t]*$/;
 
 const WIDTH_VALUE = /^(\d{1,3}%|\d{1,4}px)$/;
 
@@ -273,7 +273,7 @@ export function formatTableAttrLine(attrs: TableAttrs): string | null {
     parts.push(`w=${widthCols.map((col) => `${col}:${attrs.width[col]}`).join(',')}`);
   }
 
-  return `[//]: # (folio-table: ${parts.join('; ')})`;
+  return `[//]: # (sotai-table: ${parts.join('; ')})`;
 }
 
 function compareCellKeys(a: string, b: string): number {

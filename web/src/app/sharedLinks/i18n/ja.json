@@ -1,0 +1,13 @@
+{
+  "sharedLinks": {
+    "title": "共有リンク",
+    "empty": "共有リンクはありません",
+    "loadFailed": "共有リンクを読み込めませんでした。",
+    "space": "スペース",
+    "createdBy": "作成者",
+    "created": "作成日時",
+    "expires": "有効期限",
+    "never": "無期限",
+    "notWorking": "無効"
+  }
+}

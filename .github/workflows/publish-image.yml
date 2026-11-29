@@ -1,5 +1,5 @@
-# Builds the Folio image for amd64 and arm64 and publishes it to
-# ghcr.io/evergreen-it-dev/folio. Every one-click kit in deploy/ pulls this image.
+# Builds the Sotai image for amd64 and arm64 and publishes it to
+# ghcr.io/joshka0/sotai. Every one-click kit in deploy/ pulls this image.
 #
 # Runs when a release tag (vX.Y.Z) is pushed, and by hand from the Actions tab
 # ("Run workflow"; pick a tag or a branch).
@@ -10,7 +10,7 @@
 #   by hand         the same rules; "latest" only moves when you tick the box
 #
 # First time only: after the first push, open the package on GitHub
-# (Packages -> folio -> Package settings) and set its visibility to Public,
+# (Packages -> sotai -> Package settings) and set its visibility to Public,
 # otherwise nobody can pull it without a login.
 name: Publish image
 
@@ -33,11 +33,11 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  IMAGE: ghcr.io/evergreen-it-dev/folio
+  IMAGE: ghcr.io/joshka0/sotai
 
 jobs:
   image:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -62,8 +62,8 @@ jobs:
             type=edge
             type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') || inputs.latest == true }}
           labels: |
-            org.opencontainers.image.title=Folio
-            org.opencontainers.image.description=Git-native collaborative wiki
+            org.opencontainers.image.title=Sotai
+            org.opencontainers.image.description=Collaborative wiki backed by Postgres and S3
             org.opencontainers.image.licenses=${{ github.event.repository.license.spdx_id }}
 
       - uses: docker/build-push-action@v6

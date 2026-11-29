@@ -29,11 +29,12 @@ function mount(mode: BoardMode, onSelect: (mode: BoardMode) => void) {
   act(() => {
     root.render(<BoardModeToggle mode={mode} onSelect={onSelect} />);
   });
+
   return container;
 }
 
 function buttons(container: HTMLElement) {
-  return Array.from(container.querySelectorAll('button'));
+  return Array.from<HTMLElement>(container.querySelectorAll('[role="radio"]'));
 }
 
 describe('BoardModeToggle', () => {
@@ -43,18 +44,18 @@ describe('BoardModeToggle', () => {
     expect(labels).toEqual(['View', 'Edit']);
   });
 
-  it('marks only the active mode as aria-pressed=true', () => {
+  it('marks only the active mode as checked', () => {
     const container = mount('view', () => {});
     const [viewBtn, editBtn] = buttons(container);
-    expect(viewBtn.getAttribute('aria-pressed')).toBe('true');
-    expect(editBtn.getAttribute('aria-pressed')).toBe('false');
+    expect(viewBtn.getAttribute('aria-checked')).toBe('true');
+    expect(editBtn.getAttribute('aria-checked')).toBe('false');
   });
 
-  it('flips aria-pressed when mounted in "edit" mode instead', () => {
+  it('flips the checked mode when mounted in "edit" mode instead', () => {
     const container = mount('edit', () => {});
     const [viewBtn, editBtn] = buttons(container);
-    expect(viewBtn.getAttribute('aria-pressed')).toBe('false');
-    expect(editBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(viewBtn.getAttribute('aria-checked')).toBe('false');
+    expect(editBtn.getAttribute('aria-checked')).toBe('true');
   });
 
   it('calls onSelect with "edit" when the edit button is clicked', () => {
@@ -73,9 +74,9 @@ describe('BoardModeToggle', () => {
     expect(onSelect).toHaveBeenCalledExactlyOnceWith('view');
   });
 
-  it('exposes a group role with an aria-label for the pair', () => {
+  it('exposes a radio group with an aria-label for the pair', () => {
     const container = mount('view', () => {});
-    const group = container.querySelector('[role="group"]');
+    const group = container.querySelector('[role="radiogroup"]');
     expect(group).not.toBeNull();
     expect(group?.getAttribute('aria-label')).toBe('Board mode');
   });

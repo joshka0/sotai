@@ -1,0 +1,43 @@
+{
+  "routes": {
+    "spaceHome": {
+      "panel": {
+        "label": "Sellest ruumist",
+        "pages_one": "{{count}} leht",
+        "pages_other": "{{count}} lehte",
+        "updated": "Viimati uuendatud {{when}}",
+        "getStarted": "Alusta",
+        "stepsLabel": "Selle ruumi seadistamise sammud",
+        "stepDone": "tehtud",
+        "stepTodo": "teha",
+        "steps": {
+          "editHome": {
+            "title": "Muuda avalehte",
+            "description": "Ütle, milleks see ruum on. Ava ülaltoodud leht ja hakka kirjutama."
+          },
+          "addPage": {
+            "title": "Lisa leht",
+            "description": "Loo esimene leht valikuga Uus leht."
+          },
+          "invite": {
+            "title": "Kutsu kedagi",
+            "description": "Jaga ruumi ja lisa kolleeg."
+          },
+          "askAi": {
+            "title": "Küsi AI-lt",
+            "description": "Esita assistendile selle ruumi kohta küsimus."
+          },
+          "planBoard": {
+            "title": "Planeeri tööd tahvlil",
+            "description": "Loo ülesannete tahvel, lisa ülesandeid ja lohista neid veergude vahel."
+          }
+        },
+        "sections": "Jaotised",
+        "sectionsLabel": "Selle ruumi jaotised",
+        "sectionsEmpty": "Lehed ja kaustad, mille sa sellesse ruumi lisad, kuvatakse siin.",
+        "recent": "Hiljuti uuendatud",
+        "recentEmpty": "Veel pole teisi lehti."
+      }
+    }
+  }
+}

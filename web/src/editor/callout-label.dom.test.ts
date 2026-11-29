@@ -12,8 +12,9 @@
 import { EditorSelection, EditorState } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 import i18next from 'i18next';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { UI_LANGUAGES } from '../i18n/languages';
+import { loadLanguage } from '../i18n/load';
 import { calloutDisplayName } from '../markdown/alerts';
 import { t as markdownT } from '../markdown/i18n/register';
 import { CALLOUT_TYPES } from './live-decorations';
@@ -40,7 +41,9 @@ function mount(doc: string, live = true, pos = 0): EditorView {
     }),
     parent: document.body,
   });
+
   views.push(view);
+
   return view;
 }
 
@@ -50,22 +53,25 @@ afterEach(async () => {
   await i18next.changeLanguage('en');
 });
 
+// Every language is under test, and only English ships in the entry bundle.
+beforeAll(() => Promise.all(UI_LANGUAGES.map(loadLanguage)));
+
 describe('CalloutLabelWidget', () => {
   it('heads a callout in the interface language', async () => {
     expect(render('note')).toBe('Note');
     expect(render('caution')).toBe('Caution');
 
-    const headings = new Set<string>();
-    for (const lang of UI_LANGUAGES) {
+    // Spanish and Italian share a word, so each language is compared with English, not with every other.
+    for (const lang of UI_LANGUAGES.filter((code) => code !== 'en')) {
       await i18next.changeLanguage(lang);
-      headings.add(render('note'));
+      expect(render('note'), lang).not.toBe('Note');
     }
-    expect(headings.size).toBe(UI_LANGUAGES.length);
   });
 
   it('names every alert type in every language', async () => {
     for (const lang of UI_LANGUAGES) {
       await i18next.changeLanguage(lang);
+
       for (const type of CALLOUT_TYPES) {
         const label = calloutLabel(type);
         // A missing bundle would hand back the key itself.
@@ -78,6 +84,7 @@ describe('CalloutLabelWidget', () => {
   it('says exactly what reading mode says', async () => {
     for (const lang of UI_LANGUAGES) {
       await i18next.changeLanguage(lang);
+
       for (const type of CALLOUT_TYPES) {
         // markdown/alerts.ts writes this very string into `data-alert-label`.
         expect(render(type), `${type} in ${lang}`).toBe(markdownT(`alerts.${type}`));
@@ -86,10 +93,10 @@ describe('CalloutLabelWidget', () => {
   });
 
   it('is rebuilt on a language switch rather than kept from the cache', () => {
-    const uk = new CalloutLabelWidget('tip', 'tip', null, false, 'uk');
-    expect(uk.eq(new CalloutLabelWidget('tip', 'tip', null, false, 'uk'))).toBe(true);
-    expect(uk.eq(new CalloutLabelWidget('tip', 'tip', null, false, 'en'))).toBe(false);
-    expect(uk.eq(new CalloutLabelWidget('note', 'tip', null, false, 'uk'))).toBe(false);
+    const de = new CalloutLabelWidget('tip', 'tip', null, false, 'de');
+    expect(de.eq(new CalloutLabelWidget('tip', 'tip', null, false, 'de'))).toBe(true);
+    expect(de.eq(new CalloutLabelWidget('tip', 'tip', null, false, 'en'))).toBe(false);
+    expect(de.eq(new CalloutLabelWidget('note', 'tip', null, false, 'de'))).toBe(false);
   });
 
   it('is rebuilt when the type word, the fold sign or the title changes', () => {
@@ -103,7 +110,7 @@ describe('CalloutLabelWidget', () => {
   });
 
   it('keeps the icon beside the name', () => {
-    const dom = new CalloutLabelWidget('warning', 'warning', null, false, 'uk').toDOM();
+    const dom = new CalloutLabelWidget('warning', 'warning', null, false, 'de').toDOM();
     expect(dom.className).toBe('cm-md-callout__label');
     expect(dom.querySelector('svg')).not.toBeNull();
   });
@@ -116,6 +123,7 @@ describe('CalloutLabelWidget: Obsidian callouts', () => {
   it('names a type that has a translation in the interface language and a custom one as typed', async () => {
     expect(dom('info', null, false).textContent).toBe('Info');
     expect(dom('my-custom', null, false).textContent).toBe('My-custom');
+
     for (const lang of UI_LANGUAGES) {
       await i18next.changeLanguage(lang);
       // The very string reading mode heads its callouts with.
@@ -128,6 +136,7 @@ describe('CalloutLabelWidget: Obsidian callouts', () => {
   it('draws the icon of the callout KIND, whatever the type word', () => {
     const icon = (kind: (typeof CALLOUT_TYPES)[number]) =>
       new CalloutLabelWidget(kind, 'x', null, false, 'en').toDOM().querySelector('svg')?.outerHTML;
+
     // A tip has its own icon; danger folds onto caution and shares the alert icon with warning.
     expect(icon('tip')).not.toBe(icon('note'));
     expect(icon('caution')).toBe(icon('warning'));
@@ -190,6 +199,7 @@ describe('Obsidian constructs in a mounted editor', () => {
 
   const classes = (view: EditorView, cls: string) =>
     [...view.dom.querySelectorAll(`.${cls}`)].map((el) => el.textContent).join('');
+
   /** The text on screen, one line per `.cm-line`. */
   const rendered = (view: EditorView) =>
     [...view.contentDOM.querySelectorAll('.cm-line')].map((line) => line.textContent).join('\n');

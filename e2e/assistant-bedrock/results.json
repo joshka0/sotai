@@ -1,0 +1,116 @@
+{
+  "kind": "Coordinator-approved baseline index with separate inherited and fresh receipts",
+  "baselineProduct": "88d6c71a3159e41fe5f3be648495530049b6fbc3",
+  "freshGateSnapshot": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b",
+  "singleFullRun": false,
+  "currentGateCases": 195,
+  "combinedBaselineCases": 192,
+  "freshCases": 59,
+  "inheritedCases": 133,
+  "totals": {
+    "PASS": 134,
+    "RED": 57,
+    "PREREQUISITE-RED": 1,
+    "HARNESS_ERROR": 0
+  },
+  "receipts": [
+    {
+      "path": "artifacts/1793161588894-41922/results.json",
+      "sha256": "3cec96cfdd715d9967fda7a11bd0576d2d5bfd35c9531099e2a83830ca4cefc0",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3",
+      "role": "coordinator-accepted unchanged existing cases",
+      "rawTotals": {
+        "PASS": 134,
+        "RED": 0,
+        "PREREQUISITE-RED": 1,
+        "HARNESS_ERROR": 0
+      },
+      "command": "npm run gate:assistant-bedrock",
+      "cleanupDone": true,
+      "dataAbsent": true
+    },
+    {
+      "path": "artifacts/1793219533752-41362/results.json",
+      "sha256": "a14ee16b788e537ef1da4bd1ab386376fcfbfb6ba584d5fb38c463b0da786611",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b",
+      "role": "fresh 57 layer3 cases plus L16 and S15",
+      "rawTotals": {
+        "PASS": 2,
+        "RED": 57,
+        "PREREQUISITE-RED": 0,
+        "HARNESS_ERROR": 0
+      },
+      "command": "npm run gate:assistant-bedrock -- --only L16,S15,A20.ask,A20.agent,A21.list_spaces,A21.list_tree,A21.search_pages,A21.resolve_folio_url,A21.get_backlinks,A21.get_page_metadata,A21.list_unresolved_links,A21.list_orphans,A21.get_graph,A21.query_base,A21.list_tags,A21.list_properties,A21.folio_table_list,A21.folio_table_schema,A21.folio_table_query,A09.layer3,A25.folio-bases,A25.folio-boards,A25.folio-content,A25.folio-forms,A25.folio-mcp,A25.folio-tables,A25.invalid-unknown,A25.invalid-traversal,A25.invalid-absolute,A26.binding,A26.cap,A26.invalid-empty,A26.invalid-question-length,A26.invalid-missing-length,A26.invalid-reason,S18.signed-in,A06.agent-write,A06.agent-viewer,A06.agent-private,A06.agent-revoked,A17.agent-conflict,A23.Stop,A23.Off,A23.removal,L17.after-commit-error,L17.duplicate-write-id,A24.terminal,R10.agent,U10.guest-boundaries,U10.stop,U11.visible,U11.private,U11.restricted,U11.rules,U11.base,U07.layer3,U12.ip,U12.space,S17.public",
+      "cleanupDone": true,
+      "dataAbsent": true
+    }
+  ],
+  "notExecutedInThisBaseline": [
+    "A22.counts",
+    "A20.public",
+    "U01.layer3"
+  ],
+  "cursorFixtureToolCounts": {
+    "ask": 18,
+    "agent": 37
+  },
+  "final195CaseRunOwner": "coordinator end checks (p44), not this gate-author task",
+  "diagnosticReceipts": [
+    "artifacts/1793196170013-68908/results.json",
+    "artifacts/1793200165678-21508/results.json",
+    "artifacts/1793204506348-1535/results.json"
+  ],
+  "cleanupReadback": "artifacts/1793219533752-41362/cleanup-readback.json",
+  "author": {
+    "model": "gpt-6.1-sol",
+    "effort": "high",
+    "delegation": false
+  },
+  "caseFiles": [
+    {
+      "path": "results/policy.json",
+      "cases": 23,
+      "sha256": "ae11a35bbf529e415de8d9052ad7720cc9ee1e04ef725a049f013ddb2e3ca352"
+    },
+    {
+      "path": "results/authorization.json",
+      "cases": 23,
+      "sha256": "8357ef6fecfcdd4f26a2e679cb30ad08ce5d23c7c929b464a828821ac89e523b"
+    },
+    {
+      "path": "results/credentials.json",
+      "cases": 22,
+      "sha256": "d778286b27cda2702cdc59666a96ec07c161ab4271e17885d02014e0739e89f5"
+    },
+    {
+      "path": "results/protocol.json",
+      "cases": 30,
+      "sha256": "852c60ed226698167cedc210b5ae2a1029862c2bee362f5186b22df59385a072"
+    },
+    {
+      "path": "results/cancellation-budgets.json",
+      "cases": 20,
+      "sha256": "756092e4a2eddefb8d72929f25ee7f3862d4e2a9718125a30df5acadcd7eb040"
+    },
+    {
+      "path": "results/persistence.json",
+      "cases": 17,
+      "sha256": "bd02ae26e4b795bfe3d73237f4c76a7456860c95190bfd73e445519ac437bee0"
+    },
+    {
+      "path": "results/layer3-ask.json",
+      "cases": 34,
+      "sha256": "ddfcc1b83c137155686b0dd80c13e35be514788f9535dcb2078d9598c4da9d5c"
+    },
+    {
+      "path": "results/layer3-agent.json",
+      "cases": 12,
+      "sha256": "15a82b7eb38defdcc22811217d034ed098377f11ca281a90b1149d9a1b15745d"
+    },
+    {
+      "path": "results/layer3-public.json",
+      "cases": 11,
+      "sha256": "e910c238888c9cdf38d9a6d3eaba59e87303888f61ea0024bc556012939f9942"
+    }
+  ]
+}

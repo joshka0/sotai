@@ -5,7 +5,8 @@
  * and never signs anyone out).
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ApiError, UNAUTHORIZED_EVENT } from '../api';
+import { ApiError } from '../api';
+import { UNAUTHORIZED_EVENT, installSession } from '../fk/session/unauthorized';
 import { subscribeAssistantRun } from './stream';
 
 afterEach(() => {
@@ -50,20 +51,24 @@ describe('subscribeAssistantRun', () => {
 
   it('signs the user out on a 401 from the signed-in route', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => refusal(401)));
+    const uninstall = installSession({ instance: 'adapter-test', generation: 1 }, () => {});
     const unauthorized = vi.fn();
     window.addEventListener(UNAUTHORIZED_EVENT, unauthorized);
 
     await expect(
       subscribeAssistantRun({ runId: 'r1', since: 0, signal: new AbortController().signal, onEvent: () => undefined }),
-    ).rejects.toMatchObject({ status: 401 });
+    ).rejects.toMatchObject({ name: 'AbortError' });
+    expect(unauthorized).toHaveBeenCalledTimes(1);
+    expect(unauthorized.mock.calls[0][0].detail).toEqual({ instance: 'adapter-test', generation: 1 });
 
-    window.removeEventListener(UNAUTHORIZED_EVENT, unauthorized);
+    window.removeEventListener(UNAUTHORIZED_EVENT, unauthorized); uninstall();
     expect(unauthorized).toHaveBeenCalledTimes(1);
   });
 
   it.each([401, 404])('rejects an anonymous source at once on a %i, without UNAUTHORIZED_EVENT or a reconnect', async (status) => {
     const fetchMock = vi.fn(async (_url: string) => refusal(status));
     vi.stubGlobal('fetch', fetchMock);
+    const uninstall = installSession({ instance: 'adapter-test', generation: 1 }, () => {});
     const unauthorized = vi.fn();
     window.addEventListener(UNAUTHORIZED_EVENT, unauthorized);
 
@@ -74,9 +79,10 @@ describe('subscribeAssistantRun', () => {
       signal: new AbortController().signal,
       onEvent: () => undefined,
     });
+
     await expect(result).rejects.toBeInstanceOf(ApiError);
 
-    window.removeEventListener(UNAUTHORIZED_EVENT, unauthorized);
+    window.removeEventListener(UNAUTHORIZED_EVENT, unauthorized); uninstall();
     expect(unauthorized).not.toHaveBeenCalled();
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });

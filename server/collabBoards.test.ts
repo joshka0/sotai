@@ -1,8 +1,9 @@
+import { browserSocketPolyfill } from './auth/testSocket.js';
 /**
  * Round 29 (BOARD COLLAB) — collab.ts's board-kind branches: bindState/
  * persistDoc seeding the three flat roots (elements/board/files) from a
- * board's `.excalidraw.svg`, and editBoardScene, the write API create_board/
- * update_board/board_ops and the legacy PUT{svg} route all funnel through.
+ * board's `.excalidraw.svg`, and editBoardScene, the write API sotai_create_board/
+ * sotai_update_board/sotai_board_ops and the legacy PUT{svg} route all funnel through.
  *
  * Same two-layer style as collabTables.test.ts's own round: real PG + real
  * files, calling bindState/persistDoc directly (the established pattern in
@@ -12,92 +13,39 @@
  * exercise the "live room open" branch of editBoardScene/getLiveBoardScene.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import * as fs from 'node:fs/promises';
 import * as http from 'node:http';
 import WS from 'ws';
 import * as Y from 'yjs';
 import { WebsocketProvider } from 'y-websocket';
 import { setUpTestSchema, deleteTestSpace } from './db/testSchema.js';
-import * as storage from './storage.js';
+import { pollUntil, waitSynced } from './testWait.js';
+import * as storage from './fixture.js';
+import { readFileScene, liveElementCount } from './collabBoardsHelpers.js';
+const settle = (): Promise<void> => new Promise((r) => setTimeout(r, 400));
 import * as collab from './collab.js';
-import * as authStore from './auth/store.js';
+import { loadSnapshot, storeSnapshot } from './content/roomSnapshot.js';
+import * as authStore from './fixture.js';
 import * as shares from './shares.js';
 import { query } from './db/pool.js';
 import { decodeScenePayload, extractScenePayload, renderSceneSvg, textEl } from './confluenceWhiteboard.js';
 import { buildSceneFromSketch, type BoardSketch } from './boardSketch.js';
 import type { ExcalidrawElement, ExcalidrawScene } from './confluenceWhiteboard.js';
+import { fixtureScene, makeElement, makeScene } from './collabBoardsFixture.js';
+import { createTestSession } from './auth/testSessions.js';
 
 // ---------------------------------------------------------------------------
 // Fixtures
 // ---------------------------------------------------------------------------
 
-function makeElement(id: string, overrides: Partial<ExcalidrawElement> = {}): ExcalidrawElement {
-  return {
-    id,
-    type: 'rectangle',
-    x: 0,
-    y: 0,
-    width: 100,
-    height: 80,
-    angle: 0,
-    strokeColor: '#1e1e1e',
-    backgroundColor: 'transparent',
-    fillStyle: 'solid',
-    strokeWidth: 1,
-    strokeStyle: 'solid',
-    roughness: 0,
-    opacity: 100,
-    groupIds: [],
-    frameId: null,
-    index: 'a0',
-    roundness: null,
-    seed: 1,
-    version: 1,
-    versionNonce: 1,
-    isDeleted: false,
-    boundElements: null,
-    updated: 1,
-    link: null,
-    locked: false,
-    ...overrides,
-  };
-}
 
-function makeScene(elements: ExcalidrawElement[], appState: Record<string, unknown> = {}, files: Record<string, unknown> = {}): ExcalidrawScene {
-  return { type: 'excalidraw', version: 2, source: 'test', elements, appState: { viewBackgroundColor: '#ffffff', ...appState }, files };
-}
 
-function fixtureScene(): ExcalidrawScene {
-  // Deliberately out-of-order indices — bindState's seed must sort by `index`,
-  // not by the array's own order.
-  return makeScene(
-    [
-      makeElement('el-b', { index: 'a2', x: 100 }),
-      makeElement('el-a', { index: 'a0', x: 0 }),
-      makeElement('el-c', { index: 'a1', x: 200 }),
-    ],
-    { viewBackgroundColor: '#eeeeee' },
-    { 'file-1': { mimeType: 'image/png', dataURL: 'data:image/png;base64,AAAA', id: 'file-1', created: 1 } },
-  );
-}
 
-async function readFileScene(absPath: string): Promise<ExcalidrawScene> {
-  const svg = await fs.readFile(absPath, 'utf8');
-  const payload = extractScenePayload(svg);
-  if (!payload) throw new Error('no embedded scene payload');
-  return decodeScenePayload(payload);
-}
-
-function liveElementCount(scene: ExcalidrawScene): number {
-  return scene.elements.filter((e) => !e.isDeleted).length;
-}
-
-/** A text bound to `containerId`, without an index (the way create_board writes it). */
+/** A text bound to `containerId`, without an index (the way sotai_create_board writes it). */
 function makeLabel(id: string, containerId: string, text: string): ExcalidrawElement {
   return { ...textEl(() => 1, id, text, 0, 0, 80, 20, 16, '#1e1e1e', { container: containerId, align: 'center', valign: 'middle' }), index: null };
 }
 
-/** What create_board / update_board hand over: no `index` anywhere, the array is the z-order. 'zz-zone' is the bottom layer although its id sorts last; 'web' sorts after 't-web'. */
+/** What sotai_create_board / sotai_update_board hand over: no `index` anywhere, the array is the z-order. 'zz-zone' is the bottom layer although its id sorts last; 'web' sorts after 't-web'. */
 function layeredScene(): ExcalidrawScene {
   return makeScene([
     makeElement('zz-zone', { index: null, backgroundColor: '#ffe3e3', x: 0, y: 0, width: 600, height: 300 }),
@@ -149,32 +97,32 @@ describe('board bindState / persistDoc / editBoardScene (real PG + real files)',
   });
 
   /** Creates a real board page; when `scene` is given, seeds the file with it (bypassing the blank-overwrite guard — this is initial fixture setup, not a write under test). */
-  async function makeBoardPage(label: string, scene?: ExcalidrawScene): Promise<{ space: string; id: string; absPath: string }> {
+  async function makeBoardPage(label: string, scene?: ExcalidrawScene): Promise<{ space: string; id: string; contentId: string }> {
     const space = await storage.createSpace(`${label} ${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, null);
     const page = await storage.createPage({ space: space.slug, parentPath: '', title: 'Board', kind: 'board' });
-    if (scene) await storage.writeBoardSvg(page.id, renderSceneSvg(scene), true);
+    if (scene) { await storage.writeBoardSvg(page.id, renderSceneSvg(scene), true); await settle(); }
     const entry = await storage.requireEntry(page.id);
     expect(entry.kind).toBe('board');
-    return { space: space.slug, id: page.id, absPath: entry.absPath };
+    return { space: space.slug, id: page.id, contentId: entry.id };
   }
 
   /** bindState + register into y-websocket's own `docs` map, exactly collabTables.test.ts's makeLiveTable pattern — the only way isLiveBoard/getLiveBoardScene/editBoardScene's live branch can be exercised without a real WS server. */
-  async function makeLiveBoard(label: string, scene?: ExcalidrawScene): Promise<{ space: string; id: string; ydoc: Y.Doc; absPath: string }> {
-    const { space, id, absPath } = await makeBoardPage(label, scene);
+  async function makeLiveBoard(label: string, scene?: ExcalidrawScene): Promise<{ space: string; id: string; ydoc: Y.Doc; contentId: string }> {
+    const { space, id, contentId } = await makeBoardPage(label, scene);
     const ydoc = new Y.Doc();
     await collab.bindState(id, ydoc);
     liveDocs.set(id, ydoc);
-    return { space, id, ydoc, absPath };
+    return { space, id, ydoc, contentId };
   }
 
   /** Like makeLiveBoard, but the file is exactly `svg` (a file some other version of the server wrote). */
-  async function makeLiveBoardFromSvg(label: string, svg: string): Promise<{ space: string; id: string; ydoc: Y.Doc; absPath: string }> {
-    const { space, id, absPath } = await makeBoardPage(label);
+  async function makeLiveBoardFromSvg(label: string, svg: string): Promise<{ space: string; id: string; ydoc: Y.Doc; contentId: string }> {
+    const { space, id, contentId } = await makeBoardPage(label);
     await storage.writeBoardSvg(id, svg, true);
     const ydoc = new Y.Doc();
     await collab.bindState(id, ydoc);
     liveDocs.set(id, ydoc);
-    return { space, id, ydoc, absPath };
+    return { space, id, ydoc, contentId };
   }
 
   // -------------------------------------------------------------------------
@@ -194,7 +142,7 @@ describe('board bindState / persistDoc / editBoardScene (real PG + real files)',
       expect(roots.files.get('file-1')).toBeTruthy();
 
       // The first-ever bind of a non-blank file stores a snapshot immediately.
-      expect(await collab.loadSnapshot(id)).toBeDefined();
+      expect(await loadSnapshot(id)).toBeDefined();
 
       liveDocs.set(id, ydoc);
       const live = collab.getLiveBoardScene(id)!;
@@ -207,13 +155,14 @@ describe('board bindState / persistDoc / editBoardScene (real PG + real files)',
 
   it('SEED -> PERSIST round-trip: same element count, ids and index order come back out', async () => {
     const scene = fixtureScene();
-    const { space, id, absPath } = await makeBoardPage('Board Seed Persist', scene);
+    const { space, id, contentId } = await makeBoardPage('Board Seed Persist', scene);
     try {
       const ydoc = new Y.Doc();
       await collab.bindState(id, ydoc);
       await collab.persistDoc(id, ydoc);
+      await settle();
 
-      const onDisk = await readFileScene(absPath);
+      const onDisk = await readFileScene(contentId);
       expect(onDisk.elements.map((e) => e.id)).toEqual(['el-a', 'el-c', 'el-b']);
       expect(onDisk.elements).toHaveLength(3);
       expect((onDisk.appState as Record<string, unknown>).viewBackgroundColor).toBe('#eeeeee');
@@ -242,14 +191,15 @@ describe('board bindState / persistDoc / editBoardScene (real PG + real files)',
 
   it('editBoardScene: no live room -> writes straight to the file', async () => {
     const scene = fixtureScene();
-    const { space, id, absPath } = await makeBoardPage('Board Edit No Room', scene);
+    const { space, id, contentId } = await makeBoardPage('Board Edit No Room', scene);
     try {
       expect(collab.isLiveBoard(id)).toBe(false);
       const next = makeScene([makeElement('el-a', { index: 'a0' }), makeElement('el-new', { index: 'a1' })]);
       const meta = await collab.editBoardScene(id, next);
       expect(meta.id).toBe(id);
+      await settle();
 
-      const onDisk = await readFileScene(absPath);
+      const onDisk = await readFileScene(contentId);
       expect(onDisk.elements.map((e) => e.id).sort()).toEqual(['el-a', 'el-new']);
     } finally {
       await deleteTestSpace(space);
@@ -333,10 +283,10 @@ describe('board bindState / persistDoc / editBoardScene (real PG + real files)',
 
   it('editBoardScene refuses an empty scene over a non-empty FILE when no room is live', async () => {
     const scene = fixtureScene();
-    const { space, id, absPath } = await makeBoardPage('Board Blank Guard File', scene);
+    const { space, id, contentId } = await makeBoardPage('Board Blank Guard File', scene);
     try {
       await expect(collab.editBoardScene(id, makeScene([]))).rejects.toThrow(/empty scene over a non-empty board/);
-      const onDisk = await readFileScene(absPath);
+      const onDisk = await readFileScene(contentId);
       expect(onDisk.elements).toHaveLength(3); // untouched
     } finally {
       await deleteTestSpace(space);
@@ -348,7 +298,7 @@ describe('board bindState / persistDoc / editBoardScene (real PG + real files)',
     // guard, but persistDoc must not rely on that being the only caller):
     // seed from a real file, then clear every element directly on the CRDT.
     const scene = fixtureScene();
-    const { space, id, absPath } = await makeBoardPage('Board Persist Blank Guard', scene);
+    const { space, id, contentId } = await makeBoardPage('Board Persist Blank Guard', scene);
     try {
       const ydoc = new Y.Doc();
       await collab.bindState(id, ydoc);
@@ -358,7 +308,7 @@ describe('board bindState / persistDoc / editBoardScene (real PG + real files)',
       });
 
       await collab.persistDoc(id, ydoc);
-      const onDisk = await readFileScene(absPath);
+      const onDisk = await readFileScene(contentId);
       expect(onDisk.elements).toHaveLength(3); // storage.writeBoardSvg refused the write; file untouched
     } finally {
       await deleteTestSpace(space);
@@ -370,37 +320,11 @@ describe('board bindState / persistDoc / editBoardScene (real PG + real files)',
   // independently (server down / external edit) — file wins, BY VERSION.
   // -------------------------------------------------------------------------
 
-  it('RECONCILE: bindState applies a higher-version element from the file over what the resumed room already holds', async () => {
+
+
+  it("RECONCILE: a stale (lower-version) body copy never overwrites what the resumed room already holds", async () => {
     const scene = fixtureScene();
-    const { space, id, absPath } = await makeBoardPage('Board Reconcile Version', scene);
-    try {
-      const first = new Y.Doc();
-      await collab.bindState(id, first); // seeds + stores the initial snapshot
-
-      // "Server down": the file is rewritten externally with a NEWER version of el-a.
-      const onDisk = await readFileScene(absPath);
-      const updated: ExcalidrawScene = {
-        ...onDisk,
-        elements: onDisk.elements.map((e) => (e.id === 'el-a' ? { ...e, backgroundColor: '#00ff00', version: e.version + 1, versionNonce: 999 } : e)),
-      };
-      await fs.writeFile(absPath, renderSceneSvg(updated), 'utf8');
-
-      const afterRestart = new Y.Doc();
-      await collab.bindState(id, afterRestart); // resumes from the stored snapshot, then reconciles
-
-      const roots = collab.boardRoots(afterRestart);
-      expect(roots.elements.get('el-a')!.backgroundColor).toBe('#00ff00');
-      expect(roots.elements.get('el-a')!.version).toBe(2);
-      // Untouched elements are not rewritten by the reconcile pass.
-      expect(roots.elements.get('el-c')!.version).toBe(1);
-    } finally {
-      await deleteTestSpace(space);
-    }
-  });
-
-  it("RECONCILE: a stale (lower-version) file copy never overwrites what the resumed room already holds", async () => {
-    const scene = fixtureScene();
-    const { space, id, absPath } = await makeBoardPage('Board Reconcile Stale', scene);
+    const { space, id, contentId } = await makeBoardPage('Board Reconcile Stale', scene);
     try {
       const first = new Y.Doc();
       await collab.bindState(id, first);
@@ -408,7 +332,7 @@ describe('board bindState / persistDoc / editBoardScene (real PG + real files)',
       // The room "moved on" with a newer version of el-a than the file has —
       // simulated directly on the CRDT the way a real client edit would.
       collab.boardRoots(first).elements.set('el-a', { ...collab.boardRoots(first).elements.get('el-a')!, backgroundColor: '#0000ff', version: 5, versionNonce: 1 });
-      await collab.storeSnapshot(id, first);
+      await storeSnapshot(id, first);
 
       const afterRestart = new Y.Doc();
       await collab.bindState(id, afterRestart); // file still holds version 1 for el-a
@@ -426,7 +350,7 @@ describe('board bindState / persistDoc / editBoardScene (real PG + real files)',
 
   it('SEATBELT: persistDoc refuses to shrink live-element count for a room never confirmed seeded', async () => {
     const scene = fixtureScene(); // 3 live elements on disk
-    const { space, id, absPath } = await makeBoardPage('Board Seatbelt', scene);
+    const { space, id, contentId } = await makeBoardPage('Board Seatbelt', scene);
     try {
       // A bare Y.Doc that never went through ensureDocSeeded (collab.isDocSeeded
       // is naturally false), holding just ONE element — fewer than the file.
@@ -436,7 +360,7 @@ describe('board bindState / persistDoc / editBoardScene (real PG + real files)',
 
       await collab.persistDoc(id, rogue);
 
-      const onDisk = await readFileScene(absPath);
+      const onDisk = await readFileScene(contentId);
       // Untouched: the fixture's own (unsorted) literal element order —
       // the write was refused, never reaching persistBoardDoc's own sort.
       expect(onDisk.elements.map((e) => e.id)).toEqual(['el-b', 'el-a', 'el-c']);
@@ -451,16 +375,17 @@ describe('board bindState / persistDoc / editBoardScene (real PG + real files)',
   // OVER its label ("Web shop" box with no text) in the SVG of the file.
   // -------------------------------------------------------------------------
 
-  it('Z-ORDER: an index-less scene written into a live room is saved in the order of the scene, with every label drawn above its box', async () => {
-    const { space, id, ydoc, absPath } = await makeLiveBoard('Board ZOrder Edit', fixtureScene());
+  it('Z-ORDER: an index-less scene in a live room keeps the scene order, labels above boxes', async () => {
+    const { space, id, ydoc, contentId } = await makeLiveBoard('Board ZOrder Edit', fixtureScene());
     try {
       await collab.editBoardScene(id, layeredScene());
       await collab.persistDoc(id, ydoc);
+      await settle();
 
-      const saved = await readFileScene(absPath);
+      const saved = await readFileScene(contentId);
       expect(liveIds(saved)).toEqual(LAYERED_Z_ORDER);
 
-      const svg = await fs.readFile(absPath, 'utf8');
+      const svg = await storage.readCommittedBody(contentId);
       expect(labelAboveBox(svg, '#a5d8ff', 'Web shop')).toBe(true);
       expect(labelAboveBox(svg, '#d0bfff', 'API gateway')).toBe(true);
       // the bottom layer is drawn first, although its id sorts last
@@ -502,11 +427,14 @@ describe('board bindState / persistDoc / editBoardScene (real PG + real files)',
   }, 20_000);
 
   it('Z-ORDER: a board saved by the old server (id order, label under the box) is not rewritten just because it was opened or persisted', async () => {
-    const { space, id, ydoc, absPath } = await makeLiveBoardFromSvg('Board ZOrder Legacy NoChurn', oldServerSvg(layeredScene()));
+    const { space, id, ydoc, contentId } = await makeLiveBoardFromSvg('Board ZOrder Legacy NoChurn', oldServerSvg(layeredScene()));
     try {
-      const before = await fs.readFile(absPath, 'utf8');
+      // The setup write's mirror runs after its commit: wait for the file
+      // before comparing it, so this persist is the only possible writer.
+      await pollUntil(async () => (await storage.readCommittedBody(contentId)).includes('payload-start'));
+      const before = await storage.readCommittedBody(contentId);
       await collab.persistDoc(id, ydoc);
-      expect(await fs.readFile(absPath, 'utf8')).toBe(before);
+      expect(await storage.readCommittedBody(contentId)).toBe(before);
     } finally {
       liveDocs.delete(id);
       await deleteTestSpace(space);
@@ -514,18 +442,19 @@ describe('board bindState / persistDoc / editBoardScene (real PG + real files)',
   }, 20_000);
 
   it('Z-ORDER: that same legacy board is fixed by the next real edit: the label is drawn above its box again', async () => {
-    const { space, id, ydoc, absPath } = await makeLiveBoardFromSvg('Board ZOrder Legacy Fix', oldServerSvg(layeredScene()));
+    const { space, id, ydoc, contentId } = await makeLiveBoardFromSvg('Board ZOrder Legacy Fix', oldServerSvg(layeredScene()));
     try {
-      expect(labelAboveBox(await fs.readFile(absPath, 'utf8'), '#a5d8ff', 'Web shop')).toBe(false); // the bug, as written by the old server
+      expect(labelAboveBox(await storage.readCommittedBody(contentId), '#a5d8ff', 'Web shop')).toBe(false); // the bug, as written by the old server
 
       const roots = collab.boardRoots(ydoc);
       const cur = roots.elements.get('api')!;
       ydoc.transact(() => roots.elements.set('api', { ...cur, backgroundColor: '#00ff00', version: cur.version + 1, versionNonce: cur.versionNonce + 1 }));
       await collab.persistDoc(id, ydoc);
+      await settle();
 
-      const svg = await fs.readFile(absPath, 'utf8');
+      const svg = await storage.readCommittedBody(contentId);
       expect(labelAboveBox(svg, '#a5d8ff', 'Web shop')).toBe(true);
-      const ids = liveIds(await readFileScene(absPath));
+      const ids = liveIds(await readFileScene(contentId));
       expect(ids.indexOf('web')).toBeLessThan(ids.indexOf('t-web'));
     } finally {
       liveDocs.delete(id);
@@ -534,7 +463,7 @@ describe('board bindState / persistDoc / editBoardScene (real PG + real files)',
   }, 20_000);
 
   it('Z-ORDER: a sketch whose node ids sort after their labels\' ids (a demo starting board) is saved with every label above its box after a first live edit', async () => {
-    // A small architecture sketch as the assistant's create_board takes it. Ids like 'web' sort after their label's id
+    // A small architecture sketch as the assistant's sotai_create_board takes it. Ids like 'web' sort after their label's id
     // ('t-web'); every node gets a distinct fill so that its box can be found in the markup.
     const fill = (i: number): string => `#${(0x100000 + i * 0x1111).toString(16)}`;
     const nodes: BoardSketch['nodes'] = [
@@ -559,8 +488,8 @@ describe('board bindState / persistDoc / editBoardScene (real PG + real files)',
     };
     const built = buildSceneFromSketch(sketch);
 
-    // create_board: no room yet, straight to the file; then the board is opened and somebody draws a box.
-    const { space, id, absPath } = await makeBoardPage('Board ZOrder Video5', makeScene([makeElement('seed')]));
+    // sotai_create_board: no room yet, straight to the file; then the board is opened and somebody draws a box.
+    const { space, id, contentId } = await makeBoardPage('Board ZOrder Video5', makeScene([makeElement('seed')]));
     try {
       await collab.editBoardScene(id, built);
       const ydoc = new Y.Doc();
@@ -569,13 +498,14 @@ describe('board bindState / persistDoc / editBoardScene (real PG + real files)',
       const roots = collab.boardRoots(ydoc);
       ydoc.transact(() => roots.elements.set('drawn', makeElement('drawn', { index: 'b00', x: 1200, backgroundColor: '#b2f2bb' })));
       await collab.persistDoc(id, ydoc);
+      await settle();
 
       // the file keeps the order the scene was built in, the new box on top
-      const saved = await readFileScene(absPath);
+      const saved = await readFileScene(contentId);
       expect(liveIds(saved)).toEqual([...built.elements.map((e) => e.id), 'drawn']);
 
       // and the picture is drawn in that order: shape, then its label — never a label before its box
-      const svg = await fs.readFile(absPath, 'utf8');
+      const svg = await storage.readCommittedBody(contentId);
       const body = svg.slice(svg.indexOf('</defs>'));
       const drawn = [...body.matchAll(/<(rect|ellipse|polygon|polyline|text)\b/g)].map((m) => m[1]).slice(1); // [0] is the page background
       const arrowIds = new Set(built.elements.filter((e) => e.type === 'arrow').map((e) => e.id));
@@ -601,24 +531,25 @@ describe('board bindState / persistDoc / editBoardScene (real PG + real files)',
       makeElement('web', { index: 'a1', backgroundColor: '#a5d8ff', boundElements: [{ id: 't-web', type: 'text' }] }),
       { ...makeLabel('t-web', 'web', 'Web shop'), index: 'a2' },
     ]);
-    const { space, id, ydoc, absPath } = await makeLiveBoard('Board ZOrder InOrder NoChurn', indexed);
+    const { space, id, ydoc, contentId } = await makeLiveBoard('Board ZOrder InOrder NoChurn', indexed);
     try {
-      const before = await fs.readFile(absPath, 'utf8');
+      const before = await storage.readCommittedBody(contentId);
       await collab.persistDoc(id, ydoc);
       await collab.persistDoc(id, ydoc);
-      expect(await fs.readFile(absPath, 'utf8')).toBe(before);
+      expect(await storage.readCommittedBody(contentId)).toBe(before);
     } finally {
       liveDocs.delete(id);
       await deleteTestSpace(space);
     }
   }, 20_000);
 
-  it('Z-ORDER: handing over the same index-less scene again changes nothing in the room (no Yjs update, no churn in Git)', async () => {
-    const { space, id, ydoc, absPath } = await makeLiveBoard('Board ZOrder Repeat', fixtureScene());
+  it('Z-ORDER: handing over the same index-less scene again changes nothing (no Yjs update, no content revision churn)', async () => {
+    const { space, id, ydoc, contentId } = await makeLiveBoard('Board ZOrder Repeat', fixtureScene());
     try {
       await collab.editBoardScene(id, layeredScene());
       await collab.persistDoc(id, ydoc);
-      const before = await fs.readFile(absPath, 'utf8');
+      await settle();
+      const before = await storage.readCommittedBody(contentId);
 
       let updates = 0;
       ydoc.on('update', () => {
@@ -628,32 +559,14 @@ describe('board bindState / persistDoc / editBoardScene (real PG + real files)',
       await collab.persistDoc(id, ydoc);
 
       expect(updates).toBe(0);
-      expect(await fs.readFile(absPath, 'utf8')).toBe(before);
+      expect(await storage.readCommittedBody(contentId)).toBe(before);
     } finally {
       liveDocs.delete(id);
       await deleteTestSpace(space);
     }
   }, 20_000);
 
-  it('Z-ORDER: "take the version from Git" on an open room puts the room in the order of the file and leaves the file byte for byte as it was', async () => {
-    const { space, id, ydoc, absPath } = await makeLiveBoard('Board ZOrder Reset', fixtureScene());
-    try {
-      // The file moves on under the open room (a reset to the remote writes straight to disk).
-      await fs.writeFile(absPath, renderSceneSvg(layeredScene()), 'utf8');
-      const written = await fs.readFile(absPath, 'utf8');
-
-      await collab.reconcileLiveRoomsAfterReset([id]);
-      expect(liveIds(collab.getLiveBoardScene(id)!)).toEqual(LAYERED_Z_ORDER);
-
-      await collab.persistDoc(id, ydoc);
-      expect(await fs.readFile(absPath, 'utf8')).toBe(written);
-    } finally {
-      liveDocs.delete(id);
-      await deleteTestSpace(space);
-    }
-  }, 20_000);
 });
-
 // ---------------------------------------------------------------------------
 // LIVE over real websockets — the only way to exercise a room that went
 // through the real ensureDocSeeded lifecycle (so collab.isDocSeeded(id) is
@@ -664,38 +577,7 @@ describe('board bindState / persistDoc / editBoardScene (real PG + real files)',
 // legitimate deletion really does reach the file.
 // ---------------------------------------------------------------------------
 
-function waitSynced(provider: WebsocketProvider, timeoutMs = 10_000): Promise<void> {
-  if (provider.synced) return Promise.resolve();
-  return new Promise((resolve, reject) => {
-    const t = setTimeout(() => reject(new Error('sync timeout')), timeoutMs);
-    const onSync = (isSynced: boolean) => {
-      if (isSynced) {
-        clearTimeout(t);
-        provider.off('sync', onSync);
-        resolve();
-      }
-    };
-    provider.on('sync', onSync);
-  });
-}
 
-async function pollUntil(check: () => Promise<boolean> | boolean, timeoutMs = 15_000, intervalMs = 100): Promise<void> {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    if (await check()) return;
-    await new Promise((r) => setTimeout(r, intervalMs));
-  }
-  throw new Error(`pollUntil: condition not met within ${timeoutMs}ms`);
-}
-
-/** Same trick collabTables.test.ts's cookieWs uses — attach a cookie session to y-websocket's own `new WebSocketPolyfill(url)` construction. */
-function cookieWs(token: string): typeof globalThis.WebSocket {
-  return class extends WS {
-    constructor(url: string, protocols?: string | string[]) {
-      super(url, protocols, { headers: { Cookie: `folio_session=${token}` } });
-    }
-  } as unknown as typeof globalThis.WebSocket;
-}
 
 describe('LIVE board editing over real websockets (round 29)', () => {
   let teardownSchema: () => Promise<void>;
@@ -718,17 +600,17 @@ describe('LIVE board editing over real websockets (round 29)', () => {
   });
 
   it("an agent's editBoardScene reaches an already-open tab instantly, and a genuine (seeded) delete passes the seatbelt onto disk", async () => {
-    const owner = await authStore.createUser({ email: `b-owner-${Date.now()}@collab-test.local`, name: 'Owner', passwordHash: 'x', isAdmin: false });
+    const owner = await authStore.createUser({ email: `b-owner-${Date.now()}@collab-test.local`, name: 'Owner', isAdmin: false });
     const space = await storage.createSpace(`Live Board ${Date.now()}`, owner.id);
     await authStore.setMembership(space.slug, owner.id, 'editor');
     const scene = fixtureScene();
     const page = await storage.createPage({ space: space.slug, parentPath: '', title: 'Board', kind: 'board' });
     await storage.writeBoardSvg(page.id, renderSceneSvg(scene), true);
-    const session = await authStore.createSession(owner.id);
+    const session = await createTestSession(owner.id);
 
     const clientDoc = new Y.Doc();
     const provider = new WebsocketProvider(`ws://127.0.0.1:${port}/collab`, page.id, clientDoc, {
-      WebSocketPolyfill: cookieWs(session.token),
+      WebSocketPolyfill: browserSocketPolyfill(session.headers),
       connect: true,
       disableBc: true,
     });
@@ -750,12 +632,12 @@ describe('LIVE board editing over real websockets (round 29)', () => {
       // legitimate, seeded delete.
       const entry = await storage.requireEntry(page.id);
       await pollUntil(async () => {
-        const svg = await fs.readFile(entry.absPath, 'utf8');
+        const svg = await storage.readCommittedBody(entry.id);
         const payload = extractScenePayload(svg);
         if (!payload) return false;
         return decodeScenePayload(payload).elements.find((e) => e.id === 'el-b')?.isDeleted === true;
       });
-      const finalScene = await readFileScene(entry.absPath);
+      const finalScene = await readFileScene(entry.id);
       expect(liveElementCount(finalScene)).toBe(2);
     } finally {
       provider.destroy();
@@ -765,16 +647,16 @@ describe('LIVE board editing over real websockets (round 29)', () => {
   }, 20_000);
 
   it("Z-ORDER: an agent's index-less scene reaches an open tab as z-order keys and lands in the file with every label above its box", async () => {
-    const owner = await authStore.createUser({ email: `b-zorder-${Date.now()}@collab-test.local`, name: 'Owner', passwordHash: 'x', isAdmin: false });
+    const owner = await authStore.createUser({ email: `b-zorder-${Date.now()}@collab-test.local`, name: 'Owner', isAdmin: false });
     const space = await storage.createSpace(`ZOrder Board ${Date.now()}`, owner.id);
     await authStore.setMembership(space.slug, owner.id, 'editor');
     const page = await storage.createPage({ space: space.slug, parentPath: '', title: 'Board', kind: 'board' });
     await storage.writeBoardSvg(page.id, renderSceneSvg(fixtureScene()), true);
-    const session = await authStore.createSession(owner.id);
+    const session = await createTestSession(owner.id);
 
     const clientDoc = new Y.Doc();
     const provider = new WebsocketProvider(`ws://127.0.0.1:${port}/collab`, page.id, clientDoc, {
-      WebSocketPolyfill: cookieWs(session.token),
+      WebSocketPolyfill: browserSocketPolyfill(session.headers),
       connect: true,
       disableBc: true,
     });
@@ -792,9 +674,9 @@ describe('LIVE board editing over real websockets (round 29)', () => {
 
       // And the file: the order of the scene, the label above its box in the picture.
       const entry = await storage.requireEntry(page.id);
-      await pollUntil(async () => (await fs.readFile(entry.absPath, 'utf8')).includes('API gateway'));
-      const svg = await fs.readFile(entry.absPath, 'utf8');
-      expect(liveIds(await readFileScene(entry.absPath))).toEqual(LAYERED_Z_ORDER);
+      await pollUntil(async () => (await storage.readCommittedBody(entry.id)).includes('API gateway'));
+      const svg = await storage.readCommittedBody(entry.id);
+      expect(liveIds(await readFileScene(entry.id))).toEqual(LAYERED_Z_ORDER);
       expect(labelAboveBox(svg, '#a5d8ff', 'Web shop')).toBe(true);
       expect(labelAboveBox(svg, '#d0bfff', 'API gateway')).toBe(true);
     } finally {
@@ -815,7 +697,7 @@ describe('LIVE board editing over real websockets (round 29)', () => {
   // -------------------------------------------------------------------------
 
   it("fix/share-identity: a read-only (view-mode) share connection cannot persist a board change", async () => {
-    const owner = await authStore.createUser({ email: `b-view-${Date.now()}@collab-test.local`, name: 'Owner', passwordHash: 'x', isAdmin: false });
+    const owner = await authStore.createUser({ email: `b-view-${Date.now()}@collab-test.local`, name: 'Owner', isAdmin: false });
     const space = await storage.createSpace(`View Board ${Date.now()}`, owner.id);
     await authStore.setMembership(space.slug, owner.id, 'editor');
     const scene = fixtureScene();
@@ -828,7 +710,7 @@ describe('LIVE board editing over real websockets (round 29)', () => {
     const clientDoc = new Y.Doc();
     const provider = new WebsocketProvider(`ws://127.0.0.1:${port}/collab`, page.id, clientDoc, {
       params: { share: viewToken },
-      WebSocketPolyfill: WS as unknown as typeof globalThis.WebSocket,
+      WebSocketPolyfill: browserSocketPolyfill(),
       connect: true,
       disableBc: true,
     });
@@ -850,7 +732,7 @@ describe('LIVE board editing over real websockets (round 29)', () => {
       await new Promise((r) => setTimeout(r, 700));
 
       const entry = await storage.requireEntry(page.id);
-      const onDiskScene = await readFileScene(entry.absPath);
+      const onDiskScene = await readFileScene(entry.id);
       const onDiskEl = onDiskScene.elements.find((e) => e.id === 'el-a');
       expect(onDiskEl?.backgroundColor).not.toBe('#ff0000'); // never persisted
     } finally {

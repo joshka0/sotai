@@ -1,3 +1,4 @@
+import { assertPrincipalActive } from '../expectedPrincipal';
 /**
  * `api.createPage` that does not give up when the network does.
  *
@@ -18,6 +19,7 @@ import { ApiError, api, type TreeResponse } from '../api';
 import { getConnectivity } from './connectivity';
 import { createLocalPage, localPageDoc, localPageMeta, offlineCreatableKind } from './localPages';
 import { requestSync } from './syncEngine';
+import { withSessionWork } from './sessionWork';
 import { seedLocalPage } from './ydocPersistence';
 
 export interface CreatedPage {
@@ -46,43 +48,62 @@ function isNetworkError(error: unknown): boolean {
 
 function pathsOf(tree: TreeResponse | undefined): string[] {
   const out: string[] = [];
+
   const walk = (nodes: TreeResponse['tree']) => {
     for (const node of nodes) {
       out.push(node.path);
       walk(node.children);
     }
   };
+
   if (tree) walk(tree.tree);
+
   return out;
 }
 
-export async function createPageOfflineAware(queryClient: QueryClient, body: CreatePageBody): Promise<CreatedPage> {
+export function createPageOfflineAware(queryClient: QueryClient, body: CreatePageBody): Promise<CreatedPage> {
+  return withSessionWork(queryClient, signal => createPage(queryClient, body, signal));
+}
+
+async function createPage(queryClient: QueryClient, body: CreatePageBody, signal: AbortSignal): Promise<CreatedPage> {
+  assertPrincipalActive();
   const kind = body.kind ?? 'doc';
+
   if (getConnectivity() !== 'offline') {
     try {
-      return { page: await api.createPage(body), local: false };
+      const page = await api.createPage(body, signal);
+      signal.throwIfAborted();
+
+      return { page, local: false };
     } catch (error) {
+      signal.throwIfAborted();
+
       if (!isNetworkError(error)) throw error;
       // The request never reached the server (api.ts does not retry a POST):
       // nothing was created there, so creating it here cannot duplicate it.
     }
   }
+
   if (!offlineCreatableKind(kind)) throw new OfflineUnsupportedError(kind);
 
   const cached = queryClient.getQueryData<TreeResponse>(['tree', body.space]);
-  const local = await createLocalPage({ space: body.space, parentPath: body.parentPath, title: body.title, kind }, pathsOf(cached));
+  const local = await createLocalPage({ space: body.space, parentPath: body.parentPath, title: body.title, kind }, pathsOf(cached), signal);
   await seedLocalPage(local);
+  signal.throwIfAborted();
   queryClient.setQueryData(['page', local.id], localPageDoc(local));
   // In case the failure was a blip rather than an outage: the engine
   // declines by itself while the connection is `offline`.
   void requestSync();
+
   return { page: localPageMeta(local), local: true };
 }
 
 /** The tree as of now — from the server when it answers, from the cache when it cannot. */
 export async function treeOfflineAware(queryClient: QueryClient, space: string): Promise<TreeResponse> {
   const cached = queryClient.getQueryData<TreeResponse>(['tree', space]);
+
   if (getConnectivity() === 'offline' && cached) return cached;
+
   try {
     return await api.getTree(space);
   } catch (error) {

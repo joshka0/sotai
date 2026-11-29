@@ -18,6 +18,7 @@ describe('csv: RFC 4180 parse/stringify round trip', () => {
       ['Week', 'Owner', 'Task'],
       ['W8', '@sk', 'Hand over the rollout project'],
     ];
+
     const text = stringifyCsv(grid);
     expect(parseCsv(text)).toEqual(grid);
   });
@@ -51,6 +52,7 @@ describe('csv: TableRow[] <-> grid', () => {
     { id: 'week', name: 'Week', type: 'text' },
     { id: 'status', name: 'Status', type: 'status', options: [{ value: 'DONE', color: 'green' }] },
   ];
+
   const rows: TableRow[] = [{ id: 'r1', values: { week: 'W8', status: 'DONE' } }];
 
   it('tableToGrid produces a header + data rows, id omitted by default', () => {

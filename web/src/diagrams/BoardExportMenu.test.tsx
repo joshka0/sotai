@@ -39,6 +39,7 @@ function mount(overrides: Partial<Parameters<typeof BoardExportMenu>[0]> = {}) {
       />,
     );
   });
+
   return { container, onExportPng, onExportSvg, onCopyToClipboard };
 }
 
@@ -53,7 +54,9 @@ function menuPanel(container: HTMLElement): HTMLElement | null {
 function menuItem(container: HTMLElement, label: string): HTMLButtonElement {
   const items = Array.from(container.querySelectorAll('[role="menuitem"]')) as HTMLButtonElement[];
   const found = items.find((el) => el.textContent?.includes(label));
+
   if (!found) throw new Error(`menu item "${label}" not found`);
+
   return found;
 }
 
@@ -116,6 +119,7 @@ describe('BoardExportMenu', () => {
     const onExportPng = vi.fn(async () => {
       throw new Error('createWritable rejected');
     });
+
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const { container } = mount({ onExportPng });
 
@@ -131,12 +135,14 @@ describe('BoardExportMenu', () => {
 
   it('disables the menu items while an export is pending', async () => {
     let resolveExport: () => void = () => {};
+
     const onExportPng = vi.fn(
       () =>
         new Promise<void>((resolve) => {
           resolveExport = resolve;
         }),
     );
+
     const { container } = mount({ onExportPng });
     act(() => triggerButton(container).click());
 

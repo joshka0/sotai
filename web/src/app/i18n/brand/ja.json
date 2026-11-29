@@ -1,0 +1,115 @@
+{
+  "newVersion": {
+    "message": "{{productName}}の新しいバージョンが利用可能です。"
+  },
+  "auth": {
+    "connectionError": "{{productName}}サーバーに接続できませんでした。",
+    "login": {
+      "title": "{{productName}}にサインイン",
+      "firstAccountHint": "この{{productName}}をセットアップしますか？",
+      "ssoError": {
+        "tenant": "この組織はこの{{productName}}にサインインできません。許可された組織のMicrosoftアカウントを使用するか、管理者に問い合わせてください。"
+      }
+    },
+    "setup": {
+      "subtitle": "この{{productName}}の最初の管理者として設定されたアドレスのみがここでサインアップできます。このアカウントはインスタンス管理者になります。"
+    }
+  },
+  "errors": {
+    "requiresInstanceAdmin": "{{productName}}管理者権限が必要です。",
+    "lastInstanceAdmin": "最後のアクティブな{{productName}}管理者です。先に別の管理者を任命してください。"
+  },
+  "admin": {
+    "spaces": {
+      "system": "{{productName}}"
+    }
+  },
+  "routes": {
+    "root": {
+      "connectionError": "{{productName}}サーバーに接続できませんでした。サーバーが起動していることを確認してからページを再読み込みしてください。",
+      "welcome": "{{productName}}へようこそ"
+    }
+  },
+  "members": {
+    "visibility": {
+      "confirmInstanceBody": "すべてのアクティブな{{productName}}ユーザーが招待なしでこのスペースを閲覧できるようになります。編集は明示的なメンバーのみが可能です。"
+    }
+  },
+  "sidebar": {
+    "scanSettings": {
+      "ignoreHint": "{{productName}}がスキップするトップレベルのファイルとフォルダーを1行に1つずつ指定します。「*」は任意の文字に一致し、末尾の「/」はフォルダーのみを意味します。ディスク上のファイルは変更されません。",
+      "lightHint": "{{productName}}が今後書き込む内容にのみ影響します。既存のファイルに付与されたIDはそのまま残ります。"
+    },
+    "spaceMenu": {
+      "assistantKey": "{{productName}} AIキー"
+    },
+    "createSpace": {
+      "vaultDetected": "Obsidian Vaultが検出されました。{{productName}}はファイルにIDを追加せず、.obsidian/と.trash/を無視します。",
+      "lightFootprintHint": "{{productName}}はファイルにIDを一切追加しません。ページIDは独自のデータベースに保存されます。Obsidian Vaultや製品リポジトリ内のドキュメントフォルダーに適しています。"
+    }
+  },
+  "tokens": {
+    "connected": {
+      "empty": "接続済みのアプリはまだありません。ClaudeまたはChatGPTで{{productName}}をコネクターとして追加すると、ここに表示されます。",
+      "confirmBody": "「{{name}}」は{{productName}}へのアクセスを直ちに失います。後で再度接続できます。"
+    }
+  },
+  "feedback": {
+    "privacy": "ページアドレス（クエリを除く）、ページタイプ、アプリバージョン、ブラウザ情報とともに{{productName}}チームに送信されます。ページのテキストは含まれません。"
+  },
+  "oauth": {
+    "consent": {
+      "heading": "{{app}}があなたの{{productName}}を使用しようとしています"
+    }
+  },
+  "access": {
+    "addPerson": {
+      "inviteHint": "{{productName}}がこのアドレスへの招待リンクを作成します。招待されたユーザーは、受け入れ時に名前とパスワードを設定します。"
+    }
+  },
+  "assistant": {
+    "menu": {
+      "label": "{{productName}} AI"
+    },
+    "settings": {
+      "title": "{{productName}} AI（Cursor）",
+      "personalDisabled": "このインスタンスは管理者が管理する共有{{productName}} AIキーを使用しています。"
+    },
+    "sharedKey": {
+      "titleInstance": "共有{{productName}} AIキー",
+      "titleSpace": "このスペースの{{productName}} AIキー"
+    },
+    "chat": {
+      "title": "{{productName}} AI",
+      "placeholder": "{{productName}}について質問する…"
+    }
+  },
+  "publicSite": {
+    "poweredBy": "Powered by {{productName}}",
+    "formReadOnly": "このフォームは{{productName}}内でのみ入力できます。サインインして送信してください。",
+    "notPublic": {
+      "hint": "サイトが非公開にされたか、アドレスが間違っている可能性があります。アカウントをお持ちの場合は、サインインして{{productName}}で開いてください。"
+    },
+    "ask": {
+      "notConfigured": "このサイトでは{{productName}} AIがまだ設定されていません。",
+      "poweredBy": "Powered by {{productName}} AI"
+    }
+  },
+  "publish": {
+    "primaryHostAuto": "自動",
+    "primaryHostPath": "この{{productName}}上のアドレス",
+    "visibility": {
+      "instanceHint": "この{{productName}}インスタンスのすべてのサインイン済みユーザーが閲覧できます。"
+    },
+    "site": {
+      "pathUrl": "この{{productName}}上のアドレス",
+      "domainHint": "CNAMEを{{mainHost}}に向け、リバースプロキシでホストを{{productName}}にルーティングしてください",
+      "allowAssistant": "訪問者がこのスペースについて{{productName}} AIに質問することを許可する（スペースまたはインスタンスの共有キーを使用）"
+    }
+  },
+  "spaceSettings": {
+    "appearance": {
+      "hooksHint": "これらのフックは{{productName}}のバージョン間で変わりません。他のクラス名は変更される可能性があります。"
+    }
+  }
+}

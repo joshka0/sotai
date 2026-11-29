@@ -70,6 +70,7 @@ const MAX_HOPS = 40;
  * viewport-bound either (see `buildBlockDecorations` in live-preview.ts). */
 function blockSpecsOf(view: EditorView): BlockSpec[] {
   const state = view.state;
+
   return computeBlockSpecs({
     doc: state.doc,
     tree: syntaxTree(state),
@@ -82,7 +83,9 @@ function blockSpecsOf(view: EditorView): BlockSpec[] {
 /** Line numbers holding a folded `[!NOTE]`-style callout marker — see the module doc. */
 function calloutLabelLines(view: EditorView): Set<number> {
   const state = view.state;
+
   if (!state.facet(liveModeFacet)) return new Set();
+
   const specs = computeInlineSpecs({
     doc: state.doc,
     tree: syntaxTree(state),
@@ -90,13 +93,17 @@ function calloutLabelLines(view: EditorView): Set<number> {
     ranges: [{ from: 0, to: state.doc.length }],
     live: true,
   });
+
   const lines = new Set<number>();
+
   for (const spec of specs) if (spec.kind === 'callout') lines.add(state.doc.lineAt(spec.from).number);
+
   return lines;
 }
 
 function blockAt(specs: readonly BlockSpec[], pos: number): BlockSpec | null {
   for (const spec of specs) if (pos >= spec.from && pos <= spec.to) return spec;
+
   return null;
 }
 
@@ -122,25 +129,33 @@ export function verticalTarget(
   forward: boolean,
 ): VerticalTarget | null {
   let pos = landed;
+
   for (let hop = 0; hop < MAX_HOPS; hop++) {
     const block = blockAt(blocks, pos);
+
     if (block) {
       if (block.kind === 'table') {
         const table = parseGfmTable(block.source);
         const lastRow = table && table.rows.length > 0 ? table.rows.length - 1 : HEADER_ROW;
+
         return { table: { from: block.from, ref: { row: forward ? HEADER_ROW : lastRow, col: 0 } } };
       }
+
       pos = forward ? Math.min(doc.length, block.to + 1) : Math.max(0, block.from - 1);
       continue;
     }
+
     const lineNo = doc.lineAt(pos).number;
+
     if (labelLines.has(lineNo)) {
       const line = doc.line(lineNo);
       pos = forward ? Math.min(doc.length, line.to + 1) : Math.max(0, line.from - 1);
       continue;
     }
+
     break;
   }
+
   return pos === landed ? null : { pos };
 }
 
@@ -152,33 +167,42 @@ export function horizontalTarget(
   forward: boolean,
 ): number | null {
   let pos = landed;
+
   for (let hop = 0; hop < MAX_HOPS; hop++) {
     const block = blockAt(blocks, pos);
+
     if (!block) break;
     pos = forward ? Math.min(doc.length, block.to + 1) : Math.max(0, block.from - 1);
   }
+
   return pos === landed ? null : pos;
 }
 
 function verticalArrow(forward: boolean): Command {
   return (view) => {
     const { state } = view;
+
     if (!state.facet(liveModeFacet)) return false;
     const range = state.selection.main;
+
     if (!range.empty) return false; // selection extension keeps the default behaviour
 
     const blocks = blockSpecsOf(view);
     const labelLines = calloutLabelLines(view);
+
     if (blocks.length === 0 && labelLines.size === 0) return false;
 
     const moved = view.moveVertically(range, forward);
+
     if (moved.head === range.head) return false; // top/bottom of the document
 
     const target = verticalTarget(state.doc, blocks, labelLines, moved.head, forward);
+
     if (!target) return false;
 
     if ('table' in target) {
       if (openTableCellAt(view, target.table.from, target.table.ref)) return true;
+
       // Widget DOM not found (view mid-render) — decline rather than getting
       // stuck; the next natural key press tries again.
       return false;
@@ -188,6 +212,7 @@ function verticalArrow(forward: boolean): Command {
       selection: EditorSelection.cursor(target.pos, undefined, undefined, moved.goalColumn),
       scrollIntoView: true,
     });
+
     return true;
   };
 }
@@ -195,20 +220,26 @@ function verticalArrow(forward: boolean): Command {
 function horizontalArrow(forward: boolean): Command {
   return (view) => {
     const { state } = view;
+
     if (!state.facet(liveModeFacet)) return false;
     const range = state.selection.main;
+
     if (!range.empty) return false;
 
     const blocks = blockSpecsOf(view);
+
     if (blocks.length === 0) return false;
 
     const moved = view.moveByChar(range, forward);
+
     if (moved.head === range.head) return false;
 
     const pos = horizontalTarget(state.doc, blocks, moved.head, forward);
+
     if (pos === null) return false;
 
     view.dispatch({ selection: EditorSelection.cursor(pos), scrollIntoView: true });
+
     return true;
   };
 }
@@ -236,13 +267,17 @@ export function tableEscape(
   const above = table.from > 0 ? table.from - 1 : null;
   const below = table.to < docLength ? table.to + 1 : null;
   const down = cameFrom === undefined ? head - table.from > table.to - head : cameFrom < table.from;
+
   if (down) {
     if (below !== null) return { pos: below };
+
     // Below the last table of the page is where the author goes to keep
     // writing — and without a line there, there would be no way to.
     return { insertLine: docLength };
   }
+
   if (above !== null) return { pos: above };
+
   // Nothing above the first table of the page. A pointer settles for the line
   // below; a caret that was moving up is not turned around.
   return cameFrom === undefined && below !== null ? { pos: below } : null;
@@ -271,31 +306,38 @@ export function tableEscape(
 const tablePointerGuard = EditorState.transactionFilter.of((tr) => {
   if (!tr.selection || tr.docChanged || !tr.isUserEvent('select')) return tr;
   const state = tr.startState;
+
   if (!state.facet(liveModeFacet)) return tr;
   const selection = tr.newSelection;
+
   if (selection.ranges.length !== 1 || !selection.main.empty) return tr;
   const head = selection.main.head;
   // Nearly every caret move is nowhere near a table: ask the tree first, and
   // only work the blocks out for the few that are. The block a table folds
   // into starts up to two lines ABOVE its first row — the `[//]: #
-  // (folio-table: …)` metadata line and the blank line under it (see
+  // (sotai-table: …)` metadata line and the blank line under it (see
   // `tableBlockStart`) — and that line is where a click above a table with
   // colours or widths lands, so the two lines below the caret are asked too.
   const tree = syntaxTree(state);
   const line = state.doc.lineAt(head);
   const around = [head];
+
   for (let number = line.number + 1; number <= Math.min(state.doc.lines, line.number + 2); number++) {
     around.push(state.doc.line(number).from);
   }
+
   const nearTable = around.some((pos) =>
     ([-1, 1] as const).some((side) => {
       for (let node: SyntaxNode | null = tree.resolveInner(pos, side); node; node = node.parent) {
         if (node.name === 'Table') return true;
       }
+
       return false;
     }),
   );
+
   if (!nearTable) return tr;
+
   const table = computeBlockSpecs({
     doc: state.doc,
     tree,
@@ -303,13 +345,18 @@ const tablePointerGuard = EditorState.transactionFilter.of((tr) => {
     ranges: [{ from: 0, to: state.doc.length }],
     live: true,
   }).find((spec) => spec.kind === 'table' && head >= spec.from && head <= spec.to);
+
   if (!table) return tr;
 
   const cameFrom = tr.isUserEvent('select.pointer') ? undefined : state.selection.main.head;
   const escape = tableEscape(state.doc.length, table, head, cameFrom);
+
   if (!escape) return tr;
+
   if ('pos' in escape) return [tr, { selection: EditorSelection.cursor(escape.pos), sequential: true }];
+
   if (state.readOnly) return tr;
+
   return [
     tr,
     {
@@ -330,7 +377,7 @@ const tablePointerGuard = EditorState.transactionFilter.of((tr) => {
  * a line without pipes directly after the last row is read as one more ROW —
  * so the first character typed there (an emoji from the OS picker or the `((`
  * list, a letter) joined the table, put the caret inside the block and
- * unfolded the grid into `[//]: # (folio-table: …)` and pipe rows (the owner,
+ * unfolded the grid into `[//]: # (sotai-table: …)` and pipe rows (the owner,
  * 02.10.2026: "I insert an emoji into a table and it breaks at once").
  *
  * The blank line that separates stays, and what was typed goes onto a line of
@@ -344,6 +391,7 @@ const tablePointerGuard = EditorState.transactionFilter.of((tr) => {
 const tableTypingGuard = EditorState.transactionFilter.of((tr) => {
   if (!tr.docChanged || !tr.isUserEvent('input') || tr.isUserEvent('input.type.compose')) return tr;
   const state = tr.startState;
+
   if (!state.facet(liveModeFacet)) return tr;
 
   // Most typing is on a line with text on it: that is answered by the first
@@ -351,17 +399,23 @@ const tableTypingGuard = EditorState.transactionFilter.of((tr) => {
   const glued: { from: number; tableEnd: number }[] = [];
   tr.changes.iterChanges((fromA, toA, _fromB, _toB, inserted) => {
     const line = state.doc.lineAt(fromA);
+
     if (toA > line.to || line.text.trim() !== '') return;
+
     // The line stays blank for a space, or for Enter: nothing is glued then.
     if (inserted.line(1).text.trim() === '') return;
     const tableEnd = tableEndAbove(state, line);
+
     if (tableEnd !== null) glued.push({ from: line.from, tableEnd });
   });
+
   if (glued.length === 0) return tr;
 
   const folded = foldedTables(state);
   const lines = glued.filter(({ tableEnd }) => folded.some((spec) => spec.to === tableEnd));
+
   if (lines.length === 0) return tr;
+
   return [
     tr,
     {
@@ -386,17 +440,21 @@ const tableTypingGuard = EditorState.transactionFilter.of((tr) => {
 const tableCompositionGuard = EditorView.domEventHandlers({
   compositionstart(_event, view) {
     const { state } = view;
+
     if (state.readOnly || !state.facet(liveModeFacet) || state.selection.ranges.length !== 1) return false;
     const { main } = state.selection;
+
     if (!main.empty) return false;
     const line = state.doc.lineAt(main.head);
     const tableEnd = tableEndAbove(state, line);
+
     if (tableEnd === null || !foldedTables(state).some((spec) => spec.to === tableEnd)) return false;
     view.dispatch({
       changes: { from: line.to, insert: '\n' },
       selection: EditorSelection.cursor(line.to + 1),
       userEvent: 'input',
     });
+
     return false;
   },
 });
@@ -421,6 +479,7 @@ function foldedTables(state: EditorState): BlockSpec[] {
 function tableEndAbove(state: EditorState, line: Line): number | null {
   if (line.number === 1 || line.text.trim() !== '') return null;
   const above = state.doc.line(line.number - 1);
+
   return above.text.trim() !== '' && tableEndsAt(state, above.to) ? above.to : null;
 }
 
@@ -429,6 +488,7 @@ function tableEndsAt(state: EditorState, pos: number): boolean {
   for (let node: SyntaxNode | null = syntaxTree(state).resolveInner(pos, -1); node; node = node.parent) {
     if (node.name === 'Table') return node.parent?.name === 'Document' && state.doc.lineAt(node.to).to === pos;
   }
+
   return false;
 }
 

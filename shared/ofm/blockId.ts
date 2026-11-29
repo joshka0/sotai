@@ -21,6 +21,8 @@ export interface BlockIdMatch {
 /** The block id at the very end of `text` (the last text of a paragraph), or null. */
 export function matchBlockIdAtEnd(text: string): BlockIdMatch | null {
   const m = BLOCK_ID_RE.exec(text);
+
   if (!m) return null;
+
   return { id: m[1], index: m.index + m[0].indexOf('^') };
 }

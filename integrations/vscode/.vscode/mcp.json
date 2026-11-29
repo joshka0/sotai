@@ -2,16 +2,16 @@
   "inputs": [
     {
       "type": "promptString",
-      "id": "folio-token",
-      "description": "Folio personal access token",
+      "id": "sotai-token",
+      "description": "Sotai personal access token",
       "password": true
     }
   ],
   "servers": {
-    "folio": {
+    "sotai": {
       "type": "http",
-      "url": "https://your-folio.example.com/mcp",
-      "headers": { "Authorization": "Bearer ${input:folio-token}" }
+      "url": "https://your-sotai.example.com/mcp",
+      "headers": { "Authorization": "Bearer ${input:sotai-token}" }
     }
   }
 }

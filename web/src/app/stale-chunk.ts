@@ -3,7 +3,7 @@ import { getConnectivity } from './offline/connectivity';
 
 /**
  * A deploy replaces every hashed chunk under /assets/ — a tab left open
- * across that deploy can ask for a chunk (a mermaid diagram type, TableGrid,
+ * across that deploy can ask for a chunk (a mermaid diagram type, the table page,
  * BoardCanvas, ...) that's simply gone. The browsers word the resulting
  * failure differently, but it's always the same situation: the loaded
  * bundle is stale, and a reload fetches the new one. Vite fires its own
@@ -33,13 +33,17 @@ export function isStaleChunkError(error: unknown): boolean {
 
 function messageOf(error: unknown): string {
   if (error instanceof Error) return error.message;
+
   if (typeof error === 'string') return error;
+
   // vite:preloadError's `event.payload` is itself typically an Error, but
   // guard the general CustomEvent/unknown shape too.
   if (error && typeof error === 'object' && 'message' in error) {
     const message = (error as { message?: unknown }).message;
+
     if (typeof message === 'string') return message;
   }
+
   return '';
 }
 
@@ -54,38 +58,51 @@ function messageOf(error: unknown): string {
  * gone, the same lazy chunk fails again, reload, ... (16.10.2026). Entries
  * expire by time instead: one reload per key per RELOAD_WINDOW_MS.
  */
-const RELOAD_LOG = 'folio:stale-chunk-reloads';
+const RELOAD_LOG = 'sotai:stale-chunk-reloads';
+
 export const RELOAD_WINDOW_MS = 60_000;
+
 /** Whatever the keys, no more reloads than this inside the window — a safety net against many different chunks failing in turn. */
 const MAX_RELOADS_IN_WINDOW = 3;
+
 /** How long a reload that has been asked for counts as "on its way" — the page is leaving, nothing else should react. */
 const PENDING_MS = 5_000;
 
 type ReloadLog = Record<string, number>;
+
 let memoryLog: ReloadLog = {};
+
 let pendingUntil = 0;
+
 const reported = new Set<string>();
 
 function readLog(now: number): ReloadLog {
   let log: ReloadLog = memoryLog;
+
   try {
     const raw = sessionStorage.getItem(RELOAD_LOG);
+
     if (raw) {
       const parsed = JSON.parse(raw) as unknown;
+
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) log = { ...memoryLog, ...(parsed as ReloadLog) };
     }
   } catch {
     // sessionStorage unavailable or garbled — fall back to what this document remembers.
   }
+
   const fresh: ReloadLog = {};
+
   for (const [key, at] of Object.entries(log)) {
     if (typeof at === 'number' && now - at < RELOAD_WINDOW_MS && at <= now + RELOAD_WINDOW_MS) fresh[key] = at;
   }
+
   return fresh;
 }
 
 function writeLog(log: ReloadLog): void {
   memoryLog = log;
+
   try {
     sessionStorage.setItem(RELOAD_LOG, JSON.stringify(log));
   } catch {
@@ -98,6 +115,7 @@ export function resetStaleChunkStateForTests(): void {
   memoryLog = {};
   pendingUntil = 0;
   reported.clear();
+
   try {
     sessionStorage.removeItem(RELOAD_LOG);
   } catch {
@@ -112,6 +130,7 @@ export function resetStaleChunkStateForTests(): void {
  */
 export function staleChunkKey(error: unknown): string {
   const match = /(?:https?:)?\/\/[^\s'")]+|\/assets\/[^\s'")]+/.exec(messageOf(error));
+
   if (match) {
     try {
       return `chunk:${new URL(match[0], window.location.href).pathname}`;
@@ -119,11 +138,13 @@ export function staleChunkKey(error: unknown): string {
       return `chunk:${match[0]}`;
     }
   }
+
   return `build:${loadedBundleId() ?? 'unknown'}`;
 }
 
 function isOffline(): boolean {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return true;
+
   return getConnectivity() === 'offline';
 }
 
@@ -137,6 +158,7 @@ let quiet = 0;
  */
 export async function quietImport<T>(load: () => Promise<T>): Promise<T | undefined> {
   quiet += 1;
+
   try {
     return await load();
   } catch {
@@ -157,6 +179,7 @@ export async function quietImport<T>(load: () => Promise<T>): Promise<T | undefi
  */
 export function tryReloadForStaleChunk(error: unknown): boolean {
   if (!isStaleChunkError(error)) return false;
+
   // Offline, the very same browser message means something else entirely:
   // the chunk is not stale, it is unreachable. A reload then does not fetch a
   // newer bundle — it replaces a working application with the browser's
@@ -166,6 +189,7 @@ export function tryReloadForStaleChunk(error: unknown): boolean {
   // (`quietImport`): nobody asked for it, so nobody's page reloads over it.
   if (quiet > 0 || isOffline()) return false;
   const now = Date.now();
+
   // Several failures arrive together (vite:preloadError, then the boundary that
   // caught the same rejection): the second must not read the first one's
   // reload as "it already failed once" and put an error screen up over a page
@@ -173,11 +197,13 @@ export function tryReloadForStaleChunk(error: unknown): boolean {
   if (now < pendingUntil) return true;
   const key = staleChunkKey(error);
   const log = readLog(now);
+
   if (log[key] !== undefined || Object.keys(log).length >= MAX_RELOADS_IN_WINDOW) return false;
   log[key] = now;
   writeLog(log);
   pendingUntil = now + PENDING_MS;
   window.location.reload();
+
   return true;
 }
 
@@ -190,8 +216,10 @@ export function tryReloadForStaleChunk(error: unknown): boolean {
 export function shouldReportStaleChunk(error: unknown): boolean {
   if (!isStaleChunkError(error)) return true;
   const key = staleChunkKey(error);
+
   if (reported.has(key)) return false;
   reported.add(key);
+
   return true;
 }
 

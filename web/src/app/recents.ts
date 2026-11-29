@@ -9,7 +9,8 @@ export interface RecentPage {
   visitedAt: string; // ISO
 }
 
-const RECENTS_KEY = 'folio:recents';
+const RECENTS_KEY = 'sotai:recents';
+
 const MAX_RECENTS = 15;
 
 /**
@@ -20,6 +21,7 @@ const MAX_RECENTS = 15;
  */
 export function addRecent(list: RecentPage[], entry: Omit<RecentPage, 'visitedAt'>, visitedAt: string = new Date().toISOString()): RecentPage[] {
   const deduped = list.filter((r) => !(r.space === entry.space && r.id === entry.id));
+
   return [{ ...entry, visitedAt }, ...deduped].slice(0, MAX_RECENTS);
 }
 

@@ -1,0 +1,18 @@
+{
+  "errors": {
+    "writeOutcomeUnknown": "Serverens svar gick förlorat. Ändringen kan ha tillämpats. Kontrollera aktuellt tillstånd innan du försöker igen.",
+    "expectedPrincipal": "Din inloggning har ändrats. Den här begäran tillämpades inte. Ladda om för att fortsätta."
+  },
+  "auth": {
+    "principalChanged": "Din inloggning har ändrats. Ladda om för att fortsätta.",
+    "reload": "Ladda om"
+  },
+  "offlineOwnership": {
+    "retained": "Offlinearbete har sparats",
+    "foreign": "Offlinearbete från ett annat konto finns kvar på den här enheten (antal poster: {{count}}). Logga in med det kontot för att synkronisera det.",
+    "unowned": "Äldre offlinearbete saknar ett ägarkonto (antal poster: {{count}}). Det finns kvar på den här enheten och synkroniseras inte automatiskt.",
+    "legacy": "Äldre redigeringsdata finns kvar på den här enheten (antal databaser: {{count}}). De läses inte in eller synkroniseras automatiskt.",
+    "unavailable": "Det gick inte att kontrollera den sparade offlinelagringen. Äldre arbete har inte lästs in eller skickats.",
+    "signedOut": "Du har osynkroniserat arbete från kontot du loggade ut från (antal poster: {{count}}). Det finns kvar i den här fliken. Inloggning öppnar en ny sida och arbete som bara finns i minnet kan gå förlorat."
+  }
+}

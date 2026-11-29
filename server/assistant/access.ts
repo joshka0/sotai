@@ -7,11 +7,9 @@
  * who knew a private space's slug got that space's `.agent` rules written into
  * their conversation workspace and sent to the model provider. The rule now is
  * the one the rest of the API uses: a space may be read by a user whose
- * effective role there is viewer or better — an explicit `space_members` row,
- * or the implicit viewer of an instance-visible space (docs/spec-access.md
- * §2–§3; auth/session.ts's effectiveRole, which also yields nothing for a
- * disabled user). An instance admin without a membership reads nothing here,
- * same as everywhere else.
+ * granted role there is viewer or better, including publication and share
+ * links. An instance admin without a grant does not gain assistant access
+ * through admin read (rule 123). Disabled users receive nothing.
  *
  * This is called at every layer that could be reached without the one above
  * it: the routes (before any conversation is touched), RunManager.startRun,
@@ -22,7 +20,8 @@
  */
 import type { SpaceRole, User } from '../../shared/contracts.js';
 import { badRequest, HttpError, notFound } from '../errors.js';
-import { effectivePageRole, effectiveRole, isSystemUser, roleAtLeast } from '../auth/session.js';
+import { isSystemUser, roleAtLeast } from '../auth/session.js';
+import { assistantRole, assistantPageRole } from './readAccess.js';
 import { getPublicSpace, isPublicPage } from '../publicSites.js';
 import * as storage from '../storage.js';
 import type { PageIndexEntry } from '../storage.js';
@@ -34,8 +33,10 @@ import type { PageIndexEntry } from '../storage.js';
  * tell a caller which private slugs exist.
  */
 export async function requireAssistantSpaceAccess(user: User, space: string): Promise<SpaceRole> {
-  const role = await effectiveRole(user, space);
+  const role = await assistantRole(user, space);
+
   if (!roleAtLeast(role, 'viewer')) throw notFound('space');
+
   return role as SpaceRole;
 }
 
@@ -79,20 +80,28 @@ export async function authorizeAssistantNavigation(
 
   if (publicSpace || isSystemUser(user)) {
     if (!publicSpace || space !== publicSpace || !(await getPublicSpace(publicSpace))) throw notFound('space');
+
     if (!pageId) return { space, pageId: null };
     const entry = await findPage(pageId);
+
     if (!entry || entry.space !== space || !(await isPublicPage(entry))) throw notFound('page');
+
     return { space, pageId };
   }
 
   if (!space) {
     if (pageId) throw badRequest('pageId requires space');
+
     return { space: null, pageId: null };
   }
+
   await requireAssistantSpaceAccess(user, space);
+
   if (!pageId) return { space, pageId: null };
 
   const entry = await findPage(pageId);
-  if (!entry || entry.space !== space || !roleAtLeast(await effectivePageRole(user, entry), 'viewer')) throw notFound('page');
+
+  if (!entry || entry.space !== space || !roleAtLeast(await assistantPageRole(user, entry), 'viewer')) throw notFound('page');
+
   return { space, pageId };
 }

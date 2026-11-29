@@ -45,21 +45,27 @@ function stubNetwork(state: PagePropertiesResponse, onPut?: (body: { properties:
       const method = init?.method ?? 'GET';
       const body = init?.body ? JSON.parse(String(init.body)) : undefined;
       calls.push({ method, url, body });
+
       if (url === '/api/pages/p1/properties' && method === 'GET') return json(state);
+
       if (url === '/api/pages/p1/properties' && method === 'PUT') {
         return onPut ? onPut(body) : json({ ...state, properties: { id: '01ABC', ...body.properties }, etag: 'etag-2' });
       }
+
       if (url === '/api/spaces/demo/property-types') {
-        return json({ types: { status: 'text' }, source: 'folio', known: [{ key: 'author', inferred: 'text', pages: 4 }] });
+        return json({ types: { status: 'text' }, source: 'sotai', known: [{ key: 'author', inferred: 'text', pages: 4 }] });
       }
+
       return json({ error: 'not found' }, 404);
     }),
   );
+
   return calls;
 }
 
 function renderPanel(props: { canEdit?: boolean; canManageTypes?: boolean } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+
   return render(
     <QueryClientProvider client={client}>
       <ToastProvider>
@@ -85,6 +91,7 @@ afterEach(() => {
 async function openPanel() {
   const toggle = await screen.findByRole('button', { name: /^(Properties \(\d+\)|Add property)$/ });
   await userEvent.click(toggle);
+
   return toggle;
 }
 
@@ -100,7 +107,7 @@ describe('PropertiesPanel', () => {
     await userEvent.click(toggle);
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     expect(screen.getByRole('textbox', { name: 'title' })).toBeTruthy();
-    expect(localStorage.getItem('folio:properties-open:demo')).toBe('true');
+    expect(localStorage.getItem('sotai:properties-open:demo')).toBe('true');
   });
 
   it('renders an editor per type and sends the WHOLE editable map in one PUT, with the etag', async () => {
@@ -108,12 +115,15 @@ describe('PropertiesPanel', () => {
     renderPanel();
     await openPanel();
 
-    expect((screen.getByRole('textbox', { name: 'title' }) as HTMLInputElement).value).toBe('Roadmap');
-    expect((screen.getByRole('spinbutton', { name: 'year' }) as HTMLInputElement).value).toBe('2026');
-    expect((screen.getByRole('checkbox', { name: 'done' }) as HTMLInputElement).checked).toBe(false);
-    const due = within(screen.getByRole('group', { name: 'due' })).getByLabelText('due') as HTMLInputElement;
-    expect(due.type).toBe('date');
-    expect(due.value).toBe('2026-10-14');
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'title' }).value).toBe('Roadmap');
+    // A number field is a text input (not a spinbutton) with step buttons; the stored 2026 reads back without a thousands separator.
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'year' }).value).toBe('2026');
+    expect(screen.queryByRole('spinbutton', { name: 'year' })).toBeNull();
+    expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'done' }).checked).toBe(false);
+    // A date is typed in segments (named "day, due" and so on); the segments are read by value, whatever order the locale puts them in.
+    const dueRow = document.querySelector<HTMLElement>('[data-property="due"]')!;
+    const segment = (part: string) => within(dueRow).getByRole('spinbutton', { name: `${part}, due` }).getAttribute('aria-valuenow');
+    expect([segment('year'), segment('month'), segment('day')]).toEqual(['2026', '10', '14']);
     expect(screen.getByRole('button', { name: 'Remove plan' })).toBeTruthy(); // tags are chips
     expect(screen.getByText(/"a": 1/)).toBeTruthy(); // a nested map is read-only JSON
     // `id` is shown, locked: no editor, no remove button
@@ -141,7 +151,7 @@ describe('PropertiesPanel', () => {
     renderPanel();
     await openPanel();
 
-    const title = screen.getByRole('textbox', { name: 'title' }) as HTMLInputElement;
+    const title = screen.getByRole<HTMLInputElement>('textbox', { name: 'title' });
     await userEvent.type(title, 'zzz{Escape}');
     expect(title.value).toBe('Roadmap');
     expect(calls.some((c) => c.method === 'PUT')).toBe(false);
@@ -151,20 +161,21 @@ describe('PropertiesPanel', () => {
     expect((calls.find((c) => c.method === 'PUT')?.body as { properties: { tags: string[] } }).properties.tags).toEqual(['plan', 'plan/q4']);
   });
 
-  it('shows a Folio key with a foreign value read-only, with a badge, and still sends it back unchanged', async () => {
+  it('shows a Sotai key with a foreign value read-only, with a badge, and still sends it back unchanged', async () => {
     const calls = stubNetwork({
       ...BASE,
       properties: { id: '01ABC', status: 'deprecated', title: 'Roadmap' },
       types: { id: 'text', status: 'text', title: 'text' },
       foreign: ['status'],
     });
+
     renderPanel();
     await openPanel();
 
     const row = screen.getByRole('group', { name: 'status' });
     expect(within(row).getByText('deprecated')).toBeTruthy();
     const badge = within(row).getByText('foreign value');
-    expect(badge.getAttribute('title')).toBe('Written by another tool; Folio keeps it as is');
+    expect(badge.getAttribute('title')).toBe('Written by another tool; Sotai keeps it as is');
     expect(within(row).queryByRole('textbox')).toBeNull();
     expect(within(row).queryByRole('combobox')).toBeNull();
     expect(within(row).queryByRole('button')).toBeNull();
@@ -203,7 +214,7 @@ describe('PropertiesPanel', () => {
     await userEvent.click(within(alert).getByRole('button', { name: 'Reload' }));
     await waitFor(() => expect(calls.filter((c) => c.method === 'GET').length).toBeGreaterThan(getsBefore));
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
-    expect((screen.getByRole('textbox', { name: 'title' }) as HTMLInputElement).value).toBe('Roadmap');
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'title' }).value).toBe('Roadmap');
   });
 
   it('reading mode: an editor of the page gets values only — no editors, no add, no remove, no type picker', async () => {
@@ -227,13 +238,16 @@ describe('PagePropertiesPopover (tables, forms, boards, files)', () => {
   /** A stand-in for the shell: a header with the slot, a page area beside it, and something outside both. */
   function renderPopover(canEdit: boolean, slotMode: 'ready' | 'none' | 'pending' = 'ready') {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+
     function Harness() {
       const [slot, setSlot] = useState<HTMLElement | null>(null);
+
       const popover = (
         <main data-testid="page">
           <PagePropertiesPopover pageId="p1" space="demo" canEdit={canEdit} canManageTypes={false} />
         </main>
       );
+
       return (
         <QueryClientProvider client={client}>
           <ToastProvider>
@@ -253,6 +267,7 @@ describe('PagePropertiesPopover (tables, forms, boards, files)', () => {
         </QueryClientProvider>
       );
     }
+
     return render(<Harness />);
   }
 
@@ -326,7 +341,7 @@ describe('PagePropertiesPopover (tables, forms, boards, files)', () => {
     await userEvent.clear(owner);
     await userEvent.type(owner, 'zzz{Escape}');
     expect(screen.getByRole('dialog')).toBeTruthy();
-    expect((screen.getByRole('textbox', { name: 'owner' }) as HTMLInputElement).value).toBe('ann');
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'owner' }).value).toBe('ann');
   });
 
   it('is read-only without edit rights, and shows nothing at all on a page without properties', async () => {

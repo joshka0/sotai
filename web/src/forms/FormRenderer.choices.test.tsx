@@ -30,9 +30,11 @@ const CHOICES: Record<string, FormFieldChoices> = {
 beforeAll(async () => {
   await i18next.changeLanguage('en');
 });
+
 beforeEach(() => {
   window.localStorage.clear();
 });
+
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
@@ -42,19 +44,21 @@ afterEach(() => {
 function renderForm(fields: FormField[], choices: Record<string, FormFieldChoices> | undefined, extra: { draftKey?: string } = {}) {
   const onSubmit = vi.fn(async (_values: Record<string, unknown>) => ({ ok: true }));
   render(<FormRenderer title="Poll" fields={fields} choices={choices} onSubmit={onSubmit} draftKey={extra.draftKey} />);
+
   return onSubmit;
 }
 
 const group = (name: string) => screen.getByRole('group', { name: new RegExp(name) });
+
 const field = (id: string) => FIELDS.filter((f) => f.columnId === id);
 
 describe('FormRenderer choice fields', () => {
   it('renders each kind as the right control', () => {
     renderForm(FIELDS, CHOICES);
     // single, <= 6 options: radio group
-    expect(within(group('Size')).getAllByRole('radio').map((r) => (r as HTMLInputElement).value)).toEqual(['Small', 'Medium', 'Large']);
+    expect(within(group('Size')).getAllByRole<HTMLInputElement>('radio').map((r) => r.value)).toEqual(['Small', 'Medium', 'Large']);
     // single, > 6 options: dropdown
-    const dropdown = screen.getByLabelText(/Country/) as HTMLSelectElement;
+    const dropdown = screen.getByLabelText<HTMLSelectElement>(/Country/);
     expect(dropdown.tagName).toBe('SELECT');
     expect(Array.from(dropdown.options).map((o) => o.value)).toEqual(['', 'Ukraine', 'Poland', 'Germany', 'France', 'Spain', 'Italy', 'Norway', 'Sweden']);
     // multiple, <= 6: checkboxes
@@ -110,7 +114,7 @@ describe('FormRenderer choice fields', () => {
     const second = renderForm(field('size'), CHOICES);
     fireEvent.click(within(group('Size')).getByLabelText('Small'));
     fireEvent.click(screen.getByRole('button', { name: 'Clear choice' }));
-    expect((within(group('Size')).getByLabelText('Small') as HTMLInputElement).checked).toBe(false);
+    expect(within(group('Size')).getByLabelText<HTMLInputElement>('Small').checked).toBe(false);
     fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
     await waitFor(() => expect(second).toHaveBeenCalledWith({ size: '' }));
   });
@@ -118,7 +122,7 @@ describe('FormRenderer choice fields', () => {
   it('a multi-select list filters by the search box and a member by @username', () => {
     renderForm([...field('langs'), ...field('owner')], { ...CHOICES, owner: { users: Array.from({ length: 9 }, (_, i) => ({ username: `user${i}`, name: `Person ${i}` })) } });
     fireEvent.change(within(group('Languages')).getByRole('searchbox'), { target: { value: 'p' } });
-    expect(within(group('Languages')).getAllByRole('checkbox').map((c) => (c as HTMLInputElement).value)).toEqual(['pl']);
+    expect(within(group('Languages')).getAllByRole<HTMLInputElement>('checkbox').map((c) => c.value)).toEqual(['pl']);
     fireEvent.change(within(group('Owner')).getByRole('searchbox'), { target: { value: 'user7' } });
     expect(within(group('Owner')).getAllByRole('radio')).toHaveLength(1);
   });
@@ -151,7 +155,7 @@ describe('FormRenderer choice fields', () => {
 
   it('arrow keys are the browser radio behaviour: the options of one group share one name', () => {
     renderForm(field('size'), CHOICES);
-    const names = new Set(within(group('Size')).getAllByRole('radio').map((r) => (r as HTMLInputElement).name));
+    const names = new Set(within(group('Size')).getAllByRole<HTMLInputElement>('radio').map((r) => r.name));
     expect(names.size).toBe(1);
     expect([...names][0]).not.toBe('');
   });
@@ -170,7 +174,7 @@ describe('FormRenderer choice fields', () => {
 
   it('without choices every choice field falls back to a text input, as before', () => {
     renderForm(field('size'), undefined);
-    expect((screen.getByLabelText(/Size/) as HTMLInputElement).type).toBe('text');
+    expect(screen.getByLabelText<HTMLInputElement>(/Size/).type).toBe('text');
   });
 
   it('a select without options says so instead of an empty control', () => {
@@ -215,20 +219,20 @@ describe('FormRenderer choice answers and the draft', () => {
     });
 
     renderForm(FIELDS, CHOICES, { draftKey: key });
-    expect((within(group('Size')).getByLabelText('Large') as HTMLInputElement).checked).toBe(true);
-    expect((within(group('Tags')).getByLabelText('red') as HTMLInputElement).checked).toBe(true);
-    expect((within(group('Tags')).getByLabelText('blue') as HTMLInputElement).checked).toBe(true);
-    expect((within(group('Tags')).getByLabelText('green') as HTMLInputElement).checked).toBe(false);
-    expect((within(group('Owner')).getByRole('radio', { name: /Ann Member/ }) as HTMLInputElement).checked).toBe(true);
-    expect((screen.getByLabelText('Link URL') as HTMLInputElement).value).toBe('https://example.com');
-    expect((screen.getByLabelText('Label (optional)') as HTMLInputElement).value).toBe('Docs');
+    expect(within(group('Size')).getByLabelText<HTMLInputElement>('Large').checked).toBe(true);
+    expect(within(group('Tags')).getByLabelText<HTMLInputElement>('red').checked).toBe(true);
+    expect(within(group('Tags')).getByLabelText<HTMLInputElement>('blue').checked).toBe(true);
+    expect(within(group('Tags')).getByLabelText<HTMLInputElement>('green').checked).toBe(false);
+    expect(within(group('Owner')).getByRole<HTMLInputElement>('radio', { name: /Ann Member/ }).checked).toBe(true);
+    expect(screen.getByLabelText<HTMLInputElement>('Link URL').value).toBe('https://example.com');
+    expect(screen.getByLabelText<HTMLInputElement>('Label (optional)').value).toBe('Docs');
   });
 
   it('drops a restored answer whose option was removed since, and says which', () => {
     fillAndLeave();
     renderForm(FIELDS, { ...CHOICES, size: { options: opts('Small', 'Medium') }, tags: { options: opts('red', 'green'), multiple: true } }, { draftKey: key });
-    expect((within(group('Size')).getByLabelText('Small') as HTMLInputElement).checked).toBe(false);
-    expect((within(group('Tags')).getByLabelText('red') as HTMLInputElement).checked).toBe(true);
+    expect(within(group('Size')).getByLabelText<HTMLInputElement>('Small').checked).toBe(false);
+    expect(within(group('Tags')).getByLabelText<HTMLInputElement>('red').checked).toBe(true);
     expect(within(group('Tags')).queryByLabelText('blue')).toBeNull();
     expect(screen.getByRole('status').textContent).toMatch(/no longer among the choices.*Size/);
   });
@@ -237,9 +241,9 @@ describe('FormRenderer choice answers and the draft', () => {
     fillAndLeave();
     renderForm(FIELDS, CHOICES, { draftKey: key });
     fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
-    expect((within(group('Size')).getByLabelText('Large') as HTMLInputElement).checked).toBe(false);
-    expect((within(group('Tags')).getByLabelText('red') as HTMLInputElement).checked).toBe(false);
-    expect((screen.getByLabelText('Link URL') as HTMLInputElement).value).toBe('');
+    expect(within(group('Size')).getByLabelText<HTMLInputElement>('Large').checked).toBe(false);
+    expect(within(group('Tags')).getByLabelText<HTMLInputElement>('red').checked).toBe(false);
+    expect(screen.getByLabelText<HTMLInputElement>('Link URL').value).toBe('');
     expect(readDraft(key)).toBeNull();
   });
 });

@@ -21,6 +21,7 @@
 import type { LibraryItem, LibraryItems } from '@excalidraw/excalidraw/types';
 import systemDesign from './system-design.excalidrawlib.json';
 import architectureDiagramComponents from './architecture-diagram-components.excalidrawlib.json';
+import awsArchitecture from './aws-architecture.excalidrawlib.json';
 import postIt from './post-it.excalidrawlib.json';
 import stickFigures from './stick-figures.excalidrawlib.json';
 
@@ -48,6 +49,9 @@ interface RawLibraryItem {
 const PRESET_SOURCES: ReadonlyArray<readonly [slug: string, file: RawLibraryFile]> = [
   ['system-design', systemDesign as RawLibraryFile],
   ['architecture-diagram-components', architectureDiagramComponents as RawLibraryFile],
+  // Drawn for Sotai: AWS-style group boxes and service tiles (names as text, category colours). No AWS icon artwork:
+  // the AWS Site terms do not clearly allow redistributing it (docs/adr/0031-architecture-icons.md).
+  ['aws-architecture', awsArchitecture as RawLibraryFile],
   ['post-it', postIt as RawLibraryFile],
   // "Stick Figures" by Youri Tjang from libraries.excalidraw.com (the owner's request, 08.09.2026).
   ['stick-figures', stickFigures as RawLibraryFile],
@@ -72,12 +76,12 @@ const FALLBACK_CREATED = 0;
  * "merge with the user's own items, no duplicates" step to be stable
  * across reloads instead of accumulating a fresh copy every time.
  *
- * Namespaced with a `folio-preset:` prefix so it can never collide with a
+ * Namespaced with a `sotai-preset:` prefix so it can never collide with a
  * real excalidraw.com library item id (those are random nanoid-style
  * strings with no colons) or with anything a user pastes/imports.
  */
 export function presetItemId(slug: string, index: number): string {
-  return `folio-preset:${slug}:${index}`;
+  return `sotai-preset:${slug}:${index}`;
 }
 
 /** Reconstructs one validated v2 LibraryItem from loosely-typed JSON, applying `fallbackId` only when the source has no id of its own (i.e. it came from a v1 file). */
@@ -85,6 +89,7 @@ function toLibraryItem(raw: RawLibraryItem, fallbackId: string): LibraryItem {
   const id = typeof raw.id === 'string' && raw.id.length > 0 ? raw.id : fallbackId;
   const status = raw.status === 'unpublished' ? 'unpublished' : 'published';
   const created = typeof raw.created === 'number' ? raw.created : FALLBACK_CREATED;
+
   const item: LibraryItem = {
     id,
     status,
@@ -98,9 +103,11 @@ function toLibraryItem(raw: RawLibraryItem, fallbackId: string): LibraryItem {
     elements: (raw.elements ?? []) as LibraryItem['elements'],
     created,
   };
+
   if (typeof raw.name === 'string' && raw.name.length > 0) {
     item.name = raw.name;
   }
+
   return item;
 }
 
@@ -113,12 +120,14 @@ export function normalizeLibraryFile(slug: string, file: RawLibraryFile): Librar
     // Excalidraw's library state.
     return file.libraryItems.map((raw, index) => toLibraryItem(raw as RawLibraryItem, presetItemId(slug, index)));
   }
+
   if (Array.isArray(file.library)) {
     // v1 — every entry is a bare elements array with no wrapper.
     return file.library.map((elements, index) =>
       toLibraryItem({ elements }, presetItemId(slug, index)),
     );
   }
+
   return [];
 }
 
@@ -126,11 +135,13 @@ export function normalizeLibraryFile(slug: string, file: RawLibraryFile): Librar
 function dedupeById(items: LibraryItems): LibraryItems {
   const seen = new Set<string>();
   const result: LibraryItem[] = [];
+
   for (const item of items) {
     if (seen.has(item.id)) continue;
     seen.add(item.id);
     result.push(item);
   }
+
   return result;
 }
 
@@ -150,5 +161,6 @@ export function getPresetLibraryItems(): LibraryItems {
   if (!cachedPresetItems) {
     cachedPresetItems = dedupeById(PRESET_SOURCES.flatMap(([slug, file]) => normalizeLibraryFile(slug, file)));
   }
+
   return cachedPresetItems;
 }

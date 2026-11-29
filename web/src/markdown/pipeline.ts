@@ -15,8 +15,8 @@ import { remarkGlossaryTerms } from './glossaryTerms';
 import { remarkDirectiveFallback } from './directiveFallback';
 import { remarkStatus } from './status';
 import { rehypeRelativeLinks } from './relativeLinks';
-import { rehypeFolioPageLinks } from './rehypeFolioLinks';
-import type { FolioPageLinksOptions } from './rehypeFolioLinks';
+import { rehypeSotaiPageLinks } from './rehypeSotaiLinks';
+import type { SotaiPageLinksOptions } from './rehypeSotaiLinks';
 import { createTableIndexCursor, rehypeWrapTables } from './tables';
 import type { TableIndexCursor } from './tables';
 import { rehypeCellLists, rehypeTableExtensions } from './tableExtensions';
@@ -29,8 +29,10 @@ import { rehypeCollapsibleSections } from './collapsibleSections';
 import { rehypeMentions } from './mentions';
 import type { MentionLookup } from './mentions';
 import { rehypeHighlight } from '@shared/highlight';
+import { rehypeLegacyMarkerClasses } from '@shared/legacyMarkerClasses';
 import { remarkUnderline } from '@shared/underline';
-import { folioSanitizeSchema } from './sanitizeSchema';
+import { sotaiSanitizeSchema } from './sanitizeSchema';
+import { rehypeBlockKeys } from './blockKeys';
 import type { MarkdownPublicSite } from './publicSite';
 
 export interface RenderOptions {
@@ -48,15 +50,15 @@ export interface RenderOptions {
   mentionLookup?: MentionLookup;
   /**
    * Round 22.09.2026: `window.location.origin`, threaded through so
-   * rehypeFolioPageLinks can tell an absolute Folio page URL apart from a
-   * foreign one — see its own doc comment and folioLinks.ts's
-   * `parseFolioLink`. Undefined (SSR/most tests) means only root-relative
+   * rehypeSotaiPageLinks can tell an absolute Sotai page URL apart from a
+   * foreign one — see its own doc comment and sotaiLinks.ts's
+   * `parseSotaiLink`. Undefined (SSR/most tests) means only root-relative
    * `/s/...` links can ever match, never an absolute one.
    */
   origin?: string;
   /**
    * Set when rendering a page of a public site: links to the site's own pages are rewritten to
-   * its URLs (rehypeFolioPageLinks). Image/file URLs need nothing — they resolve to `/files/<space>/…`
+   * its URLs (rehypeSotaiPageLinks). Image/file URLs need nothing — they resolve to `/files/<space>/…`
    * exactly as without a share token.
    */
   publicSite?: Pick<MarkdownPublicSite, 'space' | 'pageUrl' | 'homeUrl' | 'instanceUrl'>;
@@ -73,8 +75,10 @@ export interface RenderOptions {
   tagsClickable?: boolean;
   /** Rendering a note embedded in another page: the host's note numbering is left alone. */
   embedded?: boolean;
-  /** Test-only override for rehypeFolioPageLinks' resolve/hasFailed/ensureResolve — see its own doc comment. Production callers never pass this, defaulting to the real folioLinkIndex.ts cache. */
-  folioLinks?: Pick<FolioPageLinksOptions, 'resolve' | 'hasFailed' | 'ensureResolve'>;
+  /** Stamp block keys for Reading's DOM morph (blockKeys.ts, ADR 0024). Default false: other callers get plain HTML. */
+  blockKeys?: boolean;
+  /** Test-only override for rehypeSotaiPageLinks' resolve/hasFailed/ensureResolve — see its own doc comment. Production callers never pass this, defaulting to the real sotaiLinkIndex.ts cache. */
+  sotaiLinks?: Pick<SotaiPageLinksOptions, 'resolve' | 'hasFailed' | 'ensureResolve'>;
 }
 
 /**
@@ -93,22 +97,22 @@ export interface RenderOptions {
  * (round 13: parses `::name{attrs}` syntax into leafDirective/
  * containerDirective mdast nodes — doesn't render anything itself, see its
  * own docs) -> remarkStatus (`:status[Text]{color=green}` -> a coloured
- * `<span class="folio-status …">`, see status.ts; before the fallback, which
+ * `<span class="sotai-status …">`, see status.ts; before the fallback, which
  * would otherwise hand every undeclared text directive back as raw source)
  * -> remarkDirectiveFallback (sets sanitized fallback text for any
  * directive still in the tree at this point; ::pagetree is normally already
  * gone by here, see that plugin's own comment) -> remark-rehype
  * (allowDangerousHtml, so inline HTML survives as raw nodes) -> rehype-raw
- * (parses those raw nodes into real elements) -> rehypeFolioPageLinks
- * (round 22.09.2026: an absolute/root-relative URL to another Folio page —
+ * (parses those raw nodes into real elements) -> rehypeSotaiPageLinks
+ * (round 22.09.2026: an absolute/root-relative URL to another Sotai page —
  * e.g. a pasted "Copy link" link — becomes an in-app page link
- * showing its title, see rehypeFolioLinks.ts; must run BEFORE
+ * showing its title, see rehypeSotaiLinks.ts; must run BEFORE
  * rehypeRelativeLinks below, which would otherwise treat it as a plain
  * external link) -> rehypeOfmLinks (wikilinks resolved through the page's
  * metadata, embed placeholders, tag chips - see rehypeOfmLinks.ts; AFTER the
- * Folio-URL pass so a wikilink keeps the words its author wrote) -> rehypeRelativeLinks (rewrites RELATIVE hrefs/srcs, must
+ * Sotai-URL pass so a wikilink keeps the words its author wrote) -> rehypeRelativeLinks (rewrites RELATIVE hrefs/srcs, must
  * see real <a>/<img> elements, so after rehype-raw) -> rehypeTableExtensions (round 17: rebuilds a pipe table's rows
- * from the merge layer the source carries and the `[//]: # (folio-table: …)`
+ * from the merge layer the source carries and the `[//]: # (sotai-table: …)`
  * metadata line — it re-reads the markdown through the node positions, so it
  * must run while those positions are still the ones remark assigned) ->
  * rehypeCellLists (round 28: the `<br>`-joined marker lines inside a cell —
@@ -117,17 +121,17 @@ export interface RenderOptions {
  * -> rehypeWrapTables -> rehypeFlagStrayTables (a pipe table that GFM
  * correctly refused to parse — no blank line before it, so it's lazy
  * continuation text of the preceding paragraph, see strayTable.ts — gets
- * wrapped in a `.folio-stray-table` span so markdown.css can show it as
+ * wrapped in a `.sotai-stray-table` span so markdown.css can show it as
  * raw/preformatted instead of letting the pipes collapse into unreadable
  * prose) -> rehypeAssignHeadingIds (round 5: see
  * headingIds.ts) -> rehypeAssignNoteIds (notes panel: see noteIds.ts — after
  * rehypeCellLists so it can skip a table's contents wholesale, not merely the
  * plain `<table>` GFM itself produces) -> rehypeCollapsibleSections -> rehypeMentions (round 15:
- * wraps known `@handle` text in `.folio-mention` spans — after every
+ * wraps known `@handle` text in `.sotai-mention` spans — after every
  * text-shaping pass, so it sees final prose, and before sanitize, so the
  * spans it adds get vetted like everything else) -> rehypeHighlight
  * (shared/highlight.ts: `==text==`/`==text=={.token}` -> `<mark
- * class="folio-hl folio-hl-<token>">`; legacy `<mark>` — already a real
+ * class="sotai-hl sotai-hl-<token>">`; legacy `<mark>` — already a real
  * element by now, from rehype-raw above — is left untouched. Last of the
  * text-shaping passes for the same reason rehypeMentions is: it must see
  * final prose, not table/cell-list scaffolding that hasn't settled yet) ->
@@ -178,7 +182,8 @@ export function renderMarkdownToHtml(
     .use(remarkDirectiveFallback)
     .use(remarkRehype, { allowDangerousHtml: true })
     .use(rehypeRaw)
-    .use(rehypeFolioPageLinks, { origin: options.origin, shareToken: options.shareToken, publicSite: options.publicSite, ...options.folioLinks })
+    .use(rehypeLegacyMarkerClasses)
+    .use(rehypeSotaiPageLinks, { origin: options.origin, shareToken: options.shareToken, publicSite: options.publicSite, ...options.sotaiLinks })
     .use(rehypeOfmLinks, {
       space: options.space,
       wikilinks: options.wikilinks ?? WIKILINKS_UNAVAILABLE,
@@ -196,8 +201,10 @@ export function renderMarkdownToHtml(
     .use(rehypeCollapsibleSections)
     .use(rehypeMentions, options.mentionLookup)
     .use(rehypeHighlight)
-    .use(rehypeSanitize, folioSanitizeSchema)
+    .use(rehypeSanitize, sotaiSanitizeSchema)
+    .use(rehypeBlockKeys, { enabled: options.blockKeys ?? false })
     .use(rehypeStringify)
     .processSync(markdown);
+
   return String(file);
 }

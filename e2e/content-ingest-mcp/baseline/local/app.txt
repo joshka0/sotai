@@ -1,0 +1,112 @@
+app-1  | Yjs was already imported. This breaks constructor checks and will lead to issues! - https://github.com/yjs/yjs/issues/438
+app-1  | [migrate] applied 001_init.sql
+app-1  | [migrate] applied 002_git_native.sql
+app-1  | [migrate] applied 003_icon_cover.sql
+app-1  | [migrate] applied 004_is_index.sql
+app-1  | [migrate] applied 005_normalize_local_status.sql
+app-1  | [migrate] applied 006_ydoc_state.sql
+app-1  | [migrate] applied 007_emoji_favorites.sql
+app-1  | [migrate] applied 008_api_tokens.sql
+app-1  | [migrate] applied 009_share_links.sql
+app-1  | [migrate] applied 010_invites.sql
+app-1  | [migrate] applied 011_user_lang.sql
+app-1  | [migrate] applied 012_git_credentials.sql
+app-1  | [migrate] applied 013_username.sql
+app-1  | [migrate] applied 014_confluence_credentials.sql
+app-1  | [migrate] applied 015_page_kind_table.sql
+app-1  | [migrate] applied 016_space_visibility.sql
+app-1  | [migrate] applied 017_share_include_children.sql
+app-1  | [migrate] applied 018_trash_items.sql
+app-1  | [migrate] applied 019_space_sync_actor.sql
+app-1  | [migrate] applied 020_page_access.sql
+app-1  | [migrate] applied 021_page_change_history.sql
+app-1  | [migrate] applied 022_ai_assistant.sql
+app-1  | [migrate] applied 023_page_change_delete.sql
+app-1  | [migrate] applied 024_ai_runs.sql
+app-1  | [migrate] applied 025_notifications.sql
+app-1  | [migrate] applied 026_page_kind_pdf.sql
+app-1  | [migrate] applied 027_google_oauth.sql
+app-1  | [migrate] applied 028_page_kind_office.sql
+app-1  | [migrate] applied 029_file_page_titles_with_extension.sql
+app-1  | [migrate] applied 030_page_kind_form.sql
+app-1  | [migrate] applied 031_tree_change_notify.sql
+app-1  | [migrate] applied 032_assistant_feedback.sql
+app-1  | [migrate] applied 033_audit_conversation_views_index.sql
+app-1  | [migrate] applied 034_oauth.sql
+app-1  | [migrate] applied 035_content_safety.sql
+app-1  | [migrate] applied 036_git_credential_source.sql
+app-1  | [migrate] applied 037_assistant_shared_keys.sql
+app-1  | [migrate] applied 038_public_spaces.sql
+app-1  | [migrate] applied 039_public_assistant.sql
+app-1  | [migrate] applied 040_public_site_seo.sql
+app-1  | [migrate] applied 041_space_scan_ignore.sql
+app-1  | [migrate] applied 042_index_v2.sql
+app-1  | [migrate] applied 043_space_files.sql
+app-1  | [migrate] applied 044_saved_searches.sql
+app-1  | [migrate] applied 045_chat_links.sql
+app-1  | [migrate] applied 046_page_kind_canvas.sql
+app-1  | [migrate] applied 047_page_kind_base.sql
+app-1  | [migrate] applied 048_drop_ru_lang.sql
+app-1  | [migrate] applied 049_page_properties_notify.sql
+app-1  | [migrate] applied 050_better_auth.sql
+app-1  | [migrate] applied 051_authorization.sql
+app-1  | [migrate] applied 052_page_content.sql
+app-1  | [migrate] applied 053_page_content_ydoc.sql
+app-1  | [migrate] applied 054_blob_content.sql
+app-1  | [migrate] applied 055_remove_canvas_kind.sql
+app-1  | [migrate] applied 056_page_ocr.sql
+app-1  | [migrate] applied 057_ocr_attempts.sql
+app-1  | [migrate] applied 058_onboarding.sql
+app-1  | {"level":30,"time":1793107208255,"pid":6,"hostname":"fb4c4711cdda","msg":"Server listening at http://127.0.0.1:4870"}
+app-1  | {"level":30,"time":1793107208255,"pid":6,"hostname":"fb4c4711cdda","msg":"Server listening at http://192.168.172.7:4870"}
+app-1  | {"level":30,"time":1793107208327,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-1","req":{"method":"GET","url":"/api/health","host":"127.0.0.1:5486","remoteAddress":"192.168.172.1","remotePort":49056},"msg":"incoming request"}
+app-1  | {"level":30,"time":1793107208333,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-1","res":{"statusCode":200},"responseTime":4.755251999999928,"msg":"request completed"}
+app-1  | {"level":30,"time":1793107214917,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-2","req":{"method":"POST","url":"/api/auth/sign-up/email","host":"127.0.0.1:5486","remoteAddress":"192.168.172.1","remotePort":49056},"msg":"incoming request"}
+app-1  | {"level":30,"time":1793107214997,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-2","res":{"statusCode":200},"responseTime":80.19876699999986,"msg":"request completed"}
+app-1  | {"level":30,"time":1793107215013,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-3","req":{"method":"GET","url":"/api/auth/state","host":"127.0.0.1:5486","remoteAddress":"192.168.172.1","remotePort":49072},"msg":"incoming request"}
+app-1  | {"level":30,"time":1793107215019,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-3","res":{"statusCode":200},"responseTime":6.3414319999992586,"msg":"request completed"}
+app-1  | {"level":30,"time":1793107215042,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-4","req":{"method":"POST","url":"/api/invites","host":"127.0.0.1:5486","remoteAddress":"192.168.172.1","remotePort":49056},"msg":"incoming request"}
+app-1  | {"level":30,"time":1793107215051,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-4","res":{"statusCode":201},"responseTime":8.324491999999736,"msg":"request completed"}
+app-1  | {"level":30,"time":1793107215055,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-5","req":{"method":"POST","url":"/api/invite/[redacted]/accept","host":"127.0.0.1:5486","remoteAddress":"192.168.172.1","remotePort":49072},"msg":"incoming request"}
+app-1  | {"level":30,"time":1793107215126,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-5","res":{"statusCode":201},"responseTime":70.83255699999972,"msg":"request completed"}
+app-1  | {"level":30,"time":1793107215189,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-6","req":{"method":"GET","url":"/api/auth/state","host":"127.0.0.1:5486","remoteAddress":"192.168.172.1","remotePort":49056},"msg":"incoming request"}
+app-1  | {"level":30,"time":1793107215194,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-6","res":{"statusCode":200},"responseTime":5.064045000000988,"msg":"request completed"}
+app-1  | {"level":30,"time":1793107215199,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-7","req":{"method":"PUT","url":"/api/space-creators/user/c2bf2c6f-4eda-4177-8ac5-848df4409671","host":"127.0.0.1:5486","remoteAddress":"192.168.172.1","remotePort":49072},"msg":"incoming request"}
+app-1  | {"level":30,"time":1793107215205,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-7","res":{"statusCode":200},"responseTime":6.236722999999984,"msg":"request completed"}
+app-1  | {"level":30,"time":1793107215207,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-8","req":{"method":"POST","url":"/api/invites","host":"127.0.0.1:5486","remoteAddress":"192.168.172.1","remotePort":49056},"msg":"incoming request"}
+app-1  | {"level":30,"time":1793107215213,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-8","res":{"statusCode":201},"responseTime":5.98247099999935,"msg":"request completed"}
+app-1  | {"level":30,"time":1793107215215,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-9","req":{"method":"POST","url":"/api/invite/[redacted]/accept","host":"127.0.0.1:5486","remoteAddress":"192.168.172.1","remotePort":49072},"msg":"incoming request"}
+app-1  | {"level":30,"time":1793107215285,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-9","res":{"statusCode":201},"responseTime":69.06858300000022,"msg":"request completed"}
+app-1  | {"level":30,"time":1793107215289,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-a","req":{"method":"GET","url":"/api/auth/state","host":"127.0.0.1:5486","remoteAddress":"192.168.172.1","remotePort":49056},"msg":"incoming request"}
+app-1  | {"level":30,"time":1793107215294,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-a","res":{"statusCode":200},"responseTime":4.529708000000028,"msg":"request completed"}
+app-1  | {"level":30,"time":1793107215314,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-b","req":{"method":"PUT","url":"/api/space-creators/user/a1cf3003-6f3d-4e44-b573-b092819be89d","host":"127.0.0.1:5486","remoteAddress":"192.168.172.1","remotePort":49072},"msg":"incoming request"}
+app-1  | {"level":30,"time":1793107215318,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-b","res":{"statusCode":200},"responseTime":3.5756990000008955,"msg":"request completed"}
+app-1  | {"level":30,"time":1793107215321,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-c","req":{"method":"POST","url":"/api/spaces","host":"127.0.0.1:5486","remoteAddress":"192.168.172.1","remotePort":49056},"msg":"incoming request"}
+app-1  | {"level":30,"time":1793107215328,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-c","res":{"statusCode":201},"responseTime":6.899896000000808,"msg":"request completed"}
+app-1  | {"level":30,"time":1793107215354,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-d","req":{"method":"POST","url":"/api/pages","host":"127.0.0.1:5486","remoteAddress":"192.168.172.1","remotePort":49072},"msg":"incoming request"}
+app-1  | {"level":30,"time":1793107215383,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-d","res":{"statusCode":201},"responseTime":29.27655700000105,"msg":"request completed"}
+app-1  | {"level":30,"time":1793107215428,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-e","req":{"method":"PUT","url":"/api/pages/01M5YR9H02WXEBRMMFMXP6ZN1Y","host":"127.0.0.1:5486","remoteAddress":"192.168.172.1","remotePort":49056},"msg":"incoming request"}
+app-1  | {"level":30,"time":1793107215450,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-e","res":{"statusCode":200},"responseTime":21.59382000000005,"msg":"request completed"}
+app-1  | {"level":30,"time":1793107215481,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-f","req":{"method":"POST","url":"/api/me/tokens","host":"127.0.0.1:5486","remoteAddress":"192.168.172.1","remotePort":49072},"msg":"incoming request"}
+app-1  | {"level":30,"time":1793107215518,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-f","res":{"statusCode":201},"responseTime":37.08246099999997,"msg":"request completed"}
+app-1  | {"level":30,"time":1793107215569,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-g","req":{"method":"GET","url":"/.well-known/oauth-authorization-server","host":"127.0.0.1:5486","remoteAddress":"192.168.172.1","remotePort":49056},"msg":"incoming request"}
+app-1  | {"level":30,"time":1793107215571,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-g","res":{"statusCode":200},"responseTime":2.3033959999993385,"msg":"request completed"}
+app-1  | {"level":30,"time":1793107215651,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-h","req":{"method":"POST","url":"/api/auth/oauth2/register","host":"127.0.0.1:5486","remoteAddress":"192.168.172.1","remotePort":49072},"msg":"incoming request"}
+app-1  | {"level":30,"time":1793107215662,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-h","res":{"statusCode":201},"responseTime":10.770346999999674,"msg":"request completed"}
+app-1  | {"level":30,"time":1793107215710,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-i","req":{"method":"GET","url":"/api/auth/oauth2/authorize?client_id=MyGtXfVRhUTYUXSglnNWhxrbSfSrBzYa&redirect_uri=http%3A%2F%2F127.0.0.1%3A5486%2Fgate-callback&response_type=code&scope=read+write&resource=http%3A%2F%2F127.0.0.1%3A5486%2Fmcp&state=d99e789324dac469f0bfb36d4cca454c595bb46f77f8afba&code_challenge_method=S256&code_challenge=dXZDJm37wFjXWpEjJneZLOX5XkHZBHagvZ8FrXxO-5k","host":"127.0.0.1:5486","remoteAddress":"192.168.172.1","remotePort":49056},"msg":"incoming request"}
+app-1  | {"level":30,"time":1793107215725,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-i","res":{"statusCode":200},"responseTime":14.068419000001086,"msg":"request completed"}
+app-1  | {"level":30,"time":1793107215727,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-j","req":{"method":"POST","url":"/api/auth/oauth2/consent","host":"127.0.0.1:5486","remoteAddress":"192.168.172.1","remotePort":49072},"msg":"incoming request"}
+app-1  | {"level":30,"time":1793107215741,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-j","res":{"statusCode":200},"responseTime":13.614788999999291,"msg":"request completed"}
+app-1  | {"level":30,"time":1793107215743,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-k","req":{"method":"POST","url":"/api/auth/oauth2/token","host":"127.0.0.1:5486","remoteAddress":"192.168.172.1","remotePort":49056},"msg":"incoming request"}
+app-1  | {"level":30,"time":1793107215763,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-k","res":{"statusCode":200},"responseTime":19.42713399999957,"msg":"request completed"}
+app-1  | {"level":30,"time":1793107215804,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-l","req":{"method":"POST","url":"/mcp","host":"127.0.0.1:5486","remoteAddress":"192.168.172.1","remotePort":49072},"msg":"incoming request"}
+app-1  | {"level":30,"time":1793107215828,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-l","res":{"statusCode":200},"responseTime":22.927498999999443,"msg":"request completed"}
+app-1  | {"level":30,"time":1793107215830,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-m","req":{"method":"POST","url":"/mcp","host":"127.0.0.1:5486","remoteAddress":"192.168.172.1","remotePort":49056},"msg":"incoming request"}
+app-1  | {"level":30,"time":1793107215837,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-m","res":{"statusCode":200},"responseTime":7.704485999998724,"msg":"request completed"}
+app-1  | {"level":30,"time":1793107215839,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-n","req":{"method":"POST","url":"/mcp","host":"127.0.0.1:5486","remoteAddress":"192.168.172.1","remotePort":49072},"msg":"incoming request"}
+app-1  | {"level":30,"time":1793107215868,"pid":6,"hostname":"fb4c4711cdda","reqId":"req-n","res":{"statusCode":200},"responseTime":29.112762999999177,"msg":"request completed"}
+app2-1  | Yjs was already imported. This breaks constructor checks and will lead to issues! - https://github.com/yjs/yjs/issues/438
+app2-1  | {"level":30,"time":1793107214772,"pid":6,"hostname":"83b0cb0eb1c5","msg":"Server listening at http://127.0.0.1:4870"}
+app2-1  | {"level":30,"time":1793107214772,"pid":6,"hostname":"83b0cb0eb1c5","msg":"Server listening at http://192.168.172.8:4870"}
+app2-1  | {"level":30,"time":1793107214910,"pid":6,"hostname":"83b0cb0eb1c5","reqId":"req-1","req":{"method":"GET","url":"/api/health","host":"127.0.0.1:5487","remoteAddress":"192.168.172.1","remotePort":40362},"msg":"incoming request"}
+app2-1  | {"level":30,"time":1793107214913,"pid":6,"hostname":"83b0cb0eb1c5","reqId":"req-1","res":{"statusCode":200},"responseTime":2.1171439999998256,"msg":"request completed"}

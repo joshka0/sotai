@@ -25,23 +25,23 @@
  *
  *  - measureWideTables: reads each wrapper's NATURAL (auto-layout)
  *    scrollWidth/clientWidth and records the verdict as the
- *    `folio-table-wrap--wide` class.
+ *    `sotai-table-wrap--wide` class.
  *
  *  - applyTableFitState: reads the `--wide` class measureWideTables just set
  *    plus the per-table override set (indices where the reader chose
  *    "scroll") to decide `--fit` and the button's aria-label.
  *
  * A table is only ever offered the toggle at all when it's actually wide;
- * markdown.css hides `.folio-table-toggle` entirely unless its wrapper
+ * markdown.css hides `.sotai-table-toggle` entirely unless its wrapper
  * carries `--wide`, so a narrow table (already fits, nothing to switch)
  * never shows a control for it — see that file's own comment.
  */
 
-const SCROLL_KEY_PREFIX = 'folio:tableScroll:';
+const SCROLL_KEY_PREFIX = 'sotai:tableScroll:';
 
-/** Marks each toggleable `.folio-table-wrap` inside `container` as wide
+/** Marks each toggleable `.sotai-table-wrap` inside `container` as wide
  * (would overflow in its natural, auto table-layout) or not. Skips a wrap
- * with no `[data-table-toggle]` button entirely (a `folio-table-sized`
+ * with no `[data-table-toggle]` button entirely (a `sotai-table-sized`
  * table — tables.ts never gives one a toggle, see its own doc comment) —
  * `--wide` would be meaningless there: nothing reads it without a button to
  * show or hide. Callers must always follow this with applyTableFitState, in
@@ -49,15 +49,16 @@ const SCROLL_KEY_PREFIX = 'folio:tableScroll:';
  * measuring on its own, cached across renders, is not safe here. */
 export function measureWideTables(container: HTMLElement): void {
   for (const button of Array.from(container.querySelectorAll<HTMLElement>('[data-table-toggle]'))) {
-    const wrap = button.closest<HTMLElement>('.folio-table-wrap');
+    const wrap = button.closest<HTMLElement>('.sotai-table-wrap');
+
     if (!wrap) continue;
     const wide = wrap.scrollWidth > wrap.clientWidth;
-    wrap.classList.toggle('folio-table-wrap--wide', wide);
+    wrap.classList.toggle('sotai-table-wrap--wide', wide);
   }
 }
 
 /** Labels for the toggle button's accessible name, describing the ACTION a
- * click takes (mirrors .folio-collapse-toggle's own "Collapse section",
+ * click takes (mirrors .sotai-collapse-toggle's own "Collapse section",
  * which names the action, not the current state) — resolved by the caller
  * via i18next's `useTranslation('markdown')` so this stays a pure DOM
  * function with no i18n dependency of its own. */
@@ -68,7 +69,7 @@ export interface TableToggleLabels {
   switchToFit: string;
 }
 
-/** Applies `folio-table-wrap--fit` (and the matching aria-label) to every
+/** Applies `sotai-table-wrap--fit` (and the matching aria-label) to every
  * toggleable table in `container`, from the already-recorded `--wide` class
  * (see measureWideTables) and `scrollOverrides` — the 0-based table indices
  * (tables.ts's TableIndexCursor) for which the reader explicitly chose
@@ -80,12 +81,13 @@ export function applyTableFitState(
   labels: TableToggleLabels,
 ): void {
   for (const button of Array.from(container.querySelectorAll<HTMLButtonElement>('[data-table-toggle]'))) {
-    const wrap = button.closest<HTMLElement>('.folio-table-wrap');
+    const wrap = button.closest<HTMLElement>('.sotai-table-wrap');
+
     if (!wrap) continue;
     const index = Number(button.dataset.tableToggle);
-    const wide = wrap.classList.contains('folio-table-wrap--wide');
+    const wide = wrap.classList.contains('sotai-table-wrap--wide');
     const fit = wide && !scrollOverrides.has(index);
-    wrap.classList.toggle('folio-table-wrap--fit', fit);
+    wrap.classList.toggle('sotai-table-wrap--fit', fit);
     button.setAttribute('aria-label', fit ? labels.switchToScroll : labels.switchToFit);
   }
 }
@@ -93,8 +95,10 @@ export function applyTableFitState(
 export function readTableScrollOverrides(pageId: string): Set<number> {
   try {
     const raw = localStorage.getItem(SCROLL_KEY_PREFIX + pageId);
+
     if (!raw) return new Set();
     const parsed = JSON.parse(raw) as unknown;
+
     return Array.isArray(parsed) ? new Set(parsed.filter((v): v is number => typeof v === 'number')) : new Set();
   } catch {
     return new Set();

@@ -20,6 +20,7 @@ const migrationsDir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'm
 async function listMigrationFiles(): Promise<string[]> {
   try {
     const entries = await readdir(migrationsDir);
+
     return entries.filter((name) => name.endsWith('.sql')).sort();
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
@@ -29,6 +30,13 @@ async function listMigrationFiles(): Promise<string[]> {
 
 export async function runMigrations(pool: Pool): Promise<{ applied: string[] }> {
   const client = await pool.connect();
+
+  const reportNotice = (notice: { message?: string }) => {
+    if (notice.message) console.warn(`[migrate] ${notice.message}`);
+  };
+
+  client.on('notice', reportNotice);
+
   try {
     await client.query(
       `CREATE TABLE IF NOT EXISTS schema_migrations (
@@ -44,6 +52,7 @@ export async function runMigrations(pool: Pool): Promise<{ applied: string[] }> 
     for (const file of pending) {
       const sql = await readFile(path.join(migrationsDir, file), 'utf8');
       await client.query('BEGIN');
+
       try {
         await client.query(sql);
         await client.query('INSERT INTO schema_migrations (name) VALUES ($1)', [file]);
@@ -58,6 +67,7 @@ export async function runMigrations(pool: Pool): Promise<{ applied: string[] }> 
 
     return { applied: pending };
   } finally {
+    client.off('notice', reportNotice);
     client.release();
   }
 }
@@ -67,10 +77,13 @@ async function main(): Promise<void> {
   loadEnv();
   const { Pool } = await import('pg');
   const connectionString = process.env.DATABASE_URL;
+
   if (!connectionString) throw new Error('DATABASE_URL is not set');
   const pool = new Pool({ connectionString });
+
   try {
     const { applied } = await runMigrations(pool);
+
     if (applied.length === 0) console.log('[migrate] no pending migrations');
   } finally {
     await pool.end();

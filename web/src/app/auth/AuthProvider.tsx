@@ -1,24 +1,22 @@
 import { createContext, useContext, useEffect } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import type { SpaceRole, User } from '@shared/contracts';
-import { api, UNAUTHORIZED_EVENT } from '../api';
-import { initAnalytics } from '../../analytics';
-import { reconcileLanguageFromProfile } from '../../i18n';
+import type { SpaceAccessRole, SpaceRole, User } from '@shared/contracts';
+import { api } from '../api';
+import { fetchWithPrincipal } from '../principalFetch';
+import { ExpectedPrincipalError } from '../expectedPrincipal';
+import { useSessionProjection } from '../fk/session/projection';
 import { resolveSpaceRole } from './roles';
-import { SetupScreen } from './SetupScreen';
 import { LoginScreen } from './LoginScreen';
 import { publicHomeUrl, publicPageUrl, publicSiteInfoKey, publicUrlForAppPath } from '../public/publicSite';
 import '../i18n/register';
 
-const STARS_QUERY_KEY = ['stars'] as const;
-
 export interface AuthContextValue {
   user: User;
   /** space slug -> my role; instance admins get every space as 'admin' (server-provided). */
-  memberships: Record<string, SpaceRole>;
+  memberships: Record<string, SpaceAccessRole>;
   logout: () => void;
   loggingOut: boolean;
 }
@@ -33,7 +31,9 @@ const AuthContext = createContext<AuthContextValue | null>(null);
  */
 export function useAuth(): AuthContextValue {
   const ctx = useContext(AuthContext);
+
   if (!ctx) throw new Error('useAuth must be used within <AuthProvider>, and only once authenticated');
+
   return ctx;
 }
 
@@ -64,6 +64,7 @@ export function useAuthOptional(): AuthContextValue | null {
 export function useSpaceRole(space: string | undefined): SpaceRole | undefined {
   const { memberships } = useAuth();
   const { data } = useQuery({ queryKey: ['spaces'], queryFn: api.listSpaces });
+
   return resolveSpaceRole(memberships, data?.spaces, space);
 }
 
@@ -71,104 +72,42 @@ export interface AuthProviderProps {
   children: ReactNode;
 }
 
-/**
- * Boots the app behind an auth gate. Fetches GET /api/auth/state (public)
- * and renders exactly one of: first-run setup, login, or `children` (the
- * real app, wrapped in the user/memberships context). Also listens for the
- * "unauthorized" event api.ts's request() dispatches on any 401 — from
- * anywhere in the app, that drops straight back to the login screen by
- * simply re-fetching auth state (the server is the source of truth for
- * what "logged out" looks like; no need to hand-construct it here).
- */
+/** Renders the private gate from the root session projection. */
 export function AuthProvider({ children }: AuthProviderProps) {
   const { t } = useTranslation('app');
-  const queryClient = useQueryClient();
-  const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ['auth', 'state'],
-    queryFn: api.getAuthState,
-  });
+  const session = useSessionProjection();
+  const phase = session.model.phase;
 
-  // Round 10: brings a device that's never set localStorage in line with the
-  // user's saved profile preference the first time it's seen — see
-  // reconcileLanguageFromProfile's own doc comment for why this is a no-op
-  // in every other case.
-  // Optional analytics: the server offers a key only when the operator switched it on (server/analytics.ts).
-  const analytics = data?.analytics;
-  useEffect(() => {
-    initAnalytics(analytics);
-  }, [analytics]);
-
-  const profileLang = data?.user?.lang;
-  useEffect(() => {
-    reconcileLanguageFromProfile(profileLang);
-  }, [profileLang]);
-
-  useEffect(() => {
-    function handleUnauthorized() {
-      void refetch();
-    }
-    window.addEventListener(UNAUTHORIZED_EVENT, handleUnauthorized);
-    return () => window.removeEventListener(UNAUTHORIZED_EVENT, handleUnauthorized);
-  }, [refetch]);
-
-  // "GET /api/me/stars on boot (after auth)" — fire this once a session is
-  // confirmed, in parallel with whatever the first routed screen needs,
-  // rather than waiting for the first component that happens to render a
-  // star toggle to discover it needs the data. Above the early returns
-  // below (hooks can't be called conditionally); keyed on the user id so it
-  // only actually re-fires across an actual login/logout, not every render.
-  const userId = data?.user?.id;
-  useEffect(() => {
-    if (userId) void queryClient.prefetchQuery({ queryKey: STARS_QUERY_KEY, queryFn: api.getStars });
-  }, [userId, queryClient]);
-
-  const logoutMutation = useMutation({
-    mutationFn: api.logout,
-    onSettled: () => {
-      // Wipe every cached page/tree/stars/etc so a different user logging
-      // in on the same browser never sees a flash of the previous session's
-      // data; then re-fetch auth state to drop to the login screen.
-      queryClient.clear();
-      void refetch();
-    },
-  });
-
-  if (isLoading) {
+  if (phase._tag === 'Checking' || phase._tag === 'Retiring' || phase._tag === 'AwaitingPrevious' ||
+      phase._tag === 'PreviousReleaseFailed' || phase._tag === 'RetryingPrevious') {
     return <CenteredMessage>{t('auth.loading')}</CenteredMessage>;
   }
 
-  if (isError || !data) {
-    return (
-      <CenteredMessage>
-        {t('auth.connectionError')}{' '}
-        <button type="button" onClick={() => refetch()} className="underline underline-offset-2">
-          {t('auth.retry')}
-        </button>
-      </CenteredMessage>
-    );
+  if (phase._tag === 'Failed') {
+    return <CenteredMessage>{t('auth.connectionError')}{' '}
+      <button type="button" onClick={session.refresh} className="underline underline-offset-2">
+        {t('auth.retry')}
+      </button>
+    </CenteredMessage>;
   }
 
-  if (data.needsSetup) {
-    return <SetupScreen onDone={() => refetch()} />;
-  }
+  if (phase._tag === 'Guest') {
+    return <GuestGate onDone={session.refresh} signIn={phase.state.signIn} demo={phase.state.demo}
+      credentialFetch={(input, init) => fetchWithPrincipal(input, init, expected => {
+        if (!session.isCurrent() || (expected !== undefined && expected !== 'anonymous')) throw new ExpectedPrincipalError('mismatch');
 
-  if (!data.user) {
-    return <GuestGate onDone={() => refetch()} google={data.google} demo={data.demo} />;
+        return 'anonymous';
+      })} />;
   }
 
   const value: AuthContextValue = {
-    user: data.user,
-    memberships: data.memberships,
-    logout: () => logoutMutation.mutate(),
-    loggingOut: logoutMutation.isPending,
+    user: phase.state.user,
+    memberships: phase.state.memberships,
+    logout: session.logout,
+    loggingOut: false,
   };
 
-  return (
-    <AuthContext.Provider value={value}>
-      <SigninParamCleaner />
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}><SigninParamCleaner />{children}</AuthContext.Provider>;
 }
 
 /**
@@ -188,6 +127,7 @@ function GuestGate(loginProps: ComponentProps<typeof LoginScreen>) {
   const navigate = useNavigate();
   const target = publicUrlForAppPath(location.pathname);
   const probe = target !== null && !new URLSearchParams(location.search).has('signin');
+
   const { data: site, isLoading } = useQuery({
     queryKey: publicSiteInfoKey('path', target?.space ?? ''),
     queryFn: () => api.getPublicSite(target!.space),
@@ -206,6 +146,7 @@ function GuestGate(loginProps: ComponentProps<typeof LoginScreen>) {
   }, [probe, site, location.pathname, location.search, location.hash, navigate]);
 
   if (probe && (isLoading || site)) return <CenteredMessage>{t('auth.loading')}</CenteredMessage>;
+
   return <LoginScreen {...loginProps} />;
 }
 
@@ -215,17 +156,19 @@ function SigninParamCleaner() {
   const navigate = useNavigate();
   useEffect(() => {
     const params = new URLSearchParams(location.search);
+
     if (!params.has('signin')) return;
     params.delete('signin');
     const search = params.toString();
     navigate({ pathname: location.pathname, search: search ? `?${search}` : '', hash: location.hash }, { replace: true });
   }, [location.pathname, location.search, location.hash, navigate]);
+
   return null;
 }
 
 function CenteredMessage({ children }: { children: ReactNode }) {
   return (
-    <div className="flex h-full items-center justify-center bg-white p-4 text-center text-sm text-neutral-500 dark:bg-neutral-950 dark:text-neutral-400">
+    <div className="flex h-full items-center justify-center bg-surface p-4 text-center text-sm text-muted dark:bg-background dark:text-muted">
       {children}
     </div>
   );

@@ -1,0 +1,19 @@
+{
+  "trash": {
+    "emptyOutcomeUnknown": "No se pudo confirmar si la papelera se vació. Revisa la lista antes de intentarlo de nuevo.",
+    "filters": {
+      "from": "Desde",
+      "to": "Hasta"
+    },
+    "pagination": {
+      "range": "{{from}}–{{to}} de {{total}}",
+      "prev": "Atrás",
+      "next": "Siguiente"
+    },
+    "confirmName": {
+      "label": "Escribe el nombre para confirmar",
+      "hint": "Eliminar para siempre se activa cuando el nombre coincide.",
+      "matches": "El nombre coincide. Eliminar para siempre está activado."
+    }
+  }
+}

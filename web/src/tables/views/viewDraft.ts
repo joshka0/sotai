@@ -19,7 +19,7 @@ import type { TableView } from '@shared/contracts';
  * A viewer (role) may hold drafts but may not save them — spec §12.
  */
 
-const STORAGE_PREFIX = 'folio:table-draft';
+const STORAGE_PREFIX = 'sotai:table-draft';
 
 /** Key is per page + per view, so drafts of different views don't collide. */
 export function draftKey(pageId: string, viewId: string): string {
@@ -66,9 +66,12 @@ export function isDirty(base: TableView, draft: TableView): boolean {
 export function loadDraft(pageId: string, view: TableView): TableView | null {
   try {
     const raw = window.localStorage.getItem(draftKey(pageId, view.id));
+
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<DraftableFields>;
+
     if (!parsed || typeof parsed !== 'object') return null;
+
     const merged: TableView = {
       ...view,
       columns: parsed.columns ?? view.columns,
@@ -77,6 +80,7 @@ export function loadDraft(pageId: string, view: TableView): TableView | null {
       rowHeight: parsed.rowHeight ?? view.rowHeight,
       frozen: parsed.frozen ?? view.frozen,
     };
+
     // A "draft" identical to the saved view is noise — drop it so the
     // Save/Add buttons don't appear for no reason.
     return isDirty(view, merged) ? merged : null;
@@ -89,10 +93,13 @@ export function loadDraft(pageId: string, view: TableView): TableView | null {
 export function saveDraft(pageId: string, base: TableView, draft: TableView | null): void {
   try {
     const key = draftKey(pageId, base.id);
+
     if (!draft || !isDirty(base, draft)) {
       window.localStorage.removeItem(key);
+
       return;
     }
+
     window.localStorage.setItem(key, JSON.stringify(draftableOf(draft)));
   } catch {
     // Quota exceeded / storage disabled. The draft still works in memory
@@ -122,6 +129,7 @@ export function makeView(id: string, name: string, from?: TableView): TableView 
       filter: { op: from.filter.op, rules: from.filter.rules.map((rule) => ({ ...rule })) },
     };
   }
+
   return {
     id,
     name,

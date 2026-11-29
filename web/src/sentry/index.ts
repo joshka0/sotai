@@ -20,11 +20,17 @@ import { scrubBreadcrumb, scrubEvent, scrubUrl } from '@shared/sentryScrub';
 type SentryReact = typeof import('@sentry/react');
 
 let sentry: SentryReact | null = null;
+
 let loading: Promise<SentryReact | null> | null = null;
+
 let started = false;
+
 let release: string | undefined;
+
 let replayOn = false;
+
 const pendingErrors: unknown[] = [];
+
 let currentUserId: string | null = null;
 
 /** Whether error reporting was switched on by the server and has loaded. The dialog is offered only then. */
@@ -100,7 +106,7 @@ export function initSentry(config: SentryWebConfig | undefined): void {
   started = true;
   replayOn = replayWanted(config);
   // Lets stylesheets show what only makes sense with reporting on (the board Help dialog's "Found an issue?" link).
-  document.documentElement.dataset.folioReport = 'on';
+  document.documentElement.dataset.sotaiReport = 'on';
   release = config.release;
   loading = import('@sentry/react')
     .then((mod) => {
@@ -121,15 +127,19 @@ export function initSentry(config: SentryWebConfig | undefined): void {
       });
       mod.addEventProcessor((event) => scrubEvent(event));
       sentry = mod;
+
       if (currentUserId) mod.setUser({ id: currentUserId });
+
       for (const err of pendingErrors.splice(0)) mod.captureException(err);
+
       return mod;
     })
     .catch(() => {
       // A blocked or failed load (ad blocker, offline) must never affect the app.
       started = false;
       replayOn = false;
-      delete document.documentElement.dataset.folioReport;
+      delete document.documentElement.dataset.sotaiReport;
+
       return null;
     });
 }
@@ -137,13 +147,16 @@ export function initSentry(config: SentryWebConfig | undefined): void {
 /** Tags what follows with the signed-in user's id (nothing else); null on sign-out. */
 export function setSentryUser(userId: string | null): void {
   currentUserId = userId;
+
   if (sentry) sentry.setUser(userId ? { id: userId } : null);
 }
 
 /** Reports an error the app caught itself (an error boundary). A no-op while reporting is off. Returns the event id once known. */
 export function captureError(error: unknown): string | undefined {
   if (sentry) return sentry.captureException(error);
+
   if (started && pendingErrors.length < 10) pendingErrors.push(error);
+
   return undefined;
 }
 
@@ -165,15 +178,22 @@ export interface PageContext {
 export function describePath(pathname: string, pageKind?: string): PageContext {
   const path = scrubUrl(pathname) ?? '/';
   const page = /^\/s\/([^/]+)\/p\/([^/]+)/.exec(pathname);
+
   if (page) return { path, space: decodeURIComponent(page[1]!), pageId: decodeURIComponent(page[2]!), kind: pageKind || 'page' };
   const space = /^\/s\/([^/]+)(?:\/(d|graph|settings))?/.exec(pathname);
+
   if (space) {
     const section = space[2];
+
     return { path, space: decodeURIComponent(space[1]!), kind: section === 'd' ? 'folder' : (section ?? 'space') };
   }
+
   if (pathname.startsWith('/admin/')) return { path, kind: 'admin' };
+
   if (pathname.startsWith('/share/')) return { path, kind: 'share' };
+
   if (pathname.startsWith('/public')) return { path, kind: 'public' };
+
   return { path, kind: 'other' };
 }
 
@@ -199,12 +219,17 @@ export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
  */
 export async function sendFeedback({ message, context, image, associatedEventId: givenEventId, attachReplay = false }: FeedbackInput): Promise<string> {
   const mod = sentry ?? (await loading);
+
   if (!mod) throw new Error('error reporting is not available');
+
   const attachments = image
     ? [{ filename: image.name || 'screenshot.png', data: new Uint8Array(await image.arrayBuffer()), contentType: image.type || 'image/png' }]
     : undefined;
+
   const tags: Record<string, string> = { page_kind: context.kind, ...(release ? { release } : {}) };
+
   if (context.space) tags.space = context.space;
+
   if (context.pageId) tags.page_id = context.pageId;
   tags.browser = browserName(typeof navigator === 'undefined' ? '' : navigator.userAgent);
   const associatedEventId = givenEventId || lastSentryEventId();
@@ -214,17 +239,21 @@ export async function sendFeedback({ message, context, image, associatedEventId:
   // to being a buffer afterwards: a report must not turn on continuous recording of the rest of the visit.
   const replay = replayOn ? mod.getReplay() : undefined;
   const buffered = replay?.getRecordingMode() === 'buffer';
+
   try {
     if (replay && buffered) {
       if (attachReplay) await replay.flush();
       else await replay.stop({ flush: false });
     }
+
     const id = mod.captureFeedback(
-      { message: message.trim(), url, source: 'folio-report-problem', tags, ...(associatedEventId ? { associatedEventId } : {}) },
+      { message: message.trim(), url, source: 'sotai-report-problem', tags, ...(associatedEventId ? { associatedEventId } : {}) },
       attachments ? { attachments } : undefined,
     );
+
     // The replay processor links the report to the recording asynchronously: wait until the event has left.
     if (replay && buffered) await mod.flush(5000);
+
     return id;
   } finally {
     if (replay && buffered) {
@@ -241,8 +270,10 @@ export async function sendFeedback({ message, context, image, associatedEventId:
 /** A short "Chrome 130" style label; the full user agent travels with the event anyway. */
 export function browserName(ua: string): string {
   const m = /(Edg|OPR|Firefox|Chrome|CriOS|FxiOS|Version)\/(\d+)/.exec(ua);
+
   if (!m) return 'unknown';
   const name = { Edg: 'Edge', OPR: 'Opera', CriOS: 'Chrome', FxiOS: 'Firefox', Version: /Safari/.test(ua) ? 'Safari' : 'Browser' }[m[1]!] ?? m[1]!;
+
   return `${name} ${m[2]}`;
 }
 
@@ -251,7 +282,8 @@ export function __resetSentryForTests(): void {
   loading = null;
   started = false;
   replayOn = false;
-  if (typeof document !== 'undefined') delete document.documentElement.dataset.folioReport;
+
+  if (typeof document !== 'undefined') delete document.documentElement.dataset.sotaiReport;
   release = undefined;
   pendingErrors.length = 0;
   currentUserId = null;

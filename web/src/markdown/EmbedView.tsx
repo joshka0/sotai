@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { registerSessionCache } from '../sessionCaches';
 import { useTranslation } from 'react-i18next';
 import { EMBED_MAX_DEPTH, type EmbedPayload } from '@shared/contracts';
 import { Markdown } from './index';
@@ -33,29 +34,40 @@ export interface EmbedViewProps {
 }
 
 type EmbedProblem = 'missing' | 'fragment' | 'forbidden' | 'unsupported' | 'failed';
+
 type EmbedState = { status: 'loading' } | { status: 'ready'; payload: EmbedPayload } | { status: 'problem'; problem: EmbedProblem };
 
 const TTL_MS = 30_000;
+
 const cache = new Map<string, { at: number; state: EmbedState }>();
+
 const inflight = new Map<string, Promise<EmbedState>>();
 
 function embedUrl(pageId: string, fragment: string | null, depth: number, publicSpace: string | undefined): string {
   const query = new URLSearchParams({ depth: String(depth) });
+
   if (fragment) query.set('fragment', fragment);
+
   const base = publicSpace
     ? `/api/public/spaces/${encodeURIComponent(publicSpace)}/pages/${encodeURIComponent(pageId)}/embed`
     : `/api/pages/${encodeURIComponent(pageId)}/embed`;
+
   return `${base}?${query.toString()}`;
 }
 
 async function load(url: string): Promise<EmbedState> {
   try {
     const res = await fetch(url, { credentials: 'same-origin' });
+
     if (res.ok) return { status: 'ready', payload: (await res.json()) as EmbedPayload };
     const message = ((await res.json().catch(() => null)) as { error?: string } | null)?.error ?? '';
+
     if (res.status === 404) return { status: 'problem', problem: /fragment/i.test(message) ? 'fragment' : 'missing' };
+
     if (res.status === 403 || res.status === 401) return { status: 'problem', problem: 'forbidden' };
+
     if (res.status === 400) return { status: 'problem', problem: 'unsupported' };
+
     return { status: 'problem', problem: 'failed' };
   } catch {
     return { status: 'problem', problem: 'failed' };
@@ -65,18 +77,26 @@ async function load(url: string): Promise<EmbedState> {
 /** One request per embed per half minute: a re-render of the page (a language switch, a late wikilink answer) redraws its embeds without asking again. */
 function fetchEmbed(url: string): Promise<EmbedState> {
   const hit = cache.get(url);
+
   if (hit && Date.now() - hit.at < TTL_MS) return Promise.resolve(hit.state);
   const pending = inflight.get(url);
+
   if (pending) return pending;
+
   const request = load(url)
-    .then((state) => {
+    .then((state): EmbedState => {
+      if (inflight.get(url) !== request) return { status: 'loading' };
+
       if (state.status === 'ready') cache.set(url, { at: Date.now(), state });
+
       return state;
     })
     .finally(() => {
-      inflight.delete(url);
+      if (inflight.get(url) === request) inflight.delete(url);
     });
+
   inflight.set(url, request);
+
   return request;
 }
 
@@ -85,6 +105,8 @@ export function clearEmbedCache(): void {
   cache.clear();
   inflight.clear();
 }
+
+registerSessionCache(clearEmbedCache);
 
 export function EmbedView({ pageId, fragment, label, depth, chain, publicSite }: EmbedViewProps) {
   const { t } = useTranslation('markdown');
@@ -95,8 +117,10 @@ export function EmbedView({ pageId, fragment, label, depth, chain, publicSite }:
   // One stable object per (depth, chain): <Markdown> keeps its rendered output while its props are the same.
   const chainKey = chain.join('|');
   const nested = useMemo(() => ({ depth, chain: [...chain, pageId] }), [depth, chainKey, pageId]);
+
   const [state, setState] = useState<EmbedState>(() => {
     const hit = cache.get(url);
+
     return hit ? hit.state : { status: 'loading' };
   });
 
@@ -106,26 +130,31 @@ export function EmbedView({ pageId, fragment, label, depth, chain, publicSite }:
     void fetchEmbed(url).then((next) => {
       if (!cancelled) setState(next);
     });
+
     return () => {
       cancelled = true;
     };
   }, [url, cycle, tooDeep]);
 
-  if (cycle) return <p className="folio-embed__note">{t('embed.cycle', { title: label })}</p>;
-  if (tooDeep) return <p className="folio-embed__note">{t('embed.depth', { max: EMBED_MAX_DEPTH })}</p>;
-  if (state.status === 'loading') return <p className="folio-embed__note">{t('embed.loading', { title: label })}</p>;
+  if (cycle) return <p className="sotai-embed__note">{t('embed.cycle', { title: label })}</p>;
+
+  if (tooDeep) return <p className="sotai-embed__note">{t('embed.depth', { max: EMBED_MAX_DEPTH })}</p>;
+
+  if (state.status === 'loading') return <p className="sotai-embed__note">{t('embed.loading', { title: label })}</p>;
+
   if (state.status === 'problem') {
-    return <p className="folio-embed__note folio-embed__note--problem">{t(`embed.${state.problem}`, { title: label })}</p>;
+    return <p className="sotai-embed__note sotai-embed__note--problem">{t(`embed.${state.problem}`, { title: label })}</p>;
   }
 
   const { payload } = state;
   const hash = fragmentHash(fragment);
   const href = publicSite ? `${publicSite.pageUrl(payload.id)}${hash}` : `/s/${encodeURIComponent(payload.space)}/p/${encodeURIComponent(payload.id)}${hash}`;
+
   return (
     <>
-      <a className="folio-embed__title" href={href} data-folio-nav={href} title={t('embed.open', { title: payload.title })}>
+      <a className="sotai-embed__title" href={href} data-sotai-nav={href} title={t('embed.open', { title: payload.title })}>
         {payload.title}
-        {fragment ? <span className="folio-embed__fragment"> &rsaquo; {fragment}</span> : null}
+        {fragment ? <span className="sotai-embed__fragment"> &rsaquo; {fragment}</span> : null}
       </a>
       <Markdown
         markdown={payload.markdown}

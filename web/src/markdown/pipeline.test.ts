@@ -72,9 +72,9 @@ describe('renderMarkdownToHtml: GFM alerts', () => {
 });
 
 describe('renderMarkdownToHtml: relative links & images', () => {
-  it('rewrites a relative .md link href to a data-folio-link with the resolved path', () => {
+  it('rewrites a relative .md link href to a data-sotai-link with the resolved path', () => {
     const html = renderMarkdownToHtml('See [onboarding](../onboarding.md).', opts);
-    expect(html).toContain('data-folio-link="onboarding.md"');
+    expect(html).toContain('data-sotai-link="onboarding.md"');
   });
 
   it('rewrites a relative image src to the /files/<space>/... route', () => {
@@ -92,7 +92,7 @@ describe('renderMarkdownToHtml: relative links & images', () => {
   it('leaves an app-absolute link href untouched', () => {
     const html = renderMarkdownToHtml('[file](/a/deadbeef/file.pdf)', opts);
     expect(html).toContain('href="/a/deadbeef/file.pdf"');
-    expect(html).not.toContain('data-folio-link');
+    expect(html).not.toContain('data-sotai-link');
   });
 
   it('marks external links target=_blank rel=noopener and leaves the href untouched', () => {
@@ -100,36 +100,36 @@ describe('renderMarkdownToHtml: relative links & images', () => {
     expect(html).toContain('href="https://example.com/docs"');
     expect(html).toContain('target="_blank"');
     expect(html).toMatch(/rel="noopener noreferrer"/);
-    expect(html).not.toContain('data-folio-link');
+    expect(html).not.toContain('data-sotai-link');
   });
 
   it('does not touch same-page hash links', () => {
     const html = renderMarkdownToHtml('[jump](#section)', opts);
     expect(html).toContain('href="#section"');
-    expect(html).not.toContain('data-folio-link');
+    expect(html).not.toContain('data-sotai-link');
   });
 
   it('rewrites a non-markdown relative link to the /files/<space>/... route, same as images (round 8)', () => {
     const html = renderMarkdownToHtml('[zip](./export.zip)', opts);
-    expect(html).not.toContain('data-folio-link');
+    expect(html).not.toContain('data-sotai-link');
     expect(html).toContain('href="/files/engineering/architecture/export.zip"');
   });
 
   it('marks a percent-encoded .md link as an in-app page link (resolved by /api/resolve)', () => {
     const html = renderMarkdownToHtml('[guide](<guide/Getting Started.md>)', opts);
-    expect(html).toContain('data-folio-link="architecture/guide/Getting%20Started.md"');
+    expect(html).toContain('data-sotai-link="architecture/guide/Getting%20Started.md"');
     expect(html).not.toContain('/files/');
   });
 
   it('an extensionless link is tried as a page first and keeps its raw-file link as the fallback', () => {
     let html = renderMarkdownToHtml('[next](../getting-started#install)', opts);
-    expect(html).toContain('data-folio-link="getting-started"');
-    expect(html).toContain('data-folio-file=""');
+    expect(html).toContain('data-sotai-link="getting-started"');
+    expect(html).toContain('data-sotai-file=""');
     expect(html).toContain('href="/files/engineering/getting-started#install"');
     // `LICENSE`, `Makefile`: the same shape — the click handler opens the file when no page matches.
     html = renderMarkdownToHtml('[License](../LICENSE)', opts);
     expect(html).toContain('href="/files/engineering/LICENSE"');
-    expect(html).toContain('data-folio-link="LICENSE"');
+    expect(html).toContain('data-sotai-link="LICENSE"');
     expect(html).toContain('target="_blank"');
     expect(html).toMatch(/rel="noopener noreferrer"/);
   });
@@ -161,11 +161,11 @@ describe('renderMarkdownToHtml: relative links & images', () => {
   });
 
   // Negative case: an internal page link is SPA navigation (index.tsx
-  // intercepts the click via data-folio-link), never a new-tab destination —
+  // intercepts the click via data-sotai-link), never a new-tab destination —
   // round 25 must not touch this branch.
-  it('does not add target/rel to an internal markdown-page data-folio-link (round 25)', () => {
+  it('does not add target/rel to an internal markdown-page data-sotai-link (round 25)', () => {
     const html = renderMarkdownToHtml('See [onboarding](../onboarding.md).', opts);
-    expect(html).toContain('data-folio-link="onboarding.md"');
+    expect(html).toContain('data-sotai-link="onboarding.md"');
     expect(html).not.toContain('target=');
     expect(html).not.toContain('rel=');
   });
@@ -203,9 +203,9 @@ describe('renderMarkdownToHtml: shareToken (round 8, public /share/:token route)
     expect(html).toContain('share=a%20b%2Fc');
   });
 
-  it('does not touch a markdown-page data-folio-link (not a /files/ URL)', () => {
+  it('does not touch a markdown-page data-sotai-link (not a /files/ URL)', () => {
     const html = renderMarkdownToHtml('See [onboarding](../onboarding.md).', shareOpts);
-    expect(html).toContain('data-folio-link="onboarding.md"');
+    expect(html).toContain('data-sotai-link="onboarding.md"');
     expect(html).not.toContain('share=abc123');
   });
 
@@ -219,13 +219,13 @@ describe('renderMarkdownToHtml: shareToken (round 8, public /share/:token route)
 describe('renderMarkdownToHtml: ==highlight== (shared/highlight.ts)', () => {
   it('turns ==text==\'s optional {.token} into a coloured <mark>, sanitized className intact', () => {
     const html = renderMarkdownToHtml('a ==b=={.green} c', opts);
-    expect(html).toContain('<mark class="folio-hl folio-hl-green">b</mark>');
+    expect(html).toContain('<mark class="sotai-hl sotai-hl-green">b</mark>');
     expect(html).not.toContain('{.green}');
   });
 
   it('defaults to yellow with no {.token}, and keeps legacy <mark> rendering exactly as before (round 21)', () => {
     const html = renderMarkdownToHtml('==sun== and <mark>yellow</mark>', opts);
-    expect(html).toContain('<mark class="folio-hl folio-hl-yellow">sun</mark>');
+    expect(html).toContain('<mark class="sotai-hl sotai-hl-yellow">sun</mark>');
     expect(html).toContain('<mark>yellow</mark>');
   });
 });
@@ -299,8 +299,8 @@ describe('renderMarkdownToHtml: task lists', () => {
 describe('renderMarkdownToHtml: tables', () => {
   it('wraps tables in a horizontally-scrollable container', () => {
     const html = renderMarkdownToHtml('| A | B |\n| --- | --- |\n| 1 | 2 |', opts);
-    expect(html).toContain('class="folio-table-wrap"');
-    expect(html).toMatch(/<div class="folio-table-wrap"><table>/);
+    expect(html).toContain('class="sotai-table-wrap"');
+    expect(html).toMatch(/<div class="sotai-table-wrap"><table>/);
   });
 
   // Round 16: server/confluenceImport.ts neutralizes a literal <br> inside a
@@ -327,7 +327,7 @@ describe('renderMarkdownToHtml: tables', () => {
         '</tbody></table>',
       opts,
     );
-    expect(html).toContain('<div class="folio-table-wrap"><table>');
+    expect(html).toContain('<div class="sotai-table-wrap"><table>');
     expect(html).toContain('<td rowspan="2">Owner</td>');
     expect(html).toContain('<td colspan="2"><ul><li>one</li><li>two</li></ul></td>');
   });
@@ -339,9 +339,9 @@ describe('renderMarkdownToHtml: fit/scroll toggle', () => {
     // The button comes AFTER the table, not before — the wrap/table prefix
     // above must stay an exact match for the two toContain assertions there.
     expect(html).toContain(
-      '<button type="button" class="folio-table-toggle" data-table-toggle="0" aria-label="Show original column widths (scroll)"></button>',
+      '<button type="button" class="sotai-table-toggle" data-table-toggle="0" aria-label="Show original column widths (scroll)"></button>',
     );
-    expect(html.indexOf('</table>')).toBeLessThan(html.indexOf('folio-table-toggle'));
+    expect(html.indexOf('</table>')).toBeLessThan(html.indexOf('sotai-table-toggle'));
   });
 
   it('numbers several tables in one page in document order', () => {
@@ -353,18 +353,18 @@ describe('renderMarkdownToHtml: fit/scroll toggle', () => {
     expect(html).toContain('data-table-toggle="1"');
   });
 
-  it('does NOT add a toggle to a table with explicit column widths — folio-table-sized is already permanently fixed-layout', () => {
+  it('does NOT add a toggle to a table with explicit column widths — sotai-table-sized is already permanently fixed-layout', () => {
     const html = renderMarkdownToHtml(
-      '[//]: # (folio-table: w=1:30%,2:30%)\n\n| a | b |\n| - | - |\n| x | y |',
+      '[//]: # (sotai-table: w=1:30%,2:30%)\n\n| a | b |\n| - | - |\n| x | y |',
       opts,
     );
-    expect(html).toContain('folio-table-sized');
-    expect(html).not.toContain('folio-table-toggle');
+    expect(html).toContain('sotai-table-sized');
+    expect(html).not.toContain('sotai-table-toggle');
   });
 
   it('still counts a sized table against the page-wide index, so a later unsized table keeps a stable position', () => {
     const html = renderMarkdownToHtml(
-      '[//]: # (folio-table: w=1:30%,2:30%)\n\n| a | b |\n| - | - |\n| x | y |\n\ntext\n\n| C | D |\n| --- | --- |\n| 3 | 4 |',
+      '[//]: # (sotai-table: w=1:30%,2:30%)\n\n| a | b |\n| - | - |\n| x | y |\n\ntext\n\n| C | D |\n| --- | --- |\n| 3 | 4 |',
       opts,
     );
     expect(html).not.toContain('data-table-toggle="0"');
@@ -375,26 +375,26 @@ describe('renderMarkdownToHtml: fit/scroll toggle', () => {
 describe('renderMarkdownToHtml: @mentions (round 15)', () => {
   const lookup = (handle: string): string | undefined => ({ ann: 'Ann Lee' })[handle];
 
-  it('wraps a known handle in a folio-mention span with the display name as title', () => {
+  it('wraps a known handle in a sotai-mention span with the display name as title', () => {
     const html = renderMarkdownToHtml('ping @ann please', { ...opts, mentionLookup: lookup });
-    expect(html).toContain('<span class="folio-mention" title="Ann Lee">@ann</span>');
+    expect(html).toContain('<span class="sotai-mention" title="Ann Lee">@ann</span>');
   });
 
   it('leaves an unknown handle as plain text', () => {
     const html = renderMarkdownToHtml('ping @ghost please', { ...opts, mentionLookup: lookup });
-    expect(html).not.toContain('folio-mention');
+    expect(html).not.toContain('sotai-mention');
     expect(html).toContain('@ghost');
   });
 
   it('does not match an e-mail address', () => {
     const html = renderMarkdownToHtml('contact ann@example.com for help', { ...opts, mentionLookup: lookup });
-    expect(html).not.toContain('folio-mention');
+    expect(html).not.toContain('sotai-mention');
     expect(html).toContain('ann@example.com');
   });
 
   it('does not highlight a handle inside inline code or a fenced code block', () => {
     const html = renderMarkdownToHtml('`@ann` and\n\n```\n@ann\n```\n', { ...opts, mentionLookup: lookup });
-    expect(html).not.toContain('folio-mention');
+    expect(html).not.toContain('sotai-mention');
     expect(html).toContain('@ann');
   });
 
@@ -407,7 +407,7 @@ describe('renderMarkdownToHtml: @mentions (round 15)', () => {
 
   it('leaves every @handle as plain text when no lookup is given at all', () => {
     const html = renderMarkdownToHtml('ping @ann please', opts);
-    expect(html).not.toContain('folio-mention');
+    expect(html).not.toContain('sotai-mention');
     expect(html).toContain('@ann');
   });
 });
@@ -431,9 +431,9 @@ describe('renderMarkdownToHtml: collapsible sections (round 5)', () => {
     const markdown = '# Doc\n\n## First\n\nBody one.\n\n## Second\n\nBody two.\n';
     const html = renderMarkdownToHtml(markdown, opts, cursorFor(markdown));
 
-    expect(html).toContain('class="folio-collapsible" data-collapse-slug="first"');
+    expect(html).toContain('class="sotai-collapsible" data-collapse-slug="first"');
     expect(html).toContain('data-collapse-toggle="first"');
-    expect(html).toContain('class="folio-collapsible-body"');
+    expect(html).toContain('class="sotai-collapsible-body"');
     // One real block ("Body one.") — not inflated by the whitespace text
     // nodes remark-rehype inserts between block elements. Grammatical
     // singular ("hidden block", not "hidden blocks") is itself a small
@@ -446,7 +446,7 @@ describe('renderMarkdownToHtml: collapsible sections (round 5)', () => {
     // "Second" starts a new section, not absorbed into "First"'s body.
     // (data-collapse-slug is NOT DOM-clobber-prefixed — only `id` is — so
     // this attribute needs no prefix, unlike the heading's own id below.)
-    const firstBodyEnd = html.indexOf('folio-collapsible-body');
+    const firstBodyEnd = html.indexOf('sotai-collapsible-body');
     const secondHeadingIndex = html.indexOf('id="user-content-second"');
     expect(secondHeadingIndex).toBeGreaterThan(firstBodyEnd);
   });
@@ -461,7 +461,7 @@ describe('renderMarkdownToHtml: collapsible sections (round 5)', () => {
   it('does not wrap h1 or h4+ headings', () => {
     const markdown = '# Title\n\nIntro.\n\n#### Deep\n\nText.\n';
     const html = renderMarkdownToHtml(markdown, opts, cursorFor(markdown));
-    expect(html).not.toContain('folio-collapsible');
+    expect(html).not.toContain('sotai-collapsible');
   });
 });
 
@@ -473,20 +473,20 @@ describe('renderMarkdownToHtml: directive fallback (round 13, defense in depth)'
   // true at the rendering level.
   it('renders a leaf ::pagetree directive as sanitized fallback text, never raw/unhandled', () => {
     const html = renderMarkdownToHtml('::pagetree{depth=2}', opts);
-    expect(html).toContain('class="folio-directive-fallback"');
+    expect(html).toContain('class="sotai-directive-fallback"');
     expect(html).toContain('page tree');
     expect(html).not.toContain('::pagetree');
   });
 
   it('falls back to the raw directive name for an unknown leaf directive (still never unhandled/raw syntax)', () => {
     const html = renderMarkdownToHtml('::mystery{x=1}', opts);
-    expect(html).toContain('class="folio-directive-fallback"');
+    expect(html).toContain('class="sotai-directive-fallback"');
     expect(html).toContain('::mystery');
   });
 
   it('names an empty container directive without collapsing it to an inline span', () => {
     const html = renderMarkdownToHtml(':::pagetree{depth=1}\n:::', opts);
-    expect(html).toContain('class="folio-directive-fallback-block"');
+    expect(html).toContain('class="sotai-directive-fallback-block"');
     expect(html).toContain('data-directive-label="page tree"');
   });
 });
@@ -535,9 +535,9 @@ describe('renderMarkdownToHtml: unknown CONTAINER directive keeps its body', () 
 
   it('degrades the directive itself to a neutral named block', () => {
     const html = renderMarkdownToHtml(':::note\nbody\n:::', opts);
-    expect(html).toContain('<div class="folio-directive-fallback-block" data-directive-label="::note">');
+    expect(html).toContain('<div class="sotai-directive-fallback-block" data-directive-label="::note">');
     // The old inline-span shape would have replaced the body outright.
-    expect(html).not.toContain('class="folio-directive-fallback"');
+    expect(html).not.toContain('class="sotai-directive-fallback"');
   });
 
   it('survives the sanitizer (the label attribute is on the allowlist)', () => {
@@ -548,7 +548,7 @@ describe('renderMarkdownToHtml: unknown CONTAINER directive keeps its body', () 
 
   it('keeps nested markdown inside the body working (links, emphasis)', () => {
     const html = renderMarkdownToHtml(':::info\nsee [here](./other.md) and *important*\n:::', opts);
-    expect(html).toContain('data-folio-link="architecture/other.md"');
+    expect(html).toContain('data-sotai-link="architecture/other.md"');
     expect(html).toContain('<em>important</em>');
   });
 
@@ -569,7 +569,7 @@ describe('renderMarkdownToHtml: a colon in ordinary text', () => {
   it('a time stays a time, without an extra colon and without a wrapper', () => {
     const html = renderMarkdownToHtml('At 15:16 — the socket, at 17:25–17:27 too.', {} as never);
     expect(html).toContain('At 15:16 — the socket, at 17:25–17:27 too.');
-    expect(html).not.toContain('folio-directive-fallback');
+    expect(html).not.toContain('sotai-directive-fallback');
     expect(html).not.toContain('::16');
   });
 
@@ -578,7 +578,7 @@ describe('renderMarkdownToHtml: a colon in ordinary text', () => {
   });
 
   it('but a declared ::pagetree still has its visible fallback', () => {
-    expect(renderMarkdownToHtml('::pagetree{depth=2}', {} as never)).toContain('folio-directive-fallback');
+    expect(renderMarkdownToHtml('::pagetree{depth=2}', {} as never)).toContain('sotai-directive-fallback');
   });
 });
 
@@ -624,20 +624,20 @@ describe('renderMarkdownToHtml: nested lists', () => {
  * blockquote). So Reading mode is correct per GFM/CommonMark; it is the live
  * widget of the editor that draws a table where there should be none (moved
  * to the report for the editor agent, the editor/** files were not touched
- * here). Reading now only marks these lines visually (`.folio-stray-table`,
+ * here). Reading now only marks these lines visually (`.sotai-stray-table`,
  * strayTable.ts) instead of silently merging them into an unreadable line of
  * prose.
  */
 describe('renderMarkdownToHtml: a table without an empty line before it', () => {
   const tableLines = '| Key | Status |\n|---|---|\n| a | b |';
 
-  it('right after a callout — stays the text of the paragraph, marked as .folio-stray-table', () => {
+  it('right after a callout — stays the text of the paragraph, marked as .sotai-stray-table', () => {
     const html = renderMarkdownToHtml(`> [!NOTE]\n> The text of the note\n${tableLines}\n`, opts);
     expect(html).toContain('<div class="md-alert md-alert-note"');
-    expect(html).toContain('folio-stray-table'); // the paragraph itself is marked — see strayTable.ts
+    expect(html).toContain('sotai-stray-table'); // the paragraph itself is marked — see strayTable.ts
     expect(html).toContain('The text of the note');
     expect(html).not.toContain('<table>');
-    expect(html).not.toContain('folio-table-wrap');
+    expect(html).not.toContain('sotai-table-wrap');
     // the raw lines do not disappear — they are visible, only marked as "raw".
     expect(html).toContain('Key');
     expect(html).toContain('|---|---|');
@@ -646,39 +646,39 @@ describe('renderMarkdownToHtml: a table without an empty line before it', () => 
   it('right after an ordinary paragraph (without a callout) — it is a REAL table, GFM allows interrupting a paragraph', () => {
     const html = renderMarkdownToHtml(`just text\n${tableLines}\n`, opts);
     expect(html).toContain('<p>just text</p>');
-    expect(html).toContain('folio-table-wrap');
+    expect(html).toContain('sotai-table-wrap');
     expect(html).toContain('<table>');
-    expect(html).not.toContain('folio-stray-table');
+    expect(html).not.toContain('sotai-stray-table');
   });
 
   it('with an empty line before it inside a callout — a real table too (not a lazy continuation)', () => {
     const html = renderMarkdownToHtml(`> [!NOTE]\n> The text of the note\n>\n> ${tableLines.split('\n').join('\n> ')}\n`, opts);
-    expect(html).toContain('folio-table-wrap');
+    expect(html).toContain('sotai-table-wrap');
     expect(html).toContain('<table>');
-    expect(html).not.toContain('folio-stray-table');
+    expect(html).not.toContain('sotai-stray-table');
   });
 });
 
-// Owner ask, 22.09.2026: a pasted Folio page URL (exactly what TreeRow's own
+// Owner ask, 22.09.2026: a pasted Sotai page URL (exactly what TreeRow's own
 // "Copy link" produces) must render as the page — its title,
-// clickable, in-app — not the naked URL. `folioLinks` overrides
-// rehypeFolioPageLinks' resolve/ensureResolve (see rehypeFolioLinks.ts's own
+// clickable, in-app — not the naked URL. `sotaiLinks` overrides
+// rehypeSotaiPageLinks' resolve/ensureResolve (see rehypeSotaiLinks.ts's own
 // doc comment) so this exercises the real pipeline wiring end-to-end without
-// touching folioLinkIndex.ts's session-wide cache.
-describe('renderMarkdownToHtml: a link to a Folio page (round 22.09.2026)', () => {
-  const ORIGIN = 'https://folio.example.com';
+// touching sotaiLinkIndex.ts's session-wide cache.
+describe('renderMarkdownToHtml: a link to a Sotai page (round 22.09.2026)', () => {
+  const ORIGIN = 'https://sotai.example.com';
   const URL = `${ORIGIN}/s/team-sales/p/01M320X0C31RCCZN6HYD6YQ7J0`;
 
   it('a resolved title replaces the raw URL, with in-app nav wired up', () => {
     const html = renderMarkdownToHtml(URL, {
       ...opts,
       origin: ORIGIN,
-      folioLinks: {
+      sotaiLinks: {
         resolve: () => ({ title: 'Roadmap Q4', navPath: '/s/team-sales/p/01M320X0C31RCCZN6HYD6YQ7J0' }),
       },
     });
     expect(html).toContain('>Roadmap Q4</a>');
-    expect(html).toContain('data-folio-nav="/s/team-sales/p/01M320X0C31RCCZN6HYD6YQ7J0"');
+    expect(html).toContain('data-sotai-nav="/s/team-sales/p/01M320X0C31RCCZN6HYD6YQ7J0"');
     expect(html).not.toContain(URL);
   });
 
@@ -687,7 +687,7 @@ describe('renderMarkdownToHtml: a link to a Folio page (round 22.09.2026)', () =
     const html = renderMarkdownToHtml(URL, {
       ...opts,
       origin: ORIGIN,
-      folioLinks: {
+      sotaiLinks: {
         resolve: () => undefined,
         ensureResolve: () => {
           requested += 1;
@@ -695,13 +695,13 @@ describe('renderMarkdownToHtml: a link to a Folio page (round 22.09.2026)', () =
       },
     });
     expect(html).toContain(URL);
-    expect(html).not.toContain('data-folio-nav');
+    expect(html).not.toContain('data-sotai-nav');
     expect(requested).toBe(1); // resolution was kicked off, just hasn't landed
   });
 
   it('a foreign URL is left as an ordinary external link', () => {
     const html = renderMarkdownToHtml('https://example.com/anything', { ...opts, origin: ORIGIN });
     expect(html).toContain('href="https://example.com/anything"');
-    expect(html).not.toContain('data-folio-nav');
+    expect(html).not.toContain('data-sotai-nav');
   });
 });

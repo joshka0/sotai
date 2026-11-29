@@ -1,0 +1,19 @@
+{
+  "trash": {
+    "emptyOutcomeUnknown": "Não foi possível confirmar se a lixeira foi esvaziada. Verifique a lista antes de tentar novamente.",
+    "filters": {
+      "from": "De",
+      "to": "Para"
+    },
+    "pagination": {
+      "range": "{{from}}–{{to}} de {{total}}",
+      "prev": "Voltar",
+      "next": "Próximo"
+    },
+    "confirmName": {
+      "label": "Digite o nome para confirmar",
+      "hint": "Excluir permanentemente é ativado quando o nome corresponder.",
+      "matches": "Nome corresponde. Excluir permanentemente está ativado."
+    }
+  }
+}

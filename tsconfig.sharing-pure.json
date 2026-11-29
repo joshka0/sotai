@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "lib": ["ES2022"], "module": "ESNext",
+    "moduleResolution": "bundler", "strict": true, "types": [],
+    "noResolve": true, "noEmit": true, "skipLibCheck": true
+  },
+  "include": ["server/authz/*.ts", "server/authorization/*.pure.ts", "server/integrationHealth/*.pure.ts", "server/tasks/*.pure.ts", "shared/sharing.pure.ts", "server/htmlArtifacts.pure.ts"],
+  "exclude": ["**/*.test.ts"]
+}

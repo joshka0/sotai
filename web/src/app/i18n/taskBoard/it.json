@@ -1,0 +1,10 @@
+{
+  "help": {
+    "shortcuts": {
+      "taskBoard": {
+        "trigger": "Bacheche delle attività",
+        "desc": "Nuova pagina → Bacheca delle attività. Clicca Aggiungi attività in una colonna. Trascina una scheda in un'altra colonna."
+      }
+    }
+  }
+}

@@ -22,14 +22,18 @@ export interface PagetreeSegment {
 export type MarkdownSegmentWithPagetree = MarkdownSegment | PagetreeSegment;
 
 const DEFAULT_DEPTH = 2;
+
 const MIN_DEPTH = 1;
+
 const MAX_DEPTH = 5;
 
 /** Parses/clamps the `depth` attribute — 1..5, default 2 (DEV-PLAN Round 13). */
 export function parsePagetreeDepth(raw: string | null | undefined): number {
   if (raw === null || raw === undefined || raw === '') return DEFAULT_DEPTH;
   const n = Number.parseInt(raw, 10);
+
   if (!Number.isFinite(n)) return DEFAULT_DEPTH;
+
   return Math.min(MAX_DEPTH, Math.max(MIN_DEPTH, n));
 }
 
@@ -55,12 +59,15 @@ function findPagetreeDirectives(text: string): DirectiveSpan[] {
   visit(tree, (node) => {
     if (node.type !== 'leafDirective' && node.type !== 'containerDirective' && node.type !== 'textDirective') return;
     const directive = node as unknown as DirectiveNode;
+
     if (directive.name !== 'pagetree') return;
     const start = directive.position?.start.offset;
     const end = directive.position?.end.offset;
+
     if (start === undefined || end === undefined) return;
     spans.push({ start, end, depth: parsePagetreeDepth(directive.attributes?.depth) });
   });
+
   return spans.sort((a, b) => a.start - b.start);
 }
 
@@ -71,30 +78,39 @@ function findPagetreeDirectives(text: string): DirectiveSpan[] {
  * looks like a directive inside a code fence or inline code span), unlike a
  * regex would. pipeline.ts's own remark-directive pass (which runs on
  * whatever's LEFT in each resulting text segment) still provides the
- * sanitized-HTML fallback for any occurrence a non-Folio renderer sees, and
+ * sanitized-HTML fallback for any occurrence a non-Sotai renderer sees, and
  * for a directive somehow missed here (defense in depth, not the primary path).
  */
 export function splitPagetreeDirectives(segments: MarkdownSegment[]): MarkdownSegmentWithPagetree[] {
   const result: MarkdownSegmentWithPagetree[] = [];
+
   for (const segment of segments) {
     if (segment.type !== 'text') {
       result.push(segment);
       continue;
     }
+
     const spans = findPagetreeDirectives(segment.value);
+
     if (spans.length === 0) {
       result.push(segment);
       continue;
     }
+
     let cursor = 0;
+
     for (const span of spans) {
       const before = segment.value.slice(cursor, span.start);
+
       if (before.trim() !== '') result.push({ type: 'text', value: before } satisfies TextSegment);
       result.push({ type: 'pagetree', depth: span.depth });
       cursor = span.end;
     }
+
     const rest = segment.value.slice(cursor);
+
     if (rest.trim() !== '') result.push({ type: 'text', value: rest } satisfies TextSegment);
   }
+
   return result;
 }

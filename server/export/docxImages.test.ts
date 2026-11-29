@@ -1,12 +1,15 @@
-/** DOCX images: inline in mixed paragraphs, every embeddable format, |W sizing, visible placeholder. No database needed (storage is mocked). */
+/** DOCX images use stored attachments: formats, inline placement, sizing and placeholders. */
 import JSZip from 'jszip';
-import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'docx-img-'));
-vi.mock('../storage.js', () => ({ getSpaceDir: () => dir }));
+import { setUpTestSchema, deleteTestSpace } from '../db/testSchema.js';
+import * as fixture from '../fixture.js';
+import { treeFile } from '../content/fixture.js';
+
+let space: string, pageId: string;
+
+let cleanup: () => Promise<void>;
 
 const { renderDocx } = await import('./docx.js');
 
@@ -15,17 +18,22 @@ function png(w: number, h: number): Buffer {
   b.writeUInt32BE(0x89504e47, 0);
   b.writeUInt32BE(w, 16);
   b.writeUInt32BE(h, 20);
+
   return b;
 }
+
 const gif = Buffer.concat([Buffer.from('GIF89a', 'latin1'), Buffer.from([0x10, 0, 0x08, 0, 0, 0, 0])]); // 16x8
+
 const jpg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x04, 0x00, 0x00, 0xff, 0xc0, 0x00, 0x0b, 0x08, 0x00, 0x28, 0x00, 0x3c, 0x01, 0x01, 0x11, 0x00]); // 60x40
 
-const BASE = 'https://folio.example.com';
-const url = (n: string): string => `${BASE}/files/s/${n}`;
-const entry = { space: 's', title: 'T' } as never;
+const BASE = 'https://sotai.example.com';
+
+const url = (n: string): string => `${BASE}/files/${space}/${n}`;
 
 async function docx(markdown: string): Promise<{ xml: string; media: string[] }> {
+  const entry = await fixture.requireEntry(pageId);
   const zip = await JSZip.loadAsync(await renderDocx({ markdown, entry, baseUrl: BASE }));
+
   return {
     xml: await zip.file('word/document.xml')!.async('string'),
     media: Object.keys(zip.files).filter((n) => n.startsWith('word/media/') && !n.endsWith('/')),
@@ -33,13 +41,16 @@ async function docx(markdown: string): Promise<{ xml: string; media: string[] }>
 }
 
 describe('DOCX images', () => {
-  beforeAll(() => {
-    fs.writeFileSync(path.join(dir, 'a.png'), png(400, 200));
-    fs.writeFileSync(path.join(dir, 'b.jpg'), jpg);
-    fs.writeFileSync(path.join(dir, 'c.gif'), gif);
-    fs.writeFileSync(path.join(dir, 'd.avif'), Buffer.from('not decodable'));
+  beforeAll(async () => {
+    cleanup=await setUpTestSchema();
+    space=(await fixture.createSpace(`DOCX images ${Date.now()}`,null)).slug;
+    pageId=(await fixture.createPage({space,parentPath:'',title:'T',kind:'doc'})).id;
+    await treeFile(space,'a.png',png(400,200));
+    await treeFile(space,'b.jpg',jpg);
+    await treeFile(space,'c.gif',gif);
+    await treeFile(space,'d.avif',Buffer.from('not decodable'));
   });
-  afterAll(() => fs.rmSync(dir, { recursive: true, force: true }));
+  afterAll(async () => {await deleteTestSpace(space);await cleanup();});
 
   it('embeds PNG, JPEG and GIF inline next to text', async () => {
     const { xml, media } = await docx(`before ![a](${url('a.png')}) mid ![b](${url('b.jpg')}) and ![c](${url('c.gif')}) after`);

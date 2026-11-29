@@ -8,19 +8,32 @@ on:
 permissions:
   contents: read
 
+# @openuidev/lang-core (ADR 0048) sends install telemetry from its postinstall unless this is set.
+env:
+  OPENUI_TELEMETRY_DISABLED: '1'
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
+      - run: npm run lint
+      # R5 of the theme gate: no new raw palette classes or hex colours in UI chrome
+      # (ratchet: e2e/theme/r5-baseline.json). Static, no services.
+      - run: npm run check:theme-r5
+      # Frontend and pure tests with no Postgres, Redis or Docker. Known failures
+      # are listed in scripts/test-gate/vitest-baseline.txt; any other failure fails.
+      - run: node scripts/test-gate/vitest-gate.mjs web/ shared/
+        env:
+          DATABASE_URL: ''
       - run: npm run build

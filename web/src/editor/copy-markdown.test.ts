@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
 import { EditorState } from '@codemirror/state';
-import { FolioHighlight } from './highlight-syntax';
-import { FolioUnderline } from './underline-syntax';
-import { FolioStatus } from './status-syntax';
+import { SotaiHighlight } from './highlight-syntax';
+import { SotaiUnderline } from './underline-syntax';
+import { SotaiStatus } from './status-syntax';
 import { noSetextHeadings } from './markdown-setup';
 import { markdownForRange } from './copy-markdown';
 
@@ -16,10 +16,12 @@ function copy(marked: string): string {
   const source = marked.replace('‹', '');
   const to = source.indexOf('›');
   const doc = source.replace('›', '');
+
   const state = EditorState.create({
     doc,
-    extensions: [markdown({ base: markdownLanguage, extensions: [FolioHighlight, FolioUnderline, FolioStatus, noSetextHeadings] })],
+    extensions: [markdown({ base: markdownLanguage, extensions: [SotaiHighlight, SotaiUnderline, SotaiStatus, noSetextHeadings] })],
   });
+
   return markdownForRange(state, from, to);
 }
 

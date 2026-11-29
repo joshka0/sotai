@@ -35,10 +35,14 @@ export interface WikilinkQuery {
 export function findWikilinkQuery(lineText: string, offset: number): WikilinkQuery | null {
   const before = lineText.slice(0, offset);
   const open = before.lastIndexOf('[[');
+
   if (open < 0) return null;
   const query = before.slice(open + 2);
+
   if (query.length > MAX_QUERY) return null;
+
   if (query.includes(']')) return null;
+
   return { from: open + 2, query };
 }
 
@@ -49,6 +53,7 @@ export function findWikilinkQuery(lineText: string, offset: number): WikilinkQue
  */
 export function wikilinkRange(after: string, queryFrom: number, cursor: number): { from: number; to: number } {
   const trailing = after.startsWith(']]') ? 2 : after.startsWith(']') ? 1 : 0;
+
   return { from: queryFrom - 2, to: cursor + trailing };
 }
 
@@ -63,15 +68,19 @@ export interface RankedPage extends PageEntry {
 
 export function rankPages(query: string, entries: readonly PageEntry[], limit = 30): RankedPage[] {
   const ranked: RankedPage[] = [];
+
   for (const entry of entries) {
     const byTitle = fuzzyScore(query, entry.title);
     const byPath = byTitle === null ? fuzzyScore(query, entry.path) : null;
     const score = byTitle ?? (byPath === null ? null : byPath - PATH_PENALTY);
+
     if (score !== null) ranked.push({ ...entry, score });
   }
+
   ranked.sort(
     (a, b) => b.score - a.score || a.title.length - b.title.length || a.title.localeCompare(b.title),
   );
+
   return ranked.slice(0, limit);
 }
 
@@ -80,6 +89,7 @@ export function rankPages(query: string, entries: readonly PageEntry[], limit = 
 /** What a pick writes: always a plain relative markdown link. */
 export function wikilinkMarkdown(fromPagePath: string, entry: PageEntry): string {
   const target = relativePath(fromPagePath, entry.path);
+
   return `[${entry.title.replace(/[[\]]/g, '')}](${formatLinkTarget(target)})`;
 }
 
@@ -91,35 +101,42 @@ export function wikilinkMarkdown(fromPagePath: string, entry: PageEntry): string
  */
 function iconFor(kind: string): IconName {
   if (kind === 'board') return 'board';
+
   if (kind === 'table') return 'table';
+
   return 'page';
 }
 
 /* ------------------------------------------------------------ completion -- */
 
 interface WikiCompletion extends Completion {
-  folio?: { icon: IconName; description?: string };
+  sotai?: { icon: IconName; description?: string };
 }
 
 /** Typing `[[` anywhere offers the pages of the current space. */
 export async function wikilinkCompletions(context: CompletionContext): Promise<CompletionResult | null> {
   const line = context.state.doc.lineAt(context.pos);
   const found = findWikilinkQuery(line.text, context.pos - line.from);
+
   if (!found) return null;
 
   const { space, pagePath } = context.state.facet(pageContextFacet);
+
   if (!space) return null;
 
   // Usually a cache hit; only the first `[[` in a space waits for the request.
   let entries = pageIndex(space);
+
   if (entries.length === 0) entries = await ensurePageIndex(space);
+
   if (context.aborted || entries.length === 0) return null;
 
   const options: WikiCompletion[] = rankPages(found.query, entries).map((entry) => ({
     label: entry.title || entry.path,
     apply: applyWikilink(pagePath, entry),
-    folio: { icon: iconFor(entry.kind), description: entry.path },
+    sotai: { icon: iconFor(entry.kind), description: entry.path },
   }));
+
   if (options.length === 0) return null;
 
   return {

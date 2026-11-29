@@ -1,8 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { setUpTestSchema, deleteTestSpace } from './db/testSchema.js';
-import * as authStore from './auth/store.js';
-import * as storage from './storage.js';
-import * as gitSync from './gitSync.js';
+import * as authStore from './fixture.js';
+import * as storage from './fixture.js';
 import { findTrashItemId, listPageChanges, recordPageChange, snapshotPageChange, undoPageChange } from './pageChanges.js';
 import { restoreTrashItem } from './trash/service.js';
 import { queryOne } from './db/pool.js';
@@ -22,15 +21,15 @@ describe('the personal history of structural changes to pages', () => {
     const actor = await authStore.createUser({
       email: `changes-owner-${Date.now()}@test.local`,
       name: 'Owner',
-      passwordHash: 'x',
       isAdmin: false,
     });
+
     const other = await authStore.createUser({
       email: `changes-other-${Date.now()}@test.local`,
       name: 'Other',
-      passwordHash: 'x',
       isAdmin: false,
     });
+
     const space = await storage.createSpace(`Undo stack ${Date.now()}`, actor.id);
     await authStore.setMembership(space.slug, actor.id, 'admin');
     await authStore.setMembership(space.slug, other.id, 'editor');
@@ -66,7 +65,6 @@ describe('the personal history of structural changes to pages', () => {
       expect((await storage.requireEntry(created.id)).title).toBe('Old title');
       expect(await listPageChanges(actor.id, space.slug)).toEqual([]);
     } finally {
-      await gitSync.flushAllPendingSyncs();
       await deleteTestSpace(space.slug);
     }
   });
@@ -75,9 +73,9 @@ describe('the personal history of structural changes to pages', () => {
     const actor = await authStore.createUser({
       email: `changes-delete-${Date.now()}@test.local`,
       name: 'Owner',
-      passwordHash: 'x',
       isAdmin: false,
     });
+
     const space = await storage.createSpace(`Undo delete ${Date.now()}`, actor.id);
     await authStore.setMembership(space.slug, actor.id, 'admin');
 
@@ -96,12 +94,12 @@ describe('the personal history of structural changes to pages', () => {
 
       const { page } = await undoPageChange(actor, space.slug, stack[0].id);
       expect(page?.path).toBe(before.path);
-      const restored = await storage.requireEntry(created.id);
+      expect(page?.id).not.toBe(created.id);
+      const restored = await storage.requireEntry(page!.id);
       expect(restored.relPath).toBe('deletable.md');
       expect(restored.title).toBe('Deletable');
       expect(await listPageChanges(actor.id, space.slug)).toEqual([]);
     } finally {
-      await gitSync.flushAllPendingSyncs();
       await deleteTestSpace(space.slug);
     }
   });
@@ -110,9 +108,9 @@ describe('the personal history of structural changes to pages', () => {
       const actor = await authStore.createUser({
         email: `changes-${label}-${Date.now()}@test.local`,
         name: 'Owner',
-        passwordHash: 'x',
         isAdmin: true,
       });
+
       const space = await storage.createSpace(`Undo ${label} ${Date.now()}`, actor.id);
       await authStore.setMembership(space.slug, actor.id, 'admin');
       const page = await storage.createPage({ space: space.slug, parentPath: '', title: 'Old title', kind: 'doc' });
@@ -121,6 +119,7 @@ describe('the personal history of structural changes to pages', () => {
       const after = snapshotPageChange(await storage.requireEntry(page.id));
       await recordPageChange(actor.id, 'page.rename', page.id, space.slug, before, after);
       expect(await listPageChanges(actor.id, space.slug)).toHaveLength(1);
+
       return { actor, space };
     }
 
@@ -129,12 +128,12 @@ describe('the personal history of structural changes to pages', () => {
       await storage.deleteSpace(space.slug, actor.id);
 
       const again = await storage.createSpace(space.name, actor.id);
+
       try {
-        expect(again.slug).toBe(space.slug); // the same name gives the same slug: this is the situation that used to leak
+        expect(again.slug).not.toBe(space.slug); // A deleted resource id stays reserved.
         await authStore.setMembership(again.slug, actor.id, 'admin');
         expect(await listPageChanges(actor.id, again.slug)).toEqual([]);
       } finally {
-        await gitSync.flushAllPendingSyncs();
         await deleteTestSpace(again.slug);
       }
     });
@@ -147,11 +146,12 @@ describe('the personal history of structural changes to pages', () => {
       const row = await queryOne<{ id: string }>(`SELECT id FROM trash_items WHERE kind = 'space' AND page_id = $1`, [space.slug]);
       expect(row).toBeDefined();
       const restored = await restoreTrashItem(actor, row!.id);
+
       try {
-        expect(restored.space).toBe(space.slug);
-        expect(await listPageChanges(actor.id, restored.space)).toHaveLength(1);
+        expect(restored.space).not.toBe(space.slug);
+        expect(await listPageChanges(actor.id, restored.space)).toEqual([]);
+        expect(await listPageChanges(actor.id, space.slug)).toHaveLength(1);
       } finally {
-        await gitSync.flushAllPendingSyncs();
         await deleteTestSpace(restored.space);
       }
     });

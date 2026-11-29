@@ -99,24 +99,39 @@ const ALLOWED_IMAGE_TYPES = new Set(['image/svg+xml', 'image/png', 'image/jpeg',
 export function isPrivateOrLoopbackIp(ip: string): boolean {
   if (net.isIPv4(ip)) {
     const [a, b] = ip.split('.').map(Number);
+
     if (a === 127) return true; // 127.0.0.0/8 — loopback
+
     if (a === 10) return true; // 10.0.0.0/8
+
     if (a === 172 && b >= 16 && b <= 31) return true; // 172.16.0.0/12
+
     if (a === 192 && b === 168) return true; // 192.168.0.0/16
+
     if (a === 169 && b === 254) return true; // 169.254.0.0/16 — link-local, incl. 169.254.169.254 (cloud metadata)
+
     if (a === 0) return true; // 0.0.0.0/8 — "this network"/unspecified, defence in depth
+
     return false;
   }
+
   if (net.isIPv6(ip)) {
     const norm = ip.toLowerCase();
+
     if (norm === '::1') return true; // loopback
+
     if (norm === '::') return true; // unspecified, defence in depth
+
     if (/^f[cd][0-9a-f]{2}:/.test(norm) || norm === 'fc00::' || norm === 'fd00::') return true; // fc00::/7 — unique local
+
     if (/^fe[89ab][0-9a-f]:/.test(norm)) return true; // fe80::/10 — link-local, defence in depth
     const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(norm);
+
     if (mapped) return isPrivateOrLoopbackIp(mapped[1]); // IPv4-mapped IPv6 literal — recurse on the embedded v4
+
     return false;
   }
+
   return true; // not a recognisable IPv4/IPv6 literal — refuse rather than guess
 }
 
@@ -130,14 +145,18 @@ export function isPrivateOrLoopbackIp(ip: string): boolean {
  */
 export async function resolvePublicAddress(hostname: string): Promise<string> {
   let addresses: { address: string; family: number }[];
+
   try {
     addresses = await dns.lookup(hostname, { all: true });
   } catch {
     throw new Error(`could not resolve host "${hostname}"`);
   }
+
   if (addresses.length === 0) throw new Error(`could not resolve host "${hostname}"`);
   const blocked = addresses.find((a) => isPrivateOrLoopbackIp(a.address));
+
   if (blocked) throw new Error(`host "${hostname}" resolves to a private/loopback address (${blocked.address}) — refused`);
+
   return addresses[0].address;
 }
 
@@ -145,6 +164,7 @@ function normalizeImageContentType(header: string | undefined): string | undefin
   if (!header) return undefined;
   const bare = header.split(';')[0]?.trim().toLowerCase();
   const mime = bare === 'image/jpg' ? 'image/jpeg' : bare;
+
   return mime && ALLOWED_IMAGE_TYPES.has(mime) ? mime : undefined;
 }
 
@@ -163,6 +183,7 @@ interface FetchedImage {
 export function fetchViaPinnedIp(url: URL, ip: string): Promise<FetchedImage> {
   return new Promise((resolve, reject) => {
     let settled = false;
+
     const settle = (fn: () => void) => {
       if (settled) return;
       settled = true;
@@ -182,7 +203,7 @@ export function fetchViaPinnedIp(url: URL, ip: string): Promise<FetchedImage> {
       port,
       path: `${url.pathname}${url.search}`,
       method: 'GET',
-      headers: { Host: url.host, Accept: 'image/*', 'User-Agent': 'Folio-ExportHeaderFooter/1.0' },
+      headers: { Host: url.host, Accept: 'image/*', 'User-Agent': 'Sotai-ExportHeaderFooter/1.0' },
       // TLS SNI + certificate hostname check use `servername`, NOT `host` — this
       // is what lets us connect to the pinned IP while still verifying the cert
       // against the real domain name.
@@ -192,28 +213,36 @@ export function fetchViaPinnedIp(url: URL, ip: string): Promise<FetchedImage> {
 
     const onResponse = (res: http.IncomingMessage): void => {
       const status = res.statusCode ?? 0;
+
       if (status >= 300 && status < 400) {
         settle(() => reject(new Error(`redirect (HTTP ${status}) — redirects are not followed`)));
         res.destroy();
+
         return;
       }
+
       if (status < 200 || status >= 300) {
         settle(() => reject(new Error(`HTTP ${status}`)));
         res.destroy();
+
         return;
       }
 
       const contentType = normalizeImageContentType(res.headers['content-type']);
+
       if (!contentType) {
         settle(() => reject(new Error(`unsupported or missing content type ("${res.headers['content-type'] ?? 'none'}")`)));
         res.destroy();
+
         return;
       }
 
       const declaredLength = Number(res.headers['content-length']);
+
       if (Number.isFinite(declaredLength) && declaredLength > MAX_HEADER_FOOTER_IMAGE_BYTES) {
         settle(() => reject(new Error(`image exceeds ${MAX_HEADER_FOOTER_IMAGE_BYTES} bytes (Content-Length: ${declaredLength})`)));
         res.destroy();
+
         return;
       }
 
@@ -221,12 +250,15 @@ export function fetchViaPinnedIp(url: URL, ip: string): Promise<FetchedImage> {
       let total = 0;
       res.on('data', (chunk: Buffer) => {
         total += chunk.length;
+
         if (total > MAX_HEADER_FOOTER_IMAGE_BYTES) {
           settle(() => reject(new Error(`image exceeds ${MAX_HEADER_FOOTER_IMAGE_BYTES} bytes`)));
           res.destroy();
           req.destroy();
+
           return;
         }
+
         chunks.push(chunk);
       });
       res.on('end', () => {
@@ -258,8 +290,11 @@ export function fetchViaPinnedIp(url: URL, ip: string): Promise<FetchedImage> {
 // ---------------------------------------------------------------------------
 
 const SVG_STRIP_TAGS_RE = /<\s*(script|iframe|object|embed|link|meta|base|foreignObject)\b[\s\S]*?<\s*\/\s*\1\s*>/gi;
+
 const SVG_STRIP_SELFCLOSE_RE = /<\s*(script|iframe|object|embed|link|meta|base|foreignObject)\b[^>]*\/?>/gi;
+
 const SVG_EVENT_ATTR_RE = /\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi;
+
 const SVG_EXTERNAL_REF_RE = /\s(href|xlink:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
 
 /**
@@ -278,6 +313,7 @@ export function sanitizeSvgForEmbedding(svg: string): string {
     .replace(SVG_EVENT_ATTR_RE, '')
     .replace(SVG_EXTERNAL_REF_RE, (whole, _attr: string, dq?: string, sq?: string, bare?: string) => {
       const value = (dq ?? sq ?? bare ?? '').trim();
+
       return /^data:/i.test(value) || value.startsWith('#') ? whole : '';
     });
 }
@@ -290,20 +326,24 @@ const IMG_SRC_RE = /<img\b([^>]*?)\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)')([^>]*)>/gi
 
 async function fetchAsDataUri(rawUrl: string, resolveAddress: (hostname: string) => Promise<string>): Promise<string> {
   let parsed: URL;
+
   try {
     parsed = new URL(rawUrl);
   } catch {
     throw new Error('invalid URL');
   }
+
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
     throw new Error(`unsupported scheme "${parsed.protocol}" — only http/https are allowed`);
   }
 
   const ip = await resolveAddress(parsed.hostname);
   const { contentType, data } = await fetchViaPinnedIp(parsed, ip);
+
   if (data.length === 0) throw new Error('empty response body');
 
   const bytes = contentType === 'image/svg+xml' ? Buffer.from(sanitizeSvgForEmbedding(data.toString('utf8')), 'utf8') : data;
+
   return `data:${contentType};base64,${bytes.toString('base64')}`;
 }
 
@@ -330,13 +370,17 @@ export async function inlineExternalImages(
   resolveAddress: (hostname: string) => Promise<string> = resolvePublicAddress,
 ): Promise<string> {
   const urls = new Set<string>();
+
   for (const m of html.matchAll(IMG_SRC_RE)) {
     const src = (m[2] ?? m[3] ?? '').trim();
+
     if (/^https?:\/\//i.test(src)) urls.add(src);
   }
+
   if (urls.size === 0) return html;
 
   const dataUriByUrl = new Map<string, string>();
+
   for (const url of urls) {
     try {
       dataUriByUrl.set(url, await fetchAsDataUri(url, resolveAddress));
@@ -349,8 +393,10 @@ export async function inlineExternalImages(
   return html.replace(IMG_SRC_RE, (whole, before: string, dq?: string, sq?: string, after: string = '') => {
     const src = (dq ?? sq ?? '').trim();
     const dataUri = dataUriByUrl.get(src);
+
     if (!dataUri) return whole;
     const quote = dq !== undefined ? '"' : "'";
+
     return `<img${before} src=${quote}${dataUri}${quote}${after}>`;
   });
 }

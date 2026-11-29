@@ -1,0 +1,21 @@
+{
+  "settings": {
+    "microsoft": {
+      "label": "Microsoft 帐户",
+      "loading": "正在检查…",
+      "link": "关联 Microsoft 帐户",
+      "starting": "正在打开 Microsoft…",
+      "linked": "你的 Microsoft 帐户已关联",
+      "error": {
+        "emailMismatch": "该 Microsoft 帐户的电子邮件地址不同。请使用与此帐户相同的电子邮件地址登录 Microsoft。",
+        "tenant": "此处无法关联你所在组织的 Microsoft 帐户。",
+        "linkedElsewhere": "该 Microsoft 帐户已关联到其他用户。",
+        "alreadyLinked": "此帐户已关联了另一个 Microsoft 帐户。",
+        "notAllowed": "此帐户无法关联 Microsoft 帐户。",
+        "cancelled": "已取消关联。",
+        "expired": "关联尝试已过期。请重试。",
+        "failed": "无法关联 Microsoft 帐户（代码：{{code}}）。"
+      }
+    }
+  }
+}

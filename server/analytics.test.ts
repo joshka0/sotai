@@ -54,7 +54,7 @@ describe('server analytics', () => {
     setEnv('phc_test');
     captureServerEvent('oauth_connect_started', 'unknown', {});
     const body = JSON.parse(String((vi.mocked(fetch).mock.calls[0]![1] as RequestInit).body));
-    expect(body.distinct_id).toBe('folio-server');
+    expect(body.distinct_id).toBe('sotai-server');
     expect(body.properties.$process_person_profile).toBe(false);
   });
 

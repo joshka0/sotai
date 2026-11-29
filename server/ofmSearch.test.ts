@@ -1,3 +1,4 @@
+import { textPage } from './content/fixture.js';
 /**
  * Full-text search and Obsidian comments (wave 2): a `%%comment%%` is not
  * content, everything else (wikilink brackets, #tags, formulas) stays
@@ -7,12 +8,12 @@
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import * as authStore from './auth/store.js';
+import * as authStore from './fixture.js';
 import { query } from './db/pool.js';
 import { deleteTestSpace, setUpTestSchema } from './db/testSchema.js';
 import { docIndexText } from './indexText.js';
 import { searchPages } from './search.js';
-import * as storage from './storage.js';
+import * as storage from './fixture.js';
 
 describe('plain text for search: comments are not content (real PG)', () => {
   let teardownSchema: () => Promise<void>;
@@ -21,7 +22,7 @@ describe('plain text for search: comments are not content (real PG)', () => {
 
   beforeAll(async () => {
     teardownSchema = await setUpTestSchema();
-    userId = (await authStore.createUser({ email: `ofm-search-${Date.now()}@example.com`, name: 'Searcher', passwordHash: 'x', isAdmin: false })).id;
+    userId = (await authStore.createUser({ email: `ofm-search-${Date.now()}@example.com`, name: 'Searcher', isAdmin: false })).id;
     slug = (await storage.createSpace(`Ofm Search ${Date.now()}`, userId)).slug;
     await authStore.setMembership(slug, userId, 'admin');
   });
@@ -45,10 +46,7 @@ describe('plain text for search: comments are not content (real PG)', () => {
   });
 
   it('a scanned page: found by visible words, the tag and the wikilink target, not by the comment', async () => {
-    const dir = storage.getSpaceDir(slug);
-    await fs.mkdir(path.dirname(path.join(dir, 'commented.md')), { recursive: true });
-    await fs.writeFile(path.join(dir, 'commented.md'), '# Commented page\n\nVisible words %%secret words%% and #mytag and [[Some Note]]\n', 'utf8');
-    await storage.scanSpace(slug);
+    await textPage(slug,'commented.md','# Commented page\n\nVisible words %%secret words%% and #mytag and [[Some Note]]\n');
     const id = (await storage.getEntryIdByExactPath(slug, 'commented.md'))!;
     expect(await found('visible', id)).toBe(true);
     expect(await found('mytag', id)).toBe(true);
@@ -74,9 +72,7 @@ describe('plain text for search: comments are not content (real PG)', () => {
     await storage.writeDocBody(meta.id, body);
     expect(await plainText(meta.id)).toBe(body);
 
-    const dir = storage.getSpaceDir(slug);
-    await fs.writeFile(path.join(dir, 'plain-scanned.md'), body, 'utf8');
-    await storage.scanSpace(slug);
+    await textPage(slug,'plain-scanned.md',body);
     const scanned = (await storage.getEntryIdByExactPath(slug, 'plain-scanned.md'))!;
     expect(await plainText(scanned)).toBe(await storage.readFreshDocBody(scanned));
     expect(await plainText(scanned)).toBe(body);

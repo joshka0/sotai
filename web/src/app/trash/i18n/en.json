@@ -1,0 +1,19 @@
+{
+  "trash": {
+    "emptyOutcomeUnknown": "Could not confirm whether the trash was emptied. Check the list before trying again.",
+    "filters": {
+      "from": "From",
+      "to": "To"
+    },
+    "pagination": {
+      "range": "{{from}}–{{to}} of {{total}}",
+      "prev": "Back",
+      "next": "Next"
+    },
+    "confirmName": {
+      "label": "Type the name to confirm",
+      "hint": "Delete forever turns on when the name matches.",
+      "matches": "Name matches. Delete forever is on."
+    }
+  }
+}

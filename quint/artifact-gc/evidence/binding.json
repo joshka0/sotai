@@ -1,0 +1,77 @@
+{
+  "sourceRevision": "43f6b509dac18469359c04c9586a16be0db25603",
+  "modelRevision": "2aaa4f098d8d360f4c6a871b686a5218b5410b21",
+  "binding": [
+    {
+      "source": "db/migrations/078_html_artifacts.sql",
+      "sourceSha": "a2ecea5f9a48cc4fa3f163f87d1ca3a07811d1645eeaafc78f6b698a8e71e4bd",
+      "artifact": "db/migrations/078_html_artifacts.sql",
+      "artifactSha": "a2ecea5f9a48cc4fa3f163f87d1ca3a07811d1645eeaafc78f6b698a8e71e4bd"
+    },
+    {
+      "source": "db/migrations/079_page_version_ownership.sql",
+      "sourceSha": "2ff7c66614006d01b47e36922d1b0713dc9fe1961ac02bfdea9a63d7cd697736",
+      "artifact": "db/migrations/079_page_version_ownership.sql",
+      "artifactSha": "2ff7c66614006d01b47e36922d1b0713dc9fe1961ac02bfdea9a63d7cd697736"
+    },
+    {
+      "source": "server/htmlArtifactStore.ts",
+      "sourceSha": "6248580dd0e27b334ae02ffa516d94934760d4ba65b8ac0a2d228a4aa03138aa",
+      "artifact": "server/htmlArtifactStore.js",
+      "artifactSha": "e2e9fc8466f0f529c5f431a914845e187dffecdbc4e693bcee8282100a8721fc"
+    },
+    {
+      "source": "server/trash/restoreRows.ts",
+      "sourceSha": "ef4a8db88c78e3a010e59a9b80a34841675f454c47ded41385b1bab4c5e5ce99",
+      "artifact": "server/trash/restoreRows.js",
+      "artifactSha": "e6d4ddca1a3f228a9a1f87bd9739fb37ad9179569793a96959f8a0dab17fd194"
+    },
+    {
+      "source": "server/content/pageContent.ts",
+      "sourceSha": "73f8beba7175372d84f5a10d6f35c97a7bc6746d91a8f063bcfdb96d5250c15c",
+      "artifact": "server/content/pageContent.js",
+      "artifactSha": "6e43c9a712a79e5a7fc42736a2a31c4dd055ae0e42a31d25f46b80f216543415"
+    },
+    {
+      "source": "server/content/copiedContent.ts",
+      "sourceSha": "4b9a28d08be0c6549793772c2541dbee6f4e9c7c0960dc305defa1400c8035f4",
+      "artifact": "server/content/copiedContent.js",
+      "artifactSha": "e9a0e907edd227593e3bcf7b64a4ba0866d8ed86e423ebb11d49339f579465ef"
+    },
+    {
+      "source": "server/content/binaryPages.ts",
+      "sourceSha": "6b2bf29a36b3cd2a6c3cbd8c99c258c6ea84ec238925d53dbecb36a7840c39a2",
+      "artifact": "server/content/binaryPages.js",
+      "artifactSha": "df2759f799472b36102aef29cb120382e543e9c58bb444cdc410a8bb1297c588"
+    },
+    {
+      "source": "server/trash/service.ts",
+      "sourceSha": "950dcd6ea652ac2a3f01c20a433d6da64b92527d08d66660bb7447d988cc9e34",
+      "artifact": "server/trash/service.js",
+      "artifactSha": "5278b78d769f19635d2201d8ad3ad7665da149073029841329be63bfc95d4a35"
+    },
+    {
+      "source": "server/trash/storeRows.ts",
+      "sourceSha": "55390b337fe2ecbe1f10aebd699a8b90bb429a833c15947de76d60911519360e",
+      "artifact": "server/trash/storeRows.js",
+      "artifactSha": "4cfc2d8ecbe39f36909de4530996ba58a93aa8011066e9f4ae48610d952f3597"
+    },
+    {
+      "source": "server/authorization/store.ts",
+      "sourceSha": "3aefb63c31482ac1847264a3b3ff6737b12233906652373364a57112d4c66d0c",
+      "artifact": "server/authorization/store.js",
+      "artifactSha": "6cb08b3f37dc1d0ff1c8d6441bae0b4529f715ad8ffa4540b71d7b62e7d125cb"
+    },
+    {
+      "source": "server/db/pool.ts",
+      "sourceSha": "ae309d579a79e116f6b16dd042d3637c702da32bec3a64bfcbf5887db6ad1445",
+      "artifact": "server/db/pool.js",
+      "artifactSha": "fcd9c2902f001cc60ec17ebc0081a0379347367382e4adb5c1e75f146649ace4"
+    }
+  ],
+  "modelInputs": {
+    "Lifecycle.qnt": "d19312c5c62ed6eb353498bc166262cc0d5ab3210aafb4c8d1848fef675184b5",
+    "Replay.qnt": "e49489ae03084ef5c4d81c176f5b3ac1af1fd43301d2f0faeab6f10a7bb56e28",
+    "StorageReplay.qnt": "66e9d6c1afe9d05d50bbc214f82b3d599a2c1fe8215373d7ad85192f6da0df08"
+  }
+}

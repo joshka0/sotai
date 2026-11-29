@@ -49,12 +49,14 @@ export function isKeyboardOpen(box: VisualViewportBox | null): boolean {
 export function keyboardSafeHeight(box: VisualViewportBox | null, containerTop: number, minHeight = 160): number | null {
   if (!isKeyboardOpen(box) || box === null) return null;
   const visibleBottom = box.offsetTop + box.height;
+
   return Math.max(minHeight, Math.round(visibleBottom - containerTop));
 }
 
 function readBox(): VisualViewportBox | null {
   if (typeof window === 'undefined' || !window.visualViewport) return null;
   const vv = window.visualViewport;
+
   return { height: vv.height, offsetTop: vv.offsetTop, layoutHeight: window.innerHeight };
 }
 
@@ -63,15 +65,18 @@ export function useVisualViewport(): VisualViewportBox | null {
   const [box, setBox] = useState<VisualViewportBox | null>(readBox);
   useEffect(() => {
     const vv = typeof window === 'undefined' ? null : window.visualViewport;
+
     if (!vv) return;
     const update = () => setBox(readBox());
     update();
     vv.addEventListener('resize', update);
     vv.addEventListener('scroll', update);
+
     return () => {
       vv.removeEventListener('resize', update);
       vv.removeEventListener('scroll', update);
     };
   }, []);
+
   return box;
 }

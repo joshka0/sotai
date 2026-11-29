@@ -178,6 +178,7 @@ describe('engine', () => {
         },
       ],
     };
+
     const r = run(config);
     expect(r.groups!.map((g) => g.key)).toEqual([{ t: 'text', v: 'ann' }, { t: 'text', v: 'bob' }, null]);
     expect(r.rows.map((x) => x.id)).toEqual(['a', 'c', 'b', 'd', 'e']);
@@ -203,6 +204,7 @@ describe('engine', () => {
       offset: 2,
       limit: 2,
     });
+
     expect(r.view).toBeNull();
     expect(r.total).toBe(5);
     expect(r.rows.map((x) => x.id)).toEqual(['c', 'd']);
@@ -221,6 +223,7 @@ views:
     name: K
     order: [file.name, formula.pretty, formula.bad]
 `).config!;
+
     const r = run(config);
     expect(r.rows.map((x) => x.id).sort()).toEqual(['a', 'b', 'd']);
     expect(r.layout).toBe('table');
@@ -272,6 +275,7 @@ views:
     name: Gallery # cards
     image: note.cover
 `;
+
     const config = parseBaseConfig(original).config!;
     config.views[0] = { ...config.views[0], sort: [{ property: 'price', direction: 'DESC' }] };
     const next = updateBaseSource(original, config);
@@ -340,6 +344,7 @@ describe('filter model', () => {
     ]) {
       const node = parseStatement(src);
       expect(node.kind).toBe('rule');
+
       if (node.kind === 'rule') expect(printRule(node.rule)).toBe(src);
     }
   });
@@ -373,7 +378,7 @@ describe('save a search as a base', () => {
     expect(r.warnings).toEqual([]);
   });
 
-  it('a vault status value (status:todo) joins Folio\'s statuses in one OR', () => {
+  it('a vault status value (status:todo) joins Sotai\'s statuses in one OR', () => {
     const { filters } = searchToBaseFilters(parseSearchQuery('status:draft,todo'));
     expect(filters).toEqual({ and: [{ or: ['status == "draft"', 'status == "todo"'] }] });
     expect(searchToBaseFilters(parseSearchQuery('status:doing')).filters).toEqual({ and: ['status == "doing"'] });
@@ -384,6 +389,7 @@ describe('file.folder shown as the folder page title', () => {
   const config = { filters: undefined, formulas: {}, properties: {}, summaries: {}, views: [{ type: 'table', name: 'T', order: ['file.name', 'file.folder'], sort: [{ property: 'file.folder', direction: 'ASC' as const }], groupBy: { property: 'file.folder', direction: 'ASC' as const } }] } as BaseConfig;
   const rows = [page('a', 'books/A.md', {}), page('b', 'root.md', {}), page('c', 'books/deep/C.md', {})];
   const titles: Record<string, string> = { books: 'Books', 'books/deep': 'Deep shelf' };
+
   const labelled = () =>
     runBase({
       config,

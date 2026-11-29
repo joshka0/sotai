@@ -20,6 +20,7 @@ const USERS: MentionableUser[] = [{ username: 'ann', name: 'Ann Lee' }];
 function stubFetch(users: MentionableUser[] = USERS) {
   const fn = vi.fn().mockResolvedValue({ ok: true, status: 200, json: () => Promise.resolve({ users }) });
   vi.stubGlobal('fetch', fn);
+
   return fn;
 }
 
@@ -29,6 +30,7 @@ function renderMarkdown(markdown: string, extra: { shareToken?: string; pageId?:
   // since it's harmless when unused and keeps this one helper usable by
   // every describe block in this file.
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter>
@@ -56,6 +58,7 @@ function stubWideTables() {
   // this adds and fall back through the prototype chain to the real one.
   Object.defineProperty(HTMLElement.prototype, 'scrollWidth', { configurable: true, value: 900 });
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, value: 300 });
+
   return () => {
     delete (HTMLElement.prototype as { scrollWidth?: number }).scrollWidth;
     delete (HTMLElement.prototype as { clientWidth?: number }).clientWidth;
@@ -76,23 +79,23 @@ describe('<Markdown> @mentions (round 15)', () => {
   it('shows no pill until the mentionable list has loaded, then lights up only the known handle', async () => {
     stubFetch();
     const { container } = renderMarkdown('ping @ann and @ghost');
-    expect(container.querySelector('.folio-mention')).toBeNull(); // nothing known yet
+    expect(container.querySelector('.sotai-mention')).toBeNull(); // nothing known yet
 
-    await waitFor(() => expect(container.querySelector('.folio-mention')).not.toBeNull());
-    const pills = [...container.querySelectorAll('.folio-mention')];
+    await waitFor(() => expect(container.querySelector('.sotai-mention')).not.toBeNull());
+    const pills = [...container.querySelectorAll('.sotai-mention')];
     expect(pills).toHaveLength(1);
     expect(pills[0]?.textContent).toBe('@ann');
     expect(pills[0]?.getAttribute('title')).toBe('Ann Lee');
     // The unknown handle is still on the page, just never wrapped.
-    expect(container.querySelector('.folio-markdown')?.textContent).toContain('@ghost');
+    expect(container.querySelector('.sotai-markdown')?.textContent).toContain('@ghost');
   });
 
   it('never requests the mentionable list for an anonymous share guest', async () => {
     const fetchMock = stubFetch();
     const { container } = renderMarkdown('ping @ann', { shareToken: 'tok123' });
-    await waitFor(() => expect(container.querySelector('.folio-markdown')?.textContent).toContain('ping'));
+    await waitFor(() => expect(container.querySelector('.sotai-markdown')?.textContent).toContain('ping'));
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(container.querySelector('.folio-mention')).toBeNull();
+    expect(container.querySelector('.sotai-mention')).toBeNull();
   });
 });
 
@@ -100,11 +103,15 @@ describe('<Markdown> details/summary (round 16)', () => {
   it('toggles open on a summary click — native disclosure behaviour survives the sanitizer', async () => {
     stubFetch();
     const { container } = renderMarkdown('<details><summary>More</summary>\n\nhidden text\n\n</details>');
+
     const details = await waitFor(() => {
       const el = container.querySelector('details');
+
       if (!el) throw new Error('not rendered yet');
+
       return el;
     });
+
     expect(details.open).toBe(false);
     fireEvent.click(details.querySelector('summary')!);
     expect(details.open).toBe(true);
@@ -129,7 +136,7 @@ describe('<Markdown> link resolution hints i18n', () => {
       ),
     );
     const { container, getByText } = renderMarkdown('[Onboarding](onboarding.md)');
-    const link = container.querySelector<HTMLAnchorElement>('a[data-folio-link]')!;
+    const link = container.querySelector<HTMLAnchorElement>('a[data-sotai-link]')!;
     fireEvent.click(link);
     await waitFor(() => expect(getByText('Page not found: onboarding.md')).toBeTruthy());
   });
@@ -137,7 +144,7 @@ describe('<Markdown> link resolution hints i18n', () => {
   it('shows the localized "unavailable via this link" hint, not a hardcoded one, for an anonymous share guest', async () => {
     stubFetch();
     const { container, getByText } = renderMarkdown('[Onboarding](onboarding.md)', { shareToken: 'tok123' });
-    const link = container.querySelector<HTMLAnchorElement>('a[data-folio-link]')!;
+    const link = container.querySelector<HTMLAnchorElement>('a[data-sotai-link]')!;
     fireEvent.click(link);
     await waitFor(() => expect(getByText("This page isn't available via this link")).toBeTruthy());
   });
@@ -158,7 +165,9 @@ describe('<Markdown> extensionless links: a page when one resolves, otherwise th
         ? Promise.resolve(found ? { ok: true, status: 200, json: () => Promise.resolve({ id: 'P1', space: 'eng', path: 'getting-started.md' }) } : { ok: false, status: 404 })
         : Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ users: [] }) }),
     );
+
     vi.stubGlobal('fetch', fn);
+
     return fn;
   }
 
@@ -166,7 +175,7 @@ describe('<Markdown> extensionless links: a page when one resolves, otherwise th
     const fetchFn = stubResolve(true);
     const open = vi.spyOn(window, 'open').mockImplementation(() => null);
     const { container, queryByText } = renderMarkdown('[Next](getting-started)');
-    const link = container.querySelector<HTMLAnchorElement>('a[data-folio-link]')!;
+    const link = container.querySelector<HTMLAnchorElement>('a[data-sotai-link]')!;
     expect(fireEvent.click(link)).toBe(false); // handled in-app
     await waitFor(() => expect(fetchFn.mock.calls.some(([url]) => String(url).includes('path=getting-started'))).toBe(true));
     await act(async () => {});
@@ -178,7 +187,7 @@ describe('<Markdown> extensionless links: a page when one resolves, otherwise th
     stubResolve(false);
     const open = vi.spyOn(window, 'open').mockImplementation(() => null);
     const { container, queryByText } = renderMarkdown('[License](LICENSE)');
-    const link = container.querySelector<HTMLAnchorElement>('a[data-folio-link]')!;
+    const link = container.querySelector<HTMLAnchorElement>('a[data-sotai-link]')!;
     expect(link.getAttribute('href')).toBe('/files/eng/LICENSE');
     fireEvent.click(link);
     await waitFor(() => expect(open).toHaveBeenCalledWith(link.href, '_blank', 'noopener,noreferrer'));
@@ -189,7 +198,7 @@ describe('<Markdown> extensionless links: a page when one resolves, otherwise th
   it('a share guest gets the raw-file link untouched (it cannot resolve pages)', () => {
     stubFetch();
     const { container, queryByText } = renderMarkdown('[License](LICENSE)', { shareToken: 'tok123' });
-    const link = container.querySelector<HTMLAnchorElement>('a[data-folio-link]')!;
+    const link = container.querySelector<HTMLAnchorElement>('a[data-sotai-link]')!;
     expect(link.getAttribute('href')).toBe('/files/eng/LICENSE?share=tok123');
     expect(fireEvent.click(link)).toBe(true); // default not prevented: the browser follows the file link
     expect(queryByText("This page isn't available via this link")).toBeNull();
@@ -212,9 +221,9 @@ describe('<Markdown> table fit/scroll toggle', () => {
   it('measures a wide table as --wide, defaults it to --fit, and gives the toggle an accessible name', () => {
     stubFetch();
     const { container } = renderMarkdown(TABLE_MD, { pageId: 'p-fit-1' });
-    const wrap = container.querySelector('.folio-table-wrap')!;
-    expect(wrap.classList.contains('folio-table-wrap--wide')).toBe(true);
-    expect(wrap.classList.contains('folio-table-wrap--fit')).toBe(true);
+    const wrap = container.querySelector('.sotai-table-wrap')!;
+    expect(wrap.classList.contains('sotai-table-wrap--wide')).toBe(true);
+    expect(wrap.classList.contains('sotai-table-wrap--fit')).toBe(true);
     const button = wrap.querySelector('[data-table-toggle]')!;
     expect(button.getAttribute('aria-label')).toBe('Show original column widths (scroll)');
   });
@@ -223,44 +232,44 @@ describe('<Markdown> table fit/scroll toggle', () => {
     restoreWidths(); // fall back to jsdom's default 0/0 — never overflows
     stubFetch();
     const { container } = renderMarkdown(TABLE_MD, { pageId: 'p-fit-narrow' });
-    const wrap = container.querySelector('.folio-table-wrap')!;
-    expect(wrap.classList.contains('folio-table-wrap--wide')).toBe(false);
-    expect(wrap.classList.contains('folio-table-wrap--fit')).toBe(false);
+    const wrap = container.querySelector('.sotai-table-wrap')!;
+    expect(wrap.classList.contains('sotai-table-wrap--wide')).toBe(false);
+    expect(wrap.classList.contains('sotai-table-wrap--fit')).toBe(false);
   });
 
   it('clicking the toggle switches the table to scroll mode and persists the choice for this page', () => {
     stubFetch();
     const { container } = renderMarkdown(TABLE_MD, { pageId: 'p-fit-2' });
     const button = container.querySelector<HTMLButtonElement>('[data-table-toggle]')!;
-    const wrap = button.closest('.folio-table-wrap')!;
-    expect(wrap.classList.contains('folio-table-wrap--fit')).toBe(true);
+    const wrap = button.closest('.sotai-table-wrap')!;
+    expect(wrap.classList.contains('sotai-table-wrap--fit')).toBe(true);
 
     fireEvent.click(button);
 
-    expect(wrap.classList.contains('folio-table-wrap--fit')).toBe(false);
+    expect(wrap.classList.contains('sotai-table-wrap--fit')).toBe(false);
     expect(button.getAttribute('aria-label')).toBe('Fit table to container width');
-    expect(JSON.parse(localStorage.getItem('folio:tableScroll:p-fit-2') ?? '[]')).toEqual([0]);
+    expect(JSON.parse(localStorage.getItem('sotai:tableScroll:p-fit-2') ?? '[]')).toEqual([0]);
 
     // Clicking again switches it back to fit.
     fireEvent.click(button);
-    expect(wrap.classList.contains('folio-table-wrap--fit')).toBe(true);
-    expect(JSON.parse(localStorage.getItem('folio:tableScroll:p-fit-2') ?? '[]')).toEqual([]);
+    expect(wrap.classList.contains('sotai-table-wrap--fit')).toBe(true);
+    expect(JSON.parse(localStorage.getItem('sotai:tableScroll:p-fit-2') ?? '[]')).toEqual([]);
   });
 
   it('reads a previously-saved scroll choice back on a fresh mount, instead of defaulting to fit', () => {
     stubFetch();
     const first = renderMarkdown(TABLE_MD, { pageId: 'p-fit-3' });
     fireEvent.click(first.container.querySelector<HTMLButtonElement>('[data-table-toggle]')!);
-    expect(JSON.parse(localStorage.getItem('folio:tableScroll:p-fit-3') ?? '[]')).toEqual([0]);
+    expect(JSON.parse(localStorage.getItem('sotai:tableScroll:p-fit-3') ?? '[]')).toEqual([0]);
 
     // A genuinely fresh mount — simulating a reload of the same page — must
     // pick the override up from localStorage rather than re-defaulting to fit.
     cleanup();
     stubFetch();
     const second = renderMarkdown(TABLE_MD, { pageId: 'p-fit-3' });
-    const wrap = second.container.querySelector('.folio-table-wrap')!;
-    expect(wrap.classList.contains('folio-table-wrap--wide')).toBe(true);
-    expect(wrap.classList.contains('folio-table-wrap--fit')).toBe(false);
+    const wrap = second.container.querySelector('.sotai-table-wrap')!;
+    expect(wrap.classList.contains('sotai-table-wrap--wide')).toBe(true);
+    expect(wrap.classList.contains('sotai-table-wrap--fit')).toBe(false);
     expect(wrap.querySelector('[data-table-toggle]')!.getAttribute('aria-label')).toBe(
       'Fit table to container width',
     );
@@ -283,27 +292,27 @@ describe('<Markdown> table fit/scroll toggle', () => {
     await act(async () => {});
 
     const button = container.querySelector<HTMLButtonElement>('[data-table-toggle]')!;
-    const wrap = button.closest('.folio-table-wrap')!;
-    expect(wrap.classList.contains('folio-table-wrap--fit')).toBe(true);
+    const wrap = button.closest('.sotai-table-wrap')!;
+    expect(wrap.classList.contains('sotai-table-wrap--fit')).toBe(true);
 
     button.focus();
     await user.keyboard('{Enter}');
 
-    expect(wrap.classList.contains('folio-table-wrap--fit')).toBe(false);
-    expect(JSON.parse(localStorage.getItem('folio:tableScroll:p-fit-4') ?? '[]')).toEqual([0]);
+    expect(wrap.classList.contains('sotai-table-wrap--fit')).toBe(false);
+    expect(JSON.parse(localStorage.getItem('sotai:tableScroll:p-fit-4') ?? '[]')).toEqual([0]);
   });
 
-  it('a table with explicit column widths (folio-table-sized) keeps them and never gets a toggle', () => {
+  it('a table with explicit column widths (sotai-table-sized) keeps them and never gets a toggle', () => {
     stubFetch();
-    const md = '[//]: # (folio-table: w=1:30%,2:30%)\n\n| a | b |\n| - | - |\n| x | y |';
+    const md = '[//]: # (sotai-table: w=1:30%,2:30%)\n\n| a | b |\n| - | - |\n| x | y |';
     const { container } = renderMarkdown(md, { pageId: 'p-fit-sized' });
-    const wrap = container.querySelector('.folio-table-wrap')!;
-    expect(wrap.querySelector('table')?.classList.contains('folio-table-sized')).toBe(true);
+    const wrap = container.querySelector('.sotai-table-wrap')!;
+    expect(wrap.querySelector('table')?.classList.contains('sotai-table-sized')).toBe(true);
     expect(wrap.querySelector('colgroup')).not.toBeNull();
     expect(wrap.querySelector('[data-table-toggle]')).toBeNull();
     // Never marked wide/fit either — the toggle machinery has nothing to do
     // with this table at all.
-    expect(wrap.classList.contains('folio-table-wrap--wide')).toBe(false);
-    expect(wrap.classList.contains('folio-table-wrap--fit')).toBe(false);
+    expect(wrap.classList.contains('sotai-table-wrap--wide')).toBe(false);
+    expect(wrap.classList.contains('sotai-table-wrap--fit')).toBe(false);
   });
 });

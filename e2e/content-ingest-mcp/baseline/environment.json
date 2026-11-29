@@ -1,0 +1,91 @@
+{
+  "source": "9bba5bb9e75175aaa33fd8493be7b564a6ae8b08",
+  "gateHashes": {
+    "archive-privacy.mjs": "4828d67642f5f2dd259b5ccfd908800c182dab67457d5af9455dbbebddac9360",
+    "calibrate.mjs": "41834e7aac03c9d811ec85113b28e74e72b5cc78b12aef6434529b784151441d",
+    "cases-access.mjs": "82d498ec9a132193a36bcdfc2c183f936dd79cece810971b6afaf92e854bf113",
+    "cases-chunks.mjs": "4efbe6730628c02f78f7778d519dae528719672f9ee1d7884fae928805156de1",
+    "cases-commit.mjs": "ba027cff0e85b292536e0d83707abe825c1916692572ea7458fa3e5ab527b786",
+    "cases-lifecycle.mjs": "8e216ecd10927a128651fb084b38fa3e9696410125d249a9f7cf36c54be9b967",
+    "compose.yaml": "6853d883439ca96060aa9fcc2676251a9a8f54e3245f16f2957ea15952d316d2",
+    "fixtures.mjs": "46d440f7a34e51c7699b25fce26142629884a8b980cd3c02d697e9ef76b54c0a",
+    "formal.mjs": "6f7fa1990c1068a9897d1469d30e12eb3315a3742bebca4d05adeec3dd8f1a5b",
+    "observe.mjs": "69e4acc42d4fde0104f5bd541e6b156d3a9b7bc6628a8b453079a57f76c5b421",
+    "probes.mjs": "93fa703671b0bc76660e2076855ae34df0eabf26c1449bf8f87b8ffb230d5604",
+    "protocol.mjs": "7d0dda5091b74f950d778c6de22e71663bc514acc24747e9687d9bbdf2d9923f",
+    "report-source.mjs": "f3b73b6ee15f18db62c61d87794ebd7d72cc4e543deea0571c7f31c02e65a0e6",
+    "run.mjs": "6bd375bd1011b3fbb3e53d4a17fb7ce13a6cea88a8174153236a4f514c07c1ad",
+    "stack.mjs": "9dff820d044104aa8e94e5b9244bdffca44c38220f543a049e76e092b7b65bf8",
+    "storage-full.mjs": "963b734a9527dc43fa6c559038564bb03c863298fd62d3ccda9572908ee088cb"
+  },
+  "node": "v24.13.0",
+  "uptime": "15:21  up 15 days, 20:48, 2 users, load averages: 49.42 52.42 60.35",
+  "stacks": [
+    {
+      "backend": "local",
+      "project": "ingest-mcp-94996-local",
+      "image": "ingest-mcp-gate:9bba5bb",
+      "imageId": "sha256:070216b2ec82a5b8ccd633c6fe6679f687cbbb9908944dff1e8dab4d86ec2bbb",
+      "imageSource": "9bba5bb9e75175aaa33fd8493be7b564a6ae8b08",
+      "commands": [
+        {
+          "label": "up",
+          "attempt": 1,
+          "code": 0,
+          "timedOut": false,
+          "elapsedMs": 3782,
+          "uptime": "15:20  up 15 days, 20:47, 2 users, load averages: 45.01 50.34 60.17"
+        },
+        {
+          "label": "replica-up",
+          "attempt": 1,
+          "code": 0,
+          "timedOut": false,
+          "elapsedMs": 1172,
+          "uptime": "15:20  up 15 days, 20:47, 2 users, load averages: 44.21 50.09 60.02"
+        },
+        {
+          "label": "down",
+          "attempt": 1,
+          "code": 0,
+          "timedOut": false,
+          "elapsedMs": 11930,
+          "uptime": "15:20  up 15 days, 20:47, 2 users, load averages: 67.55 55.66 61.78"
+        }
+      ]
+    },
+    {
+      "backend": "s3",
+      "project": "ingest-mcp-94996-s3",
+      "image": "ingest-mcp-gate:9bba5bb",
+      "imageId": "sha256:070216b2ec82a5b8ccd633c6fe6679f687cbbb9908944dff1e8dab4d86ec2bbb",
+      "imageSource": "9bba5bb9e75175aaa33fd8493be7b564a6ae8b08",
+      "commands": [
+        {
+          "label": "up",
+          "attempt": 1,
+          "code": 0,
+          "timedOut": false,
+          "elapsedMs": 3117,
+          "uptime": "15:20  up 15 days, 20:47, 2 users, load averages: 63.51 55.02 61.52"
+        },
+        {
+          "label": "replica-up",
+          "attempt": 1,
+          "code": 0,
+          "timedOut": false,
+          "elapsedMs": 1123,
+          "uptime": "15:20  up 15 days, 20:47, 2 users, load averages: 59.46 54.32 61.23"
+        },
+        {
+          "label": "down",
+          "attempt": 1,
+          "code": 0,
+          "timedOut": false,
+          "elapsedMs": 11517,
+          "uptime": "15:21  up 15 days, 20:48, 2 users, load averages: 51.29 52.83 60.54"
+        }
+      ]
+    }
+  ]
+}

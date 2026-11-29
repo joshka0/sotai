@@ -1,0 +1,34 @@
+
+ RUN  v5.1.0 <repository>
+
+ ❯ web/src/app/offline/syncEngine.flush.test.ts (3 tests | 1 failed) 85ms
+   ❯ flushDirtyDoc (3)
+     × retains a pure offline deletion when a viewer connection drops the update 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  web/src/app/offline/syncEngine.flush.test.ts > flushDirtyDoc > retains a pure offline deletion when a viewer connection drops the update
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ web/src/app/offline/syncEngine.flush.test.ts:153:29
+    151|       await flushOnce();
+    152|       expect(world.server.getText('content').toString()).toBe('# Page\…
+    153|       expect(world.cleared).toBe(0);
+       |                             ^
+    154|       expect(isDocDirty('p1')).toBe(true);
+    155|     } finally { local.destroy(); }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  16:33:06
+   Duration  27.28s (import 86%, transform 14%)
+

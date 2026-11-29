@@ -1,0 +1,12 @@
+{
+  "auth": {
+    "retirementFailed": "La déconnexion n'a pas pu se terminer correctement.",
+    "retirementReload": "L'ancienne session n'a pas pu se fermer. Rechargez pour continuer.",
+    "retirementVolatile": "La déconnexion n'a pas pu se terminer correctement. Les modifications non synchronisées sont uniquement dans cet onglet.",
+    "retirementUncertain": "Le serveur a peut-être reçu ces modifications. Les modifications non synchronisées sont peut-être uniquement dans cet onglet. Réessayez pour terminer la déconnexion.",
+    "retirementDiscard": "Ignorer et se déconnecter",
+    "retirementDiscardConfirm_one": "Les modifications non synchronisées sur {{count}} page sont uniquement dans cet onglet. Les ignorer et se déconnecter ?",
+    "retirementDiscardConfirm_many": "Les modifications non synchronisées sur {{count}} pages sont uniquement dans cet onglet. Les ignorer et se déconnecter ?",
+    "retirementDiscardConfirm_other": "Les modifications non synchronisées sur {{count}} pages sont uniquement dans cet onglet. Les ignorer et se déconnecter ?"
+  }
+}

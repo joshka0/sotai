@@ -15,7 +15,7 @@ import remarkGfm from 'remark-gfm';
 import remarkRehype from 'remark-rehype';
 import rehypeStringify from 'rehype-stringify';
 import { renderMarkdownToHtml } from './pipeline';
-import { folioSanitizeSchema } from './sanitizeSchema';
+import { sotaiSanitizeSchema } from './sanitizeSchema';
 import { cellHasList } from './tableSyntax';
 
 const opts = { space: 'engineering', pagePath: 'notes/tables.md' };
@@ -27,7 +27,7 @@ const opts = { space: 'engineering', pagePath: 'notes/tables.md' };
  * summary row, so every extension is exercised at once.
  */
 const FIXTURE = [
-  '[//]: # (folio-table: bg=HA:red,HB:green,HC:yellow,HD:blue,HE:purple,A1:gray; w=1:20%,2:20%,3:20%,4:20%,5:20%)',
+  '[//]: # (sotai-table: bg=HA:red,HB:green,HC:yellow,HD:blue,HE:purple,A1:gray; w=1:20%,2:20%,3:20%,4:20%,5:20%)',
   '',
   '| Discovery | Delivery | Support | Growth | Ops |',
   '| :-------- | :------- | :------ | :----- | :-- |',
@@ -72,11 +72,12 @@ describe('GFM compatibility (round 17 acceptance gate)', () => {
     expect(html).toContain('<table>');
     expect(count(html, /<tr>/g)).toBe(4); // header + three body rows
     const rows = html.split('<tr>').slice(1);
+
     for (const row of rows) expect(count(row, /<t[dh][ >]/g)).toBe(5);
   });
 
   it('does not print the metadata line anywhere', () => {
-    expect(html).not.toContain('folio-table');
+    expect(html).not.toContain('sotai-table');
     expect(html).not.toContain('[//]');
   });
 
@@ -120,6 +121,7 @@ describe('GFM compatibility: a table with lists in its cells (round 28)', () => 
     expect(count(html, /<table>/g)).toBe(1);
     expect(count(html, /<tr>/g)).toBe(5); // header + four body rows
     const rows = html.split('<tr>').slice(1);
+
     for (const row of rows) expect(count(row, /<t[dh][ >]/g)).toBe(3);
   });
 
@@ -171,10 +173,10 @@ describe('renderMarkdownToHtml: merged cells', () => {
 describe('renderMarkdownToHtml: cell backgrounds', () => {
   it('paints header and body cells from the metadata line, as classes', () => {
     const html = renderMarkdownToHtml(FIXTURE, opts);
-    expect(html).toContain('folio-bg-red');
-    expect(html).toContain('folio-bg-green');
-    expect(html).toContain('folio-bg-purple');
-    expect(html).toContain('folio-bg-gray');
+    expect(html).toContain('sotai-bg-red');
+    expect(html).toContain('sotai-bg-green');
+    expect(html).toContain('sotai-bg-purple');
+    expect(html).toContain('sotai-bg-gray');
     expect(html).not.toContain('style=');
   });
 
@@ -183,19 +185,21 @@ describe('renderMarkdownToHtml: cell backgrounds', () => {
   // stands between that and the page, so this is the contract's other end.
   it('lets the same classes through on a raw HTML table', () => {
     const html = renderMarkdownToHtml(
-      '<table><tbody><tr><td class="folio-bg-teal">x</td></tr></tbody></table>',
+      '<table><tbody><tr><td class="sotai-bg-teal">x</td></tr></tbody></table>',
       opts,
     );
-    expect(html).toContain('class="folio-bg-teal"');
+
+    expect(html).toContain('class="sotai-bg-teal"');
   });
 
   it('ignores a colour outside the palette instead of writing it out', () => {
     const html = renderMarkdownToHtml(
-      '[//]: # (folio-table: bg=A1:#ff0000,B1:green)\n\n| a | b |\n| - | - |\n| x | y |',
+      '[//]: # (sotai-table: bg=A1:#ff0000,B1:green)\n\n| a | b |\n| - | - |\n| x | y |',
       opts,
     );
+
     expect(html).not.toContain('#ff0000');
-    expect(html).toContain('folio-bg-green');
+    expect(html).toContain('sotai-bg-green');
   });
 });
 
@@ -205,67 +209,73 @@ describe('renderMarkdownToHtml: column widths', () => {
     expect(html).toContain('<colgroup>');
     expect(count(html, /<col /g)).toBe(5);
     expect(html).toContain('width="20%"');
-    expect(html).toContain('folio-table-sized');
+    expect(html).toContain('sotai-table-sized');
   });
 
   it('does not renormalise widths that add up to something other than 100%', () => {
     const html = renderMarkdownToHtml(
-      '[//]: # (folio-table: w=1:30%,2:30%)\n\n| a | b |\n| - | - |\n| x | y |',
+      '[//]: # (sotai-table: w=1:30%,2:30%)\n\n| a | b |\n| - | - |\n| x | y |',
       opts,
     );
+
     expect(count(html, /width="30%"/g)).toBe(2);
     expect(count(html, /<tr>/g)).toBe(2);
   });
 
   it('accepts pixels as well as percentages, and drops anything else', () => {
     const html = renderMarkdownToHtml(
-      '[//]: # (folio-table: w=1:120px,2:9rem)\n\n| a | b |\n| - | - |\n| x | y |',
+      '[//]: # (sotai-table: w=1:120px,2:9rem)\n\n| a | b |\n| - | - |\n| x | y |',
       opts,
     );
+
     expect(html).toContain('width="120px"');
     expect(html).not.toContain('9rem');
   });
 
   it('marks a complete pixel map as an explicitly resizable table', () => {
     const html = renderMarkdownToHtml(
-      '[//]: # (folio-table: w=1:120px,2:180px)\n\n| a | b |\n| - | - |\n| x | y |',
+      '[//]: # (sotai-table: w=1:120px,2:180px)\n\n| a | b |\n| - | - |\n| x | y |',
       opts,
     );
-    expect(html).toContain('folio-table-pixel-sized');
+
+    expect(html).toContain('sotai-table-pixel-sized');
   });
 
   it('does not mark a partial pixel map as the table width', () => {
     const html = renderMarkdownToHtml(
-      '[//]: # (folio-table: w=1:120px)\n\n| a | b |\n| - | - |\n| x | y |',
+      '[//]: # (sotai-table: w=1:120px)\n\n| a | b |\n| - | - |\n| x | y |',
       opts,
     );
-    expect(html).not.toContain('folio-table-pixel-sized');
+
+    expect(html).not.toContain('sotai-table-pixel-sized');
   });
 });
 
 describe('renderMarkdownToHtml: table display width', () => {
   it.each(['medium', 'full'] as const)('adds the %s breakout class', (display) => {
     const html = renderMarkdownToHtml(
-      `[//]: # (folio-table: display=${display})\n\n| a | b |\n| - | - |\n| x | y |`,
+      `[//]: # (sotai-table: display=${display})\n\n| a | b |\n| - | - |\n| x | y |`,
       opts,
     );
-    expect(html).toContain(`folio-table-display-${display}`);
-    expect(html).not.toContain('folio-table:');
+
+    expect(html).toContain(`sotai-table-display-${display}`);
+    expect(html).not.toContain('sotai-table:');
   });
 
   it('ignores an unknown display width', () => {
     const html = renderMarkdownToHtml(
-      '[//]: # (folio-table: display=huge)\n\n| a | b |\n| - | - |\n| x | y |',
+      '[//]: # (sotai-table: display=huge)\n\n| a | b |\n| - | - |\n| x | y |',
       opts,
     );
-    expect(html).not.toContain('folio-table-display-');
+
+    expect(html).not.toContain('sotai-table-display-');
   });
 });
 
 describe('renderMarkdownToHtml: metadata line', () => {
   it('never renders as content', () => {
     const html = renderMarkdownToHtml(FIXTURE, opts);
-    expect(html).not.toContain('folio-table:');
+    expect(html).not.toContain('sotai-table:');
     expect(html).not.toContain('[//]');
   });
 
@@ -273,20 +283,21 @@ describe('renderMarkdownToHtml: metadata line', () => {
     const legacy = [
       '| a | b |',
       '| - | - |',
-      '[//]: # (folio-table: bg=A1:yellow)',
+      '[//]: # (sotai-table: bg=A1:yellow)',
       '| x | y |',
     ].join('\n');
+
     const html = renderMarkdownToHtml(legacy, opts);
-    expect(html).toContain('folio-bg-yellow');
-    expect(html).not.toContain('folio-table:');
+    expect(html).toContain('sotai-bg-yellow');
+    expect(html).not.toContain('sotai-table:');
     expect(count(html, /<tr>/g)).toBe(2);
   });
 
   it('degrades to an ordinary table when the metadata line is damaged', () => {
-    const broken = '[//]: # (folio-table: bg=;;; w=nonsense)\n\n| a | b |\n| - | - |\n| x | y |';
+    const broken = '[//]: # (sotai-table: bg=;;; w=nonsense)\n\n| a | b |\n| - | - |\n| x | y |';
     const html = renderMarkdownToHtml(broken, opts);
     expect(html).toContain('<table>');
-    expect(html).not.toContain('folio-bg');
+    expect(html).not.toContain('sotai-bg');
     expect(html).not.toContain('<colgroup>');
     expect(count(html, /<tr>/g)).toBe(2);
   });
@@ -346,7 +357,7 @@ describe('renderMarkdownToHtml: lists inside cells', () => {
   it('leaves the inline markdown of an item alone — it is rendered by remark, not by us', () => {
     expect(html).toContain(
       '<td><ul><li>a <strong>bold</strong> item</li>' +
-        '<li>a <a href="other.md" data-folio-link="notes/other.md">link</a> and <code>code</code></li></ul></td>',
+        '<li>a <a href="other.md" data-sotai-link="notes/other.md">link</a> and <code>code</code></li></ul></td>',
     );
   });
 
@@ -355,14 +366,16 @@ describe('renderMarkdownToHtml: lists inside cells', () => {
       ...opts,
       mentionLookup: (handle) => (handle === 'ann' ? 'Ann Doe' : undefined),
     });
-    expect(mentioned).toContain('<li>hello <span class="folio-mention" title="Ann Doe">@ann</span></li>');
+
+    expect(mentioned).toContain('<li>hello <span class="sotai-mention" title="Ann Doe">@ann</span></li>');
   });
 
   // Every assertion above is made on the output of the FULL pipeline, sanitizer
   // included — but a silently dropped tag is exactly the failure mode that
   // looks like "the list just isn't there", so the schema is asserted directly.
   it('passes the sanitizer: every tag the pass emits is in the schema', () => {
-    const allowed = new Set(folioSanitizeSchema.tagNames ?? []);
+    const allowed = new Set(sotaiSanitizeSchema.tagNames ?? []);
+
     for (const tag of ['ul', 'ol', 'li', 'br', 'input']) expect(allowed.has(tag)).toBe(true);
     const checklist = renderMarkdownToHtml('| a |\n| - |\n| [x] done<br>• plain |', opts);
     expect(checklist).toContain('<ul><li><input type="checkbox" disabled checked>done</li>');

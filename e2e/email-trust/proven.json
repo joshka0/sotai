@@ -1,0 +1,13 @@
+{
+  "frozenTag": "email-trust/spec-frozen-1",
+  "specCommit": "a7b8b199ba442afa676f3fed3382c8c51fb8543a",
+  "proofCommit": "051860e9482685f78592ac6d4070837e9b9ddfa0",
+  "bendVersion": "bend 2.0.39",
+  "sha256": {
+    "Kernel.bend": "d443d358941b0a256a5eab17fbe313136e4b60b49782eba64c7996b0df04e324",
+    "LAWS.bend": "6a372d40493d980d1600620537e2397e475fa65156005c814d9944d2f249075a",
+    "LAWS-READING.md": "b129d00318e07e2f92040408c4098903782f5049b60d884e176172b2a730ba62",
+    "PROOF.bend": "cd9b568b2ec7ce71e41904274fd130820051aede122bf5539774a8678729072e",
+    "proof/lib.bend": "864a57d294c3b0b8ef7ff78d121bb1194e1f9e8f2bde662f6f9c72ee9a72ea1a"
+  }
+}

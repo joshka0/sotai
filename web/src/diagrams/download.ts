@@ -15,7 +15,7 @@
  *
  * The classic anchor-based download (Blob + a temporary `<a download>` click
  * + `URL.revokeObjectURL`) never touches that API and works anywhere the
- * `download` attribute is supported — every browser Folio targets. This is
+ * `download` attribute is supported — every browser Sotai targets. This is
  * that path, used by BoardCanvas's own PNG/SVG export instead of Excalidraw's
  * built-in dialog (see BoardExportMenu.tsx).
  *

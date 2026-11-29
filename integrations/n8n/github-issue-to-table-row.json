@@ -1,11 +1,11 @@
 {
-  "id": "FolioIssueRow01",
-  "name": "Folio: new GitHub issue to a table row",
+  "id": "SotaiIssueRow01",
+  "name": "Sotai: new GitHub issue to a table row",
   "nodes": [
     {
       "parameters": {
         "httpMethod": "POST",
-        "path": "folio-github-issue",
+        "path": "sotai-github-issue",
         "options": {}
       },
       "type": "n8n-nodes-base.webhook",
@@ -99,17 +99,17 @@
       ],
       "id": "9ab9715b-0516-46a5-81e0-4455e6888cb7",
       "name": "Map issue to a row",
-      "notes": "tablePageId is the id of your Folio table page (find it with folio_table_list). The other names are column ids of that table; see README.md in this folder for the table to create.",
+      "notes": "tablePageId is the id of your Sotai table page (find it with sotai_table_list). The other names are column ids of that table; see README.md in this folder for the table to create.",
       "notesInFlow": false
     },
     {
       "parameters": {
         "serverTransport": "httpStreamable",
-        "endpointUrl": "https://your-folio.example.com/mcp",
+        "endpointUrl": "https://your-sotai.example.com/mcp",
         "authentication": "bearerAuth",
         "tool": {
           "__rl": true,
-          "value": "folio_table_insert",
+          "value": "sotai_table_insert",
           "mode": "id"
         },
         "inputMode": "json",
@@ -123,14 +123,14 @@
         -100
       ],
       "id": "d0d009b8-e00c-42dc-ace7-9da31e164ab1",
-      "name": "Insert row in Folio",
+      "name": "Insert row in Sotai",
       "credentials": {
         "httpBearerAuth": {
           "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
-          "name": "Folio token"
+          "name": "Sotai token"
         }
       },
-      "notes": "Needs a Folio token with the write scope. Replace the endpoint with your address (it ends in /mcp).",
+      "notes": "Needs a Sotai token with the write scope. Replace the endpoint with your address (it ends in /mcp).",
       "notesInFlow": false
     }
   ],
@@ -162,7 +162,7 @@
       "main": [
         [
           {
-            "node": "Insert row in Folio",
+            "node": "Insert row in Sotai",
             "type": "main",
             "index": 0
           }

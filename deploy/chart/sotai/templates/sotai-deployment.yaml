@@ -1,0 +1,230 @@
+{{- $_ := required "publicUrl is required (for example https://sotai.example.com)" .Values.publicUrl }}
+{{- if not (has .Values.sotai.assetBackend (list "local" "s3")) }}{{ fail "sotai.assetBackend must be local or s3" }}{{ end }}
+{{- if and .Values.theme.configMap .Values.theme.s3Uri }}{{ fail "set theme.configMap or theme.s3Uri, not both" }}{{ end }}
+{{- if and .Values.theme.s3Uri (not (hasPrefix "s3://" .Values.theme.s3Uri)) }}{{ fail "theme.s3Uri must start with s3://" }}{{ end }}
+{{- $theme := or .Values.theme.configMap .Values.theme.s3Uri }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "sotai.fullname" . }}
+  labels:
+    {{- include "sotai.labels" (dict "root" . "component" "folio") | nindent 4 }}
+spec:
+  replicas: 1
+  # One RWO volume and process-local live editing rooms: two pods must never
+  # run at once, so the old pod stops before the new one starts.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "sotai.selectorLabels" (dict "root" . "component" "folio") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "sotai.selectorLabels" (dict "root" . "component" "folio") | nindent 8 }}
+        {{- include "sotai.podLabels" (dict "root" . "component" "folio") | nindent 8 }}
+    spec:
+      serviceAccountName: {{ include "sotai.fullname" . }}
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      # The image sets no USER, so it starts as root. Sotai also runs as the
+      # `node` user of the base image (uid 1000) with a read-only root
+      # filesystem and /app/data on the volume.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      {{- if .Values.theme.s3Uri }}
+      initContainers:
+        - name: theme
+          image: {{ include "sotai.image" (dict "name" "theme.copyImage" "repository" .Values.theme.copyImage.repository "digest" .Values.theme.copyImage.digest "tag" "") | quote }}
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          command: ["aws", "s3", "cp", "--recursive", "--only-show-errors", {{ .Values.theme.s3Uri | quote }}, "/app/instance-theme/"]
+          env:
+            - name: HOME
+              value: /tmp
+            - name: AWS_REGION
+              value: {{ .Values.sotai.s3.region | quote }}
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          volumeMounts:
+            - name: instance-theme
+              mountPath: /app/instance-theme
+            - name: tmp
+              mountPath: /tmp
+      {{- end }}
+      containers:
+        - name: sotai
+          image: {{ include "sotai.image" (dict "name" "image" "repository" .Values.image.repository "digest" .Values.image.digest "tag" .Values.image.tag) | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          ports:
+            - name: http
+              containerPort: {{ .Values.sotai.port }}
+          env:
+            - name: NODE_ENV
+              value: production
+            - name: PORT
+              value: {{ .Values.sotai.port | quote }}
+            {{- if .Values.databaseCa.configMap }}
+            - name: NODE_EXTRA_CA_CERTS
+              value: {{ printf "/app/database-ca/%s" .Values.databaseCa.key | quote }}
+            {{- end }}
+            {{- if $theme }}
+            - name: THEME_FILE
+              value: {{ printf "/app/instance-theme/%s" .Values.theme.file | quote }}
+            {{- end }}
+            # Read-only root filesystem: tsx and Chromium write under HOME.
+            - name: HOME
+              value: /tmp
+            - name: PUBLIC_URL
+              value: {{ .Values.publicUrl | quote }}
+            # Behind a proxy, without this the sign-in rate limit counts every
+            # user as one address.
+            - name: TRUST_PROXY
+              value: {{ .Values.trustProxy | quote }}
+            - name: ASSET_BACKEND
+              value: {{ .Values.sotai.assetBackend | quote }}
+            - name: FOLIO_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretName }}
+                  key: FOLIO_SECRET
+            {{- if .Values.postgres.enabled }}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretName }}
+                  key: POSTGRES_PASSWORD
+            - name: DATABASE_URL
+              value: "postgresql://sotai:$(POSTGRES_PASSWORD)@{{ include "sotai.postgresName" . }}/sotai"
+            {{- else }}
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretName }}
+                  key: DATABASE_URL
+            {{- end }}
+            {{- if .Values.redis.enabled }}
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretName }}
+                  key: REDIS_PASSWORD
+            - name: REDIS_URL
+              value: "redis://:$(REDIS_PASSWORD)@{{ include "sotai.redisName" . }}:6379"
+            {{- else }}
+            - name: REDIS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretName }}
+                  key: REDIS_URL
+            {{- end }}
+            {{- if eq .Values.sotai.assetBackend "s3" }}
+            - name: S3_BUCKET
+              value: {{ required "sotai.s3.bucket is required for the s3 backend" .Values.sotai.s3.bucket | quote }}
+            - name: S3_REGION
+              value: {{ .Values.sotai.s3.region | quote }}
+            {{- with .Values.sotai.s3.endpoint }}
+            - name: S3_ENDPOINT
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with .Values.sotai.s3.secretName }}
+            - name: S3_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ . }}
+                  key: S3_ACCESS_KEY
+            - name: S3_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ . }}
+                  key: S3_SECRET_KEY
+            {{- end }}
+            {{- end }}
+            {{- with .Values.sotai.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          # First start applies the database migrations before the port opens.
+          startupProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            periodSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            {{- toYaml .Values.sotai.resources | nindent 12 }}
+          volumeMounts:
+            {{- if .Values.databaseCa.configMap }}
+            - name: database-ca
+              mountPath: /app/database-ca
+              readOnly: true
+            {{- end }}
+            {{- if $theme }}
+            - name: instance-theme
+              mountPath: /app/instance-theme
+              readOnly: true
+            {{- end }}
+            - name: data
+              mountPath: /app/data
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        {{- if .Values.databaseCa.configMap }}
+        - name: database-ca
+          configMap:
+            name: {{ .Values.databaseCa.configMap | quote }}
+        {{- end }}
+        {{- if .Values.theme.configMap }}
+        - name: instance-theme
+          configMap:
+            name: {{ .Values.theme.configMap | quote }}
+        {{- else if .Values.theme.s3Uri }}
+        - name: instance-theme
+          emptyDir:
+            sizeLimit: 64Mi
+        {{- end }}
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ include "sotai.fullname" . }}-data
+        - name: tmp
+          emptyDir:
+            sizeLimit: {{ .Values.sotai.tmpSizeLimit }}

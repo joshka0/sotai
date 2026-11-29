@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { getPresetLibraryItems, normalizeLibraryFile, presetItemId } from './presetLibraries';
 import systemDesign from './system-design.excalidrawlib.json';
 import architectureDiagramComponents from './architecture-diagram-components.excalidrawlib.json';
+import awsArchitecture from './aws-architecture.excalidrawlib.json';
 import postIt from './post-it.excalidrawlib.json';
 import stickFigures from './stick-figures.excalidrawlib.json';
 
@@ -78,12 +79,13 @@ describe('getPresetLibraryItems (real bundled files)', () => {
   it('concatenates every bundled file', () => {
     const systemDesignCount = (systemDesign as { library: unknown[] }).library.length;
     const architectureCount = (architectureDiagramComponents as { libraryItems: unknown[] }).libraryItems.length;
+    const awsCount = (awsArchitecture as { libraryItems: unknown[] }).libraryItems.length;
     const postItCount = (postIt as { library: unknown[] }).library.length;
     const stickFiguresCount = (stickFigures as { libraryItems: unknown[] }).libraryItems.length;
-    expect(items.length).toBe(systemDesignCount + architectureCount + postItCount + stickFiguresCount);
+    expect(items.length).toBe(systemDesignCount + architectureCount + awsCount + postItCount + stickFiguresCount);
     // Pin the counts too, so a future edit to one of the source files shows
     // up here rather than only as a silent total-count shift.
-    expect([systemDesignCount, architectureCount, postItCount, stickFiguresCount]).toEqual([24, 11, 13, 9]);
+    expect([systemDesignCount, architectureCount, awsCount, postItCount, stickFiguresCount]).toEqual([24, 11, 31, 13, 9]);
   });
 
   it('every item has a unique, non-empty id', () => {

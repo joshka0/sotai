@@ -72,17 +72,20 @@ export function useEmojiFavorites(onPartialFailure?: () => void, options?: { ena
     mutationFn: async ({ writes }: { emoji: string; starred: boolean; writes: ReturnType<typeof decideFavoriteWrites> }) => {
       const results = await Promise.allSettled(writes.map((w) => api.setEmojiStar(w.emoji, w.starred)));
       const failures = results.filter((r) => r.status === 'rejected').length;
+
       return { failures, total: writes.length };
     },
     onMutate: async ({ emoji, starred }) => {
       await queryClient.cancelQueries({ queryKey: EMOJI_FAVORITES_QUERY_KEY });
       queryClient.setQueryData<Stars>(EMOJI_FAVORITES_QUERY_KEY, (current) => {
         const base = seedFavorites(current?.emojis);
+
         return { spaces: [], pages: [], ...current, emojis: toggleFavorite(base, emoji, starred) };
       });
     },
     onSuccess: ({ failures, total }) => {
       const isPartialFailure = failures > 0 && failures < total;
+
       if (isPartialFailure) onPartialFailure?.();
     },
     // No onError/revert on purpose — see docblock above. mutationFn itself

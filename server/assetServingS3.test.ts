@@ -1,5 +1,5 @@
 /**
- * F-04, S3 backend: Folio never redirects to the bucket — getAsset reads the
+ * F-04, S3 backend: Sotai never redirects to the bucket — getAsset reads the
  * object through the SDK and /a/... sends the bytes itself — so the same
  * headers apply. The SDK is replaced by an in-memory fake here; nothing
  * leaves the machine.
@@ -18,9 +18,12 @@ vi.mock('@aws-sdk/client-s3', () => ({
       if (command.kind === 'put') {
         fake.puts.push(command.input);
         fake.objects.set(String(command.input.Key), Buffer.from(command.input.Body as Buffer));
+
         return {};
       }
+
       const bytes = fake.objects.get(String(command.input.Key));
+
       return bytes ? { Body: { transformToByteArray: async () => new Uint8Array(bytes) } } : {};
     }
   },
@@ -49,10 +52,11 @@ describe('assets on the S3 backend (fake SDK)', () => {
   beforeAll(async () => {
     teardownSchema = await setUpTestSchema();
     process.env.ASSET_BACKEND = 's3';
-    process.env.S3_BUCKET = 'folio-test-bucket';
+    process.env.S3_BUCKET = 'sotai-test-bucket';
     app = Fastify();
     app.setErrorHandler((err, _request, reply) => {
       if (err instanceof HttpError) return reply.status(err.status).send({ error: err.message });
+
       return reply.status(500).send({ error: String(err) });
     });
     registerAssetRoute(app);
@@ -61,8 +65,10 @@ describe('assets on the S3 backend (fake SDK)', () => {
 
   afterAll(async () => {
     await app?.close();
+
     if (saved.backend === undefined) delete process.env.ASSET_BACKEND;
     else process.env.ASSET_BACKEND = saved.backend;
+
     if (saved.bucket === undefined) delete process.env.S3_BUCKET;
     else process.env.S3_BUCKET = saved.bucket;
     await teardownSchema();
@@ -72,7 +78,7 @@ describe('assets on the S3 backend (fake SDK)', () => {
     const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script>1</script></svg><!-- s3-svg -->');
     const stored = await putAsset(svg, { mime: 'image/png', filename: 'chart.png' }, null);
 
-    expect(fake.puts.at(-1)).toMatchObject({ Bucket: 'folio-test-bucket', Key: stored.sha256, ContentType: 'image/svg+xml', ContentDisposition: 'attachment' });
+    expect(fake.puts.at(-1)).toMatchObject({ Bucket: 'sotai-test-bucket', Key: stored.sha256, ContentType: 'image/svg+xml', ContentDisposition: 'attachment' });
 
     const res = await app.inject({ method: 'GET', url: stored.url });
     expect(res.statusCode).toBe(200);

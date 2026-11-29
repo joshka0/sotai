@@ -1,3 +1,5 @@
+import { captureUserId, isPrincipalRetired } from './expectedPrincipal';
+import { ownerKey } from './offline/ownership';
 /**
  * The offline half of a collab session — everything a page's Y.Doc needs
  * besides the socket, shared by the document editor (editor/collab.ts) and
@@ -29,22 +31,24 @@ import { IndexeddbPersistence } from 'y-indexeddb';
 import type { WebsocketProvider } from 'y-websocket';
 import * as Y from 'yjs';
 import {
-  clearPersistedState,
   dirtyDocsReady,
   getLocalPage,
   initialLocalState,
   isLocalPageId,
   markDocClean,
   markDocDirty,
+  markDocRefused,
   onLocalPageSynced,
   persistYDoc,
   type DirtyKind,
   type YDocPersistence,
+  MEMORY_PERSISTENCE_ORIGIN,
   registerOpenSession,
   isDocDirty,
 } from './offline';
 import { hasIndexedDb } from './offline/db';
 import { trackServerAck, type ServerAck } from './collabAck';
+import { startClosingCopy } from './offline/closingCopy';
 
 /**
  * How long a SERVER page's socket waits for the on-disk copy to load. Reading
@@ -93,7 +97,8 @@ export interface OfflineSession {
    */
   readonly ready: Promise<void>;
   /**
-   * Tear down. Call it BEFORE `provider.destroy()`: it decides between
+   * Tear down and destroy the document after storage closes. Call it BEFORE
+   * `provider.destroy()`: it decides between
    * "delete the on-disk copy" and "keep it" from the provider's state, which
    * destroying the provider resets.
    */
@@ -109,18 +114,123 @@ export interface OfflineSession {
  * a delete takes — therefore waits its turn.
  */
 const clearing = new Map<string, Promise<void>>();
+interface Closure {
+  current: Promise<void>;
+  retry: () => Promise<void>;
+}
+const closingSessions = new Set<Closure>();
+const sessionPauses = new WeakMap<WebsocketProvider, () => void>();
 
-function clearOnDisk(pageId: string, persistence: YDocPersistence): void {
-  // `clear()` resolves once the connection is closed, not once the database
-  // is gone (y-indexeddb does not return its own deleteDatabase promise), so
-  // a second, awaited delete queues behind it and marks the real end.
-  const done: Promise<void> = persistence
-    .clear()
-    .then(() => clearPersistedState(pageId))
-    .then(() => {
-      if (clearing.get(pageId) === done) clearing.delete(pageId);
+export function pauseOfflineSession(provider: WebsocketProvider): void {
+  sessionPauses.get(provider)?.();
+  provider.disconnect();
+}
+
+function trackClosure(tasks: readonly (() => Promise<unknown>)[], finish: () => void = () => {}): void {
+  const completed = tasks.map(() => false);
+  let pending: Promise<void> | null = null;
+  const closure: Closure = { current: Promise.resolve(), retry: () => start() };
+  const start = (): Promise<void> => {
+    if (pending) return pending;
+    const attempt = (async () => {
+      const results = await Promise.allSettled(tasks.map(async (task, index) => {
+        if (completed[index]) return;
+        await task();
+        completed[index] = true;
+      }));
+      const failed = results.find(result => result.status === 'rejected');
+      if (failed?.status === 'rejected') throw failed.reason;
+      finish();
+    })();
+    pending = attempt;
+    closure.current = attempt;
+    void attempt.then(() => closingSessions.delete(closure), () => { pending = null; });
+    return attempt;
+  };
+  closingSessions.add(closure);
+  void start().catch(() => undefined);
+}
+
+export function retainOfflineSessionWork(work: () => Promise<void>, finish: () => void): void {
+  trackClosure([work], finish);
+}
+
+export async function waitForOfflineSessionClosures(retry = false): Promise<void> {
+  while (closingSessions.size) {
+    const results = await Promise.allSettled([...closingSessions].map(closure => retry ? closure.retry() : closure.current));
+    const failed = results.find(result => result.status === 'rejected');
+    if (failed?.status === 'rejected') throw failed.reason;
+  }
+}
+
+interface ClosingSession {
+  pageId: string;
+  kind: DirtyKind;
+  doc: Y.Doc;
+  ownerId: string;
+  persistence: YDocPersistence;
+  dirty: boolean;
+  isLocalEdit: (origin: unknown) => boolean;
+  getSpace: () => string | undefined;
+}
+
+/**
+ * Deletes the on-disk copy of a closed session through the flush actor (offline/closingCopy.ts), which
+ * owns the copy until it is cleaned. The document stays alive while the delete runs, and an edit that
+ * reaches it meanwhile is stored again and the page is listed as unsynced, never lost.
+ * The returned function runs the whole closure; running it again after a failed clear starts a new actor.
+ */
+function closeCopyThroughActor(session: ClosingSession): () => Promise<void> {
+  const { pageId, kind, doc, ownerId, dirty, isLocalEdit, getSpace } = session;
+  const key = ownerKey(ownerId, pageId);
+  let copy = session.persistence;
+  let open = true;
+  let reopened = false;
+  let writeFailure: { readonly cause: unknown } | undefined;
+  return () => {
+    // A failed rewrite left an edit that no disk holds. Another attempt would clean the page without it.
+    if (writeFailure) return Promise.reject(writeFailure.cause);
+    const run = startClosingCopy({
+      doc, isLocalEdit, dirty,
+      storage: {
+        clear: async () => {
+          if (!open) return;
+          await copy.clear();
+          open = false;
+        },
+        write: async () => {
+          try {
+            if (!open) {
+              copy = persistYDoc(pageId, doc, ownerId);
+              open = true;
+              reopened = true;
+              await copy.whenLoaded;
+            }
+            await copy.flush();
+            await markDocDirty(pageId, kind, getSpace() ?? '', ownerId);
+          } catch (cause) {
+            writeFailure = { cause };
+            throw cause;
+          }
+        },
+        markClean: async () => {
+          await dirtyDocsReady();
+          await markDocClean(pageId, ownerId);
+        },
+        release: async () => {
+          if (!reopened || !open) return;
+          await copy.destroy();
+          open = false;
+        },
+      },
+    }).done;
+    // Wait for the whole closure before another session opens this page.
+    const done: Promise<void> = run.then(() => {
+      if (clearing.get(key) === done) clearing.delete(key);
     });
-  clearing.set(pageId, done);
+    clearing.set(key, done);
+    return done;
+  };
 }
 
 /** Resolves when `promise` does, or after `ms` — whichever comes first. */
@@ -135,13 +245,14 @@ function boundedWait(promise: Promise<void>, ms: number): Promise<void> {
 }
 
 /** Removes a page from the dirty list once that list has been read from storage (an earlier answer would be overwritten by it). */
-function cleanWhenReady(pageId: string, stillWanted: () => boolean): void {
-  void dirtyDocsReady().then(() => {
-    if (stillWanted()) markDocClean(pageId);
+function cleanWhenReady(pageId: string, stillWanted: () => boolean, ownerId: string): Promise<void> {
+  return dirtyDocsReady().then(async () => {
+    if (stillWanted()) await markDocClean(pageId, ownerId);
   });
 }
 
 export function attachOfflineSession({ pageId, kind, doc, provider, getSpace, ack: givenAck }: OfflineSessionOptions): OfflineSession {
+  const ownerId = captureUserId();
   // `synced` is not "the server has it": y-websocket never acknowledges an
   // edit, so a dead socket or a read-only connection keeps reading as synced
   // while what was typed goes nowhere. Only the server's own state vector
@@ -152,15 +263,17 @@ export function attachOfflineSession({ pageId, kind, doc, provider, getSpace, ac
   const startedLocal = isLocalPageId(pageId);
   let local = startedLocal;
   let disposed = false;
+  let paused = false;
   let persistence: YDocPersistence | null = null;
+  let migrationSource: YDocPersistence | null = null;
   /** The user changed something in this session — connected or not. */
   let edited = false;
   /** Listed as unsynced BEFORE this session opened: the disk may hold a previous session's edits. */
-  const dirtyAtOpen = isDocDirty(pageId);
+  const dirtyAtOpen = isDocDirty(pageId, ownerId);
   // The sync engine flushes unsynced pages nobody has open through a session
   // of its own, and deletes their on-disk copy when done. This page is open:
   // it syncs itself, and its copy is in use (offline/openSessions.ts).
-  const releaseOpen = registerOpenSession(pageId);
+  let releaseOpen = registerOpenSession(pageId);
 
   /**
    * Any update that did not come from the socket (`provider`) or from the
@@ -170,23 +283,28 @@ export function attachOfflineSession({ pageId, kind, doc, provider, getSpace, ac
    * the server does not have at all, and the local-pages registry already
    * makes sure it gets created (with these edits inside it).
    */
+  const isLocalEdit = (origin: unknown): boolean =>
+    !(origin === provider || origin === MEMORY_PERSISTENCE_ORIGIN || origin instanceof IndexeddbPersistence);
   const onUpdate = (_update: Uint8Array, origin: unknown): void => {
-    if (origin === provider || origin instanceof IndexeddbPersistence) return;
+    if (!isLocalEdit(origin)) return;
     // Counted whatever the socket says: a connection that died silently still
     // reads as connected for up to half a minute, and what was typed into it
     // went nowhere (see `dispose`).
     edited = true;
     if (local || provider.wsconnected) return;
     const space = getSpace();
-    if (space) markDocDirty(pageId, kind, space);
+    if (space) markDocDirty(pageId, kind, space, ownerId);
   };
   doc.on('update', onUpdate);
 
   /** Connected and CONFIRMED: the server has everything this tab has — the edits are no longer at risk. */
   const serverHasAll = (): boolean => provider.wsconnected && provider.synced && ack.isConfirmed();
   const onConfirmed = (): void => {
+    if (ack.refusal?.() && !ack.isConfirmed() && !local) {
+      trackClosure([() => markDocRefused(pageId, kind, getSpace() ?? '', ownerId)]);
+    }
     if (!serverHasAll()) return;
-    cleanWhenReady(pageId, () => !disposed && serverHasAll());
+    trackClosure([() => cleanWhenReady(pageId, () => !disposed && !paused && serverHasAll(), ownerId)]);
   };
   provider.on('sync', onConfirmed);
   const offAck = ack.subscribe(onConfirmed);
@@ -196,31 +314,56 @@ export function attachOfflineSession({ pageId, kind, doc, provider, getSpace, ac
   // socket opens on the provider the user is already typing into. Before the
   // disk load has finished, `ready` below opens it instead (it looks at `local`).
   const unsubscribe = startedLocal
-    ? onLocalPageSynced(pageId, () => {
+    ? onLocalPageSynced(pageId, async (meta, signal) => {
+        await ready;
+        if (disposed || paused || signal?.aborted) throw new Error('the page id handoff was stopped');
+        if (pageId !== meta.id) {
+          migrationSource = persistence;
+          pageId = meta.id;
+          persistence = persistYDoc(pageId, doc, ownerId);
+          releaseOpen();
+          releaseOpen = registerOpenSession(pageId);
+          provider.disconnect();
+          provider.roomname = pageId;
+          provider.bcChannel = `${provider.serverUrl}/${pageId}`;
+        }
+        await persistence?.whenLoaded;
+        if (disposed || paused || signal?.aborted) throw new Error('the page id handoff was stopped');
+        await persistence?.flush();
+        if (disposed || paused || signal?.aborted) throw new Error('the page id handoff was stopped');
         local = false;
-        if (loaded && !disposed) provider.connect();
+        provider.connect();
+        // The old room remains a recovery copy until the new room confirms
+        // every edit, including edits made while the create was in flight.
+        const source = migrationSource;
+        if (source) {
+          if (!(await ack.whenConfirmed(15_000, signal))) throw new Error('the server has not confirmed the page id swap');
+          if (disposed || paused || signal?.aborted) throw new Error('the page id handoff was stopped');
+          await source.destroy();
+          if (migrationSource === source) migrationSource = null;
+        }
       })
     : () => undefined;
+  const pause = () => { paused = true; unsubscribe(); };
+  sessionPauses.set(provider, pause);
 
   const ready = (async () => {
-    await clearing.get(pageId);
-    if (disposed) return;
+    await clearing.get(ownerKey(ownerId, pageId));
+    if (disposed || paused) return;
     persistence = persistYDoc(pageId, doc);
     // A local page waits for the disk without a bound: its content exists
     // nowhere else, so showing it early would show an empty page. A server
     // page's content is on the server — the disk only holds leftovers.
     await (startedLocal ? persistence.whenLoaded : boundedWait(persistence.whenLoaded, PERSISTENCE_WAIT_MS));
-    if (disposed) return;
+    if (disposed || paused) return;
     if (startedLocal && kind === 'doc' && !hasIndexedDb()) seedInMemory();
     loaded = true;
     if (!local) provider.connect();
   })();
 
   /**
-   * The one place a local page's starter text may be written outside
-   * `seedLocalPage`: a browser with no IndexedDB at all (a private window
-   * that refuses it) never had the seed to load, and the alternative is an
-   * empty page under a title the sidebar already shows.
+   * Recover an empty local document when this tab has no stored seed.
+   * Normal creation seeds the in-tab copy before the editor opens.
    */
   function seedInMemory(): void {
     const text = doc.getText('content');
@@ -234,14 +377,22 @@ export function attachOfflineSession({ pageId, kind, doc, provider, getSpace, ac
     dispose() {
       if (disposed) return;
       disposed = true;
+      sessionPauses.delete(provider);
       doc.off('update', onUpdate);
       provider.off('sync', onConfirmed);
       offAck();
       unsubscribe();
       releaseOpen();
+      const tasks: (() => Promise<unknown>)[] = [() => ready.catch(() => undefined)];
+      if (migrationSource) {
+        const source = migrationSource;
+        tasks.push(() => source.destroy());
+      }
+      migrationSource = null;
       const syncedNow = serverHasAll();
       if (!givenAck) ack.dispose();
-      if (!persistence) return;
+      if (!persistence) { trackClosure(tasks, () => doc.destroy()); return; }
+      const storage = persistence;
       // Connected and confirmed at this very moment (collabAck.ts — the server's
       // own state vector covers this doc), and not a local page: the
       // server holds everything, and a copy left behind is worse than none —
@@ -260,18 +411,18 @@ export function attachOfflineSession({ pageId, kind, doc, provider, getSpace, ac
       // that was already dead (it reads as connected until its timeout), so
       // they were never listed as unsynced. Listing them now is what lets the
       // sync engine deliver them even if this page is never opened again.
-      const nothingToLose = !edited && !dirtyAtOpen && !isDocDirty(pageId);
+      const nothingToLose = !edited && !dirtyAtOpen && !isDocDirty(pageId, ownerId);
       if (local) {
-        persistence.destroy();
-      } else if (syncedNow) {
-        cleanWhenReady(pageId, () => true);
-        clearOnDisk(pageId, persistence);
-      } else if (nothingToLose) {
-        clearOnDisk(pageId, persistence);
+        tasks.push(() => storage.destroy());
+      } else if (syncedNow || nothingToLose) {
+        // The unsynced list may still name the page when the session was confirmed (it is not read yet, or an
+        // earlier flush left it): the actor removes the name after the delete, never before.
+        tasks.push(closeCopyThroughActor({ pageId, kind, doc, ownerId, persistence: storage, dirty: syncedNow, isLocalEdit, getSpace }));
       } else {
-        if (edited) markDocDirty(pageId, kind, getSpace() ?? '');
-        persistence.destroy();
+        if (edited) tasks.push(() => markDocDirty(pageId, kind, getSpace() ?? '', ownerId));
+        tasks.push(() => storage.destroy());
       }
+      trackClosure(tasks, () => doc.destroy());
     },
   };
 }

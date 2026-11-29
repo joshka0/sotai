@@ -1,0 +1,13 @@
+{
+  "integrationHealth": {
+    "title": "Integration checks",
+    "state": {
+      "ok": "OK",
+      "failing": "Failing",
+      "unknown": "Unknown"
+    },
+    "checkedAt": "checked {{when}}",
+    "fix": "Fix:",
+    "emailSharingHint": "Sharing by email is unavailable: the Microsoft Graph domain check is failing. See Integration checks on the admin Access page for the fix."
+  }
+}

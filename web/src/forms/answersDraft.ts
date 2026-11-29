@@ -49,15 +49,20 @@ export function toAnswersDraft(values: Record<string, unknown>, fields: readonly
   const kindOf = new Map(fields.map((f) => [f.columnId, f.kind as string]));
   const out: Record<string, Primitive> = {};
   const skipped: string[] = [];
+
   for (const [columnId, value] of Object.entries(values)) {
     const kind = kindOf.get(columnId);
+
     if (kind === undefined || isEmptyAnswer(value)) continue;
+
     if (NEVER_STORE_KINDS.has(kind) || !isStorable(value)) {
       skipped.push(columnId);
       continue;
     }
+
     out[columnId] = value;
   }
+
   return { values: out, skipped };
 }
 
@@ -69,29 +74,40 @@ export function hasAnswers(draft: AnswersDraftData): boolean {
 /** Stored answers that still fit the form as it is now (a field removed since is dropped). */
 export function loadAnswersDraft(key: string, fields: readonly FormField[], choices?: Record<string, FormFieldChoices>): RestoredAnswers | null {
   const stored = readDraft<Partial<AnswersDraftData>>(key);
+
   if (!stored) return null;
   const raw = stored.data.values;
+
   if (!raw || typeof raw !== 'object') {
     removeDraft(key);
+
     return null;
   }
+
   const known = new Map(fields.map((f) => [f.columnId, f]));
   const values: Record<string, unknown> = {};
   const droppedLabels: string[] = [];
+
   for (const [columnId, value] of Object.entries(raw)) {
     const field = known.get(columnId);
+
     if (!field || !isStorable(value)) continue;
     const fitted = fitToChoices(value, choices?.[columnId]);
+
     if (fitted === undefined) droppedLabels.push(field.label);
     else values[columnId] = fitted;
   }
+
   const skippedLabels = (Array.isArray(stored.data.skipped) ? stored.data.skipped : [])
     .map((id) => (typeof id === 'string' ? known.get(id)?.label : undefined))
     .filter((label): label is string => Boolean(label));
+
   if (Object.keys(values).length === 0 && skippedLabels.length === 0 && droppedLabels.length === 0) {
     removeDraft(key);
+
     return null;
   }
+
   return { values, skippedLabels, droppedLabels, savedAt: stored.savedAt };
 }
 
@@ -105,8 +121,11 @@ export function loadAnswersDraft(key: string, fields: readonly FormField[], choi
 function fitToChoices(value: Primitive, choice: FormFieldChoices | undefined): Primitive | undefined {
   if (!choice || choice.hidden) return choice?.hidden ? undefined : value;
   const allowed = choice.options ? new Set(choice.options.map((o) => o.value)) : choice.users ? new Set(choice.users.map((u) => u.username)) : null;
+
   if (!allowed) return value;
   const list = (Array.isArray(value) ? value : [String(value)]).filter((v) => allowed.has(v));
+
   if (list.length === 0) return undefined;
+
   return choice.multiple ? list : list[0];
 }

@@ -54,10 +54,13 @@ export function DebouncedMermaid({ code, delay = PREVIEW_DEBOUNCE_MS }: { code: 
 /** Resolve the fence around a widget and hand it to the modal editor. */
 function openModalFor(view: EditorView, dom: HTMLElement): void {
   const fence = mermaidFenceAt(view.state.doc, syntaxTree(view.state), view.posAtDOM(dom));
+
   if (!fence) {
     showToast(view, t('mermaid.notFound'));
+
     return;
   }
+
   view.dispatch({ effects: setBlockAnchor.of(fence.from) });
   view.state.facet(editorServicesFacet).openMermaidEditor({ view, code: fence.code });
 }
@@ -70,8 +73,11 @@ interface Viewport {
 }
 
 const MIN_SCALE = 0.4;
+
 const MAX_SCALE = 4;
+
 const WHEEL_STEP = 0.0015;
+
 const BUTTON_STEP = 1.25;
 
 const clampScale = (scale: number): number => Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale));
@@ -95,6 +101,7 @@ function attachZoomPan(host: HTMLElement, stage: HTMLElement): { zoomBy: (factor
 
   const zoomAt = (nextScale: number, originX: number, originY: number) => {
     const scale = clampScale(nextScale);
+
     if (scale === viewport.scale) return;
     // Keep the document point under (originX, originY) fixed across the change.
     const ratio = scale / viewport.scale;
@@ -125,6 +132,7 @@ function attachZoomPan(host: HTMLElement, stage: HTMLElement): { zoomBy: (factor
     // caret into the replaced range (which would drop the block to source).
     event.preventDefault();
     panning = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, originX: viewport.x, originY: viewport.y };
+
     // jsdom (and a stray old browser) has no pointer capture; panning still
     // works without it, you just lose the drag if the pointer leaves the box.
     if (typeof host.setPointerCapture === 'function') host.setPointerCapture(event.pointerId);
@@ -135,6 +143,7 @@ function attachZoomPan(host: HTMLElement, stage: HTMLElement): { zoomBy: (factor
     if (!panning || panning.pointerId !== event.pointerId) return;
     panning = null;
     delete host.dataset.panning;
+
     if (typeof host.hasPointerCapture === 'function' && host.hasPointerCapture(event.pointerId)) {
       host.releasePointerCapture(event.pointerId);
     }
@@ -172,6 +181,7 @@ function toolbar(view: EditorView, dom: HTMLElement, zoom: { zoomBy: (factor: nu
   bar.appendChild(iconButton('zoomIn', t('mermaid.zoomIn'), () => zoom.zoomBy(BUTTON_STEP)));
   bar.appendChild(iconButton('fit', t('mermaid.zoomReset'), () => zoom.reset()));
   bar.appendChild(iconButton('pencil', t('mermaid.edit'), () => openModalFor(view, dom)));
+
   return bar;
 }
 
@@ -219,6 +229,7 @@ export class MermaidWidget extends WidgetType {
 
   destroy(dom: HTMLElement): void {
     const stage = dom.querySelector<HTMLElement>('.cm-md-mermaid__stage');
+
     if (stage) unmountReact(stage);
   }
 }

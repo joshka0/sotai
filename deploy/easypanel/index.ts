@@ -6,8 +6,8 @@ export function generate(input: Input): Output {
 
   const databasePassword = randomPassword();
   const redisPassword = randomPassword();
-  // Encrypts saved Git tokens and personal AI keys. Generated once; never change it.
-  const folioSecret = randomString(64);
+  // Encrypts saved AI keys. Generated once; never change it.
+  const sotaiSecret = randomString(64);
 
   services.push({
     type: "app",
@@ -20,7 +20,7 @@ export function generate(input: Input): Output {
         `DATABASE_URL=postgresql://postgres:${databasePassword}@$(PROJECT_NAME)_${input.appServiceName}-db:5432/$(PROJECT_NAME)`,
         `REDIS_URL=redis://:${redisPassword}@$(PROJECT_NAME)_${input.appServiceName}-redis:6379`,
         `ASSET_BACKEND=local`,
-        `FOLIO_SECRET=${folioSecret}`,
+        `FOLIO_SECRET=${sotaiSecret}`,
         `CURSOR_AGENT_WORKSPACE_ROOT=/app/data/assistant/workspaces`,
         `CURSOR_AGENT_STATE_DIR=/app/data/assistant/state`,
       ].join("\n"),

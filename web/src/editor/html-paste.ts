@@ -1,5 +1,5 @@
 /**
- * Rich clipboard HTML -> editable Folio markdown.
+ * Rich clipboard HTML -> editable Sotai markdown.
  *
  * Google Docs copies a complete document as `text/html`, with its formatting
  * expressed mostly as inline CSS and every embedded image as a base64 data
@@ -68,8 +68,8 @@ const CONFLUENCE_LOZENGE: Record<string, string> = {
 /** The status colour a <span> stands for, or undefined when it is not a status badge. */
 function statusColorOf(node: HTMLElement): string | undefined {
   const classes = (node.getAttribute('class') ?? '').split(/\s+/);
-  if (classes.includes('folio-status')) {
-    return classes.find((cls) => cls.startsWith('folio-status--'))?.slice('folio-status--'.length) ?? 'grey';
+  if (classes.includes('sotai-status')) {
+    return classes.find((cls) => cls.startsWith('sotai-status--'))?.slice('sotai-status--'.length) ?? 'grey';
   }
   // Confluence: `aui-lozenge aui-lozenge-success` (and the older `status-macro`).
   const lozenge = classes.find((cls) => cls.startsWith('aui-lozenge-'));
@@ -88,32 +88,32 @@ function turndownService(): TurndownService {
   td.use(gfm);
   td.remove(['style', 'script', 'noscript', 'template']);
 
-  // Folio writes `~~`; the GFM plugin's single-tilde form is valid but unlike anything we emit.
-  td.addRule('folio-strikethrough', {
+  // Sotai writes `~~`; the GFM plugin's single-tilde form is valid but unlike anything we emit.
+  td.addRule('sotai-strikethrough', {
     filter: ['del', 's', 'strike'],
     replacement: (content) => wrapDelimited('~~', content),
   });
   // Underline is `++text++` (shared/underline.ts). `<u>` and `<ins>` — from
-  // Confluence, Word, other editors, or an older Folio page — become that, so
+  // Confluence, Word, other editors, or an older Sotai page — become that, so
   // no HTML tag pair lands in the document. Turndown nests the output by the
   // DOM, so `<u><strong>x</strong></u>` is `++**x**++`, never a crossing.
-  td.addRule('folio-underline', {
+  td.addRule('sotai-underline', {
     filter: ['ins', 'u'],
     replacement: (content) => wrapDelimited('++', content),
   });
-  // `==text==`, with the `{.token}` colour when the HTML says which (Folio's
-  // own Reading copy carries `folio-hl-green`). A <mark> that merely stands
+  // `==text==`, with the `{.token}` colour when the HTML says which (Sotai's
+  // own Reading copy carries `sotai-hl-green`). A <mark> that merely stands
   // for "some background" (Google Docs) has no token and becomes a plain `==`.
-  td.addRule('folio-highlight', {
+  td.addRule('sotai-highlight', {
     filter: 'mark',
     replacement: (content, node) => {
-      const token = /(?:^|\s)folio-hl-([a-z]+)(?:\s|$)/.exec(node.getAttribute('class') ?? '')?.[1];
+      const token = /(?:^|\s)sotai-hl-([a-z]+)(?:\s|$)/.exec(node.getAttribute('class') ?? '')?.[1];
       const attr = token && isHighlightColor(token) && token !== DEFAULT_HIGHLIGHT_COLOR ? `{.${token}}` : '';
       return wrapDelimited('==', content, attr);
     },
   });
-  // The status badge: Folio's own `folio-status--green` and Confluence's lozenge.
-  td.addRule('folio-status', {
+  // The status badge: Sotai's own `sotai-status--green` and Confluence's lozenge.
+  td.addRule('sotai-status', {
     filter: (node) => node.nodeName === 'SPAN' && statusColorOf(node) !== undefined,
     replacement: (_content, node) => {
       const label = (node.textContent ?? '').replace(/\s+/g, ' ').trim();
@@ -285,7 +285,7 @@ function promoteStyles(root: HTMLElement): void {
 
 const RICH_FORMATTING_SELECTOR =
   'a[href],strong,b,em,i,u,ins,mark,s,del,code,pre,ul,ol,li,table,h1,h2,h3,h4,h5,h6,blockquote,img,' +
-  'span.folio-status,span.aui-lozenge,span.status-macro';
+  'span.sotai-status,span.aui-lozenge,span.status-macro';
 
 /**
  * Does this clipboard HTML carry real formatting rather than being a plain
@@ -295,12 +295,12 @@ const RICH_FORMATTING_SELECTOR =
  * two stay in agreement about what counts as bold/italic/underline/strike.
  */
 /**
- * HTML that Folio's own Live-edit copy wrote (copy-html.ts). Its `text/plain`
+ * HTML that Sotai's own Live-edit copy wrote (copy-html.ts). Its `text/plain`
  * twin is the exact markdown, so pasting it back must use that, not a lossy
  * trip through HTML.
  */
-export function isFolioClipboardHtml(html: string): boolean {
-  return /\sdata-folio-clip=/.test(html);
+export function isSotaiClipboardHtml(html: string): boolean {
+  return /\sdata-sotai-clip=/.test(html);
 }
 
 export function htmlHasRichFormatting(html: string): boolean {
@@ -395,7 +395,7 @@ function extractImages(root: HTMLElement): ClipboardHtmlImage[] {
       image.remove();
       continue;
     }
-    const marker = `folio-clipboard-image://${crypto.randomUUID()}/${out.length}`;
+    const marker = `sotai-clipboard-image://${crypto.randomUUID()}/${out.length}`;
     image.setAttribute('src', marker);
     if (!image.getAttribute('alt')?.trim()) image.setAttribute('alt', file.name.replace(/\.[^.]+$/, ''));
     out.push({ file, marker });
@@ -454,7 +454,7 @@ function normalizeCellMarkdown(markdown: string): string {
     const bullet = /^[-+*]\s+(.*)$/.exec(content);
     if (bullet) content = `• ${bullet[1]}`;
     else content = content.replace(/^(\d+)\.\s+/, '$1. ');
-    const googleLevel = /FOLIOCELLLEVEL(\d+)END\s*/.exec(content);
+    const googleLevel = /SOTAICELLLEVEL(\d+)END\s*/.exec(content);
     if (googleLevel) content = content.replace(googleLevel[0], '');
     const depth = Math.min(
       2,
@@ -470,13 +470,13 @@ function cellInnerMarkdown(cell: HTMLTableCellElement, inline: TurndownService):
   // Google Docs writes nested lists as sibling <ul>s and records the real
   // depth on each <li aria-level="…">. HTML nesting alone therefore looks
   // flat to Turndown; carry that explicit level through a temporary text
-  // marker and turn it into Folio's two-space cell-list indent afterwards.
+  // marker and turn it into Sotai's two-space cell-list indent afterwards.
   for (const item of Array.from(clone.querySelectorAll<HTMLLIElement>('li[aria-level]'))) {
     const level = Number.parseInt(item.getAttribute('aria-level') ?? '', 10);
     if (Number.isFinite(level) && level > 1) {
       const content = item.querySelector('p') ?? item;
       content.insertBefore(
-        clone.ownerDocument.createTextNode(`FOLIOCELLLEVEL${level}END `),
+        clone.ownerDocument.createTextNode(`SOTAICELLLEVEL${level}END `),
         content.firstChild,
       );
     }
@@ -515,7 +515,7 @@ function tableMarkdown(table: HTMLTableElement, inline: TurndownService): string
   tableWidths(table, attrs);
 
   // Merged cells are EXPANDED into a rectangular grid — content stays in the
-  // first covered cell, the rest come out empty. Folio has its own colspan/
+  // first covered cell, the rest come out empty. Sotai has its own colspan/
   // rowspan syntax, but inferring it from an arbitrary browser table is
   // unsafe, and the previous code bailed out here instead: Turndown's GFM
   // handling then dumped the table's raw HTML into the document (owner,
@@ -564,7 +564,7 @@ function extractTables(root: HTMLElement, inline: TurndownService): Map<string, 
   Array.from(root.querySelectorAll<HTMLTableElement>('table')).forEach((table, index) => {
     const markdown = tableMarkdown(table, inline);
     if (!markdown) return;
-    const marker = `FOLIOTABLEPLACEHOLDER${index}END`;
+    const marker = `SOTAITABLEPLACEHOLDER${index}END`;
     replacements.set(marker, markdown);
     table.replaceWith(table.ownerDocument.createTextNode(marker));
   });
@@ -573,30 +573,7 @@ function extractTables(root: HTMLElement, inline: TurndownService): Map<string, 
 
 /** Convert clipboard HTML synchronously; upload itself stays in uploads.ts. */
 
-/**
- * Does the clipboard's text/plain already read as markdown? Browsers, editors
- * and chat apps put a text/html twin next to copied markdown; converting THAT
- * twin through turndown escapes every `#`, `*`, `_`, `[` — the owner saw a
- * pasted document turn into `\#` / `\*` soup. When the plain text carries
- * markdown structure, it is the better source and must be pasted verbatim.
- */
-export function looksLikeMarkdown(text: string): boolean {
-  const value = text.trim();
-  if (!value) return false;
-  const lines = value.split('\n');
-  let hits = 0;
-  for (const line of lines) {
-    if (/^#{1,6}\s+\S/.test(line)) return true;
-    if (/^```/.test(line)) return true;
-    if (/^\s*([-*+]|\d+\.)\s+\S/.test(line)) hits += 1;
-    else if (/^\s*\|.*\|\s*$/.test(line)) hits += 1;
-    else if (/^>\s?\S/.test(line)) hits += 1;
-    else if (/\[[^\]]+\]\([^)]+\)/.test(line)) hits += 1;
-    else if (/(\*\*|__)[^*_]+(\*\*|__)/.test(line)) hits += 1;
-    else if (/`[^`]+`/.test(line)) hits += 1;
-  }
-  return hits >= 2;
-}
+export { looksLikeMarkdown } from './clipboard-markdown';
 
 export function convertClipboardHtml(html: string): ConvertedClipboardHtml | null {
   if (!html.trim() || typeof DOMParser === 'undefined') return null;
@@ -613,7 +590,7 @@ export function convertClipboardHtml(html: string): ConvertedClipboardHtml | nul
   const td = turndownService();
   const tables = extractTables(body, td);
   let markdown = td.turndown(body.innerHTML);
-  for (const [marker, table] of tables) markdown = markdown.replace(marker, table);
+  for (const [marker, table] of tables) markdown = markdown.replace(marker, () => table);
   markdown = markdown
     .replace(/\u00a0/g, ' ')
     .replace(/[ \t]+\n/g, '\n')

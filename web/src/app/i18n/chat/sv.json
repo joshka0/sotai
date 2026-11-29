@@ -1,0 +1,28 @@
+{
+  "assistant": {
+    "chat": {
+      "copy": "Kopiera svar",
+      "copyFailed": "Kunde inte kopiera svaret.",
+      "scrollToBottom": "Bläddra till senaste meddelandet",
+      "currentConversation": "Aktuell konversation",
+      "steps": {
+        "input": "Indata",
+        "result": "Resultat",
+        "error": "Fel",
+        "truncated": "Beskuren för att passa: hela värdet var längre.",
+        "reasoning": "Resonemang",
+        "reasoningRunning": "Resonemang pågår…"
+      },
+      "interactive": {
+        "label": "Interaktivt svar · i en sandlåda, det kan inte läsa din session",
+        "stop": "Stoppa",
+        "stopped": "Det interaktiva svaret stoppades.",
+        "building": "Skapar ett interaktivt svar…",
+        "linkConfirm": "Öppna adressen i en ny flik?",
+        "linkRefused": "Nekad: endast http- och https-länkar öppnas.",
+        "linkOpen": "Öppna",
+        "linkCancel": "Avbryt"
+      }
+    }
+  }
+}

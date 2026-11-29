@@ -28,6 +28,7 @@
  * CommonMark round-trip would change the bytes of a document whose whole
  * point is being the unrendered source.
  */
+import { artifactSourceMarkdown, withShare } from './fileLinks.js';
 import * as collab from '../collab.js';
 import * as storage from '../storage.js';
 import type { PageIndexEntry } from '../storage.js';
@@ -37,8 +38,6 @@ import { loadSpaceFiles } from '../indexV2/store.js';
 import type { FileLookup } from '../indexV2/resolve.js';
 import { resolveWikilinkPath } from '../wikilinks.js';
 import { boardStructureYaml } from './boardText.js';
-import { buildCanvasPayload } from '../canvasView.js';
-import { canvasOutline } from '../../shared/canvas/index.js';
 import type { CollectedSubtree, ExportPage } from './collect.js';
 import { byteLength, bytesTruncation, MAX_EXPORT_BYTES, truncationMarkerComment, type ExportTruncation } from './limits.js';
 import { tableDocToMarkdown } from './tableMarkdown.js';
@@ -188,16 +187,6 @@ function posixParent(p: string): string {
   return i === -1 ? '' : p.slice(0, i);
 }
 
-/** Appends `share=<token>` to a `/files/...` URL so a guest holding the link can actually fetch the asset. */
-function withShare(url: string, shareToken: string | undefined): string {
-  if (!shareToken) return url;
-  const hashIdx = url.indexOf('#');
-  const frag = hashIdx === -1 ? '' : url.slice(hashIdx);
-  const bare = hashIdx === -1 ? url : url.slice(0, hashIdx);
-  const sep = bare.includes('?') ? '&' : '?';
-  return `${bare}${sep}share=${encodeURIComponent(shareToken)}${frag}`;
-}
-
 interface IncludedPage {
   anchor: string;
   anchors: Map<string, string>;
@@ -336,8 +325,7 @@ export interface PageSourceOptions {
   tableViewId?: string;
   currentUser?: string;
   now?: Date;
-  /** A canvas exports as its outline; its file cards show the pages this set holds (the export's own pages), the rest as not available. */
-  canvasPageIds?: ReadonlySet<string>;
+
 }
 
 export interface PageSource {
@@ -368,6 +356,8 @@ export async function pageSourceMarkdown(entry: PageIndexEntry, opts: PageSource
     return { markdown: parts.join('\n\n'), truncation: null };
   }
 
+  if (entry.kind === 'artifact') return artifactSourceMarkdown(entry, opts);
+
   if (entry.kind === 'pdf' || entry.kind === 'office') {
     // No text content to export (see storage.ts's Binary page files module
     // doc comment) — a link to the file, same `/files/` URL shape the board
@@ -378,12 +368,6 @@ export async function pageSourceMarkdown(entry: PageIndexEntry, opts: PageSource
     return { markdown: `# ${entry.title}\n\n[${entry.title}.${ext}](${url})`, truncation: null };
   }
 
-  if (entry.kind === 'canvas') {
-    // A canvas exports as its readable outline (groups, cards, connections) — the same text MCP read_page returns.
-    const payload = await buildCanvasPayload(entry, { kind: 'share', pageIds: opts.canvasPageIds ?? new Set([entry.id]) });
-    const body = payload.document ? canvasOutline(entry.title, payload.document, payload.files, payload.warnings) : `# ${entry.title}\n\n${payload.error ?? ''}\n`;
-    return { markdown: body.trimEnd(), truncation: null };
-  }
 
   if (entry.kind === 'base') {
     // A base exports as its YAML in a ```base block — what Obsidian renders as an embedded base.
@@ -477,7 +461,6 @@ export async function assembleMarkdown(collected: CollectedSubtree, opts: Assemb
       tableViewId: opts.tableViewId,
       currentUser: opts.currentUser,
       now: opts.now,
-      canvasPageIds: collected.ids,
     });
     if (source.truncation && !truncation) truncation = source.truncation;
 

@@ -29,7 +29,9 @@ function mount(doc: string, pos: number): EditorView {
     }),
     parent: document.body,
   });
+
   views.push(view);
+
   return view;
 }
 
@@ -172,6 +174,7 @@ describe('a space typed at the folded edge of a format lands outside it', () => 
     // …and it is still bold as far as the parser is concerned.
     const node = syntaxTree(view.state).resolveInner('thing: **J'.length, -1);
     const names: string[] = [];
+
     for (let n: typeof node | null = node; n; n = n.parent) names.push(n.name);
     expect(names).toContain('StrongEmphasis');
   });
@@ -248,6 +251,7 @@ describe('a space typed at the folded edge of a format lands outside it', () => 
       }),
       parent: document.body,
     });
+
     views.push(view);
     type(view, ' ');
     expect(view.state.doc.toString()).toBe('thing:** JSON**');

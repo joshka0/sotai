@@ -24,6 +24,7 @@ export function registerSavedSearchRoutes(app: FastifyInstance): void {
     const all = await listSavedSearches(user.id);
     const pinned = all.some((s) => s.space !== null);
     const visible = pinned ? await session.visibleSpaceSlugs(user) : new Set<string>();
+
     return { searches: all.filter((s) => s.space === null || visible.has(s.space)) };
   });
 
@@ -31,17 +32,21 @@ export function registerSavedSearchRoutes(app: FastifyInstance): void {
     session.requireWriteScope(request);
     const user = request.authUser!;
     const body = parseBody(createSavedSearchBodySchema, request.body);
+
     // A space the person cannot see is "space not found", whether it exists or not.
     if (body.space !== null && !(await session.visibleSpaceSlugs(user)).has(body.space)) throw notFound('space');
     const created = await createSavedSearch(user.id, { name: body.name, query: body.query, space: body.space });
+
     if (!created) throw conflict(`you can keep at most ${MAX_SAVED_SEARCHES} saved searches; delete one first`);
     reply.status(201);
+
     return created;
   });
 
   app.delete('/api/me/saved-searches/:id', async (request, reply) => {
     session.requireWriteScope(request);
     const { id } = request.params as { id: string };
+
     if (!UUID_RE.test(id) || !(await deleteSavedSearch(request.authUser!.id, id))) throw notFound('saved search');
     reply.status(204).send();
   });

@@ -1,0 +1,51 @@
+{
+  "ingest": {
+    "markdown": {
+      "menu": "导入 Markdown",
+      "title": "导入 Markdown",
+      "destination": "目标空间",
+      "destinationFolder": "目标文件夹",
+      "spaceRoot": "空间根目录",
+      "chooseFolder": "选择文件夹",
+      "chooseZip": "选择 zip 文件",
+      "dropHint": "将文件夹或 zip 文件拖放到此处，或选择一个",
+      "dropInvalid": "请拖放一个文件夹或一个 zip 文件。",
+      "selected": "{{name}}，{{size}}",
+      "noInput": "选择一个包含 Markdown 笔记的文件夹或 zip 文件。",
+      "import": "导入",
+      "cancel": "取消",
+      "importing": "正在启动…",
+      "policy": "任何拥有导入附件链接的人都可以读取它。附件会无限期保留，其链接在页面被限制或删除后仍然有效。",
+      "mapping": "导入会在目标文件夹中创建一个以你的文件夹或 zip 命名的新文件夹。文件保留其相对路径。index.md 和 README.md 保持为普通页面；plan.md 和 plan/ 文件夹会变成一个包含子页面的页面。隐藏文件、模板、空文件夹、表格、形式、基础、画布以及没有页面链接到的文件将被跳过，并在报告中列出。",
+      "limitsTitle": "限制",
+      "limits": [
+        "Zip 文件：50 MiB",
+        "所有文件合计：250 MiB",
+        "条目（含文件夹）：5,000",
+        "Markdown 页面：2,000",
+        "单个 Markdown 文件：1 MiB",
+        "单个附件：50 MiB",
+        "单个路径：1,024 字节且最多 32 级",
+        "Zip 解压比：100:1"
+      ],
+      "errors": {
+        "invalid_path": "输入中的某个路径是绝对路径、离开了所选文件夹或包含不安全字符。",
+        "path_collision": "输入中有两个文件在忽略大小写和 Unicode 形式后名称相同，或者一个文件和一个文件夹同名。",
+        "invalid_archive": "zip 文件已损坏、加密、分割、使用了不支持的格式或包含链接。",
+        "limit_exceeded": "输入超过了导入限制。",
+        "invalid_manifest": "上传不完整。请重新选择输入。",
+        "reserved_destination": "无法导入到该文件夹。",
+        "busy": "另一个 Markdown 导入正在进行中。请在其完成后重试。",
+        "other": "导入无法启动。",
+        "invalid_destination": "请选择空间根目录或你有权创建页面的文件夹。",
+        "destination_missing": "目标文件夹已被删除或移动到其他空间。"
+      }
+    }
+  },
+  "importReport": {
+    "skipped": "跳过的文件",
+    "failed": "失败的页面",
+    "warnings": "警告",
+    "error": "导入已停止：{{error}}"
+  }
+}

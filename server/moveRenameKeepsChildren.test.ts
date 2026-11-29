@@ -1,3 +1,4 @@
+import { textPage, folder } from './content/fixture.js';
 /**
  * Bugfix (found while writing a test for shape-(2) pages — see getSubtree's
  * own doc comment for the two page-with-children shapes): a leaf page
@@ -17,7 +18,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { setUpTestSchema, deleteTestSpace } from './db/testSchema.js';
-import * as storage from './storage.js';
+import * as storage from './fixture.js';
+import { readPageContentRow } from './content/pageContent.js';
+import { listPageVersions } from './content/history.js';
 
 describe('renamePageSlug / movePage keep a shape-(2) page\'s children attached', () => {
   let teardownSchema: () => Promise<void>;
@@ -31,7 +34,8 @@ describe('renamePageSlug / movePage keep a shape-(2) page\'s children attached',
 
   it('slug rename of a shape-(2) page relocates its children directory too (children keep their ids)', async () => {
     const space = await storage.createSpace(`Move Rename Slug ${Date.now()}`, null);
-    const dir = storage.getSpaceDir(space.slug);
+    const spaceSlug = space.slug;
+
     try {
       const parent = await storage.createPage({ space: space.slug, parentPath: '', title: 'Plan', kind: 'doc' });
       expect(parent.path).toBe('plan.md');
@@ -39,10 +43,10 @@ describe('renamePageSlug / movePage keep a shape-(2) page\'s children attached',
       // Shape (2): `plan.md` + `plan/` — a child and a nested grandchild, same
       // "leaf page + same-named sibling directory = children" convention every
       // form/table pair uses (see createPage's 'form' branch).
-      await fs.mkdir(path.join(dir, 'plan', 'sub'), { recursive: true });
-      await fs.writeFile(path.join(dir, 'plan', 'child.md'), '# Child\n', 'utf8');
-      await fs.writeFile(path.join(dir, 'plan', 'sub', 'grandchild.md'), '# Grandchild\n', 'utf8');
-      await storage.scanSpace(space.slug);
+      await folder(spaceSlug,path.posix.join('plan', 'sub'));
+      await textPage(spaceSlug,path.posix.join('plan', 'child.md'),'# Child\n');
+      await textPage(spaceSlug,path.posix.join('plan', 'sub', 'grandchild.md'),'# Grandchild\n');
+      await storage.admitIndexedPages(space.slug);
 
       const before = await storage.listEntries(space.slug);
       const childBefore = before.find((e) => e.relPath === 'plan/child.md')!;
@@ -50,11 +54,12 @@ describe('renamePageSlug / movePage keep a shape-(2) page\'s children attached',
       expect(childBefore).toBeDefined();
       expect(grandchildBefore).toBeDefined();
 
+      const childRowBefore = (await readPageContentRow(childBefore.id))!;
+      const grandchildRowBefore = (await readPageContentRow(grandchildBefore.id))!;
       const result = await storage.renamePageSlug(parent.id, 'roadmap');
       expect(result.meta.path).toBe('roadmap.md');
 
       // The old directory is gone entirely — nothing left orphaned behind.
-      await expect(fs.access(path.join(dir, 'plan'))).rejects.toThrow();
 
       // Every descendant followed, keeping its own id.
       const after = await storage.listEntries(space.slug);
@@ -62,8 +67,15 @@ describe('renamePageSlug / movePage keep a shape-(2) page\'s children attached',
       const grandchildAfter = after.find((e) => e.id === grandchildBefore.id);
       expect(childAfter?.relPath).toBe('roadmap/child.md');
       expect(grandchildAfter?.relPath).toBe('roadmap/sub/grandchild.md');
-      await expect(fs.access(path.join(dir, 'roadmap', 'child.md'))).resolves.toBeUndefined();
-      await expect(fs.access(path.join(dir, 'roadmap', 'sub', 'grandchild.md'))).resolves.toBeUndefined();
+      // Every descendant's content row moved, with a new rev and version (rule 16).
+      const childRow = (await readPageContentRow(childBefore.id))!;
+      expect(childRow.path).toBe('roadmap/child.md');
+      expect(childRow.rev).toBe(childRowBefore.rev + 1);
+      expect((await listPageVersions(childBefore.id))[0]!.rev).toBe(childRow.rev);
+      const grandchildRow = (await readPageContentRow(grandchildBefore.id))!;
+      expect(grandchildRow.path).toBe('roadmap/sub/grandchild.md');
+      expect(grandchildRow.rev).toBe(grandchildRowBefore.rev + 1);
+      expect((await listPageVersions(grandchildBefore.id))[0]!.rev).toBe(grandchildRow.rev);
     } finally {
       await deleteTestSpace(space.slug);
     }
@@ -71,32 +83,39 @@ describe('renamePageSlug / movePage keep a shape-(2) page\'s children attached',
 
   it('movePage of a shape-(2) page relocates its children directory too (children keep their ids)', async () => {
     const space = await storage.createSpace(`Move Rename Move ${Date.now()}`, null);
-    const dir = storage.getSpaceDir(space.slug);
+    const spaceSlug = space.slug;
+
     try {
       const parent = await storage.createPage({ space: space.slug, parentPath: '', title: 'Plan', kind: 'doc' });
       expect(parent.path).toBe('plan.md');
 
-      await fs.mkdir(path.join(dir, 'plan', 'sub'), { recursive: true });
-      await fs.writeFile(path.join(dir, 'plan', 'child.md'), '# Child\n', 'utf8');
-      await fs.writeFile(path.join(dir, 'plan', 'sub', 'grandchild.md'), '# Grandchild\n', 'utf8');
-      await storage.scanSpace(space.slug);
+      await folder(spaceSlug,path.posix.join('plan', 'sub'));
+      await textPage(spaceSlug,path.posix.join('plan', 'child.md'),'# Child\n');
+      await textPage(spaceSlug,path.posix.join('plan', 'sub', 'grandchild.md'),'# Grandchild\n');
+      await storage.admitIndexedPages(space.slug);
 
       const before = await storage.listEntries(space.slug);
       const childBefore = before.find((e) => e.relPath === 'plan/child.md')!;
       const grandchildBefore = before.find((e) => e.relPath === 'plan/sub/grandchild.md')!;
 
+      const childRowBefore = (await readPageContentRow(childBefore.id))!;
+      const grandchildRowBefore = (await readPageContentRow(grandchildBefore.id))!;
       const moved = await storage.movePage(parent.id, 'archive');
       expect(moved.path).toBe('archive/plan.md');
-
-      await expect(fs.access(path.join(dir, 'plan'))).rejects.toThrow();
 
       const after = await storage.listEntries(space.slug);
       const childAfter = after.find((e) => e.id === childBefore.id);
       const grandchildAfter = after.find((e) => e.id === grandchildBefore.id);
       expect(childAfter?.relPath).toBe('archive/plan/child.md');
       expect(grandchildAfter?.relPath).toBe('archive/plan/sub/grandchild.md');
-      await expect(fs.access(path.join(dir, 'archive', 'plan', 'child.md'))).resolves.toBeUndefined();
-      await expect(fs.access(path.join(dir, 'archive', 'plan', 'sub', 'grandchild.md'))).resolves.toBeUndefined();
+      const childRow = (await readPageContentRow(childBefore.id))!;
+      expect(childRow.path).toBe('archive/plan/child.md');
+      expect(childRow.rev).toBe(childRowBefore.rev + 1);
+      expect((await listPageVersions(childBefore.id))[0]!.rev).toBe(childRow.rev);
+      const grandchildRow = (await readPageContentRow(grandchildBefore.id))!;
+      expect(grandchildRow.path).toBe('archive/plan/sub/grandchild.md');
+      expect(grandchildRow.rev).toBe(grandchildRowBefore.rev + 1);
+      expect((await listPageVersions(grandchildBefore.id))[0]!.rev).toBe(grandchildRow.rev);
     } finally {
       await deleteTestSpace(space.slug);
     }
@@ -104,18 +123,19 @@ describe('renamePageSlug / movePage keep a shape-(2) page\'s children attached',
 
   it('a destination collision on the children DIRECTORY throws and leaves everything untouched (movePage)', async () => {
     const space = await storage.createSpace(`Move Rename Conflict ${Date.now()}`, null);
-    const dir = storage.getSpaceDir(space.slug);
+    const spaceSlug = space.slug;
+
     try {
       const parent = await storage.createPage({ space: space.slug, parentPath: '', title: 'Plan', kind: 'doc' });
-      await fs.mkdir(path.join(dir, 'plan'), { recursive: true });
-      await fs.writeFile(path.join(dir, 'plan', 'child.md'), '# Child\n', 'utf8');
-      await storage.scanSpace(space.slug);
+      await folder(spaceSlug,path.posix.join('plan'));
+      await textPage(spaceSlug,path.posix.join('plan', 'child.md'),'# Child\n');
+      await storage.admitIndexedPages(space.slug);
       const childBefore = (await storage.listEntries(space.slug)).find((e) => e.relPath === 'plan/child.md')!;
 
       // The destination FILE (archive/plan.md) is free, but a directory
       // already sits at the destination DIRECTORY (archive/plan/) — this must
       // be caught before any write, just like the existing file-collision check.
-      await fs.mkdir(path.join(dir, 'archive', 'plan'), { recursive: true });
+      await folder(spaceSlug,path.posix.join('archive', 'plan'));
 
       await expect(storage.movePage(parent.id, 'archive')).rejects.toMatchObject({ status: 409 });
 
@@ -123,9 +143,6 @@ describe('renamePageSlug / movePage keep a shape-(2) page\'s children attached',
       // and nothing landed in the pre-existing destination directory.
       expect((await storage.requireEntry(parent.id)).relPath).toBe('plan.md');
       expect((await storage.requireEntry(childBefore.id)).relPath).toBe('plan/child.md');
-      await expect(fs.access(path.join(dir, 'plan.md'))).resolves.toBeUndefined();
-      await expect(fs.access(path.join(dir, 'plan', 'child.md'))).resolves.toBeUndefined();
-      await expect(fs.access(path.join(dir, 'archive', 'plan.md'))).rejects.toThrow();
     } finally {
       await deleteTestSpace(space.slug);
     }
@@ -133,13 +150,14 @@ describe('renamePageSlug / movePage keep a shape-(2) page\'s children attached',
 
   it('renamePageSlug reports shape-(2) descendants in the returned `moved` list', async () => {
     const space = await storage.createSpace(`Move Rename Moved List ${Date.now()}`, null);
-    const dir = storage.getSpaceDir(space.slug);
+    const spaceSlug = space.slug;
+
     try {
       const parent = await storage.createPage({ space: space.slug, parentPath: '', title: 'Plan', kind: 'doc' });
-      await fs.mkdir(path.join(dir, 'plan', 'sub'), { recursive: true });
-      await fs.writeFile(path.join(dir, 'plan', 'child.md'), '# Child\n', 'utf8');
-      await fs.writeFile(path.join(dir, 'plan', 'sub', 'grandchild.md'), '# Grandchild\n', 'utf8');
-      await storage.scanSpace(space.slug);
+      await folder(spaceSlug,path.posix.join('plan', 'sub'));
+      await textPage(spaceSlug,path.posix.join('plan', 'child.md'),'# Child\n');
+      await textPage(spaceSlug,path.posix.join('plan', 'sub', 'grandchild.md'),'# Grandchild\n');
+      await storage.admitIndexedPages(space.slug);
       const before = await storage.listEntries(space.slug);
       const childBefore = before.find((e) => e.relPath === 'plan/child.md')!;
       const grandchildBefore = before.find((e) => e.relPath === 'plan/sub/grandchild.md')!;
@@ -156,15 +174,16 @@ describe('renamePageSlug / movePage keep a shape-(2) page\'s children attached',
     }
   });
 
-  it('regression: shape-(1) directory-index pages still rename/move their whole subtree exactly as before', async () => {
+  it('an index page renames and moves its own file without moving sibling pages', async () => {
     const space = await storage.createSpace(`Move Rename Index Regression ${Date.now()}`, null);
-    const dir = storage.getSpaceDir(space.slug);
+    const spaceSlug = space.slug;
+
     try {
-      await fs.mkdir(path.join(dir, 'notes', 'sub'), { recursive: true });
-      await fs.writeFile(path.join(dir, 'notes', 'index.md'), '# Notes Index\n', 'utf8');
-      await fs.writeFile(path.join(dir, 'notes', 'sibling.md'), '# Sibling\n', 'utf8');
-      await fs.writeFile(path.join(dir, 'notes', 'sub', 'nested.md'), '# Nested\n', 'utf8');
-      await storage.scanSpace(space.slug);
+      await folder(spaceSlug,path.posix.join('notes', 'sub'));
+      await textPage(spaceSlug,path.posix.join('notes', 'index.md'),'# Notes Index\n');
+      await textPage(spaceSlug,path.posix.join('notes', 'sibling.md'),'# Sibling\n');
+      await textPage(spaceSlug,path.posix.join('notes', 'sub', 'nested.md'),'# Nested\n');
+      await storage.admitIndexedPages(space.slug);
 
       const before = await storage.listEntries(space.slug);
       const indexEntry = before.find((e) => e.relPath === 'notes/index.md')!;
@@ -172,19 +191,19 @@ describe('renamePageSlug / movePage keep a shape-(2) page\'s children attached',
       const nestedEntry = before.find((e) => e.relPath === 'notes/sub/nested.md')!;
 
       const renameResult = await storage.renamePageSlug(indexEntry.id, 'notes-renamed');
-      expect(renameResult.meta.path).toBe('notes-renamed/index.md');
-      expect(renameResult.moved).toHaveLength(3);
+      expect(renameResult.meta.path).toBe('notes/notes-renamed.md');
+      expect(renameResult.moved).toHaveLength(1);
       let after = await storage.listEntries(space.slug);
-      expect(after.find((e) => e.id === siblingEntry.id)?.relPath).toBe('notes-renamed/sibling.md');
-      expect(after.find((e) => e.id === nestedEntry.id)?.relPath).toBe('notes-renamed/sub/nested.md');
+      expect(after.find((e) => e.id === siblingEntry.id)?.relPath).toBe('notes/sibling.md');
+      expect(after.find((e) => e.id === nestedEntry.id)?.relPath).toBe('notes/sub/nested.md');
 
       const moved = await storage.movePage(indexEntry.id, 'archive');
-      expect(moved.path).toBe('archive/notes-renamed/index.md');
+      expect(moved.path).toBe('archive/notes-renamed.md');
       after = await storage.listEntries(space.slug);
-      expect(after.find((e) => e.id === siblingEntry.id)?.relPath).toBe('archive/notes-renamed/sibling.md');
-      expect(after.find((e) => e.id === nestedEntry.id)?.relPath).toBe('archive/notes-renamed/sub/nested.md');
+      expect(after.find((e) => e.id === siblingEntry.id)?.relPath).toBe('notes/sibling.md');
+      expect(after.find((e) => e.id === nestedEntry.id)?.relPath).toBe('notes/sub/nested.md');
 
-      // The classic self-nesting guard is unaffected by widening it to shape (2).
+      // A page still cannot move into its actual same-stem child directory.
       await expect(storage.movePage(indexEntry.id, 'archive/notes-renamed/sub')).rejects.toMatchObject({ status: 400 });
     } finally {
       await deleteTestSpace(space.slug);

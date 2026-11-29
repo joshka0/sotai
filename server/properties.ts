@@ -1,58 +1,59 @@
+import { productName } from './theme/index.js';
+import { updateSidecarText } from './propsSidecar.js';
 /**
- * Page properties (Obsidian brief, wave 3): a document's front matter, read and
+ * Page properties: a document's front matter, read and
  * edited OUTSIDE the collaborative body. The collab room holds the body only
  * (storage.ts readFreshDocBody strips the block before a room is seeded), so a
  * properties save rewrites the block in the FILE, byte-preserving the body and
  * everything it does not change (frontmatter.ts writeFrontmatterKeys), under
  * the same per-page file lock as the room's write-back
- * (storage.ts rewriteDocFrontmatter / withDocFileLock).
+ * (storage.ts rewriteDocFrontmatter).
  *
  *   GET /api/pages/:id/properties  (viewer+)  -> PagePropertiesResponse
  *   PUT /api/pages/:id/properties  (editor+, cookie or write-scope PAT) body UpdatePagePropertiesBody
- *       -> PagePropertiesResponse; 409 + the current response on an etag mismatch
+ *       -> PagePropertiesResponse (indexPending when the index lags); 409 + the current response on an etag mismatch
  *
  * Read: the block as it is in the file now (the index row's jsonb when the file
  * cannot be read). Values go out JSON-shaped: a YAML date as `YYYY-MM-DD`, a
  * timestamp as `YYYY-MM-DDTHH:MM:SS` (UTC, as YAML reads one without a zone).
- * `foreign` lists Folio's own keys whose value Folio would not write itself
- * (owner's decision 4: `status: deprecated`, a non-numeric `order`, an empty
+ * `foreign` lists Sotai's own keys whose value Sotai would not write itself
+ * (`status: deprecated`, a non-numeric `order`, an empty
  * `icon`, an `id` that is not this page's); `readOnly` is `id`; `etag` is the
  * sha1 of the block's bytes (null without a block). `canEdit` is false for a
  * reader, a read-only token, a folder and a block YAML refuses.
  *
- * Not only documents (15.10.2026, owner's decision): a data table / form keeps
+ * Not only documents: a data table / form keeps
  * its properties in its own front matter NEXT TO the keys that define it
  * (reservedPropertyKeys.ts — never shown, never edited, never removed; a
  * reserved key sent is a 400), and a board / PDF / Office page in a sidecar
  * `.folio/<path>.props.yaml` (propsSidecar.ts; one commit per save through
- * spaceAppearance.writeFolioFile, created by the first property, deleted with
- * the last). Both are edited with the same rules as below, minus Folio's own
+ * spaceAppearance.writeSotaiFile, created by the first property, deleted with
+ * the last). Both are edited with the same rules as below, minus Sotai's own
  * keys (`id`, `order`, … are plain keys there), and feed the same index
  * (pages_index.frontmatter, page_tags). See propertiesStoreOf.
  *
- * `status` in a light-footprint space (16.10.2026, owner's decision): an
+ * `status` in a light-footprint space: an
  * Obsidian vault or a repository with files of its own uses `status:` for its
  * own workflow (`todo`, `doing`, …). There it is an ORDINARY property — any
  * value, editable, typed by `.folio/properties.json` / `.obsidian/types.json`
- * like every other key, never "foreign". Folio's own page status still reads
+ * like every other key, never "foreign". Sotai's own page status still reads
  * the same key the way it always did (storage.ts validStatus): exactly
  * `draft` / `published` / `archived` keep their meaning, anything else counts
- * as `published`. `folioKeys` in the response tells the client which of
- * Folio's keys are validated on the page. Native spaces keep `status` as
- * Folio's key (draft | published | archived).
+ * as `published`. `sotaiKeys` in the response tells the client which of
+ * Sotai's keys are validated on the page. Native spaces keep `status` as
+ * Sotai's key (draft | published | archived).
  *
  * Write rules (PUT replaces the editable keys with `properties`):
  *  - `id` can never change: a different value (or one the file does not have) is a 400;
  *    leaving it out keeps it.
- *  - Folio's keys (`order`, `status`, `icon`, `cover`) are validated as Folio
+ *  - Sotai's keys (`order`, `status`, `icon`, `cover`) are validated as Sotai
  *    reads them (status draft/published/archived, a finite number, a non-empty
  *    string; a numeric string is taken as a number for `order`); sending the
  *    value the file has keeps it as is, foreign or not; `null` removes the key;
  *    leaving one out removes it — EXCEPT a foreign value, which stays unless the
- *    client sends the key (owner's decision 4: never rewrite another tool's value
- *    by omission).
+ *    client sends the key (never rewrite another tool's value by omission).
  *  - `tags` / `labels:` (its Obsidian synonym): new tags are written as `tags:`;
- *    an existing `labels:` is never removed or migrated by Folio — left out it
+ *    an existing `labels:` is never removed or migrated by Sotai — left out it
  *    stays as it is (only an explicit `labels: null` removes it), a changed one
  *    is written in place under `labels:`, and on a page whose only list is
  *    `labels:` a `tags` sent alone (the panel's tags row, built from `labels:`)
@@ -67,52 +68,42 @@
  *    date/datetime is written unquoted (`due: 2024-05-01`) when YAML reads it
  *    back as that same value.
  *  - key order of untouched keys never changes; renaming is remove + add.
- * Nothing to change: no write, no commit, no audit row. A write: the index row
- * follows (Folio's keys, title, tags, frontmatter jsonb), the debounced
- * auto-commit is nudged like any page save, and the route records
- * `page.properties` with the changed keys.
+ * Nothing to change: no write, no commit, no audit row. A write is a content
+ * commit: the index writer follows it (Sotai's keys, title, tags, frontmatter
+ * jsonb; ADR 0025), and the route records `page.properties` with the changed keys.
  */
 import { createHash } from 'node:crypto';
-import fs from 'node:fs/promises';
 import type { PageKind, PagePropertiesResponse, PropertyType, UpdatePagePropertiesBody, User } from '../shared/contracts.js';
 import { recordAudit } from './audit.js';
-import { query, queryOne } from './db/pool.js';
+import { getPool, queryOne, type Db } from './db/pool.js';
 import { badRequest, HttpError } from './errors.js';
 import {
-  folioCouldHaveWritten,
+  sotaiCouldHaveWritten,
   parsedEntry,
   readFrontmatterBlock,
   renderFrontmatterEntry,
   UnparseableFrontmatterError,
   writeFrontmatterKeys,
-  type FolioKey,
+  type SotaiKey,
   type FrontmatterKeyEdit,
 } from './frontmatter.js';
-import type { GitIdentity } from './git.js';
-import * as gitSync from './gitSync.js';
-import * as pageIndex from './indexV2/store.js';
 import { inferPropertyType, readDeclaredTypes } from './propertyTypes.js';
 import { editSidecarText, parseSidecar, readSidecarText, sidecarRelPath, SIDECAR_SUFFIX, usesSidecar } from './propsSidecar.js';
+import { hasLegacyKindMarker, LEGACY_KIND_KEY } from '../shared/legacyMarkers.pure.js';
 import { ownProperties, reservedKeysOf } from './reservedPropertyKeys.js';
-import { writeFolioFile } from './spaceAppearance.js';
+import { writeSotaiFile } from './spaceAppearance.js';
 import * as storage from './storage.js';
+import { indexBehind } from './content/savedPage.js';
+import { frontmatterEtag, PropertiesConflictError } from './propertiesErrors.js';
+export { frontmatterEtag, PropertiesConflictError } from './propertiesErrors.js';
 import type { PageIndexEntry } from './storage.js';
 
-/** Folio's keys other than `id`, which has its own rule. */
-const FOLIO_VALUE_KEYS = ['order', 'status', 'icon', 'cover'] as const satisfies readonly FolioKey[];
+/** Sotai's keys other than `id`, which has its own rule. */
+const FOLIO_VALUE_KEYS = ['order', 'status', 'icon', 'cover'] as const satisfies readonly SotaiKey[];
 export const READ_ONLY_PROPERTIES = ['id'] as const;
 const MAX_VALUE_DEPTH = 6;
 
-/** 409 of a save whose etag no longer matches; carries the current state for the response body. */
-export class PropertiesConflictError extends HttpError {
-  constructor(public current: PagePropertiesResponse) {
-    super(409, 'the front matter changed since it was read');
-  }
-}
 
-export function frontmatterEtag(blockText: string): string | null {
-  return blockText ? createHash('sha1').update(blockText, 'utf8').digest('hex') : null;
-}
 
 // ---------------------------------------------------------------------------
 // values
@@ -198,8 +189,8 @@ function normalizeTags(value: unknown): unknown {
   return out;
 }
 
-/** A Folio key's new value, validated the way Folio reads it back (storage.ts numericOrder / validStatus / validStringField). */
-function folioValue(key: (typeof FOLIO_VALUE_KEYS)[number], value: unknown): unknown {
+/** A Sotai key's new value, validated the way Sotai reads it back (storage.ts numericOrder / validStatus / validStringField). */
+function sotaiValue(key: (typeof FOLIO_VALUE_KEYS)[number], value: unknown): unknown {
   switch (key) {
     case 'order': {
       const n = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
@@ -236,28 +227,24 @@ function dateLines(key: string, value: unknown, type: PropertyType): string[] | 
 // read
 // ---------------------------------------------------------------------------
 
-/** Folio's keys whose current value Folio would not write itself. */
-export function foreignFolioKeys(data: Record<string, unknown>, pageId: string, options: { plainStatus?: boolean } = {}): string[] {
+/** Sotai's keys whose current value Sotai would not write itself. */
+export function foreignSotaiKeys(data: Record<string, unknown>, pageId: string, options: { plainStatus?: boolean } = {}): string[] {
   const out: string[] = [];
   if (hasOwn(data, 'id') && data.id !== pageId) out.push('id');
-  for (const key of folioValueKeys(options.plainStatus === true)) if (hasOwn(data, key) && !folioCouldHaveWritten(key, data[key])) out.push(key);
+  for (const key of sotaiValueKeys(options.plainStatus === true)) if (hasOwn(data, key) && !sotaiCouldHaveWritten(key, data[key])) out.push(key);
   return out;
 }
 
-/** Folio's value keys a document's properties validate: all four, or without `status` where it is an ordinary property. */
-function folioValueKeys(plainStatus: boolean): readonly (typeof FOLIO_VALUE_KEYS)[number][] {
+/** Sotai's value keys a document's properties validate: all four, or without `status` where it is an ordinary property. */
+function sotaiValueKeys(plainStatus: boolean): readonly (typeof FOLIO_VALUE_KEYS)[number][] {
   return plainStatus ? FOLIO_VALUE_KEYS.filter((key) => key !== 'status') : FOLIO_VALUE_KEYS;
 }
 
-/** A light-footprint space (a vault, a repository with files of its own): `status` is an ordinary property there. */
-export function statusIsPlain(entry: Pick<PageIndexEntry, 'space'>): boolean {
-  return storage.isLightFootprintSpace(entry.space);
-}
 
-/** `folioKeys` of the response: which of Folio's own keys are validated on this page (the module comment). */
-export function folioKeysOf(entry: Pick<PageIndexEntry, 'space' | 'kind'>): string[] {
+/** `sotaiKeys` of the response: which of Sotai's own keys are validated on this page (the module comment). */
+export function sotaiKeysOf(entry: Pick<PageIndexEntry, 'space' | 'kind'>): string[] {
   if (propertiesStoreOf(entry.kind) !== 'frontmatter') return [];
-  return ['id', ...folioValueKeys(statusIsPlain(entry))];
+  return ['id', ...sotaiValueKeys(false)];
 }
 
 /** Effective types: the space's declared types, plus the inferred type of every key the page has that is not declared. */
@@ -269,7 +256,7 @@ function effectiveTypes(declared: Record<string, PropertyType>, properties: Reco
 
 /**
  * Where a page's properties live (15.10.2026):
- *  - 'frontmatter' — a document's own front matter (all of it, Folio's keys included);
+ *  - 'frontmatter' — a document's own front matter (all of it, Sotai's keys included);
  *  - 'embedded'    — a data table's / form's front matter, NEXT TO the keys that ARE the
  *                    table or form (RESERVED_KEYS): those are never shown, never edited and
  *                    never removed — a save edits only the page's own keys, byte-preserving;
@@ -302,8 +289,8 @@ const NO_PROPERTIES = (readOnly: string[]): PagePropertiesResponse => ({ propert
 async function indexedResponse(entry: PageIndexEntry, declared: Record<string, PropertyType>, readOnly: string[]): Promise<PagePropertiesResponse> {
   const row = await queryOne<{ frontmatter: Record<string, unknown> | null }>('SELECT frontmatter FROM pages_index WHERE id = $1', [entry.id]);
   const properties = row?.frontmatter && typeof row.frontmatter === 'object' ? row.frontmatter : {};
-  const foreign = entry.kind === 'doc' ? foreignFolioKeys(properties, entry.id, { plainStatus: statusIsPlain(entry) }) : [];
-  return { properties, types: effectiveTypes(declared, properties), foreign, readOnly, canEdit: false, etag: null, folioKeys: folioKeysOf(entry) };
+  const foreign = entry.kind === 'doc' ? foreignSotaiKeys(properties, entry.id, { plainStatus: false }) : [];
+  return { properties, types: effectiveTypes(declared, properties), foreign, readOnly, canEdit: false, etag: null, sotaiKeys: sotaiKeysOf(entry) };
 }
 
 /** The file a page's properties are read from right now: the page file (doc, table, form) or its sidecar. */
@@ -316,15 +303,15 @@ interface PropertiesSource {
 
 async function readSource(entry: PageIndexEntry): Promise<PropertiesSource> {
   const store = propertiesStoreOf(entry.kind);
-  if (store === 'frontmatter' || store === 'embedded') return { raw: await fs.readFile(entry.absPath, 'utf8').catch(() => undefined) };
-  if (store === 'sidecar') return { sidecar: await readSidecarText(storage.getSpaceDir(entry.space), entry.relPath) };
+  if (store === 'frontmatter' || store === 'embedded') return { raw: await storage.readCommittedBody(entry.id).catch(() => undefined) };
+  if (store === 'sidecar') return { sidecar: await readSidecarText(entry.space, entry.relPath) };
   return {};
 }
 
-async function responseFor(entry: PageIndexEntry, source: PropertiesSource, roleCanEdit: boolean): Promise<PagePropertiesResponse> {
+async function responseFor(db: Db, entry: PageIndexEntry, source: PropertiesSource, roleCanEdit: boolean): Promise<PagePropertiesResponse> {
   const store = propertiesStoreOf(entry.kind);
-  if (store === 'none') return { ...NO_PROPERTIES([...READ_ONLY_PROPERTIES]), folioKeys: [] };
-  const declared = (await readDeclaredTypes(entry.space)).types;
+  if (store === 'none') return { ...NO_PROPERTIES([...READ_ONLY_PROPERTIES]), sotaiKeys: [] };
+  const declared = (await readDeclaredTypes(db, entry.space)).types;
 
   if (store === 'sidecar') {
     const text = source.sidecar ?? null;
@@ -338,7 +325,7 @@ async function responseFor(entry: PageIndexEntry, source: PropertiesSource, role
       canEdit: roleCanEdit && parsed.parseable,
       etag: sidecarEtag(text),
       sidecar: sidecarRelPath(entry.relPath),
-      folioKeys: [],
+      sotaiKeys: [],
     };
   }
 
@@ -348,35 +335,23 @@ async function responseFor(entry: PageIndexEntry, source: PropertiesSource, role
   if (store === 'embedded') {
     const own = ownProperties(entry.kind, block.data);
     const properties = toClientValue(own) as Record<string, unknown>;
-    return { properties, types: effectiveTypes(declared, properties), foreign: [], readOnly, canEdit: roleCanEdit && block.parseable, etag: ownEtag(properties), folioKeys: [] };
+    return { properties, types: effectiveTypes(declared, properties), foreign: [], readOnly, canEdit: roleCanEdit && block.parseable, etag: ownEtag(properties), sotaiKeys: [] };
   }
   const properties = toClientValue(block.data) as Record<string, unknown>;
   return {
     properties,
     types: effectiveTypes(declared, properties),
-    foreign: foreignFolioKeys(block.data, entry.id, { plainStatus: statusIsPlain(entry) }),
+    foreign: foreignSotaiKeys(block.data, entry.id, { plainStatus: false }),
     readOnly,
     canEdit: roleCanEdit && block.parseable,
     etag: frontmatterEtag(block.text),
-    folioKeys: folioKeysOf(entry),
+    sotaiKeys: sotaiKeysOf(entry),
   };
 }
 
 /** GET /api/pages/:id/properties for a page the caller may read; `roleCanEdit` = editor+ with a token that may write. */
 export async function readPageProperties(entry: PageIndexEntry, roleCanEdit: boolean): Promise<PagePropertiesResponse> {
-  return responseFor(entry, await readSource(entry), roleCanEdit);
-}
-
-/**
- * A page's own properties as the index stores them (`pages_index.frontmatter`, page_tags): a document's whole
- * front matter, a table's / form's block without the reserved keys, a sidecar's mapping. Read from disk.
- */
-export async function indexablePropertiesOf(entry: PageIndexEntry): Promise<Record<string, unknown>> {
-  const source = await readSource(entry);
-  const store = propertiesStoreOf(entry.kind);
-  if (store === 'sidecar') return parseSidecar(source.sidecar ?? null).data;
-  if (source.raw === undefined) return {};
-  return ownProperties(entry.kind, readFrontmatterBlock(source.raw).data);
+  return responseFor(getPool(), entry, await readSource(entry), roleCanEdit);
 }
 
 // ---------------------------------------------------------------------------
@@ -391,12 +366,12 @@ export function planPropertyEdits(
   current: Record<string, unknown>,
   sent: Record<string, unknown>,
   declared: Record<string, PropertyType>,
-  options: { folioKeys?: boolean; plainStatus?: boolean } = {},
+  options: { sotaiKeys?: boolean; plainStatus?: boolean } = {},
 ): Map<string, FrontmatterKeyEdit> {
-  // A table's / form's / sidecar's properties have no Folio keys of their own: `id`, `order`, … are plain keys there.
-  const folioKeys = options.folioKeys !== false;
+  // A table's / form's / sidecar's properties have no Sotai keys of their own: `id`, `order`, … are plain keys there.
+  const sotaiKeys = options.sotaiKeys !== false;
   // A light-footprint space's document: `status` is one of them too (the module comment).
-  const valueKeys = folioKeys ? folioValueKeys(options.plainStatus === true) : [];
+  const valueKeys = sotaiKeys ? sotaiValueKeys(options.plainStatus === true) : [];
   const valueKeySet: ReadonlySet<string> = new Set(valueKeys);
   const client = toClientValue(current) as Record<string, unknown>;
   const present = (key: string) => hasOwn(current, key);
@@ -416,20 +391,20 @@ export function planPropertyEdits(
   }
 
   // id: immutable.
-  if (folioKeys && sentHas('id') && !same(client.id, sent.id)) throw badRequest('id cannot be changed');
+  if (sotaiKeys && sentHas('id') && !same(client.id, sent.id)) throw badRequest('id cannot be changed');
 
-  // Folio's own keys.
+  // Sotai's own keys.
   for (const key of valueKeys) {
     if (sentHas(key)) {
       const value = sent[key];
       if (value === null) remove(key);
-      else if (!(present(key) && same(client[key], value))) setUnlessSame(key, folioValue(key, value));
-    } else if (present(key) && folioCouldHaveWritten(key, current[key])) {
+      else if (!(present(key) && same(client[key], value))) setUnlessSame(key, sotaiValue(key, value));
+    } else if (present(key) && sotaiCouldHaveWritten(key, current[key])) {
       remove(key); // a foreign value stays unless the client names the key
     }
   }
 
-  // tags and its synonym `labels:` (owner's rule: Folio writes `tags:` for new tags,
+  // tags and its synonym `labels:` (owner's rule: Sotai writes `tags:` for new tags,
   // never deletes or migrates an existing `labels:`).
   const changed = (key: string, value: unknown) => !(present(key) && same(client[key], value));
   if (sentHas('tags')) {
@@ -456,7 +431,7 @@ export function planPropertyEdits(
   // `labels` not sent: kept as the file has it (never removed by omission).
 
   // Everything else: the file's keys first (kept or removed), then the new ones in the order they were sent.
-  const special = (key: string) => key === 'tags' || key === 'labels' || (folioKeys && (key === 'id' || valueKeySet.has(key)));
+  const special = (key: string) => key === 'tags' || key === 'labels' || (sotaiKeys && (key === 'id' || valueKeySet.has(key)));
   const keys = [...Object.keys(current), ...Object.keys(sent).filter((k) => !present(k))];
   for (const key of keys) {
     if (special(key)) continue;
@@ -487,35 +462,37 @@ export interface PropertiesWriteResult {
   keys: string[];
 }
 
+function reservedKeyError(kind: PageKind, key: string): Error {
+  return badRequest(`${JSON.stringify(key)} is reserved by ${productName()} on a ${kind === 'table' ? 'data table' : 'form'}`);
+}
+
 /** A key of the table's / form's own definition sent as a property: refused, never written. */
 export function assertNoReservedKey(kind: PageKind, sent: Record<string, unknown>): void {
   const reserved = reservedKeysOf(kind);
   if (!reserved) return;
   const key = Object.keys(sent).find((k) => reserved.has(k));
-  if (key !== undefined) throw badRequest(`${JSON.stringify(key)} is reserved by Folio on a ${kind === 'table' ? 'data table' : 'form'}`);
+  if (key !== undefined) throw reservedKeyError(kind, key);
 }
 
 /**
  * PUT /api/pages/:id/properties for a page the caller may edit (the route checks the role and the token scope).
- * `actor` is who a sidecar's commit is attributed to (a document's / table's / form's file rides the debounced
- * auto-commit like any page save).
  */
-export async function updatePageProperties(pageId: string, body: UpdatePagePropertiesBody, roleCanEdit: boolean, actor?: GitIdentity): Promise<PropertiesWriteResult> {
+export async function updatePageProperties(pageId: string, body: UpdatePagePropertiesBody, roleCanEdit: boolean): Promise<PropertiesWriteResult> {
   const entry = await storage.requireEntry(pageId);
   const store = propertiesStoreOf(entry.kind);
   if (store === 'none') throw badRequest('this page has no properties');
   if (store === 'embedded') return updateEmbeddedProperties(entry, body, roleCanEdit);
-  if (store === 'sidecar') return updateSidecarProperties(entry, body, roleCanEdit, actor ?? { name: 'Folio', email: 'folio@localhost' });
+  if (store === 'sidecar') return updateSidecarProperties(entry, body, roleCanEdit);
 
   let keys: string[] = [];
-  const { entry: written_entry, written } = await storage.rewriteDocFrontmatter(pageId, async (raw, current) => {
+  const { entry: written_entry, written } = await storage.rewriteDocFrontmatter(pageId, async (raw, current, db) => {
     const block = readFrontmatterBlock(raw);
     if (!block.parseable) throw badRequest('the front matter of this page cannot be parsed; fix it in the file first');
     if (body.etag !== undefined && body.etag !== frontmatterEtag(block.text)) {
-      throw new PropertiesConflictError(await responseFor(current, { raw }, roleCanEdit));
+      throw new PropertiesConflictError(await responseFor(db, current, { raw }, roleCanEdit));
     }
-    const declared = (await readDeclaredTypes(current.space)).types;
-    const edits = planPropertyEdits(block.data, body.properties, declared, { plainStatus: statusIsPlain(current) });
+    const declared = (await readDeclaredTypes(db, current.space)).types;
+    const edits = planPropertyEdits(block.data, body.properties, declared, { plainStatus: false });
     keys = [...edits.keys()];
     if (edits.size === 0) return null;
     try {
@@ -532,76 +509,60 @@ export async function updatePageProperties(pageId: string, body: UpdatePagePrope
 async function updateEmbeddedProperties(entry: PageIndexEntry, body: UpdatePagePropertiesBody, roleCanEdit: boolean): Promise<PropertiesWriteResult> {
   assertNoReservedKey(entry.kind, body.properties);
   let keys: string[] = [];
-  let own: Record<string, unknown> = {};
-  const { entry: current, written } = await storage.rewriteTableFormFrontmatter(entry.id, async (raw, fresh) => {
+  const { entry: current, written } = await storage.rewriteTableFormFrontmatter(entry.id, async (raw, fresh, db) => {
     const block = readFrontmatterBlock(raw);
     if (!block.parseable) throw badRequest('the front matter of this page cannot be parsed; fix it in the file first');
+    // In an old file this key is the page's kind marker: a property of that name would overwrite it.
+    if (hasLegacyKindMarker(fresh.kind, block.data) && Object.hasOwn(body.properties, LEGACY_KIND_KEY)) throw reservedKeyError(fresh.kind, LEGACY_KIND_KEY);
     const data = ownProperties(fresh.kind, block.data);
     if (body.etag !== undefined && body.etag !== ownEtag(toClientValue(data) as Record<string, unknown>)) {
-      throw new PropertiesConflictError(await responseFor(fresh, { raw }, roleCanEdit));
+      throw new PropertiesConflictError(await responseFor(db, fresh, { raw }, roleCanEdit));
     }
-    const declared = (await readDeclaredTypes(fresh.space)).types;
-    const edits = planPropertyEdits(data, body.properties, declared, { folioKeys: false });
+    const declared = (await readDeclaredTypes(db, fresh.space)).types;
+    const edits = planPropertyEdits(data, body.properties, declared, { sotaiKeys: false });
     keys = [...edits.keys()];
     if (edits.size === 0) return null;
     try {
-      const next = writeFrontmatterKeys(raw, edits);
-      own = ownProperties(fresh.kind, readFrontmatterBlock(next).data);
-      return next;
+      return writeFrontmatterKeys(raw, edits);
     } catch (err) {
       if (err instanceof UnparseableFrontmatterError) throw badRequest('the front matter of this page cannot be parsed; fix it in the file first');
       throw err;
     }
   });
-  if (written) await pageIndex.reindexSavedPage({ id: current.id, space: current.space, relPath: current.relPath }, '', own);
   return { response: await readPageProperties(current, roleCanEdit), written, keys: written ? keys : [] };
 }
 
 /** A board / PDF / Office page: its `.folio/<path>.props.yaml`, one commit of that file. */
-async function updateSidecarProperties(entry: PageIndexEntry, body: UpdatePagePropertiesBody, roleCanEdit: boolean, actor: GitIdentity): Promise<PropertiesWriteResult> {
+async function updateSidecarProperties(entry: PageIndexEntry, body: UpdatePagePropertiesBody, roleCanEdit: boolean): Promise<PropertiesWriteResult> {
   let keys: string[] = [];
-  let data: Record<string, unknown> = {};
-  const written = await writeFolioFile(entry.space, actor, `${entry.relPath}${SIDECAR_SUFFIX}`, async (current) => {
+  const { written } = await updateSidecarText(entry.id, async (text, db) => {
     // The page may have moved while the lock was awaited: re-read where it is now.
-    const fresh = await storage.requireEntry(entry.id);
-    if (fresh.relPath !== entry.relPath) throw new PropertiesConflictError(await readPageProperties(fresh, roleCanEdit));
-    const text = current?.content ?? null;
+    const fresh = await storage.readEntry(db, entry.id);
+    if (fresh.relPath !== entry.relPath) throw new PropertiesConflictError(await responseFor(db, fresh, { sidecar: text }, roleCanEdit));
     const parsed = parseSidecar(text);
     if (!parsed.parseable) throw badRequest(`${sidecarRelPath(entry.relPath)} cannot be parsed as a YAML mapping; fix it in the file first`);
     if (body.etag !== undefined && body.etag !== sidecarEtag(text)) {
-      throw new PropertiesConflictError(await responseFor(fresh, { sidecar: text }, roleCanEdit));
+      throw new PropertiesConflictError(await responseFor(db, fresh, { sidecar: text }, roleCanEdit));
     }
-    const declared = (await readDeclaredTypes(entry.space)).types;
-    const edits = planPropertyEdits(parsed.data, body.properties, declared, { folioKeys: false });
+    const declared = (await readDeclaredTypes(db, entry.space)).types;
+    const edits = planPropertyEdits(parsed.data, body.properties, declared, { sotaiKeys: false });
     keys = [...edits.keys()];
     if (edits.size === 0) return null;
-    const next = editSidecarText(text, edits);
-    data = parseSidecar(next).data;
-    return next;
+    return editSidecarText(text, edits);
   });
-  if (written) {
-    await query('UPDATE pages_index SET updated_at = $2 WHERE id = $1', [entry.id, new Date().toISOString()]);
-    await storage.reindexSidecarProperties(entry, data);
-  }
   return { response: await readPageProperties(entry, roleCanEdit), written, keys: written ? keys : [] };
 }
 
 /**
- * PUT /api/pages/:id/properties and MCP set_page_properties for a page the caller may edit (the caller has checked the
+ * PUT /api/pages/:id/properties and MCP sotai_set_page_properties for a page the caller may edit (the caller has checked the
  * role and the token scope): records the editor, writes, nudges the debounced auto-commit and audits the changed keys.
  * Throws PropertiesConflictError (409) on an etag mismatch and a 400 HttpError for a refused value or key.
  */
 export async function savePageProperties(entry: PageIndexEntry, user: Pick<User, 'id' | 'name' | 'email'>, body: UpdatePagePropertiesBody, audit: Record<string, unknown> = {}): Promise<PropertiesWriteResult> {
   if (propertiesStoreOf(entry.kind) === 'none') throw badRequest('this page has no properties');
-  gitSync.recordEditor(entry.space, { name: user.name, email: user.email });
-  // A board's / file's sidecar is committed by the write itself (attributed to the caller); a document's,
-  // table's or form's file rides the debounced auto-commit like any page save.
-  const result = await updatePageProperties(entry.id, body, true, { name: user.name, email: user.email });
-  if (result.written) {
-    gitSync.noteActivity(entry.space);
-    recordAudit(user.id, 'page.properties', entry.id, { keys: result.keys, ...audit });
-  }
-  return result;
+  const result = await updatePageProperties(entry.id, body, true);
+  if (result.written) recordAudit(user.id, 'page.properties', entry.id, { keys: result.keys, ...audit });
+  return (await indexBehind(entry.id)) ? { ...result, response: { ...result.response, indexPending: true } } : result;
 }
 
 /**

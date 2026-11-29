@@ -1,3 +1,4 @@
+import { QueryClient } from '@tanstack/react-query';
 /**
  * The sync engine's headless flush of an unsynced page (flushDirtyDoc), in
  * the order it really runs: the local copy is loaded into the doc FIRST, the
@@ -12,6 +13,8 @@ import * as decoding from 'lib0/decoding';
 import * as syncProtocol from 'y-protocols/sync';
 import * as Y from 'yjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ownerKey } from './ownership';
+import { installSession } from '../fk/session/unauthorized';
 import type { DirtyDoc } from './dirtyDocs';
 import type { LocalPage } from './localPages';
 
@@ -30,6 +33,7 @@ vi.mock('./ydocPersistence', async (original) => ({
   ...(await original<typeof import('./ydocPersistence')>()),
   persistYDoc: (_pageId: string, doc: Y.Doc) => {
     if (world.onDisk) Y.applyUpdate(doc, world.onDisk, 'indexeddb');
+
     return {
       whenLoaded: Promise.resolve(),
       clear: async () => {
@@ -44,6 +48,7 @@ vi.mock('./ydocPersistence', async (original) => ({
 
 vi.mock('y-websocket', () => {
   type Handler = (encoder: encoding.Encoder, decoder: decoding.Decoder, provider: unknown, emitSynced: boolean, messageType: number) => void;
+
   class FakeProvider {
     wsconnected = false;
     synced = false;
@@ -52,9 +57,18 @@ vi.mock('y-websocket', () => {
     ws = {
       readyState: 1,
       // A step 1 from the client: the server answers with its own state vector.
+      // A checkpoint request (ADR 0034: varUint 4, 0, id) gets the reply the real server sends:
+      // accepted with the room's state vector, or refused with READ_ONLY when the connection only views.
       send: (data: Uint8Array) => {
         const decoder = decoding.createDecoder(data);
-        decoding.readVarUint(decoder);
+        const top = decoding.readVarUint(decoder);
+
+        if (top === 4) {
+          if (decoding.readVarUint(decoder) === 0) { const id = decoding.readVarUint(decoder); queueMicrotask(() => this.serverCheckpointReply(id)); }
+
+          return;
+        }
+
         if (decoding.readVarUint(decoder) === syncProtocol.messageYjsSyncStep1) queueMicrotask(() => this.serverStep1());
       },
     };
@@ -72,35 +86,66 @@ vi.mock('y-websocket', () => {
     }
     connect() {
       this.wsconnected = true;
+
+      // y-websocket reports every connection change as a 'status' event; the flush actor learns of it only that way.
+      for (const fn of this.listeners.get('status') ?? []) fn({ status: 'connected' });
+
       // The usual exchange: the client's state reaches the server (if it accepts it), the sync completes.
       if (world.accepts) Y.applyUpdate(world.server, Y.encodeStateAsUpdate(this.doc, Y.encodeStateVector(world.server)));
       this.synced = true;
+
       for (const fn of this.listeners.get('sync') ?? []) fn(true);
     }
     serverStep1() {
+      const update = encoding.createEncoder();
+      syncProtocol.writeSyncStep2(update, world.server);
+      this.messageHandlers[0](encoding.createEncoder(), decoding.createDecoder(encoding.toUint8Array(update)), this, true, 0);
       const frame = encoding.createEncoder();
       syncProtocol.writeSyncStep1(frame, world.server);
       this.messageHandlers[0](encoding.createEncoder(), decoding.createDecoder(encoding.toUint8Array(frame)), this, true, 0);
     }
+    serverCheckpointReply(id: number) {
+      const reply = encoding.createEncoder();
+
+      if (world.accepts) {
+        encoding.writeVarUint(reply, 1);
+        encoding.writeVarUint(reply, id);
+        encoding.writeVarUint8Array(reply, Y.encodeStateVector(world.server));
+      } else {
+        encoding.writeVarUint(reply, 2);
+        encoding.writeVarUint(reply, id);
+        encoding.writeVarUint(reply, 0);
+      }
+
+      this.messageHandlers[4]?.(encoding.createEncoder(), decoding.createDecoder(encoding.toUint8Array(reply)), this, true, 4);
+    }
     destroy() {}
   }
+
   return { WebsocketProvider: FakeProvider };
 });
 
 const { memoryStore } = await import('./db');
+
 const { dirtyDocsReady, isDocDirty, markDocDirty, resetDirtyDocsForTests } = await import('./dirtyDocs');
+
 const { resetLocalPagesForTests } = await import('./localPages');
+
 const { resetOpenSessionsForTests } = await import('./openSessions');
+
 const { resetConnectivityForTests } = await import('./connectivity');
-const { requestSync, resetSyncEngineForTests } = await import('./syncEngine');
+
+const { requestSync, resetSyncEngineForTests, startSyncEngine } = await import('./syncEngine');
+
+beforeEach(() => { installSession({ instance: 'browser-fixture', generation: 1 }, () => {}, 'owner'); });
 
 beforeEach(() => {
   vi.useFakeTimers();
   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-  vi.stubGlobal('location', { protocol: 'https:', host: 'folio.test' });
+  vi.stubGlobal('location', { protocol: 'https:', host: 'sotai.test' });
   resetOpenSessionsForTests();
-  resetLocalPagesForTests(memoryStore<LocalPage>((page) => page.id));
-  resetDirtyDocsForTests(memoryStore<DirtyDoc>((doc) => doc.pageId));
+  resetLocalPagesForTests(memoryStore<LocalPage>((page) => ownerKey(page.ownerId, page.id)));
+  resetDirtyDocsForTests(memoryStore<DirtyDoc>((doc) => ownerKey(doc.ownerId, doc.pageId)));
   resetSyncEngineForTests();
   resetConnectivityForTests();
   world.server = new Y.Doc();
@@ -122,10 +167,13 @@ afterEach(() => {
 
 async function flushOnce(): Promise<void> {
   await dirtyDocsReady();
+  const stop = startSyncEngine(new QueryClient());
+  await vi.advanceTimersByTimeAsync(0);
   markDocDirty('p1', 'doc', 'eng');
   const run = requestSync();
-  await vi.advanceTimersByTimeAsync(40_000);
+  await vi.advanceTimersByTimeAsync(20_000);
   await run;
+  await stop();
 }
 
 describe('flushDirtyDoc', () => {
@@ -135,6 +183,21 @@ describe('flushDirtyDoc', () => {
     expect(world.cleared).toBe(0);
     expect(world.destroyed).toBe(1);
     expect(isDocDirty('p1')).toBe(true);
+  });
+
+  it('retains a pure offline deletion when a viewer connection drops the update', async () => {
+    const local = new Y.Doc();
+    Y.applyUpdate(local, Y.encodeStateAsUpdate(world.server));
+    local.getText('content').delete(0, 2);
+    world.onDisk = Y.encodeStateAsUpdate(local);
+    world.accepts = false;
+
+    try {
+      await flushOnce();
+      expect(world.server.getText('content').toString()).toBe('# Page\n');
+      expect(world.cleared).toBe(0);
+      expect(isDocDirty('p1')).toBe(true);
+    } finally { local.destroy(); }
   });
 
   it('deletes the copy once the server state vector covers it', async () => {

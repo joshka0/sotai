@@ -30,17 +30,17 @@ function hasClassName(node: Element, name: string): boolean {
 }
 
 /**
- * Rehype plugin: wraps every <table> in a `<div class="folio-table-wrap">`
+ * Rehype plugin: wraps every <table> in a `<div class="sotai-table-wrap">`
  * so wide tables scroll horizontally instead of blowing out the reading
  * column (the table itself keeps its natural table layout by default).
  *
- * Fit/scroll toggle: a table that does NOT already carry `folio-table-sized`
+ * Fit/scroll toggle: a table that does NOT already carry `sotai-table-sized`
  * (tableExtensions.ts — a pipe table with an explicit `w=` column-width
  * metadata line, which is already permanently `table-layout: fixed` by
  * deliberate author choice, see markdown.css) also gets a quiet
- * `<button class="folio-table-toggle" data-table-toggle="N">` appended
+ * `<button class="sotai-table-toggle" data-table-toggle="N">` appended
  * AFTER the table — never before: pipeline.test.ts asserts
- * `<div class="folio-table-wrap"><table>` as an exact prefix in several
+ * `<div class="sotai-table-wrap"><table>` as an exact prefix in several
  * places, and putting the button after the closing `</table>` keeps that
  * true without editing those tests.
  *
@@ -48,7 +48,7 @@ function hasClassName(node: Element, name: string): boolean {
  * here — there is no viewport at render time, and this renderer has no SSR
  * step to defer to. This plugin only ever bakes the STRUCTURE (wrapper +
  * button, both inert until scripted); index.tsx measures each wrapper
- * client-side after mount and toggles `folio-table-wrap--wide`/`--fit`,
+ * client-side after mount and toggles `sotai-table-wrap--wide`/`--fit`,
  * exactly the same split rehypeCollapsibleSections/collapsible.ts already
  * use for the collapse toggle — the pipeline bakes the DOM shape once, a
  * post-mount effect only ever flips classes on top of it (safe against
@@ -62,13 +62,14 @@ export function rehypeWrapTables(cursor: TableIndexCursor = createTableIndexCurs
 
       const tableIndex = cursor.index++;
       const children: ElementContent[] = [node];
-      if (!hasClassName(node, 'folio-table-sized')) {
+
+      if (!hasClassName(node, 'sotai-table-sized')) {
         children.push({
           type: 'element',
           tagName: 'button',
           properties: {
             type: 'button',
-            className: ['folio-table-toggle'],
+            className: ['sotai-table-toggle'],
             dataTableToggle: String(tableIndex),
             // Baked default assumes the common case (a wide table defaults
             // to fit). index.tsx's applyTableFitState corrects this the
@@ -84,10 +85,12 @@ export function rehypeWrapTables(cursor: TableIndexCursor = createTableIndexCurs
       const wrapper: Element = {
         type: 'element',
         tagName: 'div',
-        properties: { className: ['folio-table-wrap'] },
+        properties: { className: ['sotai-table-wrap'] },
         children,
       };
+
       parent.children[index] = wrapper;
+
       // Skip back into the (unchanged) table node's own children and resume
       // the walk right after the wrapper so it isn't visited a second time.
       return [SKIP, index + 1];

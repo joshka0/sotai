@@ -1,10 +1,10 @@
 {
   "mcpServers": {
-    "folio": {
+    "sotai": {
       "type": "http",
-      "url": "${user_config.folio_mcp_url}",
+      "url": "${user_config.sotai_mcp_url}",
       "headers": {
-        "Authorization": "Bearer ${user_config.folio_token}"
+        "Authorization": "Bearer ${user_config.sotai_token}"
       }
     }
   }

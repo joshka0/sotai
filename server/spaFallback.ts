@@ -14,7 +14,7 @@ import type { FastifyStaticOptions } from '@fastify/static';
 // their 404 is already meaningful. `/assets/` is the one that mattered less
 // obviously (found in prod): it's the built SPA's OWN hashed chunk directory
 // (web/dist/assets — every lazy `import()` lands there: mermaid diagram
-// types, TableGrid, BoardCanvas, ...). Every deploy replaces those hashes, so
+// types, the table page, BoardCanvas, ...). Every deploy replaces those hashes, so
 // a tab left open across a deploy can ask for a chunk that's simply gone
 // from disk. Before this list included it, that request fell through to the
 // SPA fallback below and got back index.html with HTTP 200 — which the
@@ -29,6 +29,7 @@ const NEVER_SPA_FALLBACK = ['/api/', '/files/', '/a/', '/collab', '/assets/', '/
 
 export function shouldServeSpaFallback(method: string | undefined, url: string): boolean {
   if (method !== 'GET') return false;
+
   return !NEVER_SPA_FALLBACK.some((prefix) => url.startsWith(prefix));
 }
 
@@ -48,8 +49,10 @@ export function shouldServeSpaFallback(method: string | undefined, url: string):
  */
 export function isContentHashedAsset(filePath: string): boolean {
   const normalized = filePath.replace(/\\/g, '/');
+
   if (!/(^|\/)assets\//.test(normalized)) return false;
   const name = normalized.slice(normalized.lastIndexOf('/') + 1);
+
   return /-[A-Za-z0-9_-]{8}\.[A-Za-z0-9]+$/.test(name);
 }
 

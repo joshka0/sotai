@@ -17,6 +17,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../diagrams', () => ({ MermaidBlock: () => null }));
 
 const { blockAnchorField, editorServicesFacet } = await import('./editor-services');
+
 const { MermaidWidget } = await import('./mermaid-widgets');
 
 const DOC = ['```mermaid', 'flowchart TD', '  A --> B', '```', '', 'after'].join('\n');
@@ -44,6 +45,7 @@ function mount(doc = DOC): Harness {
       blockAnchorField,
       editorServicesFacet.of({
         openMermaidEditor: (request) => void opened.push({ code: request.code }),
+        askTaskTitle: (request) => request.onCancel(),
         createChildPage: async () => null,
       }),
     ],
@@ -57,12 +59,14 @@ function mount(doc = DOC): Harness {
     dom: document.body,
     dispatch: (spec: { effects?: StateEffect<unknown> | StateEffect<unknown>[]; selection?: { anchor: number } }) => {
       if (spec.effects) effects.push(...(Array.isArray(spec.effects) ? spec.effects : [spec.effects]));
+
       if (spec.selection) selections.push(spec.selection.anchor);
     },
   } as unknown as EditorView;
 
   const dom = new MermaidWidget('flowchart TD\n  A --> B').toDOM(view);
   document.body.append(dom);
+
   return {
     dom,
     host: dom.querySelector<HTMLElement>('.cm-md-mermaid__host')!,
@@ -78,8 +82,10 @@ function mount(doc = DOC): Harness {
 
 const click = (node: EventTarget): boolean =>
   node.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }));
+
 const dblclick = (node: EventTarget): boolean =>
   node.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true, button: 0 }));
+
 const pointerdown = (node: EventTarget): boolean =>
   node.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, cancelable: true, button: 0 }));
 

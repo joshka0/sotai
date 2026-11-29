@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { DRAFT_MAX_AGE_MS, answersDraftKey, builderDraftKey, formatDraftTime, readDraft, removeDraft, writeDraft } from './draftStorage';
 
 beforeEach(() => window.localStorage.clear());
+
 afterEach(() => window.localStorage.clear());
 
 describe('draft keys', () => {
@@ -13,6 +14,7 @@ describe('draft keys', () => {
       builderDraftKey('p2', 'alice'),
       builderDraftKey('p1', undefined),
     ]);
+
     expect(keys.size).toBe(4);
   });
 
@@ -24,6 +26,7 @@ describe('draft keys', () => {
       answersDraftKey('f1', 't:tok'),
       answersDraftKey('f1', 'embed'),
     ]);
+
     expect(keys.size).toBe(5);
     expect(builderDraftKey('f1', 'alice')).not.toBe(answersDraftKey('f1', 'alice'));
   });
@@ -55,6 +58,7 @@ describe('readDraft / writeDraft / removeDraft', () => {
         throw new Error('blocked');
       },
     });
+
     try {
       expect(() => writeDraft('k', { a: 1 })).not.toThrow();
       expect(() => removeDraft('k')).not.toThrow();
@@ -66,11 +70,23 @@ describe('readDraft / writeDraft / removeDraft', () => {
 });
 
 describe('formatDraftTime', () => {
-  it('shows only the time for today and adds the date otherwise', () => {
-    const now = new Date(2026, 9, 16, 15, 0).getTime();
-    const today = formatDraftTime(new Date(2026, 9, 16, 14, 5).getTime(), 'en', now);
-    const earlier = formatDraftTime(new Date(2026, 9, 14, 14, 5).getTime(), 'en', now);
-    expect(today).toMatch(/2:05|14:05/);
-    expect(earlier.length).toBeGreaterThan(today.length);
+  const now = new Date(2026, 9, 16, 15, 0).getTime();
+
+  it('shows a 24-hour time for today, under English too', () => {
+    expect(formatDraftTime(new Date(2026, 9, 16, 14, 5).getTime(), 'en', now)).toBe('14:05');
+  });
+
+  it('shows the day before the month, then a 24-hour time, for an earlier day', () => {
+    expect(formatDraftTime(new Date(2026, 9, 14, 14, 5).getTime(), 'en', now)).toBe('14 Oct, 14:05');
+  });
+
+  it('never shows AM or PM under English', () => {
+    expect(formatDraftTime(new Date(2026, 9, 16, 9, 5).getTime(), 'en', now)).toBe('09:05');
+    expect(formatDraftTime(new Date(2026, 9, 16, 21, 5).getTime(), 'en', now)).toBe('21:05');
+  });
+
+  it('falls back to the ISO string for a language with no date locale, instead of crashing the form', () => {
+    const savedAt = new Date(2026, 9, 14, 14, 5);
+    expect(formatDraftTime(savedAt.getTime(), 'pl', now)).toBe(savedAt.toISOString());
   });
 });

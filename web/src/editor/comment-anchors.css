@@ -1,0 +1,12 @@
+/* Page comment threads (comment-anchors.ts): the range a thread is anchored to.
+   A mark over the document text, so only its background may change — never
+   opacity or visibility, as with `.cm-ySelection` in editor.css. */
+.sotai-editor .cm-sotai-comment {
+  background-color: var(--sotai-ed-selection);
+  border-bottom: 2px solid var(--sotai-ed-warn);
+  cursor: pointer;
+}
+
+.sotai-editor .cm-sotai-comment--active {
+  border-bottom-width: 4px;
+}

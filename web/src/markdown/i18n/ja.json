@@ -1,0 +1,72 @@
+{
+  "pagetree": {
+    "loading": "ページツリーを読み込み中…",
+    "empty": "子ページはありません",
+    "fallback": "ページツリー"
+  },
+  "base": {
+    "unavailable": "ベースビューは{{productName}}内でサインインした閲覧者にのみ表示されます"
+  },
+  "form": {
+    "loading": "フォームを読み込み中…",
+    "notFound": "フォームが見つかりません",
+    "fallback": "フォーム",
+    "publicUnavailable": "フォームは{{productName}}内でのみ入力できます"
+  },
+  "alerts": {
+    "note": "ノート",
+    "tip": "ヒント",
+    "important": "重要",
+    "warning": "警告",
+    "caution": "注意",
+    "info": "情報",
+    "todo": "To-do",
+    "abstract": "概要",
+    "success": "成功",
+    "question": "質問",
+    "failure": "失敗",
+    "danger": "危険",
+    "bug": "バグ",
+    "example": "例",
+    "quote": "引用"
+  },
+  "table": {
+    "switchToScroll": "元の列幅を表示（スクロール）",
+    "switchToFit": "テーブルをコンテナ幅に合わせる"
+  },
+  "backlinks": {
+    "title": "バックリンク"
+  },
+  "collapsible": {
+    "toggleLabel": "セクションを折りたたむ",
+    "hiddenBlocks_other": "{{count}}件の非表示ブロック"
+  },
+  "link": {
+    "shareUnavailable": "このページはこのリンクからは利用できません",
+    "notFound": "ページが見つかりません：{{path}}"
+  },
+  "image": {
+    "viewer": "画像ビューア",
+    "zoomOut": "ズームアウト",
+    "zoomIn": "ズームイン",
+    "resetZoom": "ズームをリセット",
+    "close": "閉じる"
+  },
+  "embed": {
+    "loading": "「{{title}}」を読み込み中…",
+    "cycle": "「{{title}}」は上に既に表示されているため、再度埋め込まれません",
+    "depth": "埋め込まれたノートは最大{{max}}階層まで表示されます",
+    "missing": "「{{title}}」が見つかりませんでした",
+    "fragment": "「{{title}}」の埋め込みセクションが見つかりませんでした",
+    "forbidden": "「{{title}}」へのアクセス権がありません",
+    "unsupported": "「{{title}}」はここには埋め込めません",
+    "failed": "「{{title}}」を読み込めませんでした",
+    "open": "「{{title}}」を開く"
+  },
+  "wikilink": {
+    "notFound": "ページ「{{name}}」は存在しません",
+    "create": "ページ「{{name}}」を作成",
+    "creating": "作成中…",
+    "createFailed": "ページを作成できませんでした"
+  }
+}

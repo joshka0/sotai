@@ -112,6 +112,7 @@ describe('fetchViaPinnedIp (real local server, ip passed explicitly)', () => {
       res.setHeader('Content-Type', 'image/png');
       res.end(TINY_PNG);
     });
+
     openServer = server;
 
     const url = new URL('http://logo.example/x.png');
@@ -127,6 +128,7 @@ describe('fetchViaPinnedIp (real local server, ip passed explicitly)', () => {
       res.setHeader('Content-Length', String(MAX_HEADER_FOOTER_IMAGE_BYTES + 1));
       res.end(); // never actually sends that many bytes — the header alone must trip the guard
     });
+
     openServer = server;
 
     const url = new URL(`http://x/y`);
@@ -136,11 +138,13 @@ describe('fetchViaPinnedIp (real local server, ip passed explicitly)', () => {
 
   it('rejects a body that exceeds the cap while streaming, even with no honest Content-Length', async () => {
     const oversized = Buffer.alloc(MAX_HEADER_FOOTER_IMAGE_BYTES + 1024, 1);
+
     const { port, server } = await startServer((_req, res) => {
       res.setHeader('Content-Type', 'image/png');
       // No Content-Length: chunked transfer, so only the streaming guard can catch this.
       res.end(oversized);
     });
+
     openServer = server;
 
     const url = new URL(`http://x/y`);
@@ -153,6 +157,7 @@ describe('fetchViaPinnedIp (real local server, ip passed explicitly)', () => {
       res.setHeader('Content-Type', 'text/html');
       res.end('<html>not an image</html>');
     });
+
     openServer = server;
 
     const url = new URL(`http://x/y`);
@@ -165,6 +170,7 @@ describe('fetchViaPinnedIp (real local server, ip passed explicitly)', () => {
       res.statusCode = 404;
       res.end('not found');
     });
+
     openServer = server;
 
     const url = new URL(`http://x/y`);
@@ -178,6 +184,7 @@ describe('fetchViaPinnedIp (real local server, ip passed explicitly)', () => {
       res.setHeader('Location', 'http://evil.example/steal');
       res.end();
     });
+
     openServer = server;
 
     const url = new URL(`http://x/y`);
@@ -198,6 +205,7 @@ describe('sanitizeSvgForEmbedding', () => {
     const out = sanitizeSvgForEmbedding(
       '<svg><image href="https://evil.example/track.png"/><use xlink:href="#icon"/><image href="data:image/png;base64,AAAA"/></svg>',
     );
+
     expect(out).not.toContain('evil.example');
     expect(out).toContain('href="#icon"');
     expect(out).toContain('href="data:image/png;base64,AAAA"');
@@ -223,10 +231,12 @@ describe('inlineExternalImages (full pipeline)', () => {
 
   it('rejects on a file over the size cap, naming the reason', async () => {
     const oversized = Buffer.alloc(MAX_HEADER_FOOTER_IMAGE_BYTES + 1024, 1);
+
     const { port, server } = await startServer((_req, res) => {
       res.setHeader('Content-Type', 'image/png');
       res.end(oversized);
     });
+
     openServer = server;
 
     const html = `<img src="http://logo.example:${port}/big.png">`;
@@ -238,6 +248,7 @@ describe('inlineExternalImages (full pipeline)', () => {
       res.setHeader('Content-Type', 'image/png');
       res.end(TINY_PNG);
     });
+
     openServer = server;
 
     const html = `<span><img src="http://logo.example:${port}/logo.png" alt="Logo"></span>`;
@@ -254,10 +265,12 @@ describe('inlineExternalImages (full pipeline)', () => {
 
   it('an SVG is sanitized before being inlined', async () => {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script><rect width="1" height="1"/></svg>';
+
     const { port, server } = await startServer((_req, res) => {
       res.setHeader('Content-Type', 'image/svg+xml');
       res.end(svg);
     });
+
     openServer = server;
 
     const html = `<img src="http://logo.example:${port}/logo.svg">`;
@@ -270,11 +283,13 @@ describe('inlineExternalImages (full pipeline)', () => {
 
   it('fetches an identical URL only once, even if it appears twice', async () => {
     let hits = 0;
+
     const { port, server } = await startServer((_req, res) => {
       hits++;
       res.setHeader('Content-Type', 'image/png');
       res.end(TINY_PNG);
     });
+
     openServer = server;
 
     const html = `<img src="http://logo.example:${port}/logo.png"><img src="http://logo.example:${port}/logo.png">`;

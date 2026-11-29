@@ -29,10 +29,14 @@ const PRIVATE_AND_LOOPBACK = ['loopback', 'linklocal', 'uniquelocal'];
 
 export function parseTrustProxy(raw: string | undefined): TrustProxySetting {
   const value = (raw ?? '').trim().toLowerCase();
+
   if (!value || ['false', '0', 'no', 'off'].includes(value)) return false;
+
   if (['true', 'yes', 'on'].includes(value)) return PRIVATE_AND_LOOPBACK;
+
   if (/^\d+$/.test(value)) {
     throw new Error(`TRUST_PROXY=${value}: a hop count is not supported (a client could forge its address). Use true, or the proxy's address/CIDR list.`);
   }
+
   return value.split(',').map((part) => part.trim()).filter(Boolean);
 }

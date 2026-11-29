@@ -55,17 +55,21 @@ export function snapshotJson(snapshot: BuilderSnapshot): string {
 /** Highest `pending-column:N` suffix in use, so new fields never collide with restored ones. */
 export function maxPendingCounter(fields: readonly FormField[]): number {
   let max = 0;
+
   for (const field of fields) {
     if (!field.columnId.startsWith(PENDING_PREFIX)) continue;
     const n = Number(field.columnId.slice(PENDING_PREFIX.length));
+
     if (Number.isFinite(n) && n > max) max = n;
   }
+
   return max;
 }
 
 function isFieldLike(value: unknown): value is FormField {
   if (!value || typeof value !== 'object') return false;
   const f = value as Record<string, unknown>;
+
   return (
     typeof f.columnId === 'string' &&
     typeof f.label === 'string' &&
@@ -78,6 +82,7 @@ function isFieldLike(value: unknown): value is FormField {
 function isSnapshotLike(value: unknown): value is BuilderSnapshot {
   if (!value || typeof value !== 'object') return false;
   const s = value as Record<string, unknown>;
+
   return (
     typeof s.title === 'string' &&
     typeof s.description === 'string' &&
@@ -94,16 +99,23 @@ function isSnapshotLike(value: unknown): value is BuilderSnapshot {
  */
 export function loadBuilderDraft(key: string, form: FormDoc): OfferedBuilderDraft | null {
   const stored = readDraft<BuilderDraftData>(key);
+
   if (!stored) return null;
   const { data } = stored;
+
   if (typeof data.base !== 'string' || !isSnapshotLike(data.snapshot)) {
     removeDraft(key);
+
     return null;
   }
+
   const baseJson = snapshotJson(snapshotOfForm(form));
+
   if (snapshotJson(data.snapshot) === baseJson) {
     removeDraft(key);
+
     return null;
   }
+
   return { snapshot: data.snapshot, savedAt: stored.savedAt, stale: data.base !== baseJson };
 }

@@ -6,5 +6,6 @@
  */
 export function sanitizeMermaidId(raw: string): string {
   const cleaned = raw.replace(/[^a-zA-Z0-9_-]/g, '');
+
   return `mermaid-${cleaned || 'diagram'}`;
 }

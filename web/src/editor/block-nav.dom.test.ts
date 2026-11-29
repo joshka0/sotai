@@ -30,7 +30,9 @@ function mount(doc: string, pos: number, live = true): EditorView {
     }),
     parent: document.body,
   });
+
   views.push(view);
+
   return view;
 }
 
@@ -101,6 +103,7 @@ describe('a pointer caret never rests on a folded table', () => {
   const from = DOC.indexOf(TABLE);
   const to = from + TABLE.length;
   const folded = (view: EditorView) => view.dom.querySelector('.cm-md-table-widget') !== null;
+
   const point = (view: EditorView, pos: number) =>
     view.dispatch({ selection: EditorSelection.cursor(pos), userEvent: 'select.pointer' });
 
@@ -132,7 +135,7 @@ describe('a pointer caret never rests on a folded table', () => {
   // table has colours, so the block starts at its metadata line — which is
   // not part of the Table node, and the guard looked for that node alone.
   it('a table with a metadata line above it stays folded too', () => {
-    const block = `[//]: # (folio-table: bg=A1:yellow)\n\n${TABLE}`;
+    const block = `[//]: # (sotai-table: bg=A1:yellow)\n\n${TABLE}`;
     const doc = `# T\n\nabove\n\n${block}\n\nbelow`;
     const start = doc.indexOf(block);
     const view = mount(doc, 0);
@@ -181,7 +184,7 @@ describe('a pointer caret never rests on a folded table', () => {
 /**
  * The owner, 02.10.2026: "I insert an emoji into a table and it breaks at
  * once" — the table stopped being a grid and showed its `[//]: #
- * (folio-table: …)` line and pipe rows. A click under a table parks the caret
+ * (sotai-table: …)` line and pipe rows. A click under a table parks the caret
  * on the blank line right below it (`tablePointerGuard`), and whatever is
  * typed there — an emoji from the OS picker, the `((` picker, a letter — lands
  * on the line directly after the last row. GFM reads such a line as one more
@@ -190,11 +193,12 @@ describe('a pointer caret never rests on a folded table', () => {
  */
 describe('text typed on the line right under a folded table', () => {
   const TABLE = ['| a | b |', '| --- | --- |', '| 1 | 2 |'].join('\n');
-  const BLOCK = `[//]: # (folio-table: display=medium; bg=A9:blue; w=1:43%,2:57%)\n\n${TABLE}`;
+  const BLOCK = `[//]: # (sotai-table: display=medium; bg=A9:blue; w=1:43%,2:57%)\n\n${TABLE}`;
   const DOC = `# T\n\nabove\n\n${BLOCK}\n\nbelow`;
   /** The blank line between the last row and "below". */
   const gap = DOC.indexOf(BLOCK) + BLOCK.length + 1;
   const folded = (view: EditorView) => view.dom.querySelector('.cm-md-table-widget') !== null;
+
   const typeAt = (view: EditorView, at: number, text: string, userEvent = 'input.type') =>
     view.dispatch({
       changes: { from: at, insert: text },
@@ -216,7 +220,7 @@ describe('text typed on the line right under a folded table', () => {
     expect(view.state.doc.toString()).toBe(`# T\n\nabove\n\n${BLOCK}\n\n${text}\nbelow`);
     expect(view.state.sliceDoc(view.state.selection.main.head - text.length, view.state.selection.main.head)).toBe(text);
     expect(folded(view)).toBe(true);
-    expect(view.dom.textContent).not.toContain('folio-table');
+    expect(view.dom.textContent).not.toContain('sotai-table');
   });
 
   describe('through an IME composition', () => {
@@ -240,7 +244,7 @@ describe('text typed on the line right under a folded table', () => {
       expect(view.state.doc.toString()).toBe(`# T\n\nabove\n\n${BLOCK}\n\n😀\nbelow`);
       expect(view.state.selection.main.head).toBe(gap + 1 + '😀'.length);
       expect(folded(view)).toBe(true);
-      expect(view.dom.textContent).not.toContain('folio-table');
+      expect(view.dom.textContent).not.toContain('sotai-table');
     });
 
     it('does the same for a table that ends the page', () => {
@@ -259,6 +263,7 @@ describe('text typed on the line right under a folded table', () => {
     it('leaves a composition anywhere else alone', () => {
       const doc = `${DOC}\n\n\nmore`;
       const spare = doc.indexOf('\n\n\nmore') + 2; // the blank line between two blank lines
+
       for (const [name, view] of [
         ['a paragraph', mount(DOC, DOC.indexOf('above'))],
         ['a blank line with another blank line above', mount(doc, spare)],

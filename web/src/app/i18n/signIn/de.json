@@ -1,0 +1,31 @@
+{
+  "auth": {
+    "login": {
+      "subtitle": "Melden Sie sich an, um fortzufahren.",
+      "failed": "Anmeldung fehlgeschlagen",
+      "signingIn": "Wird angemeldet…",
+      "submit": "Anmelden",
+      "microsoft": "Mit Microsoft anmelden",
+      "emailToggle": "Mit E-Mail und Passwort anmelden",
+      "continuing": "Wird fortgesetzt…",
+      "firstAccount": "Erstes Konto erstellen",
+      "ssoError": {
+        "generic": "Anmeldung mit Microsoft fehlgeschlagen. Bitte versuchen Sie es erneut.",
+        "code": "Fehlercode: {{code}}",
+        "cancelled": "Die Microsoft-Anmeldung wurde abgebrochen oder Sie haben die Anfrage nicht genehmigt. Versuchen Sie es erneut und genehmigen Sie sie.",
+        "consent": "Microsoft benötigt eine Genehmigung, bevor Sie sich anmelden können. Bitten Sie einen Administrator Ihrer Organisation, {{productName}} in Microsoft zu autorisieren, und versuchen Sie es dann erneut.",
+        "interaction": "Microsoft hat Sie aufgefordert, sich erneut anzumelden, bevor der Vorgang fortgesetzt werden konnte. Versuchen Sie es erneut.",
+        "unavailable": "Microsoft ist derzeit nicht verfügbar. Warten Sie eine Minute und versuchen Sie es dann erneut.",
+        "setup": "Die Microsoft-Anmeldung ist für dieses {{productName}} nicht korrekt eingerichtet. Bitten Sie einen Administrator, dies zu überprüfen.",
+        "expired": "Die Microsoft-Anmeldung wurde nicht abgeschlossen oder hat zu lange gedauert. Starten Sie den Vorgang erneut von dieser Seite aus.",
+        "profile": "Microsoft hat Ihr Profil nicht zurückgegeben. Versuchen Sie es erneut. Wenn das Problem weiterhin besteht, wenden Sie sich an einen Administrator.",
+        "noEmail": "Microsoft hat keine verifizierte E-Mail-Adresse für Ihr Konto bereitgestellt. Bitten Sie einen Administrator Ihrer Organisation, eine hinzuzufügen oder zu verifizieren.",
+        "accountExists": "Es existiert bereits ein Konto mit dieser E-Mail-Adresse, das nicht mit Microsoft verknüpft ist. Melden Sie sich stattdessen mit Ihrer E-Mail-Adresse und Ihrem Passwort an.",
+        "noAccount": "Für diese Microsoft-Anmeldung existiert kein Konto. Konten werden nur auf Einladung erstellt: Bitten Sie einen Administrator um eine Einladung.",
+        "disabled": "Dieses Konto ist deaktiviert. Bitten Sie einen Administrator, es zu aktivieren.",
+        "systemAccount": "Dies ist ein Systemkonto. Es kann nicht angemeldet werden.",
+        "failure": "{{productName}} konnte die Anmeldung nicht abschließen. Versuchen Sie es erneut. Wenn das Problem weiterhin besteht, geben Sie einem Administrator diesen Code: {{code}}"
+      }
+    }
+  }
+}

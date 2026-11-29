@@ -19,6 +19,8 @@ import {
 } from './evaluate.js';
 import type { BaseCell, BaseColumn, BaseConfig, BaseFilter, BaseGroup, BaseQueryResponse, BaseRow, BaseView, SupportedBaseViewType } from './types.js';
 import { BASE_DEFAULT_LIMIT, BASE_MAX_LIMIT, SUPPORTED_BASE_VIEW_TYPES } from './types.js';
+import { boardTarget } from './boardTarget.js';
+import { groupRows } from './groups.js';
 import {
   BDate,
   BDuration,
@@ -53,7 +55,7 @@ export function compileFilter(f: BaseFilter | undefined, where: string, warnings
       const expr = parseExpr(f);
       const unsupported = unsupportedFunctionIn(expr);
       if (unsupported) {
-        warnings.push(`${where}: "${f}" uses ${unsupported}, which Folio does not support yet — this condition is ignored.`);
+        warnings.push(`${where}: "${f}" uses ${unsupported}, which is not supported yet — this condition is ignored.`);
         return { kind: 'ignored', src: f };
       }
       return { kind: 'stmt', src: f, expr };
@@ -266,7 +268,7 @@ export type RunBaseResult = Omit<BaseQueryResponse, 'truncated'> & {
 };
 
 const DEFAULT_ORDER = ['file.name'];
-const KNOWN_VIEW_KEYS = new Set(['type', 'name', 'filters', 'order', 'sort', 'groupBy', 'groupOrder', 'summaries', 'limit']);
+const KNOWN_VIEW_KEYS = new Set(['type', 'name', 'filters', 'order', 'sort', 'groupBy', 'groupOrder', 'columns', 'summaries', 'limit']);
 
 /** A `file.folder` cell with the folder's display name in place of its path (the path stays the value everywhere else). */
 function folderCell(cell: BaseCell, label: RunBaseInput['folderLabel']): BaseCell {
@@ -292,7 +294,7 @@ export function displayNameOf(config: BaseConfig, id: string): string | undefine
   return undefined;
 }
 
-/** Why a formula cannot be evaluated by Folio (itself or a formula it reads), or undefined. */
+/** Why a formula cannot be evaluated by Sotai (itself or a formula it reads), or undefined. */
 export function formulaProblem(config: BaseConfig, name: string, seen = new Set<string>()): string | undefined {
   const src = config.formulas[name];
   if (src === undefined) return `no formula named ${name}`;
@@ -314,20 +316,6 @@ export function formulaProblem(config: BaseConfig, name: string, seen = new Set<
   return undefined;
 }
 
-function groupKeyText(v: Value): string | null {
-  if (isEmptyValue(v)) return null;
-  if (v instanceof BDate) return `d:${dateIso(v)}`;
-  if (typeof v === 'number') return `n:${v}`;
-  if (typeof v === 'boolean') return `b:${v}`;
-  return `s:${toText(v)}`;
-}
-
-function groupOrderMatches(entry: string | number | boolean | null, key: Value): boolean {
-  if (entry === null) return isEmptyValue(key);
-  if (isEmptyValue(key)) return false;
-  return toText(key) === String(entry) || equals(key, entry);
-}
-
 export function runBase(input: RunBaseInput): RunBaseResult {
   const { config } = input;
   const warnings: string[] = [];
@@ -336,7 +324,11 @@ export function runBase(input: RunBaseInput): RunBaseResult {
 
   const declaredType = view?.type ?? 'table';
   const supported = (SUPPORTED_BASE_VIEW_TYPES as readonly string[]).includes(declaredType);
-  const layout: SupportedBaseViewType = supported ? (declaredType as SupportedBaseViewType) : 'table';
+  let layout: SupportedBaseViewType = supported ? (declaredType as SupportedBaseViewType) : 'table';
+  if (layout === 'board' && !view?.groupBy) {
+    warnings.push(`view "${view?.name ?? ''}": a board needs groupBy — shown as a table.`);
+    layout = 'table';
+  }
 
   // Filters: the base's AND the view's.
   const globalFilter = compileFilter(config.filters, 'filters', warnings);
@@ -404,45 +396,20 @@ export function runBase(input: RunBaseInput): RunBaseResult {
 
   // Group.
   let groups: BaseGroup[] | undefined;
-  const groupOf = new Map<Work, number>();
-  const groupMembers: Work[][] = [];
+  let groupsOf = new Map<Work, number[]>();
+  let groupMembers: Work[][] = [];
   if (view?.groupBy) {
-    const gb = view.groupBy;
-    const byKey = new Map<string | null, { value: Value; members: Work[] }>();
-    for (const w of ordered) {
-      const value = safeProperty(w, gb.property);
-      const key = groupKeyText(value);
-      const slot = byKey.get(key);
-      if (slot) slot.members.push(w);
-      else byKey.set(key, { value: isEmptyValue(value) ? null : value, members: [w] });
-    }
-    let entries = [...byKey.entries()];
-    if (view.groupOrder) {
-      const picked: typeof entries = [];
-      for (const want of view.groupOrder) {
-        const hit = entries.find(([, slot]) => groupOrderMatches(want, slot.value));
-        if (hit && !picked.includes(hit)) picked.push(hit);
-      }
-      entries = picked;
-    } else {
-      entries.sort(([ka, a], [kb, b]) => {
-        if (ka === null || kb === null) return ka === kb ? 0 : ka === null ? 1 : -1;
-        const c = sortCompare(a.value, b.value);
-        return gb.direction === 'DESC' ? -c : c;
-      });
-    }
-    groups = [];
-    const kept: Work[] = [];
-    entries.forEach(([, slot], gi) => {
-      const key = toCell(slot.value, input.resolveLink);
-      groups!.push({ key: gb.property === 'file.folder' ? folderCell(key, input.folderLabel) : key, count: slot.members.length });
-      groupMembers.push(slot.members);
-      for (const w of slot.members) {
-        groupOf.set(w, gi);
-        kept.push(w);
-      }
+    const grouped = groupRows<Work>({
+      ordered,
+      view: { ...view, groupBy: view.groupBy },
+      board: layout === 'board',
+      valueOf: safeProperty,
+      keyCell: (value, property) => {
+        const key = toCell(value, input.resolveLink);
+        return property === 'file.folder' ? folderCell(key, input.folderLabel) : key;
+      },
     });
-    ordered = kept;
+    ({ groups, members: groupMembers, of: groupsOf, ordered } = grouped);
   }
 
   // Summaries (of the whole result, and of each group).
@@ -482,8 +449,11 @@ export function runBase(input: RunBaseInput): RunBaseResult {
       }
     }
     const out: BaseRow = { id: w.row.id, title: w.row.title, path: w.row.path, kind: w.row.kind, canEdit: input.canEditRow(w.row), cells };
-    const gi = groupOf.get(w);
-    if (gi !== undefined) out.group = gi;
+    const rowGroups = groupsOf.get(w);
+    if (rowGroups) {
+      out.group = rowGroups[0];
+      if (layout === 'board') out.groups = rowGroups;
+    }
     if (coverProp) {
       const v = safeProperty(w, coverProp);
       const target = v instanceof BLink ? v.path : typeof v === 'string' ? v : Array.isArray(v) && v[0] instanceof BLink ? v[0].path : null;
@@ -505,6 +475,7 @@ export function runBase(input: RunBaseInput): RunBaseResult {
     columns,
     rows,
     ...(groups ? { groups } : {}),
+    ...(layout === 'board' && view?.groupBy ? { board: boardTarget(config.filters, view.groupBy.property) } : {}),
     total: ordered.length,
     offset,
     limit,

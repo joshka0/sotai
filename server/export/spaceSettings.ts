@@ -19,8 +19,6 @@
  */
 import { spaceExportSettingsSchema } from '../../shared/contracts.js';
 import { badRequest } from '../errors.js';
-import type { GitIdentity } from '../git.js';
-import * as gitSync from '../gitSync.js';
 import { readAppearance, writeAppearance } from '../spaceAppearance.js';
 import { parseBody } from '../validate.js';
 import { MAX_HEADER_FOOTER_STORED_BYTES } from './css.js';
@@ -40,19 +38,24 @@ export async function readSpaceExportSettings(space: string): Promise<SpaceExpor
   const out: SpaceExportSettingsPayload = {};
   const header = state.files.find((f) => f.file === 'pdf-header.html');
   const footer = state.files.find((f) => f.file === 'pdf-footer.html');
+
   if (header?.content.trim()) out.headerHtml = header.content;
+
   if (footer?.content.trim()) out.footerHtml = footer.content;
+
   return out;
 }
 
 /** Schema first (shape/garbage → 400 via parseBody), byte cap second (the schema itself carries no max). */
 export function validateExportSettingsBody(body: unknown): SpaceExportSettingsPayload {
   const parsed = parseBody(spaceExportSettingsSchema, body) ?? {};
+
   for (const [key, value] of Object.entries(parsed)) {
     if (typeof value === 'string' && Buffer.byteLength(value, 'utf8') > MAX_HEADER_FOOTER_BYTES) {
       throw badRequest(`${key} exceeds ${MAX_HEADER_FOOTER_BYTES} bytes`);
     }
   }
+
   return parsed;
 }
 
@@ -64,21 +67,25 @@ export function validateExportSettingsBody(body: unknown): SpaceExportSettingsPa
  */
 export async function inlineTemplateImages(settings: SpaceExportSettingsPayload): Promise<SpaceExportSettingsPayload> {
   const out: SpaceExportSettingsPayload = { ...settings };
+
   if (out.headerHtml) out.headerHtml = await inlineExternalImages(out.headerHtml);
+
   if (out.footerHtml) out.footerHtml = await inlineExternalImages(out.footerHtml);
+
   for (const [key, value] of Object.entries(out)) {
     if (typeof value === 'string' && Buffer.byteLength(value, 'utf8') > MAX_HEADER_FOOTER_STORED_BYTES) {
       throw badRequest(`${key} exceeds ${MAX_HEADER_FOOTER_STORED_BYTES} bytes after inlining its embedded image(s)`);
     }
   }
+
   return out;
 }
 
 /** Saves both templates into `.folio/` (blank/absent = removed), with the legacy migration and one commit. */
-export async function writeSpaceExportSettings(space: string, settings: SpaceExportSettingsPayload, actor?: GitIdentity): Promise<void> {
+export async function writeSpaceExportSettings(space: string, settings: SpaceExportSettingsPayload): Promise<void> {
   const current = await readAppearance(space);
   const etagOf = (file: 'pdf-header.html' | 'pdf-footer.html') => current.files.find((f) => f.file === file)?.etag ?? null;
-  await writeAppearance(space, actor ?? gitSync.authorFor(space), [
+  await writeAppearance(space, [
     { file: 'pdf-header.html', content: settings.headerHtml?.trim() ? settings.headerHtml : '', etag: etagOf('pdf-header.html') },
     { file: 'pdf-footer.html', content: settings.footerHtml?.trim() ? settings.footerHtml : '', etag: etagOf('pdf-footer.html') },
   ]);

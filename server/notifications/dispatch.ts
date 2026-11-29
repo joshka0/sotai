@@ -21,6 +21,7 @@ import type { NotificationKind } from '../../shared/contracts.js';
  */
 export async function deliver(userIds: string[], kind: NotificationKind, accessRequestId: string): Promise<void> {
   const unique = [...new Set(userIds)];
+
   if (unique.length === 0) return;
 
   const inserted = await store.insertNotifications(unique, kind, accessRequestId);
@@ -29,6 +30,7 @@ export async function deliver(userIds: string[], kind: NotificationKind, accessR
 
   for (const row of inserted) {
     const item = byId.get(row.id);
+
     if (item) socket.sendToUser(row.userId, { type: 'notification', item });
   }
 }
@@ -40,4 +42,15 @@ export async function deliver(userIds: string[], kind: NotificationKind, accessR
  */
 export function notifyRefresh(userIds: string[]): void {
   for (const userId of new Set(userIds)) socket.sendToUser(userId, { type: 'refresh' });
+}
+
+/**
+ * Comment notifications are inserted with the comment (store.insertCommentNotifications);
+ * this runs AFTER that transaction commits. It sends a bare `refresh`, never the
+ * notice: a notice holds the start of a comment, and the person may have lost the
+ * page between the insert and the push. The client reads the feed over HTTP, which
+ * applies the page right at read time.
+ */
+export function announceCommentNotices(userIds: string[]): void {
+  notifyRefresh(userIds);
 }

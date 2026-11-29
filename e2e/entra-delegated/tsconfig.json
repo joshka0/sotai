@@ -1,0 +1,1 @@
+{"extends":"../entra/tsconfig.json","include":["./*.ts"]}

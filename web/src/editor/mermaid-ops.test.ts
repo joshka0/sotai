@@ -28,14 +28,22 @@ import {
 } from './mermaid-ops';
 
 const FLOW = 'flowchart TD\n  A[Start] --> B[End]';
+
 const STATE = 'stateDiagram-v2\n  [*] --> Draft\n  Draft --> Published: publish';
+
 const SEQUENCE = 'sequenceDiagram\n  participant A\n  participant S\n  A->>S: hi';
+
 const CLASS = 'classDiagram\n  class Page {\n    +string id\n  }\n  class Space\n  Space "1" --> "*" Page';
+
 const ER = 'erDiagram\n  SPACE ||--o{ PAGE : contains';
+
 const PIE = 'pie showData\n  title Time\n  "Dev" : 45\n  "Review" : 25';
+
 const GANTT = 'gantt\n  title X\n  section A\n  T1 :1d\n  section B\n  T2 :1d';
+
 const TIMELINE = 'timeline\n  title History\n  2024 : Idea\n  2026 : Release';
-const MINDMAP = 'mindmap\n  root((Folio))\n    Pages\n      Markdown\n    Collab';
+
+const MINDMAP = 'mindmap\n  root((Sotai))\n    Pages\n      Markdown\n    Collab';
 
 const editorFor = (code: string): CanvasEditor => new MermaidWysiwygEditor({ code });
 
@@ -56,6 +64,7 @@ describe('familyOf / nodeFamily / edgeFamily', () => {
     expect(familyOf(editorFor(STATE))).toBe('state');
     expect(familyOf(editorFor(CLASS))).toBe('class');
     expect(familyOf(editorFor(ER))).toBe('er');
+
     for (const code of [SEQUENCE, PIE, GANTT, TIMELINE, MINDMAP]) {
       expect(familyOf(editorFor(code)), code.slice(0, 12)).toBeNull();
     }
@@ -143,6 +152,7 @@ describe('describeDiagram', () => {
     const editor = editorFor(SEQUENCE);
     const entities = ['participant:A', 'participant:S', ...(editor.result.sequence?.events ?? []).map((e) => e.entityId)];
     expect(entities.length).toBeGreaterThan(2);
+
     for (const id of entities) expect(plusIntent(editor, id), id).toBeNull();
     expect(describeDiagram(editor).hint).not.toBe('flat');
 
@@ -169,6 +179,7 @@ describe('addEntity', () => {
       [MINDMAP, 'New idea', '    New idea'],
       [PIE, 'New slice', '  "New slice" : 10'],
     ];
+
     for (const [code, text, expected] of cases) {
       const editor = editorFor(code);
       expect(addEntity(editor, null, text), code.slice(0, 8)).not.toBeNull();
@@ -306,7 +317,7 @@ describe('addChild', () => {
     expect(addChild(editor, 'item:2', 'New idea')).toBe('item:3');
     expect(editor.code.split('\n')).toEqual([
       'mindmap',
-      '  root((Folio))',
+      '  root((Sotai))',
       '    Pages',
       '      New idea',
       '      Markdown',

@@ -1,55 +1,81 @@
+import { productName } from '../theme/index.js';
 /**
- * AI assistant (Cursor SDK) — turns Folio's own MCP server (server/mcp.ts)
- * into in-process Cursor SDK custom tools, so the assistant calls the exact
- * same RBAC-checked tool implementations a PAT-authenticated MCP client
- * would, instead of a parallel hand-rolled tool surface (a sibling project's
- * tools.ts talks to its own REST API over `fetch`; Folio's MCP server already
- * IS the right abstraction, so this file wires directly to it instead).
+ * AI assistant — the provider-neutral tool handle of one run. It connects
+ * Sotai's own MCP server (server/mcp.ts) to an MCP client over the SDK's
+ * InMemoryTransport, so the assistant calls the exact same RBAC-checked tool
+ * implementations a PAT-authenticated MCP client would. No HTTP round trip,
+ * no separate process, no copy of the access checks.
  *
- * Wiring: buildFolioMcpServer(actor) <-> a Client, connected via the MCP
- * SDK's own InMemoryTransport (same mechanism server/mcp.test.ts uses to
- * exercise the server) — no HTTP round trip, no separate process. The
- * client's listTools() result (name/description/inputSchema, already a JSON
- * Schema) is turned into one SDKCustomTool per tool; execute() calls
- * client.callTool and unwraps the first text content block into the string
- * result the Cursor SDK expects (or an `{content,isError}` shape on error).
+ * The handle owns discovery, filtering, execution, truncation and cleanup.
+ * A runtime adapter only converts `definitions`, arguments and the
+ * `{ text, isError }` result into its provider's shapes (cursorTools.ts,
+ * bedrock/turn.ts).
  *
- * ask mode gets read-only tools only: write tools are filtered out by name
+ * Ask mode gets read-only tools only: write tools are filtered out by name
  * BEFORE the model ever sees them (never relying solely on the MCP server's
  * own scope check, which is the second line of defense) — the actor's own
  * scopes are set to ['read'] for ask, ['read','write'] for agent, so even a
  * name that slipped through the filter would still be rejected server-side.
  */
-import type { SDKCustomTool, SDKJsonValue } from '@cursor/sdk';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import type { AssistantRunMode } from '../../shared/contracts.js';
 import type { User } from '../../shared/contracts.js';
 import { reportUnansweredQuestionInputSchema } from '../../shared/contracts.js';
-import { MCP_WRITE_TOOL_NAMES, buildFolioMcpServer } from '../mcp.js';
+import { MCP_WRITE_TOOL_NAMES, buildSotaiMcpServer } from '../mcp.js';
+import { ASSET_TRANSFER_TOOL_NAMES } from '../mcp/assetTransfer.js';
 import { isSystemUser } from '../auth/session.js';
 import { MAX_UNANSWERED_REPORTS_PER_RUN, insertUnanswered } from './analytics.js';
-import { listAssistantSkillNames, readAssistantSkill } from './workspace.js';
+import { listAssistantSkillNames, readAssistantSkill } from './skills.js';
+import { READ_SKILL_TOOL } from './context.js';
+import type { RunWrites } from '../db/runWrites.js';
+import { raceAbort } from './runtimeErrors.js';
+
+export { READ_SKILL_TOOL } from './context.js';
 
 const MAX_TOOL_RESPONSE_CHARS = 120_000;
 
 /**
- * MCP tools the assistant is not offered. `search` and `fetch` exist only because ChatGPT deep research accepts tools
- * with exactly those names; they are thin wrappers over `search_pages` / `read_page` (same checks), so the model
- * would get duplicates, and a bare `fetch` reads like a web fetch to a model that has no URL tool.
+ * MCP tools the assistant is not offered. The compact `sotai_search` and `sotai_fetch`
+ * tools duplicate `sotai_search_pages` and `sotai_read_page`. The attachment
+ * transfer tools bind a session to an /mcp bearer credential, which an assistant run does not have (ADR 0019).
  */
-const MCP_ONLY_TOOL_NAMES = new Set(['search', 'fetch']);
+export const MCP_ONLY_TOOL_NAMES = new Set<string>(['sotai_search', 'sotai_fetch', 'sotai_share_node', ...ASSET_TRANSFER_TOOL_NAMES]);
 
-/** Not offered to a public-site run at all (the MCP server refuses them for a public actor too): history shows authors and old revisions, and the property list shows properties, which a public site never does. */
-const NOT_ON_PUBLIC_SITE_TOOL_NAMES = new Set(['page_history', 'page_at_sha', 'list_properties']);
+/** Not offered to a public-site run at all (the MCP server refuses them for a public actor too): history shows authors and old revisions, the property list shows properties, which a public site never does, and a visitor has no tasks. */
+const NOT_ON_PUBLIC_SITE_TOOL_NAMES = new Set(['sotai_page_history', 'sotai_page_at_sha', 'sotai_list_properties', 'sotai_list_my_tasks']);
 
-export interface AssistantToolsHandle {
-  tools: Record<string, SDKCustomTool>;
+export interface AssistantToolDefinition {
+  name: string;
+  description: string;
+  /** A JSON Schema object. */
+  inputSchema: Record<string, unknown>;
+}
+
+/** The first text block of a result, capped; `isError` marks a refusal or failure the model should see as such. */
+export interface AssistantToolResult {
+  text: string;
+  isError: boolean;
+}
+
+export interface AssistantToolHandle {
+  definitions: AssistantToolDefinition[];
+  call: (name: string, args: Record<string, unknown>) => Promise<AssistantToolResult>;
   close: () => Promise<void>;
 }
 
+interface LocalTool {
+  definition: AssistantToolDefinition;
+  run: (args: Record<string, unknown>) => Promise<AssistantToolResult>;
+}
+
+const failure = (text: string): AssistantToolResult => ({ text, isError: true });
+
+const success = (text: string): AssistantToolResult => ({ text, isError: false });
+
 function truncate(text: string): { truncated: boolean; body: string } {
   if (text.length <= MAX_TOOL_RESPONSE_CHARS) return { truncated: false, body: text };
+
   return { truncated: true, body: `${text.slice(0, MAX_TOOL_RESPONSE_CHARS)}\n…[truncated]` };
 }
 
@@ -65,10 +91,13 @@ export interface AssistantToolContext {
    * doc comment in mcp.ts. Such a run is Ask-only.
    */
   publicSpace?: string | null;
+  /** The run's abort signal: once it aborts, no tool call and no write of a tool call starts. */
+  signal: AbortSignal;
+  /** The run's tool writes; the run manager waits for them before the run ends (server/db/runWrites.ts). */
+  writes: RunWrites;
 }
 
 export const REPORT_UNANSWERED_TOOL = 'report_unanswered_question';
-export const READ_SKILL_TOOL = 'read_skill';
 
 /**
  * Built-in (not MCP) tool: lets the assistant flag a question the space's
@@ -76,10 +105,9 @@ export const READ_SKILL_TOOL = 'read_skill';
  * a failure comes back as an isError result, and a run records at most
  * MAX_UNANSWERED_REPORTS_PER_RUN reports.
  */
-function buildReportUnansweredTool(user: User, context: AssistantToolContext): SDKCustomTool {
-  return {
-    description:
-      'Report a user question that the available Folio pages could not answer, or that you answered without confidence ' +
+function buildReportUnansweredTool(user: User, context: AssistantToolContext): LocalTool {
+  return { definition: { name: REPORT_UNANSWERED_TOOL, description:
+      `Report a user question that the available ${productName()} pages could not answer, or that you answered without confidence ` +
       '(inferred, contradictory or outdated pages). Call it at most once per question, then continue answering the user. ' +
       'This is for the documentation owners; it is not shown to the user.',
     inputSchema: {
@@ -95,17 +123,20 @@ function buildReportUnansweredTool(user: User, context: AssistantToolContext): S
           type: 'string',
           description:
             'What is missing or unclear in the documentation, in one or two short sentences. It is rendered as Markdown for the documentation owners: ' +
-            'link each Folio page you actually opened in this run that is related to the gap, as [<title>](/s/<space>/p/<id>) ' +
+            `link each ${productName()} page you actually opened in this run that is related to the gap, as [<title>](/s/<space>/p/<id>) ` +
             '(the same relative links as in your answers; take space and id from the tool results). Never invent a link and never link a page you did not read in this run.',
         },
       },
       required: ['question', 'reason'],
-    },
-    async execute(args) {
-      const fail = (text: string) => ({ content: [{ type: 'text' as const, text }], isError: true });
+    } },
+    async run(args) {
+      const fail = failure;
+
       try {
         const parsed = reportUnansweredQuestionInputSchema.safeParse(args);
+
         if (!parsed.success) return fail(`Invalid arguments: ${parsed.error.issues[0]?.message ?? 'invalid input'}`);
+
         const outcome = await insertUnanswered({
           conversationId: context.conversationId,
           runId: context.runId,
@@ -116,8 +147,10 @@ function buildReportUnansweredTool(user: User, context: AssistantToolContext): S
           reason: parsed.data.reason,
           missing: parsed.data.missing?.trim() || null,
         });
-        if (outcome !== 'inserted') return 'Already recorded.';
-        return 'Recorded. Continue answering the user.';
+
+        if (outcome !== 'inserted') return success('Already recorded.');
+
+        return success('Recorded. Continue answering the user.');
       } catch (error) {
         return fail(error instanceof Error ? error.message : 'could not record the report');
       }
@@ -134,81 +167,98 @@ function buildReportUnansweredTool(user: User, context: AssistantToolContext): S
  * read. Skills used to be read from the conversation workspace with that tool.
  * The name is matched against the shipped skill directory, never used as a path.
  */
-async function buildReadSkillTool(): Promise<SDKCustomTool> {
+async function buildReadSkillTool(): Promise<LocalTool> {
   const names = await listAssistantSkillNames();
-  return {
-    description: 'Returns the working instructions of one skill (how to use the Folio tools, page syntax, boards, data tables, forms, bases). Call it once per conversation for the skill the task needs.',
+
+  return { definition: { name: READ_SKILL_TOOL, description: `Returns the working instructions of one skill (how to use the ${productName()} tools, page syntax, boards, data tables, forms, bases). Call it once per conversation for the skill the task needs.`,
     inputSchema: {
       type: 'object',
       properties: { name: { type: 'string', enum: names, description: 'Skill name.' } },
       required: ['name'],
-    },
-    async execute(args) {
-      const name = typeof (args as { name?: unknown } | undefined)?.name === 'string' ? (args as { name: string }).name : '';
+    } },
+    async run(args) {
+      const name = typeof args.name === 'string' ? args.name : '';
       const text = await readAssistantSkill(name);
-      if (text === null) return { content: [{ type: 'text' as const, text: `Unknown skill. Available: ${names.join(', ')}` }], isError: true };
-      return text;
+
+      if (text === null) return failure(`Unknown skill. Available: ${names.join(', ')}`);
+
+      return success(text);
     },
   };
 }
 
-/** Builds the assistant's in-process tool set for one run, and a close() to tear the client/server pair down again once the run is over. */
-export async function buildAssistantTools(user: User, runMode: AssistantRunMode, context: AssistantToolContext): Promise<AssistantToolsHandle> {
+/**
+ * Opens the assistant's in-process tool set for one run. Every runtime offers
+ * this one set. close() tears the client/server pair down again once the run
+ * is over.
+ */
+export async function openAssistantTools(
+  user: User,
+  runMode: AssistantRunMode,
+  context: AssistantToolContext,
+): Promise<AssistantToolHandle> {
   const publicSpace = context.publicSpace?.trim() || undefined;
+
   // A public-site run (an anonymous visitor) is read-only, always; and the system user it acts as never runs unconfined.
   if (publicSpace !== undefined && runMode !== 'ask') throw new Error('a public-site assistant run is Ask-only');
+
   if (publicSpace === undefined && isSystemUser(user)) throw new Error('a system user can only run confined to a public site');
-  const server = buildFolioMcpServer({
+
+  const server = buildSotaiMcpServer({
+    assistant: true,
     user,
     scopes: runMode === 'agent' ? ['read', 'write'] : ['read'],
     tokenId: publicSpace !== undefined ? 'assistant-public' : 'assistant',
     ...(publicSpace !== undefined ? { publicSpace } : {}),
   });
+
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
-  const client = new Client({ name: 'folio-assistant', version: '1.0.0' });
+  const client = new Client({ name: 'sotai-assistant', version: '1.0.0' });
   await Promise.all([client.connect(clientTransport), server.connect(serverTransport)]);
 
+  const tools = new Map<string, LocalTool>();
   const { tools: mcpTools } = await client.listTools();
-  const tools: Record<string, SDKCustomTool> = {};
+
   for (const tool of mcpTools) {
     if (MCP_ONLY_TOOL_NAMES.has(tool.name)) continue;
+
     // Ask hides every write tool before the model sees it: exactly MCP_WRITE_TOOL_NAMES, the list mcp.test.ts checks
     // against each tool's readOnlyHint — one list, so a new write tool cannot reach Ask by being forgotten in a copy
-    // here (board_ops once was). The Ask actor's 'read'-only scope is the second line of defence.
+    // here (sotai_board_ops once was). The Ask actor's 'read'-only scope is the second line of defence.
     if (runMode === 'ask' && MCP_WRITE_TOOL_NAMES.has(tool.name)) continue;
+
     if (publicSpace !== undefined && (MCP_WRITE_TOOL_NAMES.has(tool.name) || NOT_ON_PUBLIC_SITE_TOOL_NAMES.has(tool.name))) continue;
-    tools[tool.name] = {
-      description: tool.description,
-      inputSchema: tool.inputSchema as unknown as Record<string, SDKJsonValue>,
-      async execute(args) {
+    tools.set(tool.name, {
+      definition: { name: tool.name, description: tool.description ?? '', inputSchema: tool.inputSchema as Record<string, unknown> },
+      async run(args) {
         try {
           const result = await client.callTool({ name: tool.name, arguments: args });
           const content = Array.isArray(result.content) ? (result.content as Array<{ type: string; text?: string }>) : [];
-          const text = content.find((c) => c.type === 'text')?.text ?? '';
-          const { truncated, body } = truncate(text);
-          const finalText = truncated ? body : text;
-          if (result.isError) return { content: [{ type: 'text' as const, text: finalText }], isError: true };
-          return finalText;
+          const text = truncate(content.find((c) => c.type === 'text')?.text ?? '').body;
+
+          return result.isError ? failure(text) : success(text);
         } catch (error) {
-          return {
-            content: [{ type: 'text' as const, text: error instanceof Error ? error.message : 'tool call failed' }],
-            isError: true,
-          };
+          return failure(error instanceof Error ? error.message : 'tool call failed');
         }
       },
-    };
+    });
   }
 
   // Built-in, in both modes, and deliberately not registered in the public MCP server (mcp.ts).
-  tools[REPORT_UNANSWERED_TOOL] = buildReportUnansweredTool(user, context);
-  tools[READ_SKILL_TOOL] = await buildReadSkillTool();
+  tools.set(REPORT_UNANSWERED_TOOL, buildReportUnansweredTool(user, context));
+  tools.set(READ_SKILL_TOOL, await buildReadSkillTool());
 
   return {
-    tools,
+    definitions: [...tools.values()].map((tool) => tool.definition),
+    // Rejects with AssistantRunCancelledError once the run is aborted. A call already running is detached: none of its
+    // statements starts after the abort, and the run manager waits for those already started (server/db/runWrites.ts).
+    call: (name, args) => raceAbort(
+      () => context.writes.run(context.signal, async () => (await tools.get(name)?.run(args)) ?? failure(`Unknown tool: ${name}`)),
+      context.signal,
+    ),
     close: async () => {
       await client.close().catch(() => undefined);
       await server.close().catch(() => undefined);
     },
   };
 }
-

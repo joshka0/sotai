@@ -10,6 +10,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { MermaidVisualBoundary, MermaidVisualFallback } from './mermaid-visual';
 
 let host: HTMLDivElement | null = null;
+
 let root: Root | null = null;
 
 beforeAll(() => {
@@ -18,6 +19,7 @@ beforeAll(() => {
 
 afterEach(() => {
   const current = root;
+
   if (current) act(() => current.unmount());
   host?.remove();
   root = null;
@@ -31,6 +33,7 @@ function mount(node: React.ReactNode): HTMLElement {
   const created = createRoot(host);
   root = created;
   act(() => created.render(node));
+
   return host;
 }
 
@@ -45,6 +48,7 @@ describe('MermaidVisualBoundary', () => {
         <p>canvas</p>
       </MermaidVisualBoundary>,
     );
+
     expect(dom.textContent).toContain('canvas');
     expect(dom.textContent).not.toContain('fallback');
   });
@@ -67,6 +71,7 @@ describe('MermaidVisualBoundary', () => {
 
   it('stays on the fallback for the life of the dialog', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
+
     const dom = mount(
       <MermaidVisualBoundary fallback={<p>fallback</p>}>
         <Boom />
@@ -89,10 +94,10 @@ describe('MermaidVisualBoundary', () => {
 describe('MermaidVisualFallback', () => {
   it('shows the reason and keeps rendering the diagram from the draft code', () => {
     const dom = mount(<MermaidVisualFallback code="flowchart TD\n A --> B" notice="no canvas" />);
-    const notice = dom.querySelector('.folio-modal__notice');
+    const notice = dom.querySelector('.sotai-modal__notice');
     expect(notice?.textContent).toBe('no canvas');
     expect(notice?.getAttribute('role')).toBe('status');
     // The preview host is present, so the source pane is not the only surface.
-    expect(dom.querySelector('.folio-modal__fallback-preview')).not.toBeNull();
+    expect(dom.querySelector('.sotai-modal__fallback-preview')).not.toBeNull();
   });
 });

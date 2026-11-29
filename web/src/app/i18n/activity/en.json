@@ -1,0 +1,21 @@
+{
+  "activity": {
+    "title": "Activity",
+    "person": "Person",
+    "action": "Action",
+    "space": "Space slug",
+    "page": "Page ID",
+    "from": "From (UTC)",
+    "to": "To (UTC)",
+    "allPeople": "All people",
+    "apply": "Apply",
+    "reset": "Reset",
+    "csv": "Export CSV",
+    "next": "Next",
+    "retry": "Retry",
+    "failed": "Could not load activity.",
+    "empty": "No matching activity.",
+    "unknownPerson": "Unknown person",
+    "noTarget": "No target"
+  }
+}

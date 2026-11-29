@@ -1,0 +1,435 @@
+{
+  "mode": {
+    "source": "Source",
+    "live": "Live-Edit",
+    "reading": "Lesen",
+    "sourceTitle": "Rohes Markdown bearbeiten",
+    "liveTitle": "Mit Live-Formatierung bearbeiten",
+    "readingTitle": "Gerenderte Seite anzeigen",
+    "aria": "Editor-Modus",
+    "pick": "Modus: {{mode}}. Ändern"
+  },
+  "status": {
+    "connected": "verbunden",
+    "connecting": "verbindet",
+    "offline": "offline",
+    "title": "Zusammenarbeit: {{state}}",
+    "peers": "· {{count}} weitere",
+    "unsaved": "Änderungen nicht gespeichert",
+    "unsavedShort": "Nicht gespeichert",
+    "chipLive": "Live",
+    "chipSaved": "Gespeichert",
+    "chipViewing": "{{count}} sehen zu",
+    "chipConnecting": "Verbinde neu…",
+    "chipOffline": "Offline · Änderungen auf diesem Gerät behalten",
+    "unsavedHint": "Der Server hat Ihre letzten Änderungen nicht bestätigt. Sie werden in diesem Browser aufbewahrt – schließen Sie den Tab nicht. Wenn das Problem bestehen bleibt, haben Sie möglicherweise keine Berechtigung, diese Seite zu bearbeiten."
+  },
+  "readonly": "Schreibgeschützt",
+  "commentMark": {
+    "replies": "Antworten: {{count}}"
+  },
+  "loadingPage": "Seite wird geladen…",
+  "unavailableOffline": "Diese Seite ist offline nicht verfügbar: Sie wurde auf diesem Gerät noch nicht geöffnet. Sie wird automatisch geladen, sobald die Verbindung wiederhergestellt ist.",
+  "connecting": "Verbinde…",
+  "placeholder": "Markdown schreiben – „/“ fügt einen Block ein, ⌘F durchsucht die Seite.",
+  "pagesHeader": "Seiten suchen – Tippen beginnen",
+  "emptyHint": {
+    "insert": " – Block einfügen (Tabelle, Diagramm, Bild…)",
+    "links": " – zu einer Seite verlinken      (( – Emoji      :name – Emoji nach Name",
+    "search": " – Suche und Navigation"
+  },
+  "table": {
+    "addRow": "Zeile",
+    "addRowTitle": "Zeile hinzufügen",
+    "addColumn": "Spalte",
+    "addColumnTitle": "Spalte hinzufügen",
+    "source": "Source",
+    "sourceTitle": "Markdown-Quelle anzeigen",
+    "deleteColumn": "Spalte löschen",
+    "deleteRow": "Zeile löschen",
+    "headerPlaceholder": "Spalte {{n}}",
+    "errorMoved": "Die Tabelle hat sich geändert – Bearbeitung nicht übernommen",
+    "errorParse": "Tabelle konnte nicht verarbeitet werden – Bearbeitung nicht übernommen",
+    "columnMenu": "Spalte {{n}}: Menü",
+    "rowMenu": "Zeile {{n}}: Menü",
+    "cellMenu": "Zelle: Menü",
+    "insertColumnHere": "Hier eine Spalte einfügen",
+    "insertRowHere": "Hier eine Zeile einfügen",
+    "insertColumnBefore": "Spalte links einfügen",
+    "insertColumnAfter": "Spalte rechts einfügen",
+    "insertRowAbove": "Zeile darüber einfügen",
+    "insertRowBelow": "Zeile darunter einfügen",
+    "alignLeft": "Links ausrichten",
+    "alignCenter": "Zentriert ausrichten",
+    "alignRight": "Rechts ausrichten",
+    "alignNone": "Keine Ausrichtung",
+    "merge": "Zellen verbinden",
+    "unmerge": "Zellenverbindung aufheben",
+    "background": "Hintergrund",
+    "emoji": "Emoji…",
+    "resetWidth": "Automatische Spaltenbreiten",
+    "columnWidth": "Spalte {{n}} Breite – ziehen",
+    "tableWidth": "Tabellenbreite — äußeren Rand ziehen",
+    "widthGroup": "Tabellenbreite",
+    "widthNarrow": "Schmale Tabelle",
+    "widthMedium": "Mittlere Tabelle",
+    "widthFull": "Volle Breite",
+    "bg": {
+      "yellow": "Gelb",
+      "green": "Grün",
+      "teal": "Türkis",
+      "blue": "Blau",
+      "purple": "Lila",
+      "red": "Pink",
+      "orange": "Orange",
+      "gray": "Grau",
+      "none": "Kein Hintergrund"
+    }
+  },
+  "cellSlash": {
+    "aria": "Inhalt in die Zelle einfügen",
+    "bullet": "Aufzählungsliste",
+    "task": "Checkliste",
+    "ordered": "Nummerierte Liste",
+    "heading1": "Überschrift 1",
+    "heading2": "Überschrift 2",
+    "heading3": "Überschrift 3",
+    "link": "Link",
+    "linkPlaceholder": "Text"
+  },
+  "format": {
+    "aria": "Textformatierung",
+    "bold": "Fett",
+    "italic": "Kursiv",
+    "underline": "Unterstrichen",
+    "strike": "Durchgestrichen",
+    "code": "Code",
+    "highlight": "Hervorheben",
+    "highlightColor": "Hervorhebungsfarbe",
+    "highlightNone": "Keine Hervorhebung",
+    "quote": "Zitat",
+    "link": "Link",
+    "status": "Status",
+    "comment": "Kommentar"
+  },
+  "toolbar": {
+    "aria": "Befehlssymbolleiste",
+    "more": "Weitere Befehle",
+    "moreShort": "Mehr",
+    "unpin": "Symbolleiste ausblenden ({{key}})",
+    "show": "Befehlssymbolleiste anzeigen ({{key}})",
+    "hint": "Symbolleiste ausgeblendet. Mit der Schaltfläche neben dem Moduswechsel oder {{key}} wieder einblenden; «/» fügt einen Block ein.",
+    "indent": "Listenelement einrücken",
+    "dedent": "Listenelement ausrücken"
+  },
+  "html": {
+    "title": "HTML-Block — im Quelltext bearbeiten"
+  },
+  "details": {
+    "toggle": "Erweitern oder reduzieren",
+    "untitled": "Details",
+    "empty": "Noch nichts enthalten",
+    "editHint": "Reduzierbarer Block — im Quelltext bearbeiten"
+  },
+  "preview": {
+    "loading": "Laden…",
+    "missing": "Seite nicht gefunden"
+  },
+  "image": {
+    "clickToEdit": "Klicken, um den Markdown-Quelltext zu öffnen",
+    "edit": "Bild bearbeiten",
+    "description": "Beschreibung",
+    "descriptionPlaceholder": "Bild beschreiben",
+    "size": "Größe",
+    "sizeAuto": "Automatisch",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "notFound": "Bild nicht gefunden: {{src}}"
+  },
+  "task": {
+    "done": "Aufgabe erledigt",
+    "notDone": "Aufgabe nicht erledigt"
+  },
+  "upload": {
+    "failed": "{{name}} konnte nicht hochgeladen werden",
+    "onlyImages": "Nur Bilder können eingefügt werden",
+    "listLabel": "Dateien werden angehängt",
+    "uploading": "Wird hochgeladen",
+    "offline": "Verbinden, um Dateien hochzuladen",
+    "cancel": "Abbrechen",
+    "retry": "Wiederholen",
+    "remove": "Entfernen",
+    "announce": "{{name}}: {{state}}",
+    "reason": {
+      "session": "Melden Sie sich erneut an, um hochzuladen",
+      "access": "Sie können an diese Seite keine Dateien anhängen",
+      "size": "Die Datei ist größer als 50 MiB",
+      "rate": "Zu viele Uploads. Versuchen Sie es später erneut",
+      "storage": "Speicher ist nicht verfügbar. Versuchen Sie es erneut",
+      "timeout": "Zeitüberschreitung beim Hochladen",
+      "connection": "Die Verbindung ist fehlgeschlagen",
+      "unsaved": "Warten Sie, bis die Seite gespeichert ist, und versuchen Sie es dann erneut"
+    },
+    "reading": {
+      "edit": "Bearbeiten, um Dateien anzuhängen",
+      "denied": "Sie benötigen Bearbeitungszugriff, um Dateien anzuhängen",
+      "ready": "Dateien bereit zum Anhängen: {{count}}. Nach einem Neuladen wählen Sie sie erneut aus.",
+      "discard": "Verwerfen"
+    }
+  },
+  "pasteChooser": {
+    "title": "Ein Markdown-Dokument eingefügt",
+    "lines": "Ein Markdown-Dokument eingefügt ({{count}} Zeilen)",
+    "body": "In den Textkörper einfügen",
+    "link": "Eine Unterseite erstellen und einen Link einfügen",
+    "cancel": "Abbrechen",
+    "failed": "Die Seite konnte nicht erstellt werden",
+    "untitled": "Eingefügtes Dokument"
+  },
+  "emoji": {
+    "searchPlaceholder": "Emoji suchen…"
+  },
+  "mermaid": {
+    "edit": "Diagramm bearbeiten",
+    "notFound": "Der Diagrammblock konnte nicht gefunden werden",
+    "doubleClickToEdit": "Ziehen zum Verschieben, Strg/⌘ + Rad zum Zoomen, Doppelklick zum Bearbeiten",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "zoomReset": "Diagramm einpassen",
+    "modalAria": "Diagrammeditor",
+    "modalTitle": "Mermaid-Diagramm",
+    "fullscreen": "Vollbild öffnen",
+    "restore": "Vollbild verlassen",
+    "close": "Schließen",
+    "templates": "Vorlagen",
+    "replaceConfirm": "Den aktuellen Code durch diese Vorlage ersetzen?",
+    "hint": "⌘/Strg + Eingabe — speichern · Esc — abbrechen",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "deleted": "Der Diagrammblock wurde gelöscht — Änderungen nicht gespeichert",
+    "changed": "Der Diagrammblock hat sich geändert — Änderungen nicht gespeichert",
+    "visualLoading": "Visuellen Editor laden…",
+    "visualFailed": "Der visuelle Editor konnte dieses Diagramm nicht verarbeiten — bearbeiten Sie den Code links, Vorschau rechts",
+    "connect": "Verbinden",
+    "connectTitle": "Verbinden-Modus: von einem Knoten zum anderen ziehen",
+    "addHint": "(+) fügt ein verbundenes Element hinzu, der Griff daneben zieht einen Link; (+) auf einem Link fügt darin ein",
+    "linkTitle": "Von hier zu einem anderen Element ziehen, um sie zu verbinden",
+    "addTitle": "{{thing}} zur Zeichenfläche hinzufügen",
+    "addHintFlat": "(+) auf einem Element fügt ein weiteres hinzu",
+    "addHintSequence": "(+) auf einer Lebenslinie fügt ein Ereignis ein; zu einem anderen Teilnehmer ziehen, um sie zu verbinden",
+    "plus": {
+      "grow": "{{thing}} hinzufügen und verbinden",
+      "split": "{{thing}} in diese Verbindung einfügen",
+      "child": "{{thing}} innerhalb hinzufügen",
+      "append": "{{thing}} hinzufügen"
+    },
+    "label": {
+      "node": "Knoten",
+      "state": "Zustand",
+      "class": "Klasse",
+      "entity": "Entität",
+      "participant": "Teilnehmer",
+      "task": "Aufgabe",
+      "slice": "Abschnitt",
+      "period": "Zeitraum",
+      "idea": "Idee",
+      "item": "Element"
+    },
+    "thing": {
+      "node": "einen Knoten",
+      "state": "einen Zustand",
+      "class": "eine Klasse",
+      "entity": "eine Entität",
+      "participant": "einen Teilnehmer",
+      "task": "eine Aufgabe",
+      "slice": "einen Abschnitt",
+      "period": "einen Zeitraum",
+      "idea": "eine Idee",
+      "item": "ein Element"
+    },
+    "new": {
+      "node": "Neuer Knoten",
+      "state": "Neuer Zustand",
+      "class": "NeueKlasse",
+      "entity": "NEUE_ENTITÄT",
+      "participant": "Neuer Teilnehmer",
+      "task": "Neue Aufgabe",
+      "slice": "Neuer Abschnitt",
+      "period": "Neuer Zeitraum : Neues Ereignis",
+      "idea": "Neue Idee",
+      "item": "Neues Element"
+    }
+  },
+  "template": {
+    "flowchart": "Flussdiagramm",
+    "sequence": "Sequenz",
+    "class": "Klassen",
+    "state": "Zustände",
+    "er": "ER-Diagramm",
+    "gantt": "Gantt",
+    "timeline": "Zeitstrahl",
+    "pie": "Kreis",
+    "mindmap": "Mindmap"
+  },
+  "fence": {
+    "mermaid": "Ein Diagramm statt Code"
+  },
+  "templateCode": {
+    "flowchart": "flowchart TD\n  A[Start] --> B{Bedingung?}\n  B -- ja --> C[Aktion]\n  B -- nein --> D[Andere]\n  C --> E[Ende]\n  D --> E",
+    "sequence": "sequenceDiagram\n  participant A as Client\n  participant S as Server\n  A->>S: Anfrage\n  S-->>A: Antwort\n  Note over A,S: Austausch abgeschlossen",
+    "class": "classDiagram\n  class Seite {\n    +string id\n    +string titel\n    +render()\n  }\n  class Space\n  Space \"1\" --> \"*\" Seite",
+    "state": "stateDiagram-v2\n  [*] --> Entwurf\n  Entwurf --> Veröffentlicht: veröffentlichen\n  Veröffentlicht --> Archiviert: archivieren\n  Archiviert --> [*]",
+    "er": "erDiagram\n  SPACE ||--o{ PAGE : enthält\n  PAGE ||--o{ ASSET : bettet ein\n  PAGE {\n    string id\n    string titel\n  }",
+    "gantt": "gantt\n  title Arbeitsplan\n  dateFormat YYYY-MM-DD\n  section Phase 1\n  Analyse :a1, 2026-01-05, 7d\n  Entwicklung :after a1, 14d",
+    "timeline": "timeline\n  title Projektverlauf\n  2024 : Idee\n  2025 : Prototyp : Erste Nutzer\n  2026 : Veröffentlichung",
+    "pie": "pie showData\n  title Zeitaufteilung\n  \"Entwicklung\" : 45\n  \"Review\" : 25\n  \"Meetings\" : 30",
+    "mindmap": "mindmap\n  root(({{productName}}))\n    Seiten\n      Markdown\n      Diagramme\n    Zusammenarbeit\n      CRDT\n      Cursors"
+  },
+  "slash": {
+    "heading1": {
+      "name": "Überschrift 1",
+      "description": "Große Abschnittsüberschrift"
+    },
+    "heading2": {
+      "name": "Überschrift 2",
+      "description": "Unterüberschrift"
+    },
+    "heading3": {
+      "name": "Überschrift 3",
+      "description": "Überschrift dritter Ebene"
+    },
+    "text": {
+      "name": "Klartext",
+      "description": "Ein Absatz ohne Formatierung"
+    },
+    "list": {
+      "name": "Aufzählungsliste",
+      "description": "Aufzählung mit Punkten"
+    },
+    "ordered": {
+      "name": "Nummerierte Liste",
+      "description": "Aufzählung in Reihenfolge"
+    },
+    "task": {
+      "name": "Checkliste",
+      "description": "Aufgaben mit Kontrollkästchen"
+    },
+    "table": {
+      "name": "Tabelle",
+      "description": "Ein Raster, das Sie direkt auf der Seite bearbeiten"
+    },
+    "columns2": {
+      "name": "2 Spalten",
+      "description": "Randloses zweispaltiges Seitenlayout"
+    },
+    "columns3": {
+      "name": "3 Spalten",
+      "description": "Randloses dreispaltiges Seitenlayout"
+    },
+    "columns4": {
+      "name": "4 Spalten",
+      "description": "Randloses vierspaltiges Seitenlayout"
+    },
+    "columns5": {
+      "name": "5 Spalten",
+      "description": "Randloses fünfspaltiges Seitenlayout"
+    },
+    "code": {
+      "name": "Codeblock",
+      "description": "Monospaced-Block mit Hervorhebung"
+    },
+    "mermaid": {
+      "name": "Mermaid-Diagramm",
+      "description": "Ein Diagramm aus Text, automatisch gezeichnet",
+      "code": "flowchart TD\nA[Start] --> B[Ende]"
+    },
+    "image": {
+      "name": "Bild",
+      "description": "Eine Datei von Ihrem Computer hochladen"
+    },
+    "link": {
+      "name": "Link",
+      "description": "Die Auswahl in einen Link einbetten"
+    },
+    "imageLink": {
+      "name": "Bild per URL",
+      "description": "Das Markup mit einem Pfad manuell einfügen"
+    },
+    "quote": {
+      "name": "Zitat",
+      "description": "Ein abgesetztes Zitat"
+    },
+    "note": {
+      "name": "Hinweis",
+      "description": "Ein Callout mit neutralen Informationen"
+    },
+    "tip": {
+      "name": "Tipp",
+      "description": "Ein Callout mit einem Hinweis"
+    },
+    "important": {
+      "name": "Wichtig",
+      "description": "Ein Callout mit dem Kernpunkt"
+    },
+    "warning": {
+      "name": "Warnung",
+      "description": "Ein Callout über ein Risiko"
+    },
+    "expand": {
+      "name": "Erweitern",
+      "description": "Ein Block, der die Details verbirgt",
+      "summary": "Titel"
+    },
+    "emoji": {
+      "name": "Emoji",
+      "description": "Ein Symbol aus der Palette auswählen"
+    },
+    "divider": {
+      "name": "Trennlinie",
+      "description": "Eine horizontale Linie zwischen Blöcken"
+    },
+    "taskPage": {
+      "name": "Aufgabenseite",
+      "description": "Neue Seite in Aufgaben mit Status Zu erledigen",
+      "prompt": "Aufgabentitel",
+      "modalAria": "Neue Aufgabenseite",
+      "modalTitle": "Neue Aufgabe",
+      "hint": "Eingabe erstellt, Esc bricht ab",
+      "cancel": "Abbrechen",
+      "create": "Erstellen",
+      "close": "Schließen",
+      "createFailed": "Aufgabenseite konnte nicht erstellt werden: {{message}}"
+    },
+    "pagetree": {
+      "name": "Seitenbaum",
+      "description": "Unterseiten dieser Seite als Liste"
+    },
+    "status": {
+      "name": "Status",
+      "description": "Ein farbiges Statusabzeichen, wie eine Confluence-Lutschtablette"
+    }
+  },
+  "base": {
+    "editHint": "Basisansicht — YAML in der Quelle bearbeiten",
+    "badge": "BASIS"
+  },
+  "pagetree": {
+    "placeholder": "Seitenbaum (Tiefe {{depth}})",
+    "badge": "BAUM",
+    "editHint": "Seitenbaum – Bearbeitung in der Quelle"
+  },
+  "statusTag": {
+    "edit": "Status bearbeiten",
+    "text": "Statustext",
+    "color": "Statusfarbe",
+    "defaultText": "Status",
+    "colors": {
+      "grey": "Grau",
+      "blue": "Blau",
+      "green": "Grün",
+      "yellow": "Gelb",
+      "red": "Rot",
+      "purple": "Lila"
+    }
+  }
+}

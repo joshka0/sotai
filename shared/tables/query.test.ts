@@ -17,6 +17,7 @@ const cols: TableColumn[] = [
 
 function row(id: string, values: Partial<Record<string, unknown>>): TableRow {
   const full: Record<string, unknown> = { week: null, owner: null, status: null, points: null, due: null, name: null, ...values };
+
   return { id, values: full as TableRow['values'] };
 }
 
@@ -94,6 +95,7 @@ describe('query: applyFilters', () => {
         { column: 'points', operator: 'lt', value: 5 },
       ],
     });
+
     expect(matched.map((r) => r.id).sort()).toEqual(['a', 'b']);
   });
 

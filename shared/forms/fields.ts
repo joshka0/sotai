@@ -5,7 +5,7 @@
  * `deriveFieldsFromColumns` for its own "regenerate from table" action.
  */
 import type { FormField, FormFieldChoices, MentionableUser, TableCellValue, TableColumn } from '../contracts.js';
-import { formatLinkValue, parseLinkValue } from '../tables/values.js';
+import { formatLinkValue, isSafeLinkUrl, parseLinkValue } from '../tables/values.js';
 
 /**
  * Columns the server stamps onto every submission automatically (spec: "add
@@ -14,7 +14,9 @@ import { formatLinkValue, parseLinkValue } from '../tables/values.js';
  * doesn't grow a "Submitted at" text box.
  */
 export const SUBMITTED_AT_COLUMN_ID = 'submitted_at';
+
 export const SUBMITTER_COLUMN_ID = 'submitter';
+
 const SYSTEM_COLUMN_IDS: ReadonlySet<string> = new Set([SUBMITTED_AT_COLUMN_ID, SUBMITTER_COLUMN_ID]);
 
 export function systemColumns(): TableColumn[] {
@@ -51,13 +53,14 @@ export function systemColumns(): TableColumn[] {
  */
 export function formatSubmittedAt(date: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0');
+
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
 }
 
 /** One field per non-system column, in column order — the starter mapping for "Create a form" on an existing table, and for a field-editor's "regenerate from table" action. */
 export function deriveFieldsFromColumns(columns: TableColumn[]): FormField[] {
   return columns
-    .filter((c) => !SYSTEM_COLUMN_IDS.has(c.id))
+    .filter((c) => !SYSTEM_COLUMN_IDS.has(c.id) && c.type !== 'formula')
     .map((c) => ({ columnId: c.id, label: c.name, help: c.description, required: false, kind: c.type }));
 }
 
@@ -80,15 +83,19 @@ export function buildFormChoices(
 ): Record<string, FormFieldChoices> {
   const byId = new Map(columns.map((c) => [c.id, c]));
   const out: Record<string, FormFieldChoices> = {};
+
   for (const field of fields) {
     const column = byId.get(field.columnId);
+
     if (!column || column.type !== field.kind) continue;
+
     if (field.kind === 'select' || field.kind === 'status') {
       out[field.columnId] = { options: (column.options ?? []).map((o) => ({ ...o })), ...(column.multiple ? { multiple: true } : {}) };
     } else if (field.kind === 'user') {
       out[field.columnId] = users === null ? { hidden: true } : { users: users.map((u) => ({ ...u })), ...(column.multiple ? { multiple: true } : {}) };
     }
   }
+
   return out;
 }
 
@@ -96,6 +103,7 @@ export interface SubmissionOk {
   ok: true;
   values: Record<string, TableCellValue>;
 }
+
 export interface SubmissionError {
   ok: false;
   /** columnId -> human-ish reason, i18n'd by the caller (server returns the raw key, web maps it to text). */
@@ -122,23 +130,25 @@ function isEmptyInput(raw: unknown): boolean {
   return raw === undefined || raw === null || raw === '' || (Array.isArray(raw) && raw.length === 0);
 }
 
-const LINK_URL_RE = /^(https?:\/\/|mailto:)\S+$/i;
-
 /** A list answer as a list of distinct strings; `null` when it is not strings (an object, a bool …). */
 function asStringList(raw: unknown): string[] | null {
   const items = Array.isArray(raw) ? raw : [raw];
   const out: string[] = [];
+
   for (const item of items) {
     if (typeof item !== 'string' && typeof item !== 'number') return null;
     const text = String(item).trim();
+
     if (text && !out.includes(text)) out.push(text);
   }
+
   return out;
 }
 
 /** One-or-many answer: `multiple` gives the list, otherwise the single value (a one-item list is accepted for a single field); `null` = does not fit. */
 function shapeAnswer(list: string[], multiple: boolean): string | string[] | null {
   if (multiple) return list;
+
   return list.length === 1 ? list[0] : null;
 }
 
@@ -146,8 +156,10 @@ function shapeAnswer(list: string[], multiple: boolean): string | string[] | nul
 function normalizeLink(raw: unknown): string | null {
   if (typeof raw !== 'string') return null;
   const parsed = parseLinkValue(raw);
-  if (!parsed || !LINK_URL_RE.test(parsed.url)) return null;
+
+  if (!parsed || !isSafeLinkUrl(parsed.url)) return null;
   const caption = parsed.caption?.replace(/[[\]\r\n]/g, ' ').replace(/\s+/g, ' ').trim();
+
   return formatLinkValue(parsed.url, caption || undefined);
 }
 
@@ -169,24 +181,31 @@ export function validateSubmission(fields: readonly FormField[], input: Record<s
       values[field.columnId] = null;
       continue;
     }
+
     const raw = input[field.columnId];
+
     if (isEmptyInput(raw)) {
       if (field.required) errors[field.columnId] = 'required';
       else values[field.columnId] = null;
       continue;
     }
+
     const column = columnById.get(field.columnId);
     const known = column && column.type === field.kind ? column : undefined;
+
     switch (field.kind) {
       case 'number': {
         const n = typeof raw === 'number' ? raw : Number(raw);
+
         if (!Number.isFinite(n)) {
           errors[field.columnId] = 'invalid';
           break;
         }
+
         values[field.columnId] = n;
         break;
       }
+
       case 'checkbox':
         values[field.columnId] = raw === true || raw === 'true' || raw === 'on' || raw === 1;
         break;
@@ -197,34 +216,43 @@ export function validateSubmission(fields: readonly FormField[], input: Record<s
           values[field.columnId] = Array.isArray(raw) ? raw.map(String) : String(raw);
           break;
         }
+
         const list = asStringList(raw);
         const allowed = new Set((known.options ?? []).map((o) => o.value));
         const shaped = list && list.length > 0 && list.every((v) => allowed.has(v)) ? shapeAnswer(list, Boolean(known.multiple)) : null;
+
         if (shaped === null) errors[field.columnId] = 'invalid';
         else values[field.columnId] = shaped;
         break;
       }
+
       case 'user': {
         if (!ctx) {
           values[field.columnId] = Array.isArray(raw) ? raw.map(String).join(', ') : String(raw);
           break;
         }
+
         const list = asStringList(raw)?.map((h) => (h.startsWith('@') ? h.slice(1) : h).toLowerCase());
         const shaped = list && list.length > 0 && list.every((h) => ctx.users!.has(h)) ? shapeAnswer([...new Set(list)], Boolean(known?.multiple)) : null;
+
         if (shaped === null) errors[field.columnId] = 'invalid';
         else values[field.columnId] = shaped;
         break;
       }
+
       case 'link': {
         if (!ctx) {
           values[field.columnId] = Array.isArray(raw) ? raw.map(String).join(', ') : String(raw);
           break;
         }
+
         const link = normalizeLink(raw);
+
         if (link === null) errors[field.columnId] = 'invalid';
         else values[field.columnId] = link;
         break;
       }
+
       case 'text':
       case 'longtext':
       case 'date':
@@ -235,5 +263,6 @@ export function validateSubmission(fields: readonly FormField[], input: Record<s
   }
 
   if (Object.keys(errors).length > 0) return { ok: false, errors };
+
   return { ok: true, values };
 }

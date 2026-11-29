@@ -1,0 +1,821 @@
+{
+  "source": "c361895335c022567869a651bd5593b52a2ccefc",
+  "command": "BEDROCK_GATE_PORT_OFFSET=12000 node_modules/.bin/tsx e2e/agent-runtime/run.ts",
+  "node": "v26.12.0",
+  "started": "2026-11-03T15:16:27.851Z",
+  "elapsedMs": 107945,
+  "selected": [
+    "P01",
+    "P03.runs",
+    "P03.stream",
+    "P04",
+    "P11.cookies",
+    "P11.tokens",
+    "P12",
+    "P13",
+    "A01",
+    "A02.other-space",
+    "A02.no-space",
+    "A02.directory",
+    "A03",
+    "A04",
+    "G01",
+    "G02",
+    "G03",
+    "G04",
+    "G05",
+    "G06",
+    "G07",
+    "G08",
+    "R01",
+    "R02",
+    "R03",
+    "R04",
+    "R05",
+    "S01",
+    "S02",
+    "S03",
+    "P02",
+    "P05",
+    "P07",
+    "P10",
+    "P15",
+    "A05",
+    "A06",
+    "A07.read_page",
+    "A07.list_spaces",
+    "A07.list_tree",
+    "A07.search_pages",
+    "A07.resolve_folio_url",
+    "A07.get_backlinks",
+    "A07.get_page_metadata",
+    "A07.list_unresolved_links",
+    "A07.list_orphans",
+    "A07.get_graph",
+    "A07.query_base",
+    "A07.list_tags",
+    "A07.list_properties",
+    "A07.folio_table_list",
+    "A07.folio_table_schema",
+    "A07.folio_table_query",
+    "A09",
+    "A10",
+    "A11",
+    "A12",
+    "A12.cap",
+    "A13",
+    "A14",
+    "A17",
+    "A18",
+    "A25",
+    "A19",
+    "L01",
+    "L02",
+    "L07",
+    "L08",
+    "L09",
+    "L10",
+    "L11",
+    "L13",
+    "L14",
+    "R11.body",
+    "R11.tools",
+    "U01",
+    "U02",
+    "U03",
+    "U04",
+    "U05",
+    "U06.ip",
+    "U06.space",
+    "U07",
+    "U08",
+    "U09",
+    "U10.stop",
+    "U11.steps",
+    "A20.ask",
+    "A20.agent",
+    "A20.public",
+    "A22",
+    "A23.Stop",
+    "A23.Off",
+    "A23.removal",
+    "A24",
+    "A28",
+    "A27"
+  ],
+  "hashes": {
+    "CONTRACT.md": "061c3bd088f8f32c2ef8eeec6e90e5e1aa4701bc922d0c4ebc49135eae6ae5b4",
+    "COVERAGE.md": "f4b1f6166ee74e4aaa8a38b1430f5276ceb7d7d0475166222aaa5432b3ac9957",
+    "README.md": "457465073c498b44a53f8c0edee8f085dd0abcbe4141dad84b3268916e7a3ade",
+    "access.ts": "e3f9758694595693a326112230ef87ab8a3bc3bdd6ce45e7bae012d53c061ced",
+    "extended.ts": "8f62bb6697cd57805d2e9eaef977f200188538bc1439812f119e3387da86b388",
+    "fake.ts": "2c6e61f31d6cc4a4c907349f5b569a1f53636d4b734d648d90950f81ae82e550",
+    "gate.ts": "28ea84a2e86c2c65dc4d92d3e68ad0b4fe24b1b9c1dd85acac42e11a060a8285",
+    "grants.ts": "a0e500242bacdcae7eb8ff29dd6bf3dca750b52eae6faa787e76459a1d00971a",
+    "isolate.mjs": "95eefbb191e21daa53e88a4108c7be264c9d95fe84842ae7bb34b1711b19cc93",
+    "parity.ts": "18a7117a99a549f79835740c1b609209cb28d674d58b11f4525fbd6a93dade7c",
+    "policy.ts": "5a0347acc74e9d38a42eeba93a1e4fd6badd12073b7f307d8238da8e3304bef1",
+    "public.ts": "66ffbc0553e425931fccad7a3a2d390e0cc358d9999ae91c2f62040f722b76e9",
+    "roundtrip.ts": "cd97bf334adf81a6c962fb7d49d42a76d474732e9e6639c5e92982c7631e705a",
+    "run.ts": "44172ea333eb007615d4e4f967b8de007680cf291b74347b546ad9569885da71",
+    "self-check.ts": "9801f8aec252820c764c80c9b117f4e8d235d55d453ac68c2b38cfa954e13dd9",
+    "streams.ts": "c926c239fae47e2c1bbfb70726317b93fa6be93189bec6734f2f33fdb515360b",
+    "tool-contract.json": "047ab92bd21e527bc9b149af6c8f01c18b924705a269575359bf6bde1d6bb2ac",
+    "tsconfig.json": "42cc63aa9cdb3136623cf5cd948c648c6be38c7fbdd1b41369a2e92b1f422509"
+  },
+  "totals": {
+    "PASS": 10,
+    "RED": 88,
+    "HARNESS_ERROR": 0
+  },
+  "results": [
+    {
+      "id": "FIXTURE",
+      "name": "signed grants, fake service, MCP forwarding, fragments, malformed output and abort controls",
+      "status": "PASS",
+      "elapsedMs": 452
+    },
+    {
+      "id": "P01",
+      "name": "fresh instance remains Off despite usable local AWS credentials",
+      "status": "PASS",
+      "elapsedMs": 124
+    },
+    {
+      "id": "P03.runs",
+      "name": "stale signed-in start refuses Off",
+      "status": "PASS",
+      "elapsedMs": 27
+    },
+    {
+      "id": "P03.stream",
+      "name": "stale signed-in start refuses Off",
+      "status": "PASS",
+      "elapsedMs": 71
+    },
+    {
+      "id": "P04",
+      "name": "onboarding AI-off selects the runtime",
+      "status": "PASS",
+      "elapsedMs": 31
+    },
+    {
+      "id": "P11.cookies",
+      "name": "member, space manager and anonymous caller cannot select runtime",
+      "status": "PASS",
+      "elapsedMs": 444
+    },
+    {
+      "id": "P11.tokens",
+      "name": "valid admin PAT and OAuth cannot select runtime",
+      "status": "PASS",
+      "elapsedMs": 2431
+    },
+    {
+      "id": "P12",
+      "name": "demo refuses policy changes and Ask before provider work",
+      "status": "PASS",
+      "elapsedMs": 18106
+    },
+    {
+      "id": "P13",
+      "name": "unreadable stored policy cannot activate a default runtime",
+      "status": "PASS",
+      "elapsedMs": 20055
+    },
+    {
+      "id": "A01",
+      "name": "hidden and unknown navigation are indistinguishable and create no conversation",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 71
+    },
+    {
+      "id": "A02.other-space",
+      "name": "invalid navigation cannot load context",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 67
+    },
+    {
+      "id": "A02.no-space",
+      "name": "invalid navigation cannot load context",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 73
+    },
+    {
+      "id": "A02.directory",
+      "name": "invalid navigation cannot load context",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 92
+    },
+    {
+      "id": "A03",
+      "name": "another owner cannot read, continue, subscribe or Stop",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 65
+    },
+    {
+      "id": "A04",
+      "name": "instance administrator has no private-space access without membership",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 62
+    },
+    {
+      "id": "G01",
+      "name": "wrong signing key and non-EdDSA grants are 401 after a valid active control",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 60
+    },
+    {
+      "id": "G02",
+      "name": "valid-key wrong audience and expired grants are 401",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 49
+    },
+    {
+      "id": "G03",
+      "name": "stopped, finished and mismatched-user grants fail immediately",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 24
+    },
+    {
+      "id": "G04",
+      "name": "Ask hides every annotated write and refuses forged update_page",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 11
+    },
+    {
+      "id": "G05",
+      "name": "public grant confines reads and hides history and properties",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 9
+    },
+    {
+      "id": "G06",
+      "name": "valid grant authenticates neither REST nor a private collaboration socket",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 58
+    },
+    {
+      "id": "G07",
+      "name": "disable the grant owner during a run; next MCP call is refused and run errors",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 22
+    },
+    {
+      "id": "G08",
+      "name": "JWKS has the single derived current Ed25519 public key and validates the active grant",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n404 !== 200\n",
+      "elapsedMs": 10
+    },
+    {
+      "id": "R01",
+      "name": "unreachable, 5xx and stalled service end once with safe error",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 34
+    },
+    {
+      "id": "R02",
+      "name": "unknown, malformed and out-of-order service events terminate with no later text",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 13
+    },
+    {
+      "id": "R03",
+      "name": "Stop closes service request and revokes grant before any later tool starts",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 82
+    },
+    {
+      "id": "R04",
+      "name": "text after complete is ignored and only one terminal event reaches history",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 39
+    },
+    {
+      "id": "R05",
+      "name": "concurrent users have separate grants, contexts, tools and answer events",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 19
+    },
+    {
+      "id": "S01",
+      "name": "empty service URL refuses agent and keeps assistant Off",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 52
+    },
+    {
+      "id": "S02",
+      "name": "stored legacy Cursor and Bedrock selections are Off after startup",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: stored cursor must not remain selected\n\n'cursor' !== 'off'\n",
+      "elapsedMs": 16799
+    },
+    {
+      "id": "S03",
+      "name": "legacy settings key model routes are 404 and no legacy SDK is imported",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: PUT /api/assistant/settings/key\n\n409 !== 404\n",
+      "elapsedMs": 72
+    },
+    {
+      "id": "P02",
+      "name": "Off rejects signed-in and public work despite an environment legacy key",
+      "status": "PASS",
+      "elapsedMs": 8138
+    },
+    {
+      "id": "P05",
+      "name": "Off cancels old execution, closes admission and suppresses late work",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 80
+    },
+    {
+      "id": "P07",
+      "name": "blocked terminal persistence produces bounded Off failure and keeps policy Off",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 76
+    },
+    {
+      "id": "P10",
+      "name": "member and admin reject policy override and unknown fields",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 71
+    },
+    {
+      "id": "P15",
+      "name": "service error never falls back to a legacy provider",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 64
+    },
+    {
+      "id": "A05",
+      "name": "Ask forged write is refused and leaves content intact",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 58
+    },
+    {
+      "id": "A06",
+      "name": "Agent can write granted content but cannot write private or viewer targets",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 34
+    },
+    {
+      "id": "A07.read_page",
+      "name": "read succeeds visibly and filters private/restricted resources with absent equivalence",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 8
+    },
+    {
+      "id": "A07.list_spaces",
+      "name": "read succeeds visibly and filters private/restricted resources with absent equivalence",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 5
+    },
+    {
+      "id": "A07.list_tree",
+      "name": "read succeeds visibly and filters private/restricted resources with absent equivalence",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 6
+    },
+    {
+      "id": "A07.search_pages",
+      "name": "read succeeds visibly and filters private/restricted resources with absent equivalence",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 27
+    },
+    {
+      "id": "A07.resolve_folio_url",
+      "name": "read succeeds visibly and filters private/restricted resources with absent equivalence",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 17
+    },
+    {
+      "id": "A07.get_backlinks",
+      "name": "read succeeds visibly and filters private/restricted resources with absent equivalence",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 10
+    },
+    {
+      "id": "A07.get_page_metadata",
+      "name": "read succeeds visibly and filters private/restricted resources with absent equivalence",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 16
+    },
+    {
+      "id": "A07.list_unresolved_links",
+      "name": "read succeeds visibly and filters private/restricted resources with absent equivalence",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 7
+    },
+    {
+      "id": "A07.list_orphans",
+      "name": "read succeeds visibly and filters private/restricted resources with absent equivalence",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 7
+    },
+    {
+      "id": "A07.get_graph",
+      "name": "read succeeds visibly and filters private/restricted resources with absent equivalence",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 6
+    },
+    {
+      "id": "A07.query_base",
+      "name": "read succeeds visibly and filters private/restricted resources with absent equivalence",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 5
+    },
+    {
+      "id": "A07.list_tags",
+      "name": "read succeeds visibly and filters private/restricted resources with absent equivalence",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 6
+    },
+    {
+      "id": "A07.list_properties",
+      "name": "read succeeds visibly and filters private/restricted resources with absent equivalence",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 12
+    },
+    {
+      "id": "A07.folio_table_list",
+      "name": "read succeeds visibly and filters private/restricted resources with absent equivalence",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 59
+    },
+    {
+      "id": "A07.folio_table_schema",
+      "name": "read succeeds visibly and filters private/restricted resources with absent equivalence",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 7
+    },
+    {
+      "id": "A07.folio_table_query",
+      "name": "read succeeds visibly and filters private/restricted resources with absent equivalence",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 7
+    },
+    {
+      "id": "A09",
+      "name": "metadata read rechecks access after tool discovery",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 5
+    },
+    {
+      "id": "A10",
+      "name": "follow-up rebuilds navigation without the old space rules",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 6
+    },
+    {
+      "id": "A11",
+      "name": "ordinary page text stays out of system messages",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 5
+    },
+    {
+      "id": "A12",
+      "name": "authorized rules enter context; restricted rules do not",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 6
+    },
+    {
+      "id": "A12.cap",
+      "name": "oversized authorized rule refuses the outbound request without silent omission",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 5
+    },
+    {
+      "id": "A13",
+      "name": "ambient and invented tools are absent and cannot execute",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 5
+    },
+    {
+      "id": "A14",
+      "name": "tool arguments cannot replace the run actor",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 7
+    },
+    {
+      "id": "A17",
+      "name": "stale base etag refuses the edit and preserves current content",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 5
+    },
+    {
+      "id": "A18",
+      "name": "unknown and filesystem skill names return safe errors",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 6
+    },
+    {
+      "id": "A25",
+      "name": "all six shipped skills retain their complete branded bodies",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 7
+    },
+    {
+      "id": "A19",
+      "name": "reports bind identity and keep validation, normalized deduplication and three-report cap",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 33
+    },
+    {
+      "id": "L01",
+      "name": "fragmented UTF-8 NDJSON text stays ordered and complete",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 31
+    },
+    {
+      "id": "L02",
+      "name": "reasoning and tool step input/result never become answer text",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 6
+    },
+    {
+      "id": "L07",
+      "name": "MCP error remains an error in the step result",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 9
+    },
+    {
+      "id": "L08",
+      "name": "grant tool results retain the 120000-character truncation contract",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 6
+    },
+    {
+      "id": "L09",
+      "name": "lost service stream preserves partial text and ends as error",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 5
+    },
+    {
+      "id": "L10",
+      "name": "service error after HTTP 200 is terminal and safe",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 18
+    },
+    {
+      "id": "L11",
+      "name": "EOF without terminal or with unfinished tool step is never success",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 11
+    },
+    {
+      "id": "L13",
+      "name": "empty or whitespace-only completion is refused",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 20
+    },
+    {
+      "id": "L14",
+      "name": "service failure after a committed write keeps exactly one revision and does not retry",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 16
+    },
+    {
+      "id": "R11.body",
+      "name": "Folio sends authorized messages, mode, deadlines and model/token budgets",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 7
+    },
+    {
+      "id": "R11.tools",
+      "name": "the 65th grant MCP tool call is refused and the run ends as error",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 6
+    },
+    {
+      "id": "U01",
+      "name": "ineligible public sites return the same 404 before service work",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 25
+    },
+    {
+      "id": "U02",
+      "name": "guest history continuation events and Stop require the right token and site",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 20
+    },
+    {
+      "id": "U03",
+      "name": "public tools read the visible control and deny private or restricted pages",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 5
+    },
+    {
+      "id": "U04",
+      "name": "public history properties rules templates and base queries stay excluded",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 32
+    },
+    {
+      "id": "U05",
+      "name": "public caller cannot choose Agent or replace identity",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 32
+    },
+    {
+      "id": "U06.ip",
+      "name": "hourly limit returns 429 and Retry-After before conversation or service side effects",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 25
+    },
+    {
+      "id": "U06.space",
+      "name": "hourly limit returns 429 and Retry-After before conversation or service side effects",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 65
+    },
+    {
+      "id": "U07",
+      "name": "public tools recheck page access and history rechecks site publication",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 41
+    },
+    {
+      "id": "U08",
+      "name": "disabled public visitor refuses work without an ordinary-user fallback",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 78
+    },
+    {
+      "id": "U09",
+      "name": "hidden invalid and other-site page hints disclose no metadata",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 34
+    },
+    {
+      "id": "U10.stop",
+      "name": "guest Stop cancels only the owned run and revokes its grant",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 36
+    },
+    {
+      "id": "U11.steps",
+      "name": "public stream suppresses reasoning and tool output",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 44
+    },
+    {
+      "id": "A20.ask",
+      "name": "grant discovery equals captured real assistant names and schemas",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 146
+    },
+    {
+      "id": "A20.agent",
+      "name": "grant discovery equals captured real assistant names and schemas",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 105
+    },
+    {
+      "id": "A20.public",
+      "name": "grant discovery equals captured real assistant names and schemas",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 25
+    },
+    {
+      "id": "A22",
+      "name": "hidden edits cannot change visible tags properties graph or backlink counts",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 71
+    },
+    {
+      "id": "A23.Stop",
+      "name": "cancellation during blocked grant write prevents late commit and revokes the grant",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 34
+    },
+    {
+      "id": "A23.Off",
+      "name": "cancellation during blocked grant write prevents late commit and revokes the grant",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 75
+    },
+    {
+      "id": "A23.removal",
+      "name": "cancellation during blocked grant write prevents late commit and revokes the grant",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 38
+    },
+    {
+      "id": "A24",
+      "name": "a retained grant cannot write or report after terminal completion",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 81
+    },
+    {
+      "id": "A28",
+      "name": "admin context omits rules without a grant and includes granted rules",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 130
+    },
+    {
+      "id": "A27",
+      "name": "admin grant reads only granted content through every previously gated admin read",
+      "status": "RED",
+      "error": "AssertionError [ERR_ASSERTION]: admin cannot select agent: HTTP 400",
+      "elapsedMs": 59
+    }
+  ],
+  "project": "folio-bedrock-gate-10912-1793718987849",
+  "serverPids": [
+    13316,
+    25447,
+    28272,
+    29186,
+    30728,
+    34722,
+    36905
+  ],
+  "cleanupDone": true,
+  "dataAbsent": true
+}

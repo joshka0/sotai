@@ -1,10 +1,10 @@
-# Folio on Fly.io. Not tested on a live Fly account: written from Fly's
+# Sotai on Fly.io. Not tested on a live Fly account: written from Fly's
 # documentation. See README.md for the steps around it.
-app = "folio-change-me"        # must be unique across Fly: pick your own
+app = "sotai-change-me"        # must be unique across Fly: pick your own
 primary_region = "ams"         # pick the region closest to your people
 
 [build]
-  image = "ghcr.io/evergreen-it-dev/folio:latest"
+  image = "ghcr.io/joshka0/sotai:latest"
 
 [env]
   NODE_ENV = "production"
@@ -12,15 +12,15 @@ primary_region = "ams"         # pick the region closest to your people
   ASSET_BACKEND = "local"
   # PUBLIC_URL and FOLIO_SECRET are set with `fly secrets set` (README.md).
 
-# The Git repositories of the spaces. A Fly volume attaches to exactly one machine.
+# Local assets and assistant state. A Fly volume attaches to exactly one machine.
 [mounts]
-  source = "folio_data"
+  source = "sotai_data"
   destination = "/app/data"
 
 [http_service]
   internal_port = 4870
   force_https = true
-  auto_stop_machines = "off"   # Folio keeps WebSocket connections open: never stop it
+  auto_stop_machines = "off"   # Sotai keeps WebSocket connections open: never stop it
   auto_start_machines = true
   min_machines_running = 1
 

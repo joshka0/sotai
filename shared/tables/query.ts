@@ -1,7 +1,7 @@
 /**
  * Round 26 (DATA TABLES) — filter / sort / search engine, spec §3 and §5
  * (docs/spec-tables.md). Pure, no IO. This is the ONE implementation the
- * server imports for `GET /rows` and MCP's `folio_table_query`, and later
+ * server imports for `GET /rows` and MCP's `sotai_table_query`, and later
  * the client for its local "quick filter" — the spec is explicit that a
  * second implementation on either side is a guaranteed drift bug, so
  * nothing here may depend on fs/db/React.
@@ -29,7 +29,9 @@ import {
 import { encodeCell, isEmptyCellValue, parseLinkValue } from './values.js';
 
 export type TableFilterRule = z.infer<typeof tableFilterRuleSchema>;
+
 export type TableFilter = TableView['filter'];
+
 export type TableSort = TableView['sort'];
 
 /** Inputs a pure function can't otherwise know: "now" and "who's asking" (for today/this_week/last_n_days/is_me). */
@@ -49,7 +51,9 @@ function normalizeSearchText(s: string): string {
 
 function toLabelArray(value: TableCellValue): string[] {
   if (value == null) return [];
+
   if (Array.isArray(value)) return value;
+
   return [String(value)];
 }
 
@@ -58,6 +62,7 @@ function toLabelArray(value: TableCellValue): string[] {
 function optionOrderIndex(col: TableColumn, label: string): number {
   const options = col.options ?? [];
   const idx = options.findIndex((o) => o.value === label);
+
   return idx === -1 ? options.length : idx; // out-of-list labels sort after known options
 }
 
@@ -66,6 +71,7 @@ function compareLinkForOrder(a: TableCellValue, b: TableCellValue): number {
   const lb = parseLinkValue(b == null ? '' : String(b));
   const ka = (la?.caption ?? la?.url ?? '').toString();
   const kb = (lb?.caption ?? lb?.url ?? '').toString();
+
   return ka.localeCompare(kb);
 }
 
@@ -77,8 +83,10 @@ function compareForOrder(col: TableColumn, a: TableCellValue, b: TableCellValue)
     case 'date': {
       const sa = String(a);
       const sb = String(b);
+
       return sa < sb ? -1 : sa > sb ? 1 : 0; // ISO strings compare chronologically
     }
+
     case 'checkbox':
       return a === b ? 0 : a ? 1 : -1; // false < true
     case 'select':
@@ -88,15 +96,21 @@ function compareForOrder(col: TableColumn, a: TableCellValue, b: TableCellValue)
         const lb = Array.isArray(b) ? b : [];
         const ia = la.length ? Math.min(...la.map((l) => optionOrderIndex(col, l))) : Number.MAX_SAFE_INTEGER;
         const ib = lb.length ? Math.min(...lb.map((l) => optionOrderIndex(col, l))) : Number.MAX_SAFE_INTEGER;
+
         return ia - ib;
       }
+
       return optionOrderIndex(col, String(a)) - optionOrderIndex(col, String(b));
     }
+
     case 'link':
       return compareLinkForOrder(a, b);
+    case 'formula':
+      return typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b));
     default: {
       const sa = col.multiple && Array.isArray(a) ? encodeCell(col, a) : String(a);
       const sb = col.multiple && Array.isArray(b) ? encodeCell(col, b) : String(b);
+
       return sa.localeCompare(sb);
     }
   }
@@ -106,6 +120,7 @@ export function applySort(rows: TableRow[], cols: TableColumn[], sort: TableSort
   if (!sort || sort.length === 0) return rows;
   const colMap = new Map(cols.map((c) => [c.id, c]));
   const withKeys = sort.map((s) => ({ ...s, col: colMap.get(s.column) })).filter((s) => s.col);
+
   if (withKeys.length === 0) return rows;
 
   const out = [...rows];
@@ -116,14 +131,20 @@ export function applySort(rows: TableRow[], cols: TableColumn[], sort: TableSort
       const vb = rb.values[col.id] ?? null;
       const ea = isEmptyCellValue(col, va);
       const eb = isEmptyCellValue(col, vb);
+
       if (ea && eb) continue;
+
       if (ea) return 1; // empty always sorts last, regardless of dir
+
       if (eb) return -1;
       const cmp = compareForOrder(col, va, vb);
+
       if (cmp !== 0) return s.dir === 'asc' ? cmp : -cmp;
     }
+
     return 0;
   });
+
   return out;
 }
 
@@ -145,6 +166,7 @@ function isoWeekRange(now: Date): [string, string] {
   const start = utcDateOnly(d);
   const endD = new Date(d);
   endD.setUTCDate(d.getUTCDate() + 6);
+
   return [start, utcDateOnly(endD)];
 }
 
@@ -152,6 +174,7 @@ function lastNDaysRange(now: Date, n: number): [string, string] {
   const end = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
   const start = new Date(end);
   start.setUTCDate(end.getUTCDate() - Math.max(0, n - 1));
+
   return [utcDateOnly(start), utcDateOnly(end)];
 }
 
@@ -170,28 +193,37 @@ function evaluateRule(row: TableRow, col: TableColumn | undefined, rule: TableFi
       return value !== true;
     case 'is_me': {
       const labels = toLabelArray(value).map((l) => (l.startsWith('@') ? l.slice(1) : l));
+
       return ctx.currentUser != null && labels.includes(ctx.currentUser);
     }
+
     case 'today': {
       if (isEmptyCellValue(col, value)) return false;
+
       return dateOnly(String(value)) === utcDateOnly(ctx.now);
     }
+
     case 'this_week': {
       if (isEmptyCellValue(col, value)) return false;
       const [start, end] = isoWeekRange(ctx.now);
       const d = dateOnly(String(value));
+
       return d >= start && d <= end;
     }
+
     case 'last_n_days': {
       if (isEmptyCellValue(col, value)) return false;
       const n = typeof rule.value === 'number' ? rule.value : Number(rule.value ?? 0);
       const [start, end] = lastNDaysRange(ctx.now, n);
       const d = dateOnly(String(value));
+
       return d >= start && d <= end;
     }
+
     case 'is':
     case 'is_not': {
       let equal: boolean;
+
       if (col.type === 'checkbox') equal = value === rule.value;
       else if (col.type === 'number') equal = typeof value === 'number' && value === rule.value;
       else if (col.multiple) {
@@ -201,62 +233,87 @@ function evaluateRule(row: TableRow, col: TableColumn | undefined, rule: TableFi
       } else {
         equal = normalizeSearchText(String(value ?? '')) === normalizeSearchText(String(rule.value ?? ''));
       }
+
       return rule.operator === 'is' ? equal : !equal;
     }
+
     case 'contains':
     case 'not_contains': {
       const haystack = normalizeSearchText(encodeCell(col, value));
       const needle = normalizeSearchText(String(rule.value ?? ''));
       const has = needle.length > 0 && haystack.includes(needle);
+
       return rule.operator === 'contains' ? has : !has;
     }
+
     case 'starts_with': {
       const haystack = normalizeSearchText(encodeCell(col, value));
       const needle = normalizeSearchText(String(rule.value ?? ''));
+
       return haystack.startsWith(needle);
     }
+
     case 'gt':
     case 'lt':
     case 'gte':
     case 'lte': {
       if (isEmptyCellValue(col, value)) return false;
-      const target = col.type === 'number' ? Number(rule.value) : String(rule.value ?? '');
-      const cmp = col.type === 'number' ? (value as number) - (target as number) : compareForOrder(col, value, target as TableCellValue);
+      const numeric = col.type === 'number' || (col.type === 'formula' && typeof value === 'number');
+      const target = numeric ? Number(rule.value) : String(rule.value ?? '');
+      const cmp = numeric ? (value as number) - (target as number) : compareForOrder(col, value, target as TableCellValue);
+
       if (rule.operator === 'gt') return cmp > 0;
+
       if (rule.operator === 'lt') return cmp < 0;
+
       if (rule.operator === 'gte') return cmp >= 0;
+
       return cmp <= 0;
     }
+
     case 'between': {
       if (isEmptyCellValue(col, value)) return false;
       const [lo, hi] = Array.isArray(rule.value) ? rule.value : [undefined, undefined];
-      if (col.type === 'number') {
+
+      if (col.type === 'number' || (col.type === 'formula' && typeof value === 'number')) {
         const v = value as number;
+
         return (lo == null || v >= Number(lo)) && (hi == null || v <= Number(hi));
       }
+
       const v = String(value);
+
       return (lo == null || v >= String(lo)) && (hi == null || v <= String(hi));
     }
+
     case 'is_any_of': {
       const wanted = Array.isArray(rule.value) ? rule.value.map(String) : [];
       const labels = toLabelArray(value);
+
       return labels.some((l) => wanted.includes(l));
     }
+
     case 'is_none_of': {
       const wanted = Array.isArray(rule.value) ? rule.value.map(String) : [];
       const labels = toLabelArray(value);
+
       return !labels.some((l) => wanted.includes(l));
     }
+
     case 'has_all': {
       const wanted = Array.isArray(rule.value) ? rule.value.map(String) : [];
       const labels = new Set(toLabelArray(value));
+
       return wanted.every((w) => labels.has(w));
     }
+
     case 'has_any': {
       const wanted = Array.isArray(rule.value) ? rule.value.map(String) : [];
       const labels = toLabelArray(value);
+
       return wanted.some((w) => labels.includes(w));
     }
+
     default:
       return false;
   }
@@ -271,8 +328,10 @@ export function applyFilters(
   if (!filter || filter.rules.length === 0) return rows;
   const colMap = new Map(cols.map((c) => [c.id, c]));
   const fullCtx: Required<QueryContext> = { now: ctx.now ?? new Date(), currentUser: ctx.currentUser ?? '' };
+
   return rows.filter((row) => {
     const results = filter.rules.map((rule) => evaluateRule(row, colMap.get(rule.column), rule, fullCtx));
+
     return filter.op === 'or' ? results.some(Boolean) : results.every(Boolean);
   });
 }
@@ -288,7 +347,9 @@ export function applyFilters(
  */
 export function applySearch(rows: TableRow[], cols: TableColumn[], q: string): TableRow[] {
   const needle = normalizeSearchText(q.trim());
+
   if (needle.length === 0) return rows;
+
   return rows.filter((row) =>
     cols.some((col) => normalizeSearchText(encodeCell(col, row.values[col.id] ?? null)).includes(needle)),
   );

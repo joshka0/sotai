@@ -1,0 +1,18 @@
+{
+  "errors": {
+    "writeOutcomeUnknown": "La risposta del server è andata persa. La modifica potrebbe essere stata applicata. Controlla lo stato attuale prima di riprovare.",
+    "expectedPrincipal": "Il tuo accesso è cambiato. Questa richiesta non è stata applicata. Ricarica per continuare."
+  },
+  "auth": {
+    "principalChanged": "Il tuo accesso è cambiato. Ricarica per continuare.",
+    "reload": "Ricarica"
+  },
+  "offlineOwnership": {
+    "retained": "Lavoro offline conservato",
+    "foreign": "Il lavoro offline di un altro account è conservato su questo dispositivo (record: {{count}}). Accedi con quell’account per sincronizzarlo.",
+    "unowned": "Il lavoro offline precedente non è associato ad alcun account (record: {{count}}). È conservato su questo dispositivo e non verrà sincronizzato automaticamente.",
+    "legacy": "I dati precedenti dell’editor sono conservati su questo dispositivo (database: {{count}}). Non verranno caricati né sincronizzati automaticamente.",
+    "unavailable": "Impossibile controllare l’archivio offline conservato. Il lavoro precedente non è stato caricato né inviato.",
+    "signedOut": "Hai del lavoro non sincronizzato dell’account da cui sei uscito (record: {{count}}). Rimane in questa scheda. L’accesso apre una nuova pagina e può scartare il lavoro conservato solo in memoria."
+  }
+}

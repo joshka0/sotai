@@ -7,6 +7,7 @@
  * ends. The hooks that use it are covered in editor/collab.test.tsx.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { installSession } from './fk/session/unauthorized';
 import { IndexeddbPersistence } from 'y-indexeddb';
 import * as Y from 'yjs';
 import type { WebsocketProvider } from 'y-websocket';
@@ -31,10 +32,12 @@ vi.mock('./offline/ydocPersistence', async (importOriginal) => ({
   persistYDoc: (pageId: string) => {
     let resolveLoaded!: () => void;
     const whenLoaded = new Promise<void>((resolve) => (resolveLoaded = resolve));
+
     if (disk.autoLoad) resolveLoaded();
     const fake = { pageId, resolveLoaded, clear: vi.fn(async () => undefined), destroy: vi.fn() };
     disk.created.push(fake);
-    return { whenLoaded, clear: fake.clear, destroy: fake.destroy };
+
+    return { whenLoaded, flush: async () => undefined, clear: () => fake.clear().then(() => { disk.clearedByName.push(pageId); }), destroy: fake.destroy };
   },
   clearPersistedState: async (pageId: string) => {
     disk.clearedByName.push(pageId);
@@ -42,9 +45,12 @@ vi.mock('./offline/ydocPersistence', async (importOriginal) => ({
 }));
 
 const { attachOfflineSession, PERSISTENCE_WAIT_MS } = await import('./collabOffline');
+
 const { createLocalPage, resetLocalPagesForTests, removeLocalPage, localPageMeta } = await import('./offline/localPages');
+
 const { emitLocalPageSynced } = await import('./offline/events');
-const { isDocDirty, markDocDirty, resetDirtyDocsForTests } = await import('./offline/dirtyDocs');
+
+const { isDocDirty, listDirtyDocs, markDocDirty, resetDirtyDocsForTests } = await import('./offline/dirtyDocs');
 
 /** Just enough of WebsocketProvider for the session: an event emitter, the connection flags and `connect`. */
 class FakeProvider {
@@ -76,6 +82,7 @@ class FakeProvider {
 function attach(pageId: string, options: { kind?: 'doc' | 'board'; space?: string | undefined } = {}) {
   const doc = new Y.Doc();
   const provider = new FakeProvider();
+
   const session = attachOfflineSession({
     pageId,
     kind: options.kind ?? 'doc',
@@ -83,6 +90,7 @@ function attach(pageId: string, options: { kind?: 'doc' | 'board'; space?: strin
     provider: provider as unknown as WebsocketProvider,
     getSpace: () => ('space' in options ? options.space : 'eng'),
   });
+
   return { doc, provider, session };
 }
 
@@ -99,6 +107,11 @@ async function localDocPage(kind: 'doc' | 'board' = 'doc') {
 function syncedMeta(page: LocalPage): PageMeta {
   return { ...localPageMeta(page), path: 'offline-note.md', order: 3 };
 }
+
+/** The flush actor takes its first message on the next turn, so a delete starts one turn after `dispose`. */
+const turn = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+beforeEach(() => { installSession({ instance: 'browser-fixture', generation: 1 }, () => {}, 'owner'); });
 
 beforeEach(() => {
   resetLocalPagesForTests();
@@ -144,7 +157,7 @@ describe('a local page (created offline)', () => {
 
     // The sync engine removes the registry entry right before it emits.
     await removeLocalPage(page.id);
-    emitLocalPageSynced(syncedMeta(page));
+    await emitLocalPageSynced(syncedMeta(page));
     expect(provider.connect).toHaveBeenCalledTimes(1);
 
     // The socket drops again: now a server page with an unsynced edit.
@@ -159,11 +172,12 @@ describe('a local page (created offline)', () => {
     const { provider, session } = attach(page.id);
 
     await removeLocalPage(page.id);
-    emitLocalPageSynced(syncedMeta(page));
+    const handoff = emitLocalPageSynced(syncedMeta(page));
     expect(provider.connect).not.toHaveBeenCalled();
 
     disk.created[0].resolveLoaded();
     await session.ready;
+    await handoff;
     expect(provider.connect).toHaveBeenCalledTimes(1);
   });
 
@@ -241,7 +255,6 @@ describe('a server page', () => {
     doc.getText('content').insert(0, 'a');
     doc.getText('content').insert(1, 'b');
     expect(isDocDirty('server-page')).toBe(true);
-    const { listDirtyDocs } = await import('./offline/dirtyDocs');
     expect(listDirtyDocs()).toEqual([expect.objectContaining({ pageId: 'server-page', kind: 'board', space: 'ops' })]);
   });
 
@@ -301,6 +314,7 @@ describe('teardown of a server page', () => {
     provider.becomeSynced();
 
     session.dispose();
+    await turn();
     expect(disk.created[0].clear).toHaveBeenCalledTimes(1);
     expect(disk.created[0].destroy).not.toHaveBeenCalled();
   });
@@ -342,17 +356,20 @@ describe('teardown of a server page', () => {
   it('deletes the copy of an edited page once the server state vector covers it', async () => {
     const confirmed = { value: false };
     const listeners = new Set<() => void>();
+
     const ack = {
       isConfirmed: () => confirmed.value,
       pendingSince: () => (confirmed.value ? null : 0),
       subscribe: (listener: () => void) => {
         listeners.add(listener);
+
         return () => listeners.delete(listener);
       },
       whenConfirmed: async () => confirmed.value,
       probe: () => undefined,
       dispose: vi.fn(),
     };
+
     const doc = new Y.Doc();
     const provider = new FakeProvider();
     const session = attachOfflineSession({ pageId: 'server-page', kind: 'doc', doc, provider: provider as unknown as WebsocketProvider, getSpace: () => 'eng', ack });
@@ -360,9 +377,11 @@ describe('teardown of a server page', () => {
     provider.becomeSynced();
     doc.getText('content').insert(0, 'typed');
     confirmed.value = true;
+
     for (const listener of listeners) listener();
 
     session.dispose();
+    await turn();
     expect(disk.created[0].clear).toHaveBeenCalledTimes(1);
     // The caller's tracker is the caller's to dispose.
     expect(ack.dispose).not.toHaveBeenCalled();
@@ -373,6 +392,7 @@ describe('teardown of a server page', () => {
     await session.ready;
 
     session.dispose();
+    await turn();
     expect(disk.created[0].clear).toHaveBeenCalledTimes(1);
     expect(isDocDirty('server-page')).toBe(false);
   });
@@ -423,6 +443,7 @@ describe('teardown of a server page', () => {
     first.provider.becomeSynced();
     disk.created[0].clear.mockImplementation(() => new Promise<void>((resolve) => (finishClear = resolve)));
     first.session.dispose();
+    await turn();
 
     const second = attach('server-page');
     second.session.dispose();

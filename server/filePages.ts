@@ -1,36 +1,15 @@
-/**
- * File pages (pdf / docx / xlsx / pptx): upload validation shared by "upload a
- * file as a new page" and "replace the file of an existing page", and the
- * replace / restore-a-version operations.
- *
- * Replacing keeps the page: id, position in the tree, icon, access rules,
- * shares and stars all hang off the id, which never changes. What changes is
- * the file's bytes and, when the new file has a different extension, the last
- * part of its path (deck.pptx -> deck.pdf).
- *
- * WHY A DIFFERENT EXTENSION IS ALLOWED. Pages are addressed by id everywhere
- * the product stores a reference (access rules, share links, stars, recents,
- * the URL `/s/<space>/p/<id>`). The only references by PATH are relative
- * links inside documents — and a path change already exists as an operation
- * ("Change slug"), which rewrites every incoming link across the space. The
- * extension change reuses exactly that machinery (collab.rewriteLinksAfterMove),
- * so no link is left pointing at the old name.
- *
- * VERSIONS. Every replace is its own git commit, preceded by a commit of
- * whatever was still waiting for the quiet-period auto-commit, so the version
- * being replaced is always in the history and "Restore this version" has
- * something to restore. An extension change is two commits — a pure rename
- * (git follows it, so the history of the page continues across the rename),
- * then the new content.
- */
+import { rewriteLinksAfterMove, rebaseMovedLinks } from './content/relink.js';
+import * as binaryPages from './content/binaryPages.js';
 import path from 'node:path';
 import type { PageMeta } from '../shared/contracts.js';
 import { officeFormat } from '../shared/contracts.js';
-import { badRequest } from './errors.js';
+import { badRequest, notFound, HttpError } from './errors.js';
+import { HTML_ARTIFACT_MAX_BYTES } from '../shared/htmlArtifacts.js';
 import * as storage from './storage.js';
 import * as collab from './collab.js';
-import * as gitSync from './gitSync.js';
-import type { GitIdentity } from './git.js';
+import { getAsset } from './assets.js';
+import { queryOne } from './db/pool.js';
+import { savedMeta } from './content/savedPage.js';
 
 /**
  * Validates an uploaded file the way every file-page upload does and returns
@@ -39,18 +18,29 @@ import type { GitIdentity } from './git.js';
  * pdf, the ZIP signature for the OOXML formats).
  */
 export function inspectFilePageUpload(filename: string, buffer: Buffer): string {
+  if (/\.html$/i.test(filename)) {
+    if (buffer.length > HTML_ARTIFACT_MAX_BYTES) throw new HttpError(413, 'HTML artifact exceeds 1 MiB');
+
+    return '.html';
+  }
+
   const isPdfName = /\.pdf$/i.test(filename);
   const office = officeFormat(filename);
-  if (!isPdfName && !office) throw badRequest('expected a .pdf, .docx, .xlsx or .pptx file');
+
+  if (!isPdfName && !office) throw badRequest('expected a .pdf, .docx, .xlsx, .pptx or .html file');
+
   if (isPdfName) {
     // Magic-byte check (spec: "extension .pdf and magic bytes %PDF-") —
     // catches a mislabeled non-pdf before it's ever written to disk.
     if (buffer.subarray(0, 5).toString('latin1') !== '%PDF-') throw badRequest('not a valid pdf file (missing %PDF- header)');
+
     return '.pdf';
   }
+
   // Every OOXML format (docx/xlsx/pptx) is a ZIP archive — its magic
   // bytes are the ZIP local-file-header signature "PK\x03\x04".
   if (buffer.subarray(0, 4).toString('latin1') !== 'PK\x03\x04') throw badRequest('not a valid office file (missing PK zip header)');
+
   return `.${office}`;
 }
 
@@ -60,7 +50,7 @@ export interface ReplaceFileResult {
   previousPath: string;
   pathChanged: boolean;
   /** Commit that holds the version just replaced (what "Undo" restores); null when nothing changed or the page had no history. */
-  previousSha: string | null;
+  previousRev: number | null;
 }
 
 /**
@@ -71,39 +61,35 @@ export async function replaceFilePage(
   id: string,
   ext: string,
   bytes: Buffer,
-  author: GitIdentity,
+  _author: { name: string; email: string },
   commitMessage?: (meta: PageMeta) => string,
 ): Promise<ReplaceFileResult> {
-  const entry = await storage.requireEntry(id);
-  if (entry.kind !== 'pdf' && entry.kind !== 'office') throw badRequest('page is not a pdf/office file');
-  const space = entry.space;
-  const previousPath = entry.relPath;
+  const result = await binaryPages.replaceBinaryContent(id, () => binaryPages.storeFilePageBlob(ext, bytes, `file${ext}`), ext);
 
-  // What was waiting for the quiet-period auto-commit goes into its own commit
-  // first (authored as before — it is not this user's change), so the version
-  // being replaced is in git no matter how soon the next replace comes.
-  await gitSync.commitNow(space, 'folio:update', gitSync.authorFor(space));
-  gitSync.recordEditor(space, author);
-  // The newest commit touching this file now holds the version about to be replaced.
-  const previousSha = (await gitSync.getPageHistory(id, 1))[0]?.sha ?? null;
+  if (result.moved.length) await rewriteLinksAfterMove(result.moved);
+  // The replace's transaction indexed the page once its queue was released (ADR 0025 R6): read it now.
+  const meta = await savedMeta(id, result.meta);
 
-  if (ext.toLowerCase() !== path.posix.extname(previousPath).toLowerCase()) {
-    const { moved } = await storage.changeFilePageExtension(id, ext);
-    if (moved.length > 0) {
-      await collab.rewriteLinksAfterMove(moved);
-      await gitSync.commitNow(space, `docs: rename ${moved[0].oldRelPath} -> ${moved[0].newRelPath}`, author);
-    }
-  }
-
-  const meta = await storage.writeFilePageBytes(id, bytes);
-  const committed = await gitSync.commitNow(space, commitMessage ? commitMessage(meta) : `files: replace ${meta.path}`, author);
-  gitSync.noteActivity(space); // the push follows the usual quiet period
-  return { meta, previousPath, pathChanged: previousPath !== meta.path, previousSha: committed ? previousSha : null };
+  return { ...result, meta, pathChanged: result.previousPath !== meta.path };
 }
 
-/** Puts a file page back to the content (and extension) it had at `sha`, as one more commit — the history keeps everything, nothing is rewritten. */
-export async function restoreFilePageVersion(id: string, sha: string, author: GitIdentity): Promise<ReplaceFileResult> {
-  const revision = await gitSync.getFilePageRevisionBytes(id, sha);
-  const short = sha.slice(0, 7);
-  return replaceFilePage(id, revision.ext, revision.bytes, author, (meta) => `files: restore ${meta.path} to ${short}`);
+/** Restore an immutable blob reference as a new revision of the same page. */
+export async function restoreFilePageVersion(id: string, revision: string, author: { name: string; email: string }): Promise<ReplaceFileResult> {
+  const row = await queryOne<{ blob_sha256: string | null; artifact_sha256: string | null; path: string | null; properties: string }>(
+    'SELECT blob_sha256, artifact_sha256, path, properties FROM page_versions WHERE page_id=$1 AND rev=$2', [id, Number(revision)]);
+
+  if (!row?.path || (!row.blob_sha256 && !row.artifact_sha256)) throw notFound('file page history');
+  let blob: binaryPages.BinaryReference;
+
+  if (row.artifact_sha256) blob = { kind: 'artifact', sha256: row.artifact_sha256 };
+  else if (row.blob_sha256) blob = { kind: 'asset', sha256: row.blob_sha256 };
+  else throw notFound('file page history');
+
+  if (blob.kind === 'asset' && !await getAsset(blob.sha256)) throw notFound('file');
+  const result = await binaryPages.replaceBinaryContent(id, async () => blob, path.posix.extname(row.path), row.properties);
+
+  if (result.moved.length) await rewriteLinksAfterMove(result.moved);
+  const meta = await savedMeta(id, result.meta);
+
+  return { ...result, meta, pathChanged: result.previousPath !== meta.path };
 }

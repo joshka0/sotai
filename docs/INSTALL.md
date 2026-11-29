@@ -1,6 +1,6 @@
-# Installing Folio
+# Installing Sotai
 
-Folio runs as three containers: the application, PostgreSQL and Redis. One
+Sotai runs as three containers: the application, PostgreSQL and Redis. One
 command starts all of them.
 
 - [On your computer](#on-your-computer)
@@ -19,20 +19,19 @@ command starts all of them.
 2. Open a terminal and run:
 
    ```bash
-   git clone https://github.com/evergreen-it-dev/folio.git
-   cd folio
+   git clone https://github.com/joshka0/sotai.git
+   cd sotai
    docker compose up -d
    ```
 
 3. Wait for the first build to finish. It takes a few minutes and downloads
    about 1 GB.
-4. Open <http://localhost:4870> and fill in the form. The first account
-   becomes the administrator of the instance.
-5. A short welcome follows: choose what to create first and name your first
-   space, or connect a Git repository you already have. "Skip" creates the
-   space straight away.
+4. Put `FOLIO_BOOTSTRAP_ADMIN_EMAIL=you@example.com` into `.env` and run
+   `docker compose up -d` again. Open <http://localhost:4870>, choose **Create
+   the first account** and use that address. It becomes the administrator.
+5. Name a space and create a document, whiteboard or table.
 
-To stop Folio: `docker compose stop`. To start it again: `docker compose up -d`.
+To stop Sotai: `docker compose stop`. To start it again: `docker compose up -d`.
 Your pages stay where they are.
 
 ## On a server with HTTPS
@@ -41,8 +40,8 @@ You need a server with Docker, a domain name, and a DNS record for that domain
 pointing at the server. Ports 80 and 443 must be open.
 
 ```bash
-git clone https://github.com/evergreen-it-dev/folio.git
-cd folio
+git clone https://github.com/joshka0/sotai.git
+cd sotai
 cp .env.example .env
 ```
 
@@ -54,7 +53,7 @@ FOLIO_DOMAIN=wiki.example.com
 FOLIO_BIND=127.0.0.1
 ```
 
-Then start Folio together with the bundled HTTPS proxy:
+Then start Sotai together with the bundled HTTPS proxy:
 
 ```bash
 docker compose --profile https up -d
@@ -70,7 +69,7 @@ real-time editing uses them.
 
 **Without HTTPS** (a home or office network), set `PUBLIC_URL` to the exact
 address people type, for example `PUBLIC_URL=http://192.168.1.20:4870`. With
-an `http://` address Folio does not mark its cookies as HTTPS-only, so signing
+an `http://` address Sotai does not mark its cookies as HTTPS-only, so signing
 in works. Do not expose such an instance to the internet.
 
 ## Settings
@@ -81,32 +80,65 @@ All settings live in the `.env` file next to `docker-compose.yml`. Copy
 
 | Setting | Default | What it does |
 |---|---|---|
-| `PUBLIC_URL` | `http://localhost:4870` | The address people use to open Folio. Invitation and share links are built from it. |
+| `PUBLIC_URL` | `http://localhost:4870` | The address people use to open Sotai. Required in production. Invitation and share links are built from it. The only trusted origin: a cookie-authenticated write from another `Origin` gets 403. |
 | `FOLIO_PORT` | `4870` | Port on the host machine. |
-| `FOLIO_BIND` | `0.0.0.0` | `127.0.0.1` makes Folio reachable from the same machine only. |
+| `FOLIO_BIND` | `0.0.0.0` | `127.0.0.1` makes Sotai reachable from the same machine only. |
 | `FOLIO_DOMAIN` | — | Domain for the bundled HTTPS proxy. |
-| `FOLIO_SECRET` | generated | Encrypts saved git tokens and AI keys. See below. |
-| `POSTGRES_PASSWORD` | `folio` | Database password, applied when the database is first created. |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | — | Turn on "Sign in with Google". |
-| `GOOGLE_ALLOWED_DOMAINS` | empty | Email domains allowed to sign in with Google, comma-separated. Empty means nobody. |
-| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | — | Turn on "Connect with GitHub" in "Git access" (a GitHub OAuth App). See below. |
-| `FOLIO_SLACK_*`, `FOLIO_TEAMS_*` | — | Link previews in Slack and Microsoft Teams. See [CHAT-PREVIEWS.md](CHAT-PREVIEWS.md). |
+| `FOLIO_SECRET` | generated | Required, at least 32 characters. Encrypts saved AI keys, signs session cookies and encrypts sign-in state. See below. |
+| `FOLIO_BOOTSTRAP_ADMIN_EMAIL` | — | The one address that may sign up without an invitation. The sign-in screen then offers **Create the first account**, and the account becomes an instance administrator. |
+| `FOLIO_SESSION_TTL_SECONDS` | `2592000` (30 days) | Session lifetime. It counts from sign-in and is not extended. |
+| `POSTGRES_PASSWORD` | `sotai` | Database password, applied when the database is first created. |
+| `ENTRA_TENANT_ID`, `ENTRA_CLIENT_ID`, `ENTRA_CLIENT_SECRET` | — | Turn on "Sign in with Microsoft". Set all three or none. `ENTRA_TENANT_ID` is a comma-separated list of allowed tenant ids. See [Sign in with Microsoft](#sign-in-with-microsoft). |
+| `ENTRA_ISSUER` | `https://login.microsoftonline.com/<first tenant>/v2.0` | Issuer of the ID token. |
+| `ENTRA_GRAPH_URL`, `ENTRA_SYNC_INTERVAL_MINUTES` | Graph v1.0, `15` | Directory sync. See [Directory sync](#directory-sync). |
 | `CURSOR_API_KEY` | — | Server-wide fallback key for the AI assistant, used when neither the person, the space nor the instance has a key of their own. Administrators can also set an instance key and per-space keys in the interface; those win over this variable. |
 | `PUBLIC_SITES_DOMAIN` | — | Parent domain for the subdomains of public sites, for example `sites.example.com`. See [Public sites](#public-sites). |
 | `PUBLIC_EXPORT_PER_MINUTE` | `6` | PDF and DOCX downloads one address may start per minute on public sites. |
-| `PUBLIC_ASSISTANT_RUNS_PER_HOUR` | `20` | Questions one address may ask Folio AI per hour across all public sites. |
-| `PUBLIC_ASSISTANT_SPACE_RUNS_PER_HOUR` | `200` | Questions all visitors of one public site together may ask Folio AI per hour. |
+| `AGENT_SERVICE_URL` | — | Base URL of the external agent service. Empty: an administrator cannot select the assistant runtime `agent`. |
+| `AGENT_SERVICE_AUDIENCE` | `AGENT_SERVICE_URL` | The service's audience in the run grant and in the event token of task due reminders. |
+| `TASK_REMINDER_TIME_ZONE` | `Europe/Helsinki` | IANA zone of task due reminders: a task is reminded once, from 09:00 on its due date in this zone. Reminders run only when `AGENT_SERVICE_URL` is set. An unknown zone stops the start. |
+| `TASK_DONE_STATES` | `Done,Closed,Cancelled` | Comma-separated `state` values that finish a task, compared case-insensitively. A task in one of them gets no reminder. An empty value stops the start. |
+| `PUBLIC_ASSISTANT_RUNS_PER_HOUR` | `50` | Questions one address may ask Sotai AI per hour across all public sites. |
+| `PUBLIC_ASSISTANT_SPACE_RUNS_PER_HOUR` | `200` | Questions all visitors of one public site together may ask Sotai AI per hour. |
 | `TRUST_PROXY` | off | Set `true` behind a reverse proxy on the same host or Docker network so the sign-in rate limit is per visitor instead of one shared bucket. Only a proxy on a loopback or private address is believed. |
-| `FOLIO_DEMO_MODE` | off | `1` turns on public-demo mode for running your own demo: one-click demo accounts and a banner, and tokens, the assistant, outbound git and import, new spaces, share links and invitations are disabled. The accounts it offers are listed in `FOLIO_DEMO_ACCOUNTS` (a JSON array, in single quotes in `.env`); `FOLIO_DEMO_RESET_HOURS`, `FOLIO_DEMO_MAX_UPLOAD_MB`, `FOLIO_DEMO_MCP_RPM` and `FOLIO_DEMO_MCP_WRITES_PER_HOUR` are optional. See `.env.example`. |
-| `FOLIO_DEFAULT_REPO_URL` | empty | Prefilled into the repository field of the "create space" dialog. |
-| `CURSOR_AGENT_TIMEOUT_MS`, `CURSOR_AGENT_TIMEOUT_MS_AGENT`, `CURSOR_AGENT_IDLE_TIMEOUT_MS` | `300000`, `1800000`, `600000` | Deadlines of one assistant run in milliseconds: Ask mode, Agent mode, and no activity at all. Empty keeps the default. |
+| `FOLIO_DEMO_MODE` | off | `1` turns on public-demo mode for running your own demo: one-click demo accounts and a banner, and tokens, the assistant, import, new spaces, share links and invitations are disabled. The accounts it offers are listed in `FOLIO_DEMO_ACCOUNTS` (a JSON array, in single quotes in `.env`); `FOLIO_DEMO_RESET_HOURS`, `FOLIO_DEMO_MAX_UPLOAD_MB`, `FOLIO_DEMO_MCP_RPM` and `FOLIO_DEMO_MCP_WRITES_PER_HOUR` are optional. See `.env.example`. |
+| `ASSISTANT_ASK_TIMEOUT_MS`, `ASSISTANT_AGENT_TIMEOUT_MS`, `ASSISTANT_IDLE_TIMEOUT_MS` | `300000`, `1800000`, `600000` | Deadlines of one assistant run of any runtime in milliseconds: Ask mode, Agent mode, and no model or tool activity. Empty keeps the default. |
+
+### Asset storage
+
+`ASSET_BACKEND=local` is the default. The app stores binaries under
+`/app/data/assets`; the Compose volume persists them. There is no asset-path
+variable. Postgres stores metadata and references for both backends.
+
+To use S3, create a private bucket and set these values in `.env`:
+
+| Variable | Value |
+|---|---|
+| `ASSET_BACKEND` | `s3` |
+| `S3_ENDPOINT` | The provider's S3 endpoint |
+| `S3_REGION` | Provider region; defaults to `us-east-1` |
+| `S3_BUCKET` | Existing bucket name |
+| `S3_ACCESS_KEY` | Scoped key with object read and write access |
+| `S3_SECRET_KEY` | Matching secret key |
+
+The client uses path-style requests. It creates objects, not buckets. Supply
+both key variables, or use the AWS SDK credential chain. Keep keys private.
+Sotai proxies asset bytes; no public bucket or CORS setup is needed.
+Changing backends does not migrate existing blobs. The app never deletes blobs.
+
+For development, `docker compose -f docker-compose.dev.yml up -d` starts
+Postgres and Redis. The source process stores local assets in `data/assets`.
+Add `--profile s3` to start MinIO. Open its console at `http://localhost:9101`
+and create a private `sotai-assets` bucket. Copy `.env.dev.example` to `.env`
+and enable its S3 variables for that mode. The development MinIO credentials
+are in `docker-compose.dev.yml`; do not use them outside your machine.
 
 ### Link previews
 
-When someone pastes a link to your Folio into LinkedIn, Slack, Telegram or a
+When someone pastes a link to your Sotai into LinkedIn, Telegram or a
 similar app, the app reads the first page the server returns and shows a card.
-Folio writes the card's tags (`og:*` and `twitter:*`) into that page: a neutral
-title and description and a Folio picture by default, or the public-demo text
+Sotai writes the card's tags (`og:*` and `twitter:*`) into that page: a neutral
+title and description and a Sotai picture by default, or the public-demo text
 and picture when `FOLIO_DEMO_MODE=1`. A share link shows the shared page's own
 title and excerpt instead.
 
@@ -114,7 +146,7 @@ title and excerpt instead.
 |---|---|
 | `FOLIO_OG_TITLE` | Title of the card. |
 | `FOLIO_OG_DESCRIPTION` | Description under the title. |
-| `FOLIO_OG_IMAGE` | Picture, ideally 1200x630: a path under your site (for example `/og/og-folio.png`) or an absolute address. |
+| `FOLIO_OG_IMAGE` | Picture, ideally 1200x630: a path under your site (for example `/og/og-sotai.png`) or an absolute address. |
 
 Any of them left empty keeps the default. The bundled pictures
 (`web/public/og/`) carry the project's own name and address; point
@@ -122,13 +154,11 @@ Any of them left empty keeps the default. The bundled pictures
 installation. Set `PUBLIC_URL` to the public address: the card's links are
 built from it, and behind a proxy the address the server sees may be internal.
 
-These cards are the same for everyone. For previews that show the page itself
-(title, text, headings) to the people who may read it, connect Folio to Slack or
-Microsoft Teams: [CHAT-PREVIEWS.md](CHAT-PREVIEWS.md).
+These cards are the same for everyone.
 
 ### Optional analytics hook (off by default)
 
-Folio sends no telemetry. Nothing in it contacts the Folio authors or anyone
+Sotai sends no telemetry. Nothing in it contacts the Sotai authors or anyone
 else about how you use it, and a default install never will.
 
 For people who run a public demo or a showcase instance and want to see how it
@@ -152,24 +182,24 @@ client IP data" for the project.
 
 ### Optional error reporting (off by default)
 
-Folio can report its own errors to a [Sentry](https://sentry.io) project that
+Sotai can report its own errors to a [Sentry](https://sentry.io) project that
 you own, and show a "Report a problem" item in the user menu that sends a
 message (an optional screenshot and, if the person leaves the box ticked, a
 masked recording of their recent actions) to the same project. The same dialog
 opens from the "Found an issue?" link in a board's help dialog and from a
 "Report a problem" button on the error screens, with the crash attached. Nothing is reported to
-the Folio authors. It stays off until you set a DSN:
+the Sotai authors. It stays off until you set a DSN:
 
 | Setting | What it does |
 |---|---|
 | `SENTRY_DSN` | The DSN of your Sentry project (a public key). Empty means off: the browser never loads the Sentry library, the server never opens a connection and the menu item is not shown. |
 | `SENTRY_ENVIRONMENT` | The environment tag. Default `production` when `NODE_ENV=production`, otherwise `development`. |
-| `SENTRY_TRACES_SAMPLE_RATE` | Share of requests traced for performance, 0 to 1. Default `0.1`; `0` turns tracing off. |
+| `SENTRY_TRACES_SAMPLE_RATE` | Share of requests traced, 0 to 1. Default `0.1`; `0` turns tracing off. It also sets the share of server traces (see request tracing below). |
 | `SENTRY_RELEASE` | The release name shown in Sentry. Default: the build's `FOLIO_RELEASE` (the image tag or short git sha when you build it with `--build-arg FOLIO_RELEASE=...`), or none. |
 | `SENTRY_REPLAY` | Session Replay in the browser, with all text hidden (see below). On when `SENTRY_DSN` is set; `0`, `false` or `off` turns it off. |
 | `SENTRY_REPLAY_ON_ERROR` | 0 to 1: the share of visits with an error whose last minute of actions is sent with the error. Default `1`. |
 | `SENTRY_REPLAY_SESSION_RATE` | 0 to 1: the share of whole visits recorded and sent from the start. Default `0`: nothing is sent unless there is an error or the person attaches it to a report. |
-| `SENTRY_PROFILES` | `1` adds CPU profiles to the traced requests. Default off. Uses the optional `@sentry/profiling-node` package; if it cannot load on your platform, profiling is skipped. |
+| `SENTRY_PROFILES` | `1` profiles the server process continuously. Default off. Uses the optional `@sentry/profiling-node` package; if it cannot load on your platform, profiling is skipped. |
 
 What is sent: unhandled errors in the server and in the browser, server
 requests that end in a 5xx, a sample of performance traces, and the internal id
@@ -217,50 +247,106 @@ docker build \
   --build-arg SENTRY_ORG=my-org --build-arg SENTRY_PROJECT=my-project \
   --build-arg SENTRY_URL=https://de.sentry.io \
   --secret id=sentry_auth_token,src=./sentry-token.txt \
-  -t folio .
+  -t sotai .
 ```
+
+### Optional request tracing (off by default)
+
+The server can send a trace of each sampled request to an OpenTelemetry
+receiver over OTLP/HTTP. A trace holds the route, the status, the timings and
+the database statements with placeholders. It never holds query strings,
+tokens in paths, headers, cookies, bodies, statement parameters or the
+caller's address. When `SENTRY_DSN` is also set, the same traces go to Sentry,
+and each error report joins the trace of its request.
+
+| Setting | What it does |
+|---|---|
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | Base URL of the receiver, for example `http://otel.example.com:4318`. Empty means off: no module is instrumented and no connection opens. |
+| `SENTRY_TRACES_SAMPLE_RATE` | Share of requests traced, 0 to 1. Default `0.1`. |
+| `OTEL_SERVICE_NAME` | `service.name` of the traces. Default `sotai`. |
+| `FOLIO_SERVICE_NAMESPACE` | `service.namespace`, to tell instances apart in a shared receiver. Default `sotai`. |
+
+`service.version` is the build's `FOLIO_RELEASE`. Health checks and static
+files are not traced.
 
 ### The secret
 
-Folio encrypts saved git tokens and AI keys (personal, space and instance
-keys) with `FOLIO_SECRET`. If you leave it empty, a random one is generated on first start and stored on the
-data volume as `/app/data/.folio-secret`. It is included in the data backup
-described below.
+`FOLIO_SECRET` must be at least 32 characters long. Sotai uses it to encrypt
+saved AI keys, to sign session cookies and to encrypt sign-in
+state. If you leave it empty with the
+bundled compose file, a random one (64 hex characters) is generated on first
+start and stored on the data volume as `/app/data/.sotai-secret`. It is
+included in the data backup described below.
 
-If you set your own, never change it afterwards: credentials saved earlier
-would stop decrypting and would have to be entered again.
+If you set your own (`openssl rand -hex 32`), never change it afterwards.
+Credentials saved earlier would stop decrypting and would have to be entered
+again. It also signs everybody out.
 
-### Sign in with Google
+### Accounts and invitations
 
-Create an OAuth client in the Google Cloud Console, register the redirect URI
-`<PUBLIC_URL>/api/auth/google/callback`, and set the three `GOOGLE_*` values.
-List the email domains that may sign in — with an empty list Google sign-in
-lets nobody in.
+Accounts come from invitations only. The one exception is the address in
+`FOLIO_BOOTSTRAP_ADMIN_EMAIL`: it may sign up once without an invitation and
+becomes an instance administrator.
 
-### Connect with GitHub
+Only an instance administrator creates invitations. Each invitation names one
+email address, works once and expires after 7 days by default (90 days at
+most). An administrator can revoke it.
 
-Lets people link their github.com account in "Git access" with one click
-instead of pasting a personal access token. It is not a way to sign in to
-Folio: the person must already be signed in.
+### Sign in with Microsoft
 
-1. On GitHub, open the settings of your organization (or your own account),
-   **Developer settings → OAuth Apps → New OAuth App**. Use an OAuth App, not a
-   GitHub App: OAuth App tokens do not expire, so connected spaces keep
-   syncing.
-2. Homepage URL: your `PUBLIC_URL`. Authorization callback URL:
-   `<PUBLIC_URL>/api/auth/github-connect/callback`. Leave "Enable Device Flow"
-   off.
-3. Generate a client secret and set `GITHUB_CLIENT_ID` and
-   `GITHUB_CLIENT_SECRET`. `FOLIO_SECRET` must be set too (it always is with
-   the bundled compose file).
-4. If an organization restricts third-party application access, an owner of
-   that organization approves the app once (GitHub shows a "Request" button
-   on the consent screen); until then its private repositories do not appear.
+1. In Microsoft Entra ID, register an application (**App registrations → New
+   registration**). Register the redirect URI
+   `<PUBLIC_URL>/api/auth/callback/entra`.
+2. Create a client secret.
+3. Set `ENTRA_TENANT_ID` (one or more tenant ids, comma-separated),
+   `ENTRA_CLIENT_ID` and `ENTRA_CLIENT_SECRET`. Sotai accepts a sign-in only
+   when the `tid` claim of the ID token is in the list.
 
-Folio asks for the `repo` scope, which gives access to every repository the
-person can reach. For narrower access, people can still paste a fine-grained
-token (Contents: read and write, Metadata: read) instead. Connecting replaces
-a github.com token saved earlier. GitHub Enterprise Server keeps using tokens.
+A new Microsoft user is created at the first sign-in and is not an
+administrator. Sotai does not link a Microsoft sign-in to an existing password
+account with the same email: it refuses that sign-in.
+
+#### Directory sync
+
+Sotai can read the people and groups of the app from Microsoft Graph (see
+[ADR 0028](adr/0028-entra-sync-pulls-from-graph.md)). It uses the same
+`ENTRA_CLIENT_ID` and `ENTRA_CLIENT_SECRET`, and needs no new secret.
+
+1. On the app registration, add the **application** permissions
+   `User.Read.All`, `GroupMember.Read.All` and `Application.Read.All`, and ask
+   an administrator of the tenant to grant consent.
+2. On the **enterprise application** of the same app, turn on **Assignment
+   required**, and assign the users and groups that may use Sotai. Only the
+   assigned users, and the members of assigned groups, are synced. Each
+   assigned group becomes a synced group in Sotai.
+3. Open **Access → People** as an instance administrator. The **Entra sync**
+   block shows the last run, and **Sync now** runs it at once.
+
+A run adds new people, enables returning ones, updates names and work emails,
+and disables people who are no longer assigned or whose Entra account is
+disabled. It removes a person whom Entra has deleted. A local account with the
+same work email is converted to a Microsoft account. If a run would disable or
+remove more than 10 people (or more than 10 % of the synced people), or nobody
+is assigned, it changes nothing and waits: choose **Apply held changes** to
+confirm. The button confirms the plan shown on the screen; if Entra has changed
+since, the run holds again with the new plan.
+
+A run turns off only what it turned off. A person whom an administrator
+disabled in Sotai stays disabled until an administrator enables them. If
+Entra removes that person from the app, the run also records its own reason,
+so an administrator's enable does not turn the person on while Entra still
+excludes them. A group that Entra unassigns is deleted in Sotai; if Entra
+assigns it again, Sotai creates a new group for it, and the old group's space
+roles do not return.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `ENTRA_GRAPH_URL` | `https://graph.microsoft.com/v1.0` | Microsoft Graph base URL. |
+| `ENTRA_SYNC_INTERVAL_MINUTES` | `15` | Minutes between runs. `0` turns the schedule off; **Sync now** still works. |
+
+The token comes from the origin of `ENTRA_ISSUER`.
+
+A reverse proxy must pass `/api/*` and `/.well-known/*` to Sotai.
 
 ### Public sites
 
@@ -271,9 +357,9 @@ of the three addresses below needs nothing from the operator; the other two do.
 
 | Address | What the operator does |
 |---|---|
-| `https://wiki.example.com/public/<space>` | Nothing. It works as soon as the space is public. Set `PUBLIC_URL` to the public address of your Folio. |
+| `https://wiki.example.com/public/<space>` | Nothing. It works as soon as the space is public. Set `PUBLIC_URL` to the public address of your Sotai. |
 | `https://<label>.sites.example.com` | Set `PUBLIC_SITES_DOMAIN=sites.example.com`, then the steps below. A space administrator then picks the label. |
-| `https://docs.example.com` (a custom domain) | The domain's owner adds `CNAME docs.example.com` pointing to the host of `PUBLIC_URL`; the reverse proxy routes that host to Folio and holds a certificate for it. The space administrator types the domain into the publishing settings. |
+| `https://docs.example.com` (a custom domain) | The domain's owner adds `CNAME docs.example.com` pointing to the host of `PUBLIC_URL`; the reverse proxy routes that host to Sotai and holds a certificate for it. The space administrator types the domain into the publishing settings. |
 
 **Subdomains.** Use a domain of its own for sites, such as
 `sites.example.com`, not `*.example.com`: a wildcard would catch every other
@@ -284,12 +370,12 @@ service you run. A site's host is exactly one label under it.
 2. A wildcard certificate for `*.sites.example.com` on the reverse proxy. Wildcard
    certificates need a DNS challenge, so the proxy needs access to your DNS
    provider.
-3. The reverse proxy sends those hosts to Folio (port 4870 in the image),
+3. The reverse proxy sends those hosts to Sotai (port 4870 in the image),
    keeps the original `Host` header and passes WebSocket connections on
    `/collab` through, or data tables on the site will not update live.
 
 **Custom domains** need the same proxy settings for each domain, with an
-ordinary certificate. Folio recognizes a site by the `Host` header (behind a
+ordinary certificate. Sotai recognizes a site by the `Host` header (behind a
 trusted proxy, `X-Forwarded-Host`), so the proxy must not rewrite it. A domain
 is typed without a scheme or path, cannot be the host of `PUBLIC_URL` and
 cannot lie under `PUBLIC_SITES_DOMAIN` (use the subdomain field for that). A
@@ -313,7 +399,7 @@ own reverse proxy in front. With nginx, for example, `server_name
 `Upgrade` and `X-Forwarded-*` headers as on the main host.
 
 **Behind a proxy, set `TRUST_PROXY=true`.** The limits on downloads and on
-questions to Folio AI are counted per address; without it every visitor shares
+questions to Sotai AI are counted per address; without it every visitor shares
 the proxy's address and therefore one budget.
 
 **What to know before publishing.**
@@ -323,39 +409,28 @@ the proxy's address and therefore one budget.
   inherited** by child pages, so look at the whole tree and lock each page that
   must stay closed.
 - Search engines may index a public site unless an administrator switches
-  "Allow search engines to index this site" off in the publishing dialog. The
-  public demo is never indexed.
+  "Allow search engines to index this site" off in the publishing dialog.
 - A reader on a subdomain or custom domain is always anonymous, even if signed
   in on the main address (the session cookie belongs to one host). "Sign in" on
   the site leads to the main address.
 - The limits and the cache of site hosts live in the memory of the server
   process. After you change a site's address or turn publishing off, allow up
   to ten seconds.
-- **Ask Folio AI** on a public site is opt-in per space and runs on the key of
+- **Ask Sotai AI** on a public site is opt-in per space and runs on the key of
   the space, else of the instance, else `CURSOR_API_KEY`; the owner of that key
-  pays for visitors' questions. Without any of them the site says that Folio AI
+  pays for visitors' questions. Without any of them the site says that Sotai AI
   is not set up.
-- In the public demo the Folio Handbook is published at
-  <https://demo.foliowiki.online/public/folio-handbook>; you can try the dialog
-  there (no subdomain, custom domain or Ask), and everything resets daily.
 
-**Public sites: SEO files in the repository.** Folio answers `robots.txt` and
-`sitemap.xml` itself, per host, so there is nothing to place on disk and no new
-environment variable. The look of a site (title, description, language,
-favicon, logo, social image, stylesheet) and the PDF header and footer are
-files in a `.folio/` folder in the repository, at the root of the space's
-content (`docs/.folio/` for a space with a root path). Administrators edit
-them on the space's **Site & PDF settings** page; each save is a commit that
-the usual sync pushes like any page edit, so the files are ordinary repository
-content to back up and review. If your reverse proxy answers `/robots.txt` or
-`/sitemap.xml` itself, let the hosts of public sites reach Folio instead, and
-keep the original `Host` header: the canonical links and the sitemap are built
-from the primary address chosen in the publishing dialog.
+**Public-site metadata.** Sotai serves `robots.txt` and `sitemap.xml` per host.
+Site and PDF settings live in Postgres; the asset store holds images and fonts.
+Space administrators edit them on **Site & PDF settings**. Let public-site
+requests reach Sotai with the original `Host` header. Canonical links and
+sitemaps use the primary address chosen in the publishing dialog.
 
 ## Updating
 
 ```bash
-cd folio
+cd sotai
 git pull
 docker compose up -d --build
 ```
@@ -365,43 +440,48 @@ a backup first.
 
 ## Backup and restore
 
-Folio keeps data in two places, and a backup needs both:
+Stop application writes before you capture a backup. Keep these together:
 
-- the **data volume** — the git repositories of the spaces and uploaded files;
-- the **database** — accounts, access rights, the search index and the state
-  of collaborative editing.
+- Postgres: page bodies, versions, snapshots, access rules and operational data.
+- `/app/data`: local assets, the generated secret and assistant state.
+- If you use S3, the bucket as well. A data-volume archive does not contain S3 blobs.
+- The environment configuration, including `FOLIO_SECRET`, stored privately.
 
-Back up:
+For a local backend:
 
 ```bash
-docker compose exec -T postgres pg_dump -U folio folio > folio-db.sql
-docker compose exec -T app tar czf - -C /app/data . > folio-data.tgz
+docker compose stop app
+docker compose exec -T postgres pg_dump -U sotai sotai > sotai-db.sql
+docker compose run --rm -T --no-deps --entrypoint tar app czf - -C /app/data . > sotai-data.tgz
+docker compose start app
 ```
+
+For S3, capture the bucket while writes are stopped and before restarting the
+app. The app does not copy assets between backends. Restore with the same
+backend and all referenced blobs.
 
 Restore onto a fresh installation (no accounts created yet):
 
 ```bash
 docker compose up -d --wait postgres
-docker compose exec -T postgres psql -U folio -d folio -q < folio-db.sql
-docker compose run --rm -T --no-deps --entrypoint sh app -c 'tar xzf - -C /app/data' < folio-data.tgz
+docker compose exec -T postgres psql -U sotai -d sotai -q < sotai-db.sql
+docker compose run --rm -T --no-deps --entrypoint sh app -c 'tar xzf - -C /app/data' < sotai-data.tgz
 docker compose up -d
 ```
 
-Spaces connected to a remote Git repository also keep their pages in that
-repository after each synchronization.
+Restore the matching bucket before you start an S3-backed installation.
 
 ## One-click and PaaS
 
-Ready-made kits install Folio from the published image
-(`ghcr.io/evergreen-it-dev/folio`, for amd64 and arm64) without building
+Ready-made kits install Sotai from the published image
+(`ghcr.io/joshka0/sotai`, for amd64 and arm64) without building
 anything. Each kit has its own README with steps, settings, updating and backup.
-Prefer to look first? [Try the public demo](https://demo.foliowiki.online) — pick Sam on the sign-in screen. The login is shared and the data resets every 24 hours, so don't enter personal data or API keys.
 
 | Platform | How | Kit |
 |---|---|---|
 | Any Linux server | one command: `install.sh` | [deploy/vps](../deploy/vps/) |
-| Coolify | paste a Compose file (tested: Folio's own production runs on Coolify) | [deploy/coolify](../deploy/coolify/) |
-| Railway | [one-click template](https://railway.com/deploy/folio) | [deploy/railway](../deploy/railway/) |
+| Coolify | paste a Compose file (tested: Sotai's own production runs on Coolify) | [deploy/coolify](../deploy/coolify/) |
+| Railway | [one-click template](https://railway.com/deploy/sotai) | [deploy/railway](../deploy/railway/) |
 | Render | Blueprint, paid plan (disk) | [deploy/render](../deploy/render/) |
 | DigitalOcean | Droplet with cloud-init | [deploy/digitalocean](../deploy/digitalocean/) |
 | Dokploy | compose + template files | [deploy/dokploy](../deploy/dokploy/) |
@@ -417,7 +497,7 @@ a space, a page, real-time editing).
 
 ## Other platforms
 
-Folio can run anywhere that runs a container from the `Dockerfile` and
+Sotai can run anywhere that runs a container from the `Dockerfile` and
 provides all of the following:
 
 - **a long-running process** — not functions that start per request;
@@ -427,10 +507,9 @@ provides all of the following:
 - environment variables `PUBLIC_URL`, `FOLIO_SECRET`, `NODE_ENV=production`,
   `PORT=4870`.
 
-Serverless hosting — Vercel, Netlify, Cloudflare Pages and similar — cannot
-run Folio: it has no persistent disk for the Git repositories and does not
-keep a process alive for WebSocket connections. DigitalOcean's App Platform
-cannot either, because it has no persistent volumes; use a Droplet.
+Sotai needs a process that stays alive for WebSocket connections. Per-request
+functions cannot host it. The kits use a persistent `/app/data` volume for
+local assets and assistant state; Postgres is the durable text store.
 
 ## When something goes wrong
 
@@ -448,8 +527,8 @@ docker compose logs app --tail 100
 **Signing in does nothing on a server.** The address in the browser and
 `PUBLIC_URL` must match, including `http` or `https`.
 
-**A public site's address opens the main Folio, a 404 or a certificate error.**
-Check that the host reaches Folio with its original `Host` header, that a
+**A public site's address opens the main Sotai, a 404 or a certificate error.**
+Check that the host reaches Sotai with its original `Host` header, that a
 subdomain is exactly one label under `PUBLIC_SITES_DOMAIN`, that a custom
 domain's DNS and certificate exist, and that a host is not the host of
 `PUBLIC_URL`. A change to a site's settings takes up to ten seconds to apply.
@@ -462,3 +541,25 @@ pass WebSocket connections on `/collab` for that host.
 ```bash
 docker compose down --volumes
 ```
+
+### PDF text extraction
+
+The image includes Poppler and Tesseract with English data. One background
+worker extracts PDF text for search and MCP. Original file bytes do not change.
+For source development, provide `pdfinfo`, `pdftoppm` and `tesseract` with
+English data on `PATH`.
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `OCR_MAX_PAGES` | `50` | Maximum PDF pages per job; a positive integer. |
+
+A job has an 80-second deadline from its first claim and at most three
+attempts. Each parser command has a 20-second wall limit. The page cap is a
+maximum, not guaranteed capacity: a complex PDF below the cap can exceed
+the deadline. Encrypted, corrupt and over-limit PDFs remain downloadable.
+MCP reports `failed` and a fixed reason. A restart recovers unfinished jobs
+within their existing budget. Run one app process per database (ADR 0008).
+
+The Linux image also enforces child address-space, CPU-time and file-size
+limits. Source development on macOS enforces CPU time and file size only.
+See [OCR processing bounds](adr/0011-ocr-processing-bounds.md).

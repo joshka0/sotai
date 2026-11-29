@@ -1,0 +1,435 @@
+{
+  "mode": {
+    "source": "Source",
+    "live": "Édition en direct",
+    "reading": "Lecture",
+    "sourceTitle": "Modifier le markdown brut",
+    "liveTitle": "Modifier avec mise en forme en direct",
+    "readingTitle": "Voir la page rendue",
+    "aria": "Mode éditeur",
+    "pick": "Mode : {{mode}}. Changer"
+  },
+  "status": {
+    "connected": "connecté",
+    "connecting": "connexion en cours",
+    "offline": "hors ligne",
+    "title": "Collaboration : {{state}}",
+    "peers": "· {{count}} de plus",
+    "unsaved": "modifications non enregistrées",
+    "unsavedShort": "Non enregistré",
+    "chipLive": "En direct",
+    "chipSaved": "Enregistré",
+    "chipViewing": "{{count}} en train de voir",
+    "chipConnecting": "Reconnexion…",
+    "chipOffline": "Hors ligne · modifications conservées sur cet appareil",
+    "unsavedHint": "Le serveur n'a pas confirmé vos dernières modifications. Elles sont conservées dans ce navigateur — ne fermez pas l'onglet. Si cela persiste, vous n'êtes peut-être pas autorisé à modifier cette page."
+  },
+  "readonly": "Lecture seule",
+  "commentMark": {
+    "replies": "Réponses : {{count}}"
+  },
+  "loadingPage": "Chargement de la page…",
+  "unavailableOffline": "Cette page n'est pas disponible hors ligne : elle n'a pas encore été ouverte sur cet appareil. Elle se chargera automatiquement dès que la connexion sera rétablie.",
+  "connecting": "Connexion en cours…",
+  "placeholder": "Écrivez du markdown — « / » insère un bloc, ⌘F recherche dans la page.",
+  "pagesHeader": "Rechercher des pages — commencez à taper",
+  "emptyHint": {
+    "insert": " — insérer un bloc (table, diagramme, image…)",
+    "links": " — lien vers une page      (( — emoji      :nom — emoji par nom",
+    "search": " — recherche et navigation"
+  },
+  "table": {
+    "addRow": "Ligne",
+    "addRowTitle": "Ajouter une ligne",
+    "addColumn": "Colonne",
+    "addColumnTitle": "Ajouter une colonne",
+    "source": "Source",
+    "sourceTitle": "Afficher la source markdown",
+    "deleteColumn": "Supprimer la colonne",
+    "deleteRow": "Supprimer la ligne",
+    "headerPlaceholder": "Colonne {{n}}",
+    "errorMoved": "La table a changé — modification non appliquée",
+    "errorParse": "Impossible d'analyser la table — modification non appliquée",
+    "columnMenu": "Colonne {{n}} : menu",
+    "rowMenu": "Ligne {{n}} : menu",
+    "cellMenu": "Cellule : menu",
+    "insertColumnHere": "Insérer une colonne ici",
+    "insertRowHere": "Insérer une ligne ici",
+    "insertColumnBefore": "Insérer une colonne à gauche",
+    "insertColumnAfter": "Insérer une colonne à droite",
+    "insertRowAbove": "Insérer une ligne au-dessus",
+    "insertRowBelow": "Insérer une ligne en dessous",
+    "alignLeft": "Aligner à gauche",
+    "alignCenter": "Aligner au centre",
+    "alignRight": "Aligner à droite",
+    "alignNone": "Pas d'alignement",
+    "merge": "Fusionner les cellules",
+    "unmerge": "Annuler la fusion des cellules",
+    "background": "Arrière-plan",
+    "emoji": "Emoji…",
+    "resetWidth": "Largeurs de colonnes automatiques",
+    "columnWidth": "Largeur de la colonne {{n}} — faire glisser",
+    "tableWidth": "Largeur de la table — faire glisser le bord extérieur",
+    "widthGroup": "Largeur de la table",
+    "widthNarrow": "Table étroite",
+    "widthMedium": "Table moyenne",
+    "widthFull": "Table pleine largeur",
+    "bg": {
+      "yellow": "Jaune",
+      "green": "Vert",
+      "teal": "Sarcelle",
+      "blue": "Bleu",
+      "purple": "Violet",
+      "red": "Rose",
+      "orange": "Orange",
+      "gray": "Gris",
+      "none": "Aucun fond"
+    }
+  },
+  "cellSlash": {
+    "aria": "Insérer du contenu dans la cellule",
+    "bullet": "Liste à puces",
+    "task": "Liste de contrôle",
+    "ordered": "Liste numérotée",
+    "heading1": "Titre 1",
+    "heading2": "Titre 2",
+    "heading3": "Titre 3",
+    "link": "Lien",
+    "linkPlaceholder": "texte"
+  },
+  "format": {
+    "aria": "Mise en forme du texte",
+    "bold": "Gras",
+    "italic": "Italique",
+    "underline": "Souligné",
+    "strike": "Barré",
+    "code": "Code",
+    "highlight": "Surlignage",
+    "highlightColor": "Couleur de surlignage",
+    "highlightNone": "Aucun surlignage",
+    "quote": "Citation",
+    "link": "Lien",
+    "status": "Statut",
+    "comment": "Commentaire"
+  },
+  "toolbar": {
+    "aria": "Barre d'outils de commande",
+    "more": "Plus de commandes",
+    "moreShort": "Plus",
+    "unpin": "Masquer la barre d'outils ({{key}})",
+    "show": "Afficher la barre d'outils de commande ({{key}})",
+    "hint": "Barre d'outils masquée. Réaffichez-la avec le bouton à côté du sélecteur de mode, ou {{key}} ; « / » insère un bloc.",
+    "indent": "Imbriquer l'élément de liste",
+    "dedent": "Désimbriquer l'élément de liste"
+  },
+  "html": {
+    "title": "Bloc HTML — modifiez-le dans la source"
+  },
+  "details": {
+    "toggle": "Développer ou réduire",
+    "untitled": "Détails",
+    "empty": "Rien à l'intérieur pour le moment",
+    "editHint": "Bloc réductible — modifiez-le dans la source"
+  },
+  "preview": {
+    "loading": "Chargement…",
+    "missing": "Page introuvable"
+  },
+  "image": {
+    "clickToEdit": "Cliquez pour ouvrir la source markdown",
+    "edit": "Modifier l'image",
+    "description": "Description",
+    "descriptionPlaceholder": "Décrivez l'image",
+    "size": "Taille",
+    "sizeAuto": "Automatique",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "notFound": "Image introuvable : {{src}}"
+  },
+  "task": {
+    "done": "Tâche terminée",
+    "notDone": "Tâche non terminée"
+  },
+  "upload": {
+    "failed": "Impossible de télécharger {{name}}",
+    "onlyImages": "Seules les images peuvent être insérées",
+    "listLabel": "Fichiers en cours de pièce jointe",
+    "uploading": "Téléchargement",
+    "offline": "Connectez-vous pour télécharger des fichiers",
+    "cancel": "Annuler",
+    "retry": "Réessayer",
+    "remove": "Supprimer",
+    "announce": "{{name}} : {{state}}",
+    "reason": {
+      "session": "Reconnectez-vous pour télécharger",
+      "access": "Vous ne pouvez pas joindre de fichiers à cette page",
+      "size": "Le fichier dépasse 50 Mio",
+      "rate": "Trop de téléchargements. Réessayez plus tard",
+      "storage": "Le stockage est indisponible. Réessayez",
+      "timeout": "Le téléchargement a expiré",
+      "connection": "La connexion a échoué",
+      "unsaved": "Attendez que la page soit enregistrée, puis réessayez"
+    },
+    "reading": {
+      "edit": "Modifiez pour joindre des fichiers",
+      "denied": "Vous avez besoin d'un accès en modification pour joindre des fichiers",
+      "ready": "Fichiers prêts à joindre : {{count}}. Après un rechargement, choisissez-les à nouveau.",
+      "discard": "Ignorer"
+    }
+  },
+  "pasteChooser": {
+    "title": "Un document markdown a été collé",
+    "lines": "Un document markdown a été collé ({{count}} lignes)",
+    "body": "Insérer dans le corps",
+    "link": "Créer une page enfant et insérer un lien",
+    "cancel": "Annuler",
+    "failed": "Impossible de créer la page",
+    "untitled": "Document collé"
+  },
+  "emoji": {
+    "searchPlaceholder": "Rechercher un emoji…"
+  },
+  "mermaid": {
+    "edit": "Modifier le diagramme",
+    "notFound": "Impossible de trouver le bloc de diagramme",
+    "doubleClickToEdit": "Faites glisser pour déplacer, Ctrl/⌘ + molette pour zoomer, double-cliquez pour modifier",
+    "zoomIn": "Zoom avant",
+    "zoomOut": "Zoom arrière",
+    "zoomReset": "Ajuster le diagramme",
+    "modalAria": "Éditeur de diagramme",
+    "modalTitle": "Diagramme Mermaid",
+    "fullscreen": "Ouvrir en plein écran",
+    "restore": "Quitter le plein écran",
+    "close": "Fermer",
+    "templates": "Modèles",
+    "replaceConfirm": "Remplacer le code actuel par ce modèle ?",
+    "hint": "⌘/Ctrl + Entrée — enregistrer · Échap — annuler",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "deleted": "Le bloc de diagramme a été supprimé — modifications non enregistrées",
+    "changed": "Le bloc de diagramme a changé — modifications non enregistrées",
+    "visualLoading": "Chargement de l'éditeur visuel…",
+    "visualFailed": "L'éditeur visuel n'a pas pu traiter ce diagramme — modifiez le code à gauche, prévisualisez à droite",
+    "connect": "Connecter",
+    "connectTitle": "Mode connexion : faites glisser d'un nœud à un autre",
+    "addHint": "(+) ajoute un élément connecté, la poignée à côté fait glisser un lien ; (+) sur un lien l'insère dedans",
+    "linkTitle": "Faites glisser d'ici vers un autre élément pour les connecter",
+    "addTitle": "Ajouter {{thing}} au canevas",
+    "addHintFlat": "(+) sur un élément en ajoute un de plus",
+    "addHintSequence": "(+) sur une ligne de vie insère un événement ; faites-le glisser vers un autre participant pour les connecter",
+    "plus": {
+      "grow": "Ajouter {{thing}} et le connecter",
+      "split": "Insérer {{thing}} dans cette connexion",
+      "child": "Ajouter {{thing}} à l'intérieur",
+      "append": "Ajouter {{thing}}"
+    },
+    "label": {
+      "node": "Nœud",
+      "state": "État",
+      "class": "Classe",
+      "entity": "Entité",
+      "participant": "Participant",
+      "task": "Tâche",
+      "slice": "Tranche",
+      "period": "Période",
+      "idea": "Idée",
+      "item": "Élément"
+    },
+    "thing": {
+      "node": "un nœud",
+      "state": "un état",
+      "class": "une classe",
+      "entity": "une entité",
+      "participant": "un participant",
+      "task": "une tâche",
+      "slice": "une tranche",
+      "period": "une période",
+      "idea": "une idée",
+      "item": "un élément"
+    },
+    "new": {
+      "node": "Nouveau nœud",
+      "state": "Nouvel état",
+      "class": "NouvelleClasse",
+      "entity": "NOUVELLE_ENTITÉ",
+      "participant": "Nouveau participant",
+      "task": "Nouvelle tâche",
+      "slice": "Nouvelle tranche",
+      "period": "Nouvelle période : Nouvel événement",
+      "idea": "Nouvelle idée",
+      "item": "Nouvel élément"
+    }
+  },
+  "template": {
+    "flowchart": "Diagramme de flux",
+    "sequence": "Séquence",
+    "class": "Classes",
+    "state": "États",
+    "er": "Diagramme ER",
+    "gantt": "Gantt",
+    "timeline": "Chronologie",
+    "pie": "Camembert",
+    "mindmap": "Carte mentale"
+  },
+  "fence": {
+    "mermaid": "Un diagramme au lieu de code"
+  },
+  "templateCode": {
+    "flowchart": "flowchart TD\n  A[Début] --> B{Condition ?}\n  B -- oui --> C[Action]\n  B -- non --> D[Autre]\n  C --> E[Fin]\n  D --> E",
+    "sequence": "sequenceDiagram\n  participant A as Client\n  participant S as Serveur\n  A->>S: Requête\n  S-->>A: Réponse\n  Note over A,S: échange terminé",
+    "class": "classDiagram\n  class Page {\n    +string id\n    +string titre\n    +render()\n  }\n  class Espace\n  Espace \"1\" --> \"*\" Page",
+    "state": "stateDiagram-v2\n  [*] --> Brouillon\n  Brouillon --> Publié: publier\n  Publié --> Archivé: archiver\n  Archivé --> [*]",
+    "er": "erDiagram\n  ESPACE ||--o{ PAGE : contient\n  PAGE ||--o{ RESSOURCE : intègre\n  PAGE {\n    string id\n    string titre\n  }",
+    "gantt": "gantt\n  title Plan de travail\n  dateFormat YYYY-MM-DD\n  section Étape 1\n  Analyse :a1, 2026-01-05, 7d\n  Développement :after a1, 14d",
+    "timeline": "timeline\n  title Historique du projet\n  2024 : Idée\n  2025 : Prototype : Premiers utilisateurs\n  2026 : Lancement",
+    "pie": "pie showData\n  title Répartition du temps\n  \"Développement\" : 45\n  \"Révision\" : 25\n  \"Réunions\" : 30",
+    "mindmap": "mindmap\n  root(({{productName}}))\n    Pages\n      Markdown\n      Diagrammes\n    Collaboration\n      CRDT\n      Curseurs"
+  },
+  "slash": {
+    "heading1": {
+      "name": "Titre 1",
+      "description": "Grand titre de section"
+    },
+    "heading2": {
+      "name": "Titre 2",
+      "description": "Sous-titre"
+    },
+    "heading3": {
+      "name": "Titre 3",
+      "description": "Titre de troisième niveau"
+    },
+    "text": {
+      "name": "Texte brut",
+      "description": "Un paragraphe sans mise en forme"
+    },
+    "list": {
+      "name": "Liste à puces",
+      "description": "Éléments avec puces"
+    },
+    "ordered": {
+      "name": "Liste numérotée",
+      "description": "Éléments dans l'ordre"
+    },
+    "task": {
+      "name": "Liste de contrôle",
+      "description": "Tâches avec cases à cocher"
+    },
+    "table": {
+      "name": "Table",
+      "description": "Une grille modifiable directement sur la page"
+    },
+    "columns2": {
+      "name": "2 colonnes",
+      "description": "Mise en page sans bordure sur deux colonnes"
+    },
+    "columns3": {
+      "name": "3 colonnes",
+      "description": "Mise en page sans bordure sur trois colonnes"
+    },
+    "columns4": {
+      "name": "4 colonnes",
+      "description": "Mise en page sans bordure sur quatre colonnes"
+    },
+    "columns5": {
+      "name": "5 colonnes",
+      "description": "Mise en page sans bordure sur cinq colonnes"
+    },
+    "code": {
+      "name": "Bloc de code",
+      "description": "Bloc à chasse fixe avec coloration syntaxique"
+    },
+    "mermaid": {
+      "name": "Diagramme Mermaid",
+      "description": "Un diagramme à partir de texte, dessiné automatiquement",
+      "code": "flowchart TD\nA[Début] --> B[Fin]"
+    },
+    "image": {
+      "name": "Image",
+      "description": "Téléverser un fichier depuis votre ordinateur"
+    },
+    "link": {
+      "name": "Lien",
+      "description": "Encapsuler la sélection dans un lien"
+    },
+    "imageLink": {
+      "name": "Image par URL",
+      "description": "Insérer le balisage avec un chemin manuellement"
+    },
+    "quote": {
+      "name": "Citation",
+      "description": "Une citation en retrait"
+    },
+    "note": {
+      "name": "Note",
+      "description": "Un encadré avec une information neutre"
+    },
+    "tip": {
+      "name": "Astuce",
+      "description": "Un encadré avec un conseil"
+    },
+    "important": {
+      "name": "Important",
+      "description": "Un encadré avec le point clé"
+    },
+    "warning": {
+      "name": "Avertissement",
+      "description": "Un encadré à propos d'un risque"
+    },
+    "expand": {
+      "name": "Développer",
+      "description": "Un bloc qui masque les détails",
+      "summary": "Titre"
+    },
+    "emoji": {
+      "name": "Emoji",
+      "description": "Choisir un symbole dans la palette"
+    },
+    "divider": {
+      "name": "Séparateur",
+      "description": "Une ligne horizontale entre les blocs"
+    },
+    "taskPage": {
+      "name": "Page de tâche",
+      "description": "Nouvelle page dans Tâches avec l'état À faire",
+      "prompt": "Titre de la tâche",
+      "modalAria": "Nouvelle page de tâche",
+      "modalTitle": "Nouvelle tâche",
+      "hint": "Entrée crée, Échap annule",
+      "cancel": "Annuler",
+      "create": "Créer",
+      "close": "Fermer",
+      "createFailed": "Impossible de créer la page de tâche : {{message}}"
+    },
+    "pagetree": {
+      "name": "Arborescence de pages",
+      "description": "Pages enfants de cette page sous forme de liste"
+    },
+    "status": {
+      "name": "Statut",
+      "description": "Un badge de statut coloré, comme un losange Confluence"
+    }
+  },
+  "base": {
+    "editHint": "Vue de base — modifiez son YAML dans la source",
+    "badge": "BASE"
+  },
+  "pagetree": {
+    "placeholder": "Arborescence de pages (profondeur {{depth}})",
+    "badge": "ARBRE",
+    "editHint": "Arborescence de pages — modifiez-la dans la source"
+  },
+  "statusTag": {
+    "edit": "Modifier le statut",
+    "text": "Texte du statut",
+    "color": "Couleur du statut",
+    "defaultText": "Statut",
+    "colors": {
+      "grey": "Gris",
+      "blue": "Bleu",
+      "green": "Vert",
+      "yellow": "Jaune",
+      "red": "Rouge",
+      "purple": "Violet"
+    }
+  }
+}

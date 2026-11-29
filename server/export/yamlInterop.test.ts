@@ -23,6 +23,7 @@ describe('js-yaml interop', () => {
     const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as {
       dependencies?: Record<string, string>;
     };
+
     expect(pkg.dependencies?.['js-yaml']).toBeTruthy();
   });
 

@@ -85,7 +85,7 @@ export function PageChrome({ pageId, space, icon, cover, canEdit, compact, allow
   });
 
   const uploadCover = useMutation({
-    mutationFn: (file: File) => api.uploadAsset(space, file),
+    mutationFn: (file: File) => api.uploadAsset(space, pageId, file),
     onSuccess: (result) => {
       setOptimisticCover(result.url);
       save.mutate({ cover: result.url });
@@ -98,6 +98,7 @@ export function PageChrome({ pageId, space, icon, cover, canEdit, compact, allow
   function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = ''; // lets the same file be picked again later (e.g. re-uploading after a revert)
+
     if (file) uploadCover.mutate(file);
   }
 
@@ -109,19 +110,19 @@ export function PageChrome({ pageId, space, icon, cover, canEdit, compact, allow
 
       {allowCover && displayCover && (
         <div
-          className="group relative mb-2 h-40 w-full overflow-hidden rounded-lg bg-neutral-100 dark:bg-neutral-800 sm:h-52"
+          className="group relative mb-2 h-40 w-full overflow-hidden rounded-lg bg-surface-muted dark:bg-surface-muted sm:h-52"
           onMouseEnter={() => setHoveringCover(true)}
           onMouseLeave={() => setHoveringCover(false)}
         >
           {/* eslint-disable-next-line jsx-a11y/img-redundant-alt -- decorative banner, real title is the body's own H1 */}
           <img src={displayCover} alt="" className="h-full w-full object-cover" />
           {canEdit && (hoveringCover || busy) && (
-            <div className="absolute inset-0 flex items-end justify-end gap-1.5 bg-black/10 p-2">
+            <div className="absolute inset-0 flex items-end justify-end gap-1.5 bg-scrim p-2">
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => fileInputRef.current?.click()}
-                className="flex items-center gap-1 rounded-md bg-white/90 px-2 py-1 text-xs font-medium text-neutral-800 shadow hover:bg-white disabled:opacity-50"
+                className="flex items-center gap-1 rounded-md bg-surface px-2 py-1 text-xs font-medium text-foreground shadow hover:bg-surface disabled:opacity-50"
               >
                 <ImagePlus size={13} aria-hidden="true" /> {t('pageChrome.change')}
               </button>
@@ -132,7 +133,7 @@ export function PageChrome({ pageId, space, icon, cover, canEdit, compact, allow
                   setOptimisticCover(null);
                   save.mutate({ cover: null });
                 }}
-                className="flex items-center gap-1 rounded-md bg-white/90 px-2 py-1 text-xs font-medium text-neutral-800 shadow hover:bg-white disabled:opacity-50"
+                className="flex items-center gap-1 rounded-md bg-surface px-2 py-1 text-xs font-medium text-foreground shadow hover:bg-surface disabled:opacity-50"
               >
                 <ImageOff size={13} aria-hidden="true" /> {t('pageChrome.remove')}
               </button>
@@ -148,7 +149,7 @@ export function PageChrome({ pageId, space, icon, cover, canEdit, compact, allow
               type="button"
               disabled={busy}
               onClick={() => fileInputRef.current?.click()}
-              className="flex items-center gap-1 rounded-md px-2 py-1 text-xs text-neutral-400 hover:bg-neutral-100 hover:text-neutral-600 disabled:opacity-50 dark:hover:bg-neutral-800 dark:hover:text-neutral-300"
+              className="kit-bar-button"
             >
               <ImagePlus size={13} aria-hidden="true" /> {t('pageChrome.addCover')}
             </button>

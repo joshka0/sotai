@@ -80,19 +80,23 @@ export const DEFAULT_GRAPH_SETTINGS: GraphSettings = {
 
 const clamp = (v: unknown, min: number, max: number, fallback: number): number =>
   typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback;
+
 const bool = (v: unknown, fallback: boolean): boolean => (typeof v === 'boolean' ? v : fallback);
+
 const COLOR_RE = /^#[0-9a-f]{6}$/i;
 
 /** Settings read back from localStorage: anything missing or malformed takes its default. */
 export function sanitizeSettings(raw: unknown): GraphSettings {
   const d = DEFAULT_GRAPH_SETTINGS;
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+
   const groups = Array.isArray(r.groups)
     ? r.groups
         .filter((g): g is GraphGroup => !!g && typeof g === 'object' && typeof (g as GraphGroup).query === 'string' && COLOR_RE.test(String((g as GraphGroup).color)))
         .slice(0, 12)
         .map((g) => ({ query: g.query.slice(0, 300), color: g.color }))
     : [];
+
   return {
     search: typeof r.search === 'string' ? r.search.slice(0, 300) : d.search,
     showTags: bool(r.showTags, d.showTags),
@@ -116,7 +120,8 @@ export function sanitizeSettings(raw: unknown): GraphSettings {
   };
 }
 
-const PAGE_KINDS = new Set<GraphNodeKind>(['doc', 'board', 'folder', 'table', 'pdf', 'office', 'form', 'canvas', 'base']);
+const PAGE_KINDS = new Set<GraphNodeKind>(['doc', 'board', 'folder', 'table', 'pdf', 'office', 'form', 'base', 'artifact']);
+
 export const isPageNode = (n: Pick<GraphNode, 'kind'>): boolean => PAGE_KINDS.has(n.kind);
 
 /** A node matcher for a search-grammar query, or null when the query asks for nothing. */
@@ -124,19 +129,29 @@ export function compileQuery(q: string): ((n: GraphNode) => boolean) | null {
   const ast = parseSearchQuery(q);
   const words = [...ast.words, ...ast.phrases].map((w) => w.toLowerCase());
   const excluded = ast.excluded.map((w) => w.toLowerCase());
+
   if (!words.length && !excluded.length && !ast.tags.length && !ast.kinds.length && !ast.statuses.length && !ast.pathPrefixes.length) return null;
+
   return (n) => {
     const hay = `${n.title}\n${n.path ?? ''}`.toLowerCase();
+
     if (!words.every((w) => hay.includes(w))) return false;
+
     if (excluded.some((w) => hay.includes(w))) return false;
+
     if (ast.tags.length) {
       const tags = nodeTags(n);
+
       if (!ast.tags.every((t) => tags.some((x) => x === t || x.startsWith(`${t}/`)))) return false;
     }
+
     if (ast.kinds.length && !(ast.kinds as string[]).includes(n.kind)) return false;
+
     // `status:draft,todo`: the `todo` half is front matter the graph does not have, so the operator cannot exclude anything.
     if (ast.statuses.length && !ast.statusValues?.length && !(n.status && ast.statuses.includes(n.status))) return false;
+
     if (ast.pathPrefixes.length && !ast.pathPrefixes.some((p) => (n.path ?? '').startsWith(p))) return false;
+
     return true;
   };
 }
@@ -144,12 +159,15 @@ export function compileQuery(q: string): ((n: GraphNode) => boolean) | null {
 /** A page's tags; a tag node carries its own tag, so `tag:x` matches (and colours) it too. */
 function nodeTags(n: GraphNode): string[] {
   if (n.kind === 'tag') return [n.id.slice('tag:'.length)];
+
   return n.tags ?? [];
 }
 
 /** Colours that read on white and on near-black alike (Tailwind 500s). */
 export const PALETTE = ['#6366f1', '#f59e0b', '#10b981', '#ef4444', '#06b6d4', '#ec4899', '#84cc16', '#8b5cf6', '#f97316', '#14b8a6'];
+
 export const NEUTRAL = '#94a3b8';
+
 /** A page of another space (sky 500: apart from the palette's first colours, readable in both themes). */
 export const OTHER_SPACE_COLOR = '#0ea5e9';
 
@@ -160,7 +178,7 @@ export const KIND_COLORS: Record<GraphNodeKind, string> = {
   form: '#ec4899',
   pdf: '#ef4444',
   office: '#06b6d4',
-  canvas: '#84cc16',
+  artifact: '#0f766e',
   base: '#8b5cf6',
   folder: NEUTRAL,
   tag: '#65a30d',
@@ -206,19 +224,23 @@ export interface GraphView {
 function topFolder(n: GraphNode): string {
   const p = n.path ?? '';
   const i = p.indexOf('/');
+
   return i === -1 ? '' : p.slice(0, i);
 }
 
 /** The `max` most frequent values, most frequent first (ties by name). */
 function topValues(values: string[], max: number): string[] {
   const counts = new Map<string, number>();
+
   for (const v of values) counts.set(v, (counts.get(v) ?? 0) + 1);
+
   return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, max).map(([v]) => v);
 }
 
 export function nodeRadius(degree: number, settings: Pick<GraphSettings, 'sizeByDegree' | 'nodeSize'>, kind: GraphNodeKind): number {
   const base = settings.sizeByDegree ? 3 + Math.min(16, Math.sqrt(degree) * 1.5) : 4.5;
   const k = kind === 'tag' || kind === 'unresolved' || kind === 'file' ? 0.8 : 1;
+
   return base * settings.nodeSize * k;
 }
 
@@ -243,14 +265,17 @@ export function nodeLabel(n: Pick<GraphNode, 'title' | 'space' | 'spaceName'>): 
  */
 export function buildGraphView(data: Pick<GraphResponse, 'nodes' | 'edges'>, settings: GraphSettings, centerId?: string, labels: LegendLabels = DEFAULT_LABELS): GraphView {
   const match = compileQuery(settings.search);
+
   const kindAllowed = (n: GraphNode) =>
     (n.kind !== 'tag' || settings.showTags) && (n.kind !== 'file' || settings.showFiles) && (n.kind !== 'unresolved' || settings.showUnresolved);
 
   // 1. Pages through the query; the other kinds through their toggles, and only next to a kept page.
   const keptPages = new Set<string>();
+
   for (const n of data.nodes) if (isPageNode(n) && (n.id === centerId || !match || match(n))) keptPages.add(n.id);
   const byId = new Map(data.nodes.map((n) => [n.id, n]));
   const keptOthers = new Set<string>();
+
   for (const e of data.edges) {
     for (const [page, other] of [
       [e.source, e.target],
@@ -258,24 +283,31 @@ export function buildGraphView(data: Pick<GraphResponse, 'nodes' | 'edges'>, set
     ]) {
       if (!keptPages.has(page)) continue;
       const o = byId.get(other);
+
       if (o && !isPageNode(o) && kindAllowed(o)) keptOthers.add(other);
     }
   }
+
   const kept = (id: string) => keptPages.has(id) || keptOthers.has(id);
   let edges: GraphEdge[] = data.edges.filter((e) => kept(e.source) && kept(e.target) && (settings.showTree || e.kind !== 'tree'));
 
   // 2. Degree among what is shown; orphans out when asked (the centre stays).
   const degree = new Map<string, Set<string>>();
+
   const add = (a: string, b: string) => {
     let s = degree.get(a);
+
     if (!s) degree.set(a, (s = new Set()));
     s.add(b);
   };
+
   for (const e of edges) {
     add(e.source, e.target);
     add(e.target, e.source);
   }
+
   let nodes = data.nodes.filter((n) => kept(n.id));
+
   if (!settings.showOrphans) {
     nodes = nodes.filter((n) => n.id === centerId || (degree.get(n.id)?.size ?? 0) > 0);
     const ids = new Set(nodes.map((n) => n.id));
@@ -289,8 +321,10 @@ export function buildGraphView(data: Pick<GraphResponse, 'nodes' | 'edges'>, set
   let presetOf: (n: GraphNode) => string | undefined = () => undefined;
   // Pages of other spaces have their own colour: the presets describe this space.
   const pages = nodes.filter((n) => isPageNode(n) && !n.space);
+
   if (settings.colorBy === 'kind') {
     presetOf = (n) => n.kind;
+
     for (const k of topValues(nodes.map((n) => n.kind), 12)) presetColor.set(k, KIND_COLORS[k as GraphNodeKind] ?? NEUTRAL);
   } else if (settings.colorBy === 'folder') {
     presetOf = (n) => (isPageNode(n) && !n.space ? topFolder(n) : undefined);
@@ -300,34 +334,45 @@ export function buildGraphView(data: Pick<GraphResponse, 'nodes' | 'edges'>, set
     top.forEach((t, i) => presetColor.set(t, PALETTE[i]));
     presetOf = (n) => {
       if (n.kind === 'tag') return n.id.slice(4);
+
       return top.find((t) => (n.tags ?? []).includes(t));
     };
   }
+
   const counts = new Map<string, number>();
   const groupCounts = groups.map(() => 0);
   let otherSpaceCount = 0;
+
   const colorOf = (n: GraphNode): string => {
     for (let i = 0; i < groups.length; i++) {
       if (groups[i].match!(n)) {
         groupCounts[i]++;
+
         return groups[i].color;
       }
     }
+
     if (n.space) {
       otherSpaceCount++;
+
       return OTHER_SPACE_COLOR;
     }
+
     const key = presetOf(n);
+
     if (key !== undefined && presetColor.has(key)) {
       counts.set(key, (counts.get(key) ?? 0) + 1);
+
       return presetColor.get(key)!;
     }
+
     // Tags, files and ghosts keep their own colour unless a group took them.
     return isPageNode(n) ? NEUTRAL : KIND_COLORS[n.kind];
   };
 
   const viewNodes: ViewNode[] = nodes.map((n) => {
     const d = degree.get(n.id)?.size ?? 0;
+
     return {
       id: n.id,
       title: nodeLabel(n),
@@ -343,9 +388,12 @@ export function buildGraphView(data: Pick<GraphResponse, 'nodes' | 'edges'>, set
 
   const folderTitles = settings.colorBy === 'folder' ? folderTitleMap(data.nodes.filter((n) => isPageNode(n) && !n.space && n.path).map((n) => ({ path: n.path!, title: n.title }))) : new Map<string, string>();
   groups.forEach((g, i) => legend.push({ label: g.query, color: g.color, count: groupCounts[i], query: g.query }));
+
   for (const [key, color] of presetColor) {
     const count = counts.get(key) ?? 0;
+
     if (count === 0) continue;
+
     if (settings.colorBy === 'kind') legend.push({ label: labels.kind(key as GraphNodeKind), color, count, query: isPageNode({ kind: key as GraphNodeKind }) ? `kind:${key}` : undefined });
     else if (settings.colorBy === 'folder') {
       // A folder is usually a page with a title: the legend shows it, the slug stays in the query.
@@ -353,6 +401,7 @@ export function buildGraphView(data: Pick<GraphResponse, 'nodes' | 'edges'>, set
     } 
     else legend.push({ label: `#${key}`, color, count, query: `tag:${key}` });
   }
+
   if (otherSpaceCount > 0) legend.push({ label: labels.otherSpace ?? DEFAULT_LABELS.otherSpace!, color: OTHER_SPACE_COLOR, count: otherSpaceCount });
 
   return { nodes: viewNodes, links: edges.map((e) => ({ source: e.source, target: e.target, count: e.count, ...(e.kind === 'tree' ? { tree: true } : {}) })), legend };
@@ -361,9 +410,11 @@ export function buildGraphView(data: Pick<GraphResponse, 'nodes' | 'edges'>, set
 /** Ids of a node and its direct neighbours among `links` — what hover highlights. */
 export function neighbourhood(id: string, links: ViewLink[]): Set<string> {
   const out = new Set([id]);
+
   for (const l of links) {
     if (l.source === id) out.add(l.target);
     else if (l.target === id) out.add(l.source);
   }
+
   return out;
 }

@@ -30,14 +30,19 @@ function mount(doc: string, selection: EditorSelection | number = 0, live = true
     }),
     parent: document.body,
   });
+
   views.push(view);
+
   return view;
 }
 
 const badges = (view: EditorView) => [...view.contentDOM.querySelectorAll<HTMLElement>('.cm-md-status')];
-const popover = () => document.querySelector<HTMLElement>('.folio-status-pop');
-const input = () => document.querySelector<HTMLInputElement>('.folio-status-pop__input')!;
-const swatch = (color: string) => document.querySelector<HTMLButtonElement>(`.folio-status-pop__swatch.folio-status--${color}`)!;
+
+const popover = () => document.querySelector<HTMLElement>('.sotai-status-pop');
+
+const input = () => document.querySelector<HTMLInputElement>('.sotai-status-pop__input')!;
+
+const swatch = (color: string) => document.querySelector<HTMLButtonElement>(`.sotai-status-pop__swatch.sotai-status--${color}`)!;
 
 function type(text: string): void {
   const field = input();
@@ -56,16 +61,16 @@ describe('badge', () => {
     const view = mount(doc);
     const [badge] = badges(view);
     expect(badge.textContent).toBe('Must have');
-    expect(badge.classList.contains('folio-status--red')).toBe(true);
+    expect(badge.classList.contains('sotai-status--red')).toBe(true);
     expect(view.state.doc.toString()).toBe(doc);
     expect(view.contentDOM.textContent).not.toContain(':status');
   });
 
   it('defaults to grey and takes an unknown colour as grey', () => {
     const view = mount(':status[A] :status[B]{color=mauve}');
-    expect(badges(view).map((b) => [...b.classList].find((c) => c.startsWith('folio-status--')))).toEqual([
-      'folio-status--grey',
-      'folio-status--grey',
+    expect(badges(view).map((b) => [...b.classList].find((c) => c.startsWith('sotai-status--')))).toEqual([
+      'sotai-status--grey',
+      'sotai-status--grey',
     ]);
   });
 
@@ -86,13 +91,16 @@ describe('badge', () => {
     const atoms = view.state.facet(EditorView.atomicRanges).map((f) => f(view));
     const from = doc.indexOf(':status');
     const to = doc.indexOf(' b');
+
     const inside = atoms.some((set) => {
       let hit = false;
       set.between(from + 1, to - 1, () => {
         hit = true;
       });
+
       return hit;
     });
+
     expect(inside).toBe(true);
   });
 });
@@ -101,7 +109,7 @@ describe('in a table cell', () => {
   it('shows the badge in the grid instead of the raw syntax, and leaves the table text alone', () => {
     const doc = 'Intro\n\n| Item | State |\n| --- | --- |\n| One | :status[Done]{color=green} |\n\nAfter\n';
     const view = mount(doc);
-    const badge = view.contentDOM.querySelector<HTMLElement>('.cm-md-table-widget .folio-status--green');
+    const badge = view.contentDOM.querySelector<HTMLElement>('.cm-md-table-widget .sotai-status--green');
     expect(badge?.textContent).toBe('Done');
     expect(view.state.doc.toString()).toBe(doc);
   });
@@ -120,7 +128,7 @@ describe('popover', () => {
   it('offers the six colours', () => {
     const view = mount(':status[Done]');
     openStatusPopover(view, 0);
-    expect(document.querySelectorAll('.folio-status-pop__swatch').length).toBe(6);
+    expect(document.querySelectorAll('.sotai-status-pop__swatch').length).toBe(6);
   });
 
   it('writes a colour change into the source', () => {

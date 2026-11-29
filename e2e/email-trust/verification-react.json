@@ -1,0 +1,51 @@
+{
+  "status": "passed",
+  "specCommit": "a7b8b199ba442afa676f3fed3382c8c51fb8543a",
+  "proofCommit": "051860e9482685f78592ac6d4070837e9b9ddfa0",
+  "bendVersion": "bend 2.0.39",
+  "nativePath": "server/authorization/emailTrustDecision.pure.ts",
+  "nativeSha256": "ca92e3ae0c656dbc331e2f6eacc72725d9674ea077272bc686fb21500e6b077a",
+  "seed": 20261110,
+  "generated": 1000,
+  "comparisons": 4063,
+  "counts": {
+    "emailTrustDecision": 1036,
+    "graphEmailMatch": 1013,
+    "mayPublishEmailProof": 1004,
+    "pinnedBackfillDecision": 1010
+  },
+  "positives": {
+    "emailTrustDecision": 209,
+    "graphEmailMatch": 206,
+    "mayPublishEmailProof": 201,
+    "pinnedBackfillDecision": 201
+  },
+  "proofOutput": "ALL PROOFS CHECK\nUse --verdict for mathematical validity.",
+  "plantedBug": {
+    "status": "caught",
+    "case": "24 hours exactly"
+  },
+  "restored": "passed",
+  "build": "react",
+  "nativeBase": "0cb561f5",
+  "gateExit": 0,
+  "a71": {
+    "command": "npm run gate:share-node -- verified-masking -t A71",
+    "exitCode": 0,
+    "cases": [
+      {
+        "id": "A71",
+        "title": "A71_native_email_trust_agrees_with_the_proven_Bend_model",
+        "status": "passed",
+        "failure": "",
+        "file": "verified-masking.case.ts"
+      }
+    ]
+  },
+  "sourceSha256": {
+    "cases.ts": "a63a625847e63f4b444083fb6f68505238fe8d7ca21060f1c37f1ff5a25e2592",
+    "differential.ts": "c9cb60570ae947741b19771905d25233e22bf46d5b5b908144b05e5d0455d61f",
+    "gate.ts": "42b43ceec0a94ed22ba42e2a3387e990b88273ddfc930b765ac2b0b0b258dfba",
+    "oracle.ts": "3e3f7d360cc2a8918662c64fe2ecf5a6309bc53dc0b6dbb484971110964833a1"
+  }
+}

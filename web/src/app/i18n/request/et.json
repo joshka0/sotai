@@ -1,0 +1,18 @@
+{
+  "errors": {
+    "writeOutcomeUnknown": "Serveri vastus läks kaduma. Muudatus võis rakenduda. Enne uuesti proovimist kontrolli hetkeseisu.",
+    "expectedPrincipal": "Sinu sisselogimine on muutunud. Seda päringut ei rakendatud. Jätkamiseks laadi leht uuesti."
+  },
+  "auth": {
+    "principalChanged": "Sinu sisselogimine on muutunud. Jätkamiseks laadi leht uuesti.",
+    "reload": "Laadi uuesti"
+  },
+  "offlineOwnership": {
+    "retained": "Võrguühenduseta tehtud töö on alles",
+    "foreign": "Teise konto võrguühenduseta tehtud töö on selles seadmes alles (kirjeid: {{count}}). Selle sünkroonimiseks logi sisse selle kontoga.",
+    "unowned": "Varasemal võrguühenduseta tehtud tööl puudub omanikukonto (kirjeid: {{count}}). See jääb sellesse seadmesse ja seda ei sünkroonita automaatselt.",
+    "legacy": "Varasemad redaktori andmed on selles seadmes alles (andmebaase: {{count}}). Neid ei laadita ega sünkroonita automaatselt.",
+    "unavailable": "Alles hoitud võrguühenduseta salvestusruumi ei saanud kontrollida. Varasemat tööd ei ole laaditud ega saadetud.",
+    "signedOut": "Sul on sünkroonimata tööd kontolt, millest välja logisid (kirjeid: {{count}}). See jääb sellele vahelehele. Sisselogimine avab uue lehe ja võib kaotada ainult mälus hoitud töö."
+  }
+}

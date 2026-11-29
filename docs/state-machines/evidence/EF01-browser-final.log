@@ -1,0 +1,17 @@
+5:41:12 PM [vite] (client) [optimizer] bundling dependencies...
+5:41:13 PM [vite] (client) dependencies optimized: @tanstack/react-query, yjs
+5:41:13 PM [vite] (client) [optimizer] bundling dependencies...
+5:41:17 PM [vite] (client) dependencies optimized: effect, foldkit/schema, lib0/decoding, lib0/encoding, ulidx, y-indexeddb, y-protocols/sync, y-websocket, zod
+5:41:17 PM [vite] (client) optimized dependencies changed. reloading
+(node:18180) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+page.evaluate: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:59098/e2e/state-machines/ef01-browser.ts
+    at <anonymous> (<repository>/e2e/state-machines/ef01.mjs:54:29) {
+  log: []
+}
+
+Node.js v26.12.0

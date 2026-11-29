@@ -5,6 +5,7 @@
  * they're independently testable.
  */
 import i18next from 'i18next';
+import { dateLocale } from './formatDate';
 import { t } from './i18n/register';
 import './i18n/register';
 
@@ -27,13 +28,65 @@ export function formatRelativeDate(iso: string, now: Date = new Date()): string 
   if (diffSec < 60) return t('history.justNow');
 
   const diffMin = Math.round(diffSec / 60);
+
   if (diffMin < 60) return t('history.minutesAgo', { count: diffMin });
 
   const diffHour = Math.round(diffMin / 60);
+
   if (diffHour < 24) return t('history.hoursAgo', { count: diffHour });
 
   const diffDay = Math.round(diffHour / 24);
+
   if (diffDay < 30) return t('history.daysAgo', { count: diffDay });
 
-  return date.toLocaleDateString(i18next.language, { day: 'numeric', month: 'short', year: 'numeric' });
+  return date.toLocaleDateString(dateLocale(i18next.language), { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+type DiffLine = { kind: 'same' | 'add' | 'remove'; text: string };
+
+/** Small line-level LCS diff: enough context to see exactly what one history entry changed. */
+export function diffLines(before: string, after: string): DiffLine[] {
+  const left = before.split('\n');
+  const right = after.split('\n');
+
+  if (left.length * right.length > 1_000_000) {
+    return [
+      ...left.map((text) => ({ kind: 'remove' as const, text })),
+      ...right.map((text) => ({ kind: 'add' as const, text })),
+    ];
+  }
+
+  const lcs = Array.from({ length: left.length + 1 }, () => new Uint32Array(right.length + 1));
+
+  for (let i = left.length - 1; i >= 0; i--) {
+    for (let j = right.length - 1; j >= 0; j--) {
+      lcs[i][j] = left[i] === right[j] ? lcs[i + 1][j + 1] + 1 : Math.max(lcs[i + 1][j], lcs[i][j + 1]);
+    }
+  }
+
+  const result: DiffLine[] = [];
+  let i = 0;
+  let j = 0;
+
+  while (i < left.length || j < right.length) {
+    if (i < left.length && j < right.length && left[i] === right[j]) {
+      result.push({ kind: 'same', text: left[i++] });
+      j++;
+    } else if (j < right.length && (i === left.length || lcs[i][j + 1] >= lcs[i + 1][j])) {
+      result.push({ kind: 'add', text: right[j++] });
+    } else {
+      result.push({ kind: 'remove', text: left[i++] });
+    }
+  }
+
+  return result;
+}
+
+/** Formats a byte count for people: 1.4 MB, 820 KB. */
+export function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }

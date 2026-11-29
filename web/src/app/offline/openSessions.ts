@@ -14,10 +14,12 @@ const open = new Map<string, number>();
 export function registerOpenSession(pageId: string): () => void {
   open.set(pageId, (open.get(pageId) ?? 0) + 1);
   let released = false;
+
   return () => {
     if (released) return;
     released = true;
     const left = (open.get(pageId) ?? 1) - 1;
+
     if (left <= 0) open.delete(pageId);
     else open.set(pageId, left);
   };

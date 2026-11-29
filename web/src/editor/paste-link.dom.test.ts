@@ -18,13 +18,15 @@ import { assetUploads } from './uploads';
 const URL = 'https://example.com/page';
 
 const views: EditorView[] = [];
-const upload = vi.fn().mockResolvedValue('/a/deadbeef/pasted-image.png');
+
+const upload = vi.fn().mockResolvedValue({ sha256: 'de'.repeat(32), size: 3, filename: 'pasted-image.png', contentType: 'image/png', insertion: 'image', url: '/a/deadbeef/pasted-image.png' });
 
 function mount(doc: string, selected: string | [number, number], live = true): EditorView {
   const [from, to] =
     typeof selected === 'string'
       ? [doc.indexOf(selected), doc.indexOf(selected) + selected.length]
       : selected;
+
   const view = new EditorView({
     state: EditorState.create({
       doc,
@@ -42,7 +44,9 @@ function mount(doc: string, selected: string | [number, number], live = true): E
     }),
     parent: document.body,
   });
+
   views.push(view);
+
   return view;
 }
 
@@ -57,6 +61,7 @@ function paste(view: EditorView, plain: string, extra: { html?: string; files?: 
     },
   });
   view.contentDOM.dispatchEvent(event);
+
   return event;
 }
 
@@ -123,10 +128,10 @@ describe.each([
   });
 
   it('writes an address with a parenthesis in the <…> form', () => {
-    const view = mount('see Folio now', 'Folio', live);
-    paste(view, 'https://en.wikipedia.org/wiki/Folio_(book)');
+    const view = mount('see Sotai now', 'Sotai', live);
+    paste(view, 'https://en.wikipedia.org/wiki/Sotai_(book)');
 
-    expect(text(view)).toBe('see [Folio](<https://en.wikipedia.org/wiki/Folio_(book)>) now');
+    expect(text(view)).toBe('see [Sotai](<https://en.wikipedia.org/wiki/Sotai_(book)>) now');
   });
 
   it('links the cell text of a table row written in source', () => {
@@ -176,6 +181,7 @@ describe('a paste that stays an ordinary replacement', () => {
 
   it('over text that is already a link replaces it instead of nesting', () => {
     const doc = 'a [label](https://example.com/old) b';
+
     for (const selected of ['label', '[label](https://example.com/old)', 'a [label', 'old']) {
       const view = mount(doc, selected);
       paste(view, URL);
@@ -264,7 +270,7 @@ describe('the other paste handlers keep working', () => {
     const event = paste(view, '# Title\n\nSome body text.\n\nMore.');
 
     expect(event.defaultPrevented).toBe(true);
-    expect(document.querySelector('.cm-folio-paste-chooser')).toBeTruthy();
+    expect(document.querySelector('.cm-sotai-paste-chooser')).toBeTruthy();
     expect(text(view)).toBe('Meeting 02/10 at noon');
   });
 });

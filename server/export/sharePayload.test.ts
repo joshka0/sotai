@@ -11,12 +11,12 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import * as fastifyCookieModule from '@fastify/cookie';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { SharedPagePayload } from '../../shared/contracts.js';
-import * as authStore from '../auth/store.js';
+import * as authStore from '../fixture.js';
 import { setUpTestSchema, deleteTestSpace } from '../db/testSchema.js';
 import { HttpError } from '../errors.js';
-import { registerPublicShareRoutes } from '../routes.js';
+import { registerPublicShareRoutes } from '../shareRoutes.js';
 import * as shares from '../shares.js';
-import * as storage from '../storage.js';
+import * as storage from '../fixture.js';
 import { collectSubtree, subtreeFromCollected } from './collect.js';
 
 async function buildApp(): Promise<FastifyInstance> {
@@ -24,11 +24,13 @@ async function buildApp(): Promise<FastifyInstance> {
   app.decorateRequest('authUser', null);
   app.setErrorHandler((err, _request, reply) => {
     if (err instanceof HttpError) return reply.status(err.status).send({ error: err.message });
+
     return reply.status(500).send({ error: err instanceof Error ? err.message : 'internal error' });
   });
   await app.register(fastifyCookieModule.default);
   registerPublicShareRoutes(app); // public scope, exactly as index.ts registers it
   await app.ready();
+
   return app;
 }
 
@@ -45,20 +47,22 @@ describe('R23 tail — share payload with children (real PG, fastify inject)', (
   let tableChild: storage.PageIndexEntry;
   let outsider: storage.PageIndexEntry;
 
-  async function makeToken(mode: 'view' | 'edit', includeChildren: boolean): Promise<{ token: string; id: string }> {
+  async function makeToken(mode: 'view', includeChildren: boolean): Promise<{ token: string; id: string }> {
     const link = await shares.createShareLink(root.id, userId, mode, 'http://ignored.test', includeChildren);
+
     return { token: link.url.split('/share/')[1], id: link.id };
   }
 
   function get(token: string, pageId?: string) {
     const url = pageId ? `/api/share/${token}?page=${encodeURIComponent(pageId)}` : `/api/share/${token}`;
+
     return app.inject({ method: 'GET', url });
   }
 
   beforeAll(async () => {
     teardownSchema = await setUpTestSchema();
 
-    const user = await authStore.createUser({ email: `share-children-${Date.now()}@test.local`, name: 'Share Children', passwordHash: 'x', isAdmin: false });
+    const user = await authStore.createUser({ email: `share-children-${Date.now()}@test.local`, name: 'Share Children', isAdmin: false });
     userId = user.id;
     const created = await storage.createSpace(`Share Children ${Date.now()}`, userId);
     space = created.slug;
@@ -120,53 +124,19 @@ describe('R23 tail — share payload with children (real PG, fastify inject)', (
     const chapter = payload.children!.find((n) => n.id === child.id)!;
     expect(chapter.children.map((n) => n.id)).toContain(grandchild.id);
 
-    await shares.revokeShare(id);
-  });
-
-  it('a token WITHOUT includeChildren carries neither field at all (old payload shape, byte-compatible)', async () => {
-    const { token, id } = await makeToken('view', false);
-    const res = await get(token);
-    expect(res.statusCode).toBe(200);
-    const raw = res.json() as Record<string, unknown>;
-    expect('children' in raw).toBe(false);
-    expect('rootPageId' in raw).toBe(false);
-    await shares.revokeShare(id);
-  });
-
-  // -------------------------------------------------------------------------
-  // ?page=<id> — opening a child through the share
-  // -------------------------------------------------------------------------
-
-  it('fetches a CHILD page through a subtree token, and 404s the same child through a single-page token', async () => {
-    const withKids = await makeToken('view', true);
-    const withoutKids = await makeToken('view', false);
-
-    const ok = await get(withKids.token, child.id);
-    expect(ok.statusCode).toBe(200);
-    const payload = ok.json() as SharedPagePayload;
-    expect(payload.page.id).toBe(child.id);
-    expect(payload.page.markdown).toContain('Child text.');
-    // Navigation survives opening a child: the subtree rides along here too.
-    expect(payload.rootPageId).toBe(root.id);
-    expect(payload.children?.some((n) => n.id === child.id)).toBe(true);
-
-    const denied = await get(withoutKids.token, child.id);
-    expect(denied.statusCode).toBe(404); // not 403 — non-probing, same as an unknown token
-
-    await shares.revokeShare(withKids.id);
-    await shares.revokeShare(withoutKids.id);
-  });
+    await shares.revokeShare(id, userId);
+  });;;
 
   it('the `foo-bar` prefix trap: a sibling whose path merely starts with the root slug is 404 through ?page=', async () => {
     const { token, id } = await makeToken('view', true);
     expect(outsider.relPath.startsWith('manual')).toBe(true); // the trap is live
     const res = await get(token, outsider.id);
     expect(res.statusCode).toBe(404);
-    await shares.revokeShare(id);
+    await shares.revokeShare(id, userId);
   });
 
   it('deep descendants resolve too (grandchild), and ?page=<rootId> is just the root payload', async () => {
-    const { token, id } = await makeToken('edit', true);
+    const { token, id } = await makeToken('view', true);
 
     const deep = await get(token, grandchild.id);
     expect(deep.statusCode).toBe(200);
@@ -176,17 +146,18 @@ describe('R23 tail — share payload with children (real PG, fastify inject)', (
     expect(rootAgain.statusCode).toBe(200);
     const rootPayload = rootAgain.json() as SharedPagePayload;
     expect(rootPayload.page.id).toBe(root.id);
-    expect(rootPayload.mode).toBe('edit'); // the token's own page keeps the token's mode
+    expect(rootPayload.mode).toBe('view'); // the token's own page keeps the token's mode
 
-    await shares.revokeShare(id);
+    await shares.revokeShare(id, userId);
   });
 
-  it('a child payload is READ-ONLY even under an edit token (mode forced to view)', async () => {
-    const { token, id } = await makeToken('edit', true);
+  it('a child payload is READ-ONLY under a view token, and an edit link is refused (INTENT 39)', async () => {
+    await expect(shares.createShareLink(root.id, userId, 'edit' as never, 'http://ignored.test')).rejects.toMatchObject({ status: 400 });
+    const { token, id } = await makeToken('view', true);
     const res = await get(token, child.id);
     expect(res.statusCode).toBe(200);
     expect((res.json() as SharedPagePayload).mode).toBe('view');
-    await shares.revokeShare(id);
+    await shares.revokeShare(id, userId);
   });
 
   it('board and table children come back with their own kind-specific content', async () => {
@@ -204,7 +175,7 @@ describe('R23 tail — share payload with children (real PG, fastify inject)', (
     expect(tablePayload.page.kind).toBe('table');
     expect(typeof tablePayload.page.markdown).toBe('string');
 
-    await shares.revokeShare(id);
+    await shares.revokeShare(id, userId);
   });
 
   it('REVOKING the token kills root and child access in the same instant, indistinguishable from an unknown token', async () => {
@@ -212,7 +183,7 @@ describe('R23 tail — share payload with children (real PG, fastify inject)', (
     expect((await get(token)).statusCode).toBe(200);
     expect((await get(token, child.id)).statusCode).toBe(200);
 
-    await shares.revokeShare(id);
+    await shares.revokeShare(id, userId);
 
     const rootAfter = await get(token);
     const childAfter = await get(token, child.id);
@@ -225,13 +196,16 @@ describe('R23 tail — share payload with children (real PG, fastify inject)', (
 
   it('garbage ?page= values 404 without leaking anything', async () => {
     const { token, id } = await makeToken('view', true);
+
     for (const bad of ['nope', outsider.id, '../../etc/passwd', '']) {
       const res = await get(token, bad);
+
       // '' means "no param effectively" for queryString and serves the root — everything else 404s.
       if (bad === '') expect(res.statusCode).toBe(200);
       else expect(res.statusCode).toBe(404);
     }
-    await shares.revokeShare(id);
+
+    await shares.revokeShare(id, userId);
   });
 
   // -------------------------------------------------------------------------

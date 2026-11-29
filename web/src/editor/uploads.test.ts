@@ -5,8 +5,6 @@ import {
   lineInsertEdit,
   linkTextFor,
   markdownFor,
-  placeholderFor,
-  replacePlaceholderEdit,
 } from './uploads';
 
 /** Apply an edit the way CodeMirror would, so tests assert on the resulting text. */
@@ -80,51 +78,6 @@ describe('lineInsertEdit', () => {
   it('treats an indented blank line as empty', () => {
     const line = { from: 0, text: '   ' };
     expect(apply('   ', lineInsertEdit(line, 3, 'X'))).toBe('   X');
-  });
-});
-
-describe('replacePlaceholderEdit', () => {
-  const placeholder = placeholderFor('flow.png');
-
-  it('is an empty-target image so it renders as nothing while uploading', () => {
-    // Text is translated; the shape and the file name are what the replace
-    // step relies on.
-    expect(placeholder).toMatch(/^!\[.+]\(\)$/);
-    expect(placeholder).toContain('flow.png');
-  });
-
-  it('swaps the placeholder for the final markdown', () => {
-    const text = `intro\n${placeholder}\noutro`;
-    const edit = replacePlaceholderEdit(text, placeholder, '![flow](/u/1.png)', 6);
-    expect(edit).not.toBeNull();
-    expect(apply(text, edit!)).toBe('intro\n![flow](/u/1.png)\noutro');
-  });
-
-  it('removes the placeholder when the upload failed', () => {
-    const text = `a\n${placeholder}\nb`;
-    expect(apply(text, replacePlaceholderEdit(text, placeholder, '', 2)!)).toBe('a\n\nb');
-  });
-
-  it('still finds the placeholder after text above it was deleted', () => {
-    const text = `${placeholder}\nrest`;
-    // hint points past the placeholder — the fallback scan from 0 must catch it
-    const edit = replacePlaceholderEdit(text, placeholder, 'X', 500);
-    expect(apply(text, edit!)).toBe('X\nrest');
-  });
-
-  it('returns null when the author deleted the placeholder', () => {
-    expect(replacePlaceholderEdit('nothing here', placeholder, 'X', 0)).toBeNull();
-  });
-
-  it('prefers the occurrence at the hint when the same name is present twice', () => {
-    const text = `${placeholder}\nmiddle\n${placeholder}`;
-    const second = text.lastIndexOf(placeholder);
-    const edit = replacePlaceholderEdit(text, placeholder, 'X', second);
-    expect(edit!.from).toBe(second);
-  });
-
-  it('refuses an empty placeholder rather than matching everywhere', () => {
-    expect(replacePlaceholderEdit('anything', '', 'X')).toBeNull();
   });
 });
 

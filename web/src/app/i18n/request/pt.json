@@ -1,0 +1,18 @@
+{
+  "errors": {
+    "writeOutcomeUnknown": "A resposta do servidor foi perdida. A alteração pode ter sido aplicada. Verifique o estado atual antes de tentar novamente.",
+    "expectedPrincipal": "Sua entrada mudou. Esta solicitação não foi aplicada. Recarregue para continuar."
+  },
+  "auth": {
+    "principalChanged": "Sua entrada mudou. Recarregue para continuar.",
+    "reload": "Recarregar"
+  },
+  "offlineOwnership": {
+    "retained": "Trabalho offline mantido",
+    "foreign": "O trabalho offline de outra conta é mantido neste dispositivo (registros: {{count}}). Entre com essa conta para sincronizá-lo.",
+    "unowned": "O trabalho offline antigo não tem uma conta proprietária (registros: {{count}}). Ele é mantido neste dispositivo e não será sincronizado automaticamente.",
+    "legacy": "Os dados antigos do editor são mantidos neste dispositivo (bancos de dados: {{count}}). Eles não serão carregados nem sincronizados automaticamente.",
+    "unavailable": "Não foi possível verificar o armazenamento offline mantido. O trabalho antigo não foi carregado nem enviado.",
+    "signedOut": "Você tem trabalho não sincronizado da conta da qual saiu (registros: {{count}}). Ele permanece nesta aba. Entrar abre uma nova página e pode descartar o trabalho mantido apenas na memória."
+  }
+}

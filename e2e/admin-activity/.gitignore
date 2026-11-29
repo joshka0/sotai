@@ -1,0 +1,4 @@
+artifacts/*
+!artifacts/.gitkeep
+!artifacts/report.json
+!artifacts/report.md

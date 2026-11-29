@@ -14,15 +14,18 @@ import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:
 import { loadEnv } from './env.js';
 
 const IV_LENGTH = 12;
+
 const AUTH_TAG_LENGTH = 16;
 
 /** Throws with a clear, actionable message if FOLIO_SECRET isn't set — callers (userGitCredentials.ts) turn this into a 500, per DEV-PLAN: "if absent, refuse to store". Never silently falls back to a fixed/derived key: that would make every uninitialized deployment share the same effective encryption key. */
 function secretKey(): Buffer {
   loadEnv();
   const secret = process.env.FOLIO_SECRET;
+
   if (!secret) {
     throw new Error('FOLIO_SECRET is not set — cannot encrypt/decrypt saved git credentials. Set FOLIO_SECRET in .env (see .env.example).');
   }
+
   return createHash('sha256').update(secret, 'utf8').digest();
 }
 
@@ -31,6 +34,7 @@ export function encryptSecret(plaintext: string): Buffer {
   const cipher = createCipheriv('aes-256-gcm', secretKey(), iv);
   const ciphertext = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
   const authTag = cipher.getAuthTag();
+
   return Buffer.concat([iv, authTag, ciphertext]);
 }
 
@@ -40,11 +44,13 @@ export function decryptSecret(stored: Buffer): string {
   const ciphertext = stored.subarray(IV_LENGTH + AUTH_TAG_LENGTH);
   const decipher = createDecipheriv('aes-256-gcm', secretKey(), iv);
   decipher.setAuthTag(authTag);
+
   return Buffer.concat([decipher.update(ciphertext), decipher.final()]).toString('utf8');
 }
 
 /** True iff FOLIO_SECRET is actually set — routes check this to fail fast with a clear 500 instead of an opaque throw from deep inside encryptSecret. */
 export function hasSecretConfigured(): boolean {
   loadEnv();
+
   return Boolean(process.env.FOLIO_SECRET);
 }

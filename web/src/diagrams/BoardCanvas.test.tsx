@@ -38,253 +38,16 @@
  * path/title (export filenames) and 401 detection — see BoardCanvas.tsx's
  * metadata effect.
  */
-import { useEffect } from 'react';
 import { act } from '@testing-library/react';
-import { createRoot, type Root } from 'react-dom/client';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import i18next from 'i18next';
+import { installBoardHooks, state, flushAll, mountReady, modeButtons, exportTrigger, exportMenuItem } from './BoardCanvas.harness';
+import { describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
-import BoardCanvas, { CHROME_MEASURE_FALLBACK_MS } from './BoardCanvas';
+import { CHROME_MEASURE_FALLBACK_MS } from './BoardCanvas';
 import { emitLocalPageSynced } from '../app/offline/events';
-import { createLocalPage, localPageMeta, removeLocalPage, resetLocalPagesForTests } from '../app/offline/localPages';
-import { boardRoots } from './boardYdoc';
+import { createLocalPage, localPageMeta, removeLocalPage } from '../app/offline/localPages';
 import { BOARD_MODE_KEY } from './boardMode';
-import { STICKY_NOTE_COLORS, STICKY_NOTE_SIZE } from './boardStickyNotes';
-import './i18n/register';
 
-const state = vi.hoisted(() => ({
-  lastExcalidrawProps: {} as { viewModeEnabled?: boolean; UIOptions?: unknown },
-  schedulerFlush: vi.fn(),
-  fakeApi: {
-    id: 'fake-excalidraw-api',
-    getSceneElements: vi.fn(() => []),
-    getSceneElementsIncludingDeleted: vi.fn(() => []),
-    // Viewport fields (offsetLeft/offsetTop/width/height/scrollX/scrollY/zoom)
-    // are here for the sticky-note palette's own coordinate math (see
-    // boardStickyNotes.ts's screenToSceneCoords/sceneToScreenCoords) — a
-    // plain 800x600 canvas at 100% zoom, un-scrolled, flush with the
-    // viewport's own top-left corner. `someExistingKey` stays alongside them:
-    // the export tests below assert it survives an appState spread via
-    // toMatchObject (a PARTIAL match), so adding fields here doesn't disturb them.
-    getAppState: vi.fn(() => ({
-      someExistingKey: 'kept-as-is',
-      offsetLeft: 0,
-      offsetTop: 0,
-      width: 800,
-      height: 600,
-      scrollX: 0,
-      scrollY: 0,
-      zoom: { value: 1 },
-    })),
-    getFiles: vi.fn(() => ({})),
-    updateScene: vi.fn(),
-    addFiles: vi.fn(),
-    setActiveTool: vi.fn(),
-  },
-  lastUseHandleLibraryArgs: undefined as { excalidrawAPI: unknown } | undefined,
-  // Each takes an explicit (unused) `_opts` param so vi.fn() infers a
-  // one-argument call signature — without it, TS infers `[]` from the
-  // implementation's own arity and `.mock.calls[0][0]` stops type-checking
-  // below, even though the real functions are always called with one options
-  // object (that's the whole point of asserting on it).
-  exportToSvg: vi.fn(async (_opts: unknown) => ({ outerHTML: '<svg data-fake-export="1"></svg>' })),
-  exportToBlob: vi.fn(async (_opts: unknown) => new Blob(['fake-png-bytes'], { type: 'image/png' })),
-  exportToClipboard: vi.fn(async (_opts: unknown) => {}),
-  downloadBlob: vi.fn(),
-  /** Fresh per mountReady() call — see the ./boardCollab mock below. */
-  collabSession: null as ReturnType<typeof buildFakeSession> | null,
-  /** The `space` BoardCanvas last passed to useBoardCollabSession (offline mode: what a board's unsynced edits are filed under). */
-  lastSessionSpace: undefined as string | undefined,
-}));
-
-function buildFakeSession(pageId: string) {
-  const doc = new Y.Doc();
-  return {
-    pageId,
-    doc,
-    provider: { destroy: vi.fn() } as never,
-    awareness: { setLocalStateField: vi.fn(), getStates: () => new Map(), clientID: 0, on: vi.fn(), off: vi.fn() } as never,
-    user: { name: 'Test User', color: '#1971c2', colorLight: '#1971c233' },
-    ...boardRoots(doc),
-  };
-}
-
-vi.mock('@excalidraw/excalidraw', () => ({
-  Excalidraw: (props: { viewModeEnabled?: boolean; excalidrawAPI?: (api: unknown) => void }) => {
-    state.lastExcalidrawProps = props;
-    // Mimics the real package handing back its imperative API from an
-    // effect (not synchronously during render) — calling a parent-owned
-    // setState-driving callback belongs in an effect, not a child's render
-    // body. Runs on every commit; BoardCanvas's own setExcalidrawApi bails
-    // out on the repeat calls since `state.fakeApi` is a stable reference.
-    useEffect(() => {
-      props.excalidrawAPI?.(state.fakeApi);
-    });
-    return null;
-  },
-  exportToSvg: state.exportToSvg,
-  exportToBlob: state.exportToBlob,
-  exportToClipboard: state.exportToClipboard,
-  loadFromBlob: vi.fn(async () => ({ elements: [], appState: {}, files: {} })),
-  getSceneVersion: vi.fn(() => 0),
-  reconcileElements: vi.fn((_local: unknown, remote: unknown) => remote),
-  restoreElements: vi.fn((elements: unknown) => elements),
-  CaptureUpdateAction: { IMMEDIATELY: 'IMMEDIATELY', NEVER: 'NEVER', EVENTUALLY: 'EVENTUALLY' },
-  THEME: { LIGHT: 'light', DARK: 'dark' },
-  MIME_TYPES: { excalidraw: 'application/vnd.excalidraw+json', png: 'image/png' },
-  useHandleLibrary: vi.fn((args: { excalidrawAPI: unknown }) => {
-    state.lastUseHandleLibraryArgs = args;
-  }),
-  // Sticky notes (board plugin): a simple passthrough is enough to keep
-  // BoardCanvas's module-level import from resolving to `undefined` — see
-  // boardStickyNotes.test.ts for real coverage of what these two produce,
-  // and the sticky-palette-visibility test below for the one thing about the
-  // feature this file itself asserts on.
-  convertToExcalidrawElements: vi.fn((skeletons: unknown[]) => skeletons),
-  ROUNDNESS: { LEGACY: 1, PROPORTIONAL_RADIUS: 2, ADAPTIVE_RADIUS: 3 },
-}));
-
-// Round 29: the collab session/hooks are mocked, not the Y.Doc plumbing
-// underneath them — ./boardYdoc (write/read) runs for real against
-// state.collabSession's own Y.Doc, so this file also exercises that it's
-// wired up correctly, just not the WebsocketProvider/network part of it.
-vi.mock('./boardCollab', () => ({
-  useBoardCollabSession: (pageId: string, _url?: string, _params?: unknown, space?: string) => {
-    state.lastSessionSpace = space;
-    return pageId ? state.collabSession : null;
-  },
-  useBoardSynced: (session: unknown) => session !== null,
-  useBoardConnectionStatus: () => 'connected' as const,
-  useBoardPeers: () => [],
-  publishBoardPointer: vi.fn(),
-  throttledPointerPublisher: vi.fn(() => ({ publish: vi.fn(), cancel: vi.fn() })),
-}));
-
-// Isolates this file's assertions to "did BoardCanvas ask the existing
-// save-cycle to flush", not "does flush() itself work" — the latter is
-// already covered end to end by autosaveScheduler.test.ts. Round 29: the
-// collab (non-share) path never builds this scheduler at all any more (see
-// BoardCanvas.tsx) — kept mocked mainly so the share-path code path (not
-// exercised by THIS file, see BoardCanvas.share.test.tsx-shaped coverage
-// living directly in the component's own docblock/contract instead) still
-// resolves cleanly, and so a regression that started building it again on
-// the collab path would be visible via schedulerFlush unexpectedly firing.
-vi.mock('./autosaveScheduler', () => ({
-  createAutosaveScheduler: vi.fn(() => ({
-    flush: state.schedulerFlush,
-    notifyChange: vi.fn(),
-    cancel: vi.fn(),
-  })),
-}));
-
-// Isolates this file's assertions to "did BoardCanvas ask for the right
-// blob/filename", not "does the anchor-click download mechanism itself
-// work" — the latter is already covered end to end by download.test.ts.
-vi.mock('./download', () => ({
-  downloadBlob: state.downloadBlob,
-}));
-
-beforeAll(async () => {
-  (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-  await i18next.changeLanguage('en');
-});
-
-const activeRoots: Array<{ root: Root; container: HTMLElement }> = [];
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-  localStorage.clear();
-  state.schedulerFlush.mockClear();
-  state.exportToSvg.mockClear();
-  state.exportToBlob.mockClear();
-  state.exportToClipboard.mockClear();
-  state.downloadBlob.mockClear();
-  state.fakeApi.updateScene.mockClear();
-  state.fakeApi.addFiles.mockClear();
-  state.fakeApi.setActiveTool.mockClear();
-  state.lastExcalidrawProps = {};
-  state.lastUseHandleLibraryArgs = undefined;
-  state.collabSession = null;
-  state.lastSessionSpace = undefined;
-  resetLocalPagesForTests();
-  for (const { root, container } of activeRoots.splice(0)) {
-    act(() => root.unmount());
-    container.remove();
-  }
-});
-
-interface FetchOverrides {
-  title?: string;
-  path?: string;
-  space?: string;
-}
-
-/** Stubs the GET BoardCanvas's collab path uses purely for path/title metadata — see BoardCanvas.tsx's metadata effect. The board's SCENE comes from the (mocked) Y.Doc session, not from this response. */
-function stubFetch({ title = 'My Board', path = 'diagrams/my-board.excalidraw.svg', space }: FetchOverrides = {}) {
-  const fetchMock = vi.fn(() =>
-    Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ title, path, ...(space ? { space } : {}) }) }),
-  );
-  vi.stubGlobal('fetch', fetchMock);
-  return fetchMock;
-}
-
-/** Generous microtask+macrotask flush, matching the pattern already used in web/src/app/share/ShareButton.boardRepro.test.tsx for a fetch-driven load effect. */
-async function flushAll() {
-  for (let i = 0; i < 30; i++) {
-    await Promise.resolve();
-  }
-  await new Promise((resolve) => setTimeout(resolve, 0));
-  for (let i = 0; i < 30; i++) {
-    await Promise.resolve();
-  }
-}
-
-/**
- * Production wraps the whole router (including `/share/:token`) in a single
- * `QueryClientProvider` (see App.tsx) — `useOptionalSessionUser()` (collabIdentity.ts),
- * now called from BoardCanvas as part of today's share-identity fix, relies on that
- * ambient client via react-query's `useQuery`. These tests mount BoardCanvas directly,
- * bypassing App.tsx entirely, so each mountReady() call supplies its own throwaway
- * client — fresh per mount so no query state leaks between tests.
- */
-function renderBoard(pageId: string, onEditingChange?: (editing: boolean) => void) {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return (
-    <QueryClientProvider client={queryClient}>
-      <BoardCanvas pageId={pageId} onEditingChange={onEditingChange} />
-    </QueryClientProvider>
-  );
-}
-
-async function mountReady(pageId = 'board-1', fetchOverrides?: FetchOverrides, onEditingChange?: (editing: boolean) => void): Promise<HTMLElement> {
-  stubFetch(fetchOverrides);
-  state.collabSession = buildFakeSession(pageId);
-  const container = document.createElement('div');
-  document.body.appendChild(container);
-  const root = createRoot(container);
-  activeRoots.push({ root, container });
-  await act(async () => {
-    root.render(renderBoard(pageId, onEditingChange));
-    await flushAll();
-  });
-  return container;
-}
-
-function modeButtons(container: HTMLElement): HTMLButtonElement[] {
-  return Array.from(container.querySelectorAll('[role="group"] button'));
-}
-
-function exportTrigger(container: HTMLElement): HTMLButtonElement {
-  return container.querySelector('button[aria-haspopup="menu"]') as HTMLButtonElement;
-}
-
-function exportMenuItem(container: HTMLElement, label: string): HTMLButtonElement {
-  const items = Array.from(container.querySelectorAll('[role="menuitem"]')) as HTMLButtonElement[];
-  const found = items.find((el) => el.textContent?.includes(label));
-  if (!found) throw new Error(`export menu item "${label}" not found`);
-  return found;
-}
+installBoardHooks();
 
 describe('BoardCanvas board mode toggle (DEV-PLAN Round 21)', () => {
   it('defaults to "View" — Excalidraw mounts with viewModeEnabled=true and nothing is written to storage yet', async () => {
@@ -294,7 +57,7 @@ describe('BoardCanvas board mode toggle (DEV-PLAN Round 21)', () => {
     expect(state.lastExcalidrawProps.viewModeEnabled).toBe(true);
     const buttons = modeButtons(container);
     expect(buttons).toHaveLength(2);
-    expect(buttons.map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'false']);
+    expect(buttons.map((b) => b.getAttribute('aria-checked'))).toEqual(['true', 'false']);
     expect(localStorage.getItem(BOARD_MODE_KEY)).toBeNull();
   });
 
@@ -304,7 +67,7 @@ describe('BoardCanvas board mode toggle (DEV-PLAN Round 21)', () => {
 
     expect(state.lastExcalidrawProps.viewModeEnabled).toBe(false);
     const buttons = modeButtons(container);
-    expect(buttons.map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'true']);
+    expect(buttons.map((b) => b.getAttribute('aria-checked'))).toEqual(['false', 'true']);
   });
 
   it('clicking "Edit" threads viewModeEnabled=false through to Excalidraw and persists the choice', async () => {
@@ -813,82 +576,6 @@ describe('BoardCanvas chrome offset recompute timing (an obstacle that appears A
   });
 });
 
-describe('BoardCanvas sticky-note palette (Miro-style stickies, owner request)', () => {
-  /**
-   * `role="toolbar"`, not `group` — deliberately distinct from
-   * BoardModeToggle's own `role="group"` so this file's `modeButtons()`
-   * helper (which greps `[role="group"] button` indiscriminately) never
-   * folds the palette's own swatch buttons into a mode-toggle assertion —
-   * see StickyNotePalette.tsx's own comment on the choice.
-   */
-  function paletteEl(container: HTMLElement): HTMLElement | null {
-    return container.querySelector('[role="toolbar"]');
-  }
-
-  it('is not rendered in the default "View" (view-only) mode', async () => {
-    const container = await mountReady();
-    expect(paletteEl(container)).toBeNull();
-  });
-
-  it('appears, with one swatch per configured colour, once switched to "Edit"', async () => {
-    const container = await mountReady();
-    const [, editButton] = modeButtons(container);
-
-    await act(async () => {
-      editButton.click();
-    });
-
-    const palette = paletteEl(container);
-    expect(palette).toBeTruthy();
-    expect(palette?.querySelectorAll('button').length).toBe(STICKY_NOTE_COLORS.length);
-  });
-
-  it('disappears again when switching back to "View"', async () => {
-    localStorage.setItem(BOARD_MODE_KEY, 'edit');
-    const container = await mountReady();
-    expect(paletteEl(container)).toBeTruthy();
-
-    const [viewButton] = modeButtons(container);
-    await act(async () => {
-      viewButton.click();
-    });
-
-    expect(paletteEl(container)).toBeNull();
-  });
-
-  it('clicking a swatch inserts one standard-size, opaque, correctly-coloured sticky centred on the viewport, and switches the active tool to selection', async () => {
-    localStorage.setItem(BOARD_MODE_KEY, 'edit');
-    const container = await mountReady();
-
-    const palette = paletteEl(container);
-    const swatches = Array.from(palette?.querySelectorAll('button') ?? []) as HTMLButtonElement[];
-    const pinkIndex = STICKY_NOTE_COLORS.findIndex((c) => c.id === 'pink');
-    // Mount itself already drives a few harmless updateScene calls (e.g. the
-    // collaborators effect, with an empty peers list) — cleared here so the
-    // count below is unambiguously "how many times did THIS click insert".
-    state.fakeApi.updateScene.mockClear();
-    await act(async () => {
-      swatches[pinkIndex].click();
-    });
-
-    expect(state.fakeApi.setActiveTool).toHaveBeenCalledWith({ type: 'selection' });
-    expect(state.fakeApi.updateScene).toHaveBeenCalledTimes(1);
-    const { elements, appState } = state.fakeApi.updateScene.mock.calls[0][0] as {
-      elements: Array<{ id: string; type: string; width: number; height: number; x: number; y: number; backgroundColor: string }>;
-      appState: { selectedElementIds: Record<string, boolean> };
-    };
-    const inserted = elements.at(-1);
-    // The new note is the ONLY selection: a note left selected by an earlier insert would otherwise have its own text opened (boardStickyEdit.ts).
-    expect(appState.selectedElementIds).toEqual({ [inserted!.id]: true });
-    expect(inserted?.type).toBe('rectangle');
-    expect(inserted?.width).toBe(STICKY_NOTE_SIZE);
-    expect(inserted?.height).toBe(STICKY_NOTE_SIZE);
-    expect(inserted?.backgroundColor).toBe(STICKY_NOTE_COLORS[pinkIndex].value);
-    // Viewport is 800x600 at 100% zoom, un-scrolled (see fakeApi.getAppState) — centre is (400, 300).
-    expect(inserted?.x).toBe(400 - STICKY_NOTE_SIZE / 2);
-    expect(inserted?.y).toBe(300 - STICKY_NOTE_SIZE / 2);
-  });
-});
 
 /**
  * Offline mode: a board created while there was no network is not on the

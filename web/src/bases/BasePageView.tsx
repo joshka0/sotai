@@ -5,8 +5,10 @@ import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Eye, LayoutGrid, List, Map as MapIcon, Pencil, Settings2, SquareKanban, Table2 } from 'lucide-react';
 import type { BaseColumn, BaseQueryResponse, BaseRow } from '@shared/bases/types';
 import { api, ApiError } from '../app/api';
-import { BaseResults, type PageHref } from './BaseResults';
-import { sameAsShown } from './model';
+import { BaseResults } from './BaseResults';
+import type { PageHref } from './CellView';
+import { movedBoardValue, sameAsShown, type BoardValue } from './model';
+import { useAddTask } from './useAddTask';
 import './i18n/register';
 
 const BaseEditor = lazy(() => import('./BaseEditor'));
@@ -15,38 +17,98 @@ export const BASE_PAGE_SIZE = 200;
 
 export function ViewTypeIcon({ type, size = 14 }: { type: string; size?: number }) {
   const props = { size, 'aria-hidden': true as const, className: 'shrink-0 opacity-70' };
+
   if (type === 'cards') return <LayoutGrid {...props} />;
+
   if (type === 'list') return <List {...props} />;
-  if (type === 'kanban') return <SquareKanban {...props} />;
+
+  if (type === 'board' || type === 'kanban') return <SquareKanban {...props} />;
+
   if (type === 'map') return <MapIcon {...props} />;
+
   return <Table2 {...props} />;
 }
 
 /** One cell edit = that page's properties PUT (whole map, etag); refused when the value is read-only or changed meanwhile. */
 export function useCellCommit(onDone: () => void) {
   const { t } = useTranslation('bases');
+
   return useCallback(
     async (row: BaseRow, column: BaseColumn, value: unknown) => {
       const key = column.key;
+
       if (!key) throw new Error(t('edit.notEditable'));
       const current = await api.getPageProperties(row.id);
+
       if (!current.canEdit) throw new Error(t('edit.noRights'));
+
       if (current.readOnly.includes(key)) throw new Error(t('edit.readOnlyKey', { key }));
+
       if (current.foreign.includes(key)) throw new Error(t('edit.foreign', { key }));
+
       if (!sameAsShown(current.properties[key], row.cells[column.id])) {
         onDone();
         throw new Error(t('edit.changedMeanwhile'));
       }
+
       const properties = { ...current.properties, [key]: value };
+
       try {
-        await api.updatePageProperties(row.id, { properties, etag: current.etag ?? undefined });
+        await api.updatePageProperties(row.id, { properties, etag: current.etag });
       } catch (err) {
         if (err instanceof ApiError && err.status === 409) {
           onDone();
           throw new Error(t('edit.conflict'));
         }
+
         throw err;
       }
+
+      onDone();
+    },
+    [onDone, t],
+  );
+}
+
+/**
+ * One card move of a board = that page's properties PUT (whole map, etag) with only the group property changed.
+ * Refused, and the board reloaded, when the page no longer is in the column the card was taken from, or the page
+ * changed between the read and the write (409). A foreign or read-only value is never written.
+ */
+export function useBoardMove(onDone: () => void) {
+  const { t } = useTranslation('bases');
+
+  return useCallback(
+    async (row: BaseRow, key: string, from: BoardValue | null, to: BoardValue | null) => {
+      const current = await api.getPageProperties(row.id);
+
+      if (!current.canEdit) throw new Error(t('edit.noRights'));
+
+      if (current.readOnly.includes(key)) throw new Error(t('edit.readOnlyKey', { key }));
+
+      if (current.foreign.includes(key)) throw new Error(t('edit.foreign', { key }));
+      const moved = movedBoardValue(current.properties[key], from, to);
+
+      if (!moved) {
+        onDone();
+        throw new Error(t('edit.changedMeanwhile'));
+      }
+
+      const properties = { ...current.properties, [key]: moved.value };
+
+      if (moved.value === undefined) delete properties[key];
+
+      try {
+        await api.updatePageProperties(row.id, { properties, etag: current.etag });
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 409) {
+          onDone();
+          throw new Error(t('edit.conflict'));
+        }
+
+        throw err;
+      }
+
       onDone();
     },
     [onDone, t],
@@ -69,7 +131,7 @@ export function BasePageView({ pageId, space, canEditBase }: BasePageViewProps) 
   // Just created from the "New base" dialog: its Configure editor opens at once, so the filters can be set right away.
   const location = useLocation();
   const navigate = useNavigate();
-  const justCreated = (location.state as { folioConfigureBase?: string } | null)?.folioConfigureBase === pageId;
+  const justCreated = (location.state as { sotaiConfigureBase?: string } | null)?.sotaiConfigureBase === pageId;
   const [editorOpen, setEditorOpen] = useState<false | 'view' | 'yaml'>(justCreated && canEditBase ? 'view' : false);
   useEffect(() => {
     // One-shot: a reload or going back to this page must not reopen the editor.
@@ -84,33 +146,37 @@ export function BasePageView({ pageId, space, canEditBase }: BasePageViewProps) 
     queryFn: () => api.getBase(pageId, { view, limit }),
     placeholderData: (prev) => prev,
   });
+
   const types = useQuery({ queryKey: ['property-types', space], queryFn: () => api.getSpacePropertyTypes(space), staleTime: 60_000 });
   const refresh = useCallback(() => void queryClient.invalidateQueries({ queryKey: ['base', pageId] }), [queryClient, pageId]);
   const commit = useCellCommit(refresh);
+  const move = useBoardMove(refresh);
   const pageHref: PageHref = useCallback((id) => `/s/${space}/p/${id}`, [space]);
 
   const data: BaseQueryResponse | undefined = query.data;
+  const addTask = useAddTask(space, pageId, data?.board);
   const anyEditable = useMemo(() => Boolean(data?.rows.some((r) => r.canEdit) && data.columns.some((c) => c.editable)), [data]);
 
-  if (query.isLoading) return <div className="p-8 text-sm text-neutral-400">{t('loading')}</div>;
+  if (query.isLoading) return <div className="p-8 text-sm text-muted">{t('loading')}</div>;
+
   if (query.isError || !data) {
-    return <div className="p-8 text-sm text-red-600 dark:text-red-400">{t('loadFailed')}{query.error instanceof Error ? `: ${query.error.message}` : ''}</div>;
+    return <div className="p-8 text-sm text-danger dark:text-danger">{t('loadFailed')}{query.error instanceof Error ? `: ${query.error.message}` : ''}</div>;
   }
 
   if (data.error) {
     return (
       <div className="mx-auto max-w-3xl space-y-3 p-6">
-        <div role="alert" className="flex gap-2 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">
+        <div role="alert" className="flex gap-2 rounded-lg border border-danger bg-danger-muted p-4 text-sm text-danger dark:border-danger dark:bg-danger-muted dark:text-danger">
           <AlertTriangle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
           <div className="space-y-1">
             <p className="font-medium">{t('error.title')}</p>
             <p>{data.error.message}</p>
             {data.error.line && <p>{t('error.line', { line: data.error.line })}</p>}
-            <p className="text-red-700/80 dark:text-red-300/80">{t('error.hint')}</p>
+            <p className="text-danger dark:text-danger">{t('error.hint')}</p>
           </div>
         </div>
         {canEditBase && (
-          <button type="button" onClick={() => setEditorOpen('yaml')} className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm hover:bg-neutral-100 dark:border-neutral-600 dark:hover:bg-neutral-800">
+          <button type="button" onClick={() => setEditorOpen('yaml')} className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-surface-muted dark:border-border dark:hover:bg-surface-muted">
             {t('error.editYaml')}
           </button>
         )}
@@ -124,12 +190,14 @@ export function BasePageView({ pageId, space, canEditBase }: BasePageViewProps) 
   }
 
   const activeView = data.view;
+
   return (
-    <div className="folio-base flex h-full flex-col">
-      <div className="flex flex-wrap items-center gap-2 border-b border-neutral-200 px-3 py-2 dark:border-neutral-700 md:px-6">
+    <div className="sotai-base flex h-full flex-col">
+      <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2 dark:border-border md:px-6">
         <div role="tablist" aria-label={t('views')} className="flex min-w-0 flex-1 basis-full items-center gap-1 overflow-x-auto md:basis-0">
           {(data.views.length ? data.views : [{ name: t('defaultView'), type: 'table', supported: true }]).map((v) => {
             const active = data.views.length === 0 || v.name === activeView;
+
             return (
               <button
                 key={v.name}
@@ -142,7 +210,7 @@ export function BasePageView({ pageId, space, canEditBase }: BasePageViewProps) 
                   setLimit(BASE_PAGE_SIZE);
                 }}
                 className={`inline-flex max-w-[14rem] shrink-0 items-center gap-1.5 rounded-md px-2 py-1 text-sm ${
-                  active ? 'bg-neutral-100 font-medium text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100' : 'text-neutral-600 hover:bg-neutral-50 dark:text-neutral-300 dark:hover:bg-neutral-800/60'
+                  active ? 'bg-surface-muted font-medium text-foreground dark:bg-surface-muted dark:text-foreground' : 'text-muted hover:bg-surface-muted dark:text-muted dark:hover:bg-surface-muted'
                 }`}
                 title={v.supported ? v.name : t('notSupportedType', { type: v.type })}
               >
@@ -152,7 +220,7 @@ export function BasePageView({ pageId, space, canEditBase }: BasePageViewProps) 
             );
           })}
         </div>
-        <span className="text-xs text-neutral-500 dark:text-neutral-400" aria-live="polite">
+        <span className="text-xs text-muted dark:text-muted" aria-live="polite">
           {t('results', { count: data.total })}
         </span>
         {data.warnings.length > 0 && (
@@ -160,19 +228,19 @@ export function BasePageView({ pageId, space, canEditBase }: BasePageViewProps) 
             type="button"
             onClick={() => setShowWarnings((v) => !v)}
             aria-expanded={showWarnings}
-            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-amber-700 hover:bg-amber-50 dark:text-amber-300 dark:hover:bg-amber-950/40"
+            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-warning hover:bg-warning-muted dark:text-warning dark:hover:bg-warning-muted"
           >
             <AlertTriangle size={13} aria-hidden="true" />
             {t('warningsCount', { count: data.warnings.length })}
           </button>
         )}
         {anyEditable && (
-          <div className="inline-flex overflow-hidden rounded-md border border-neutral-300 text-xs dark:border-neutral-600" role="group" aria-label={t('mode.label')}>
-            <button type="button" aria-pressed={!editing} onClick={() => setEditing(false)} className={`inline-flex items-center gap-1 px-2 py-1 ${!editing ? 'bg-neutral-100 font-medium dark:bg-neutral-800' : ''}`}>
+          <div className="inline-flex overflow-hidden rounded-md border border-border text-xs dark:border-border" role="group" aria-label={t('mode.label')}>
+            <button type="button" aria-pressed={!editing} onClick={() => setEditing(false)} className={`inline-flex items-center gap-1 px-2 py-1 ${!editing ? 'bg-surface-muted font-medium dark:bg-surface-muted' : ''}`}>
               <Eye size={13} aria-hidden="true" />
               {t('mode.view')}
             </button>
-            <button type="button" aria-pressed={editing} onClick={() => setEditing(true)} className={`inline-flex items-center gap-1 border-l border-neutral-300 px-2 py-1 dark:border-neutral-600 ${editing ? 'bg-neutral-100 font-medium dark:bg-neutral-800' : ''}`}>
+            <button type="button" aria-pressed={editing} onClick={() => setEditing(true)} className={`inline-flex items-center gap-1 border-l border-border px-2 py-1 dark:border-border ${editing ? 'bg-surface-muted font-medium dark:bg-surface-muted' : ''}`}>
               <Pencil size={13} aria-hidden="true" />
               {t('mode.edit')}
             </button>
@@ -182,7 +250,7 @@ export function BasePageView({ pageId, space, canEditBase }: BasePageViewProps) 
           <button
             type="button"
             onClick={() => setEditorOpen('view')}
-            className="inline-flex items-center gap-1 rounded-md border border-neutral-300 px-2 py-1 text-xs hover:bg-neutral-100 dark:border-neutral-600 dark:hover:bg-neutral-800"
+            className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs hover:bg-surface-muted dark:border-border dark:hover:bg-surface-muted"
           >
             <Settings2 size={13} aria-hidden="true" />
             {t('configure')}
@@ -190,7 +258,7 @@ export function BasePageView({ pageId, space, canEditBase }: BasePageViewProps) 
         )}
       </div>
       {(showWarnings || data.unsupportedType || data.truncated) && (
-        <div className="space-y-1 border-b border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200 md:px-6">
+        <div className="space-y-1 border-b border-warning bg-warning-muted px-3 py-2 text-xs text-warning dark:border-warning dark:bg-warning-muted dark:text-warning md:px-6">
           {data.unsupportedType && !showWarnings && <p>{t('notSupportedType', { type: data.unsupportedType })}</p>}
           {data.truncated && !showWarnings && <p>{t('truncated')}</p>}
           {showWarnings && (
@@ -203,6 +271,11 @@ export function BasePageView({ pageId, space, canEditBase }: BasePageViewProps) 
         </div>
       )}
       <div className="min-h-0 flex-1 overflow-auto px-3 py-3 md:px-6">
+        {addTask.error && (
+          <p role="alert" className="mb-2 rounded-md border border-danger bg-danger-muted px-3 py-2 text-sm text-danger dark:border-danger dark:bg-danger-muted dark:text-danger">
+            {addTask.error}
+          </p>
+        )}
         <BaseResults
           response={data}
           space={space}
@@ -210,15 +283,18 @@ export function BasePageView({ pageId, space, canEditBase }: BasePageViewProps) 
           editing={editing}
           types={types.data?.types}
           onCommit={commit}
+          onMove={move}
+          onAddTask={addTask.onAddTask}
         />
         {data.rows.length < data.total && (
           <div className="py-3 text-center">
-            <button type="button" onClick={() => setLimit((l) => l + BASE_PAGE_SIZE)} className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm hover:bg-neutral-100 dark:border-neutral-600 dark:hover:bg-neutral-800">
+            <button type="button" onClick={() => setLimit((l) => l + BASE_PAGE_SIZE)} className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-surface-muted dark:border-border dark:hover:bg-surface-muted">
               {t('loadMore', { shown: data.rows.length, total: data.total })}
             </button>
           </div>
         )}
       </div>
+      {addTask.dialog}
       {editorOpen && (
         <Suspense fallback={null}>
           <BaseEditor pageId={pageId} space={space} initialTab={editorOpen} viewName={activeView ?? undefined} onClose={() => setEditorOpen(false)} onSaved={(name) => {

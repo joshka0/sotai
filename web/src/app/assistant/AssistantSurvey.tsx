@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { X } from 'lucide-react';
 import type { AssistantSurveyAnswer } from '@shared/contracts';
 import { api } from '../api';
 import { useApiErrorText } from '../errorText';
 import { useToast } from '../ui/Toast';
 import '../i18n/register';
+import { CloseButton } from '../ui/CloseButton';
 
 /** How long the "Thanks!" line stays before the card goes away. */
 export const SURVEY_THANKS_MS = 2500;
@@ -46,6 +46,7 @@ export function AssistantSurveyCard({ conversationId, afterMessageId, onEngaged,
   useEffect(() => {
     if (phase !== 'thanks') return;
     const timer = setTimeout(onFinished, SURVEY_THANKS_MS);
+
     return () => clearTimeout(timer);
     // onFinished is a fresh closure on every panel render; the timer must not restart with it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -53,11 +54,14 @@ export function AssistantSurveyCard({ conversationId, afterMessageId, onEngaged,
 
   async function send(nextAnswer: AssistantSurveyAnswer, text: string | null): Promise<boolean> {
     setPending(true);
+
     try {
       await api.submitAssistantSurvey(conversationId, { afterMessageId, answer: nextAnswer, comment: text });
+
       return true;
     } catch (error) {
       showToast(errorText(error, 'assistant.chat.survey.failed'));
+
       return false;
     } finally {
       setPending(false);
@@ -66,16 +70,20 @@ export function AssistantSurveyCard({ conversationId, afterMessageId, onEngaged,
 
   async function choose(next: AssistantSurveyAnswer) {
     if (pending) return;
+
     if (!(await send(next, null))) return;
     setAnswer(next);
     onEngaged();
+
     if (next === 'skipped') onFinished();
     else setPhase(next === 'solved' ? 'thanks' : 'comment');
   }
 
   async function sendComment() {
     const text = comment.trim();
+
     if (pending || !answer || !text) return;
+
     if (await send(answer, text)) setPhase('thanks');
   }
 
@@ -83,10 +91,10 @@ export function AssistantSurveyCard({ conversationId, afterMessageId, onEngaged,
     <div
       role="group"
       aria-label={t('assistant.chat.survey.question')}
-      className="mr-auto w-full max-w-[88%] rounded-xl border border-dashed border-neutral-300 bg-white px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-900"
+      className="mr-auto w-full max-w-[88%] rounded-xl border border-dashed border-border bg-surface px-3 py-2 text-sm dark:border-border dark:bg-surface"
     >
       {phase === 'thanks' ? (
-        <p role="status" className="text-xs text-neutral-500 dark:text-neutral-400">
+        <p role="status" className="text-xs text-muted dark:text-muted">
           {t('assistant.chat.survey.thanks')}
         </p>
       ) : phase === 'comment' ? (
@@ -105,21 +113,21 @@ export function AssistantSurveyCard({ conversationId, afterMessageId, onEngaged,
             onChange={(event) => setComment(event.target.value)}
             placeholder={t('assistant.chat.survey.commentPlaceholder')}
             aria-label={t('assistant.chat.survey.commentPlaceholder')}
-            className="w-full rounded-md border border-neutral-300 bg-white px-2 py-1.5 text-sm outline-none focus:border-neutral-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
+            className="w-full rounded-md border border-border bg-surface px-2 py-1.5 text-sm outline-none focus:border-border dark:border-border dark:bg-surface dark:text-foreground"
           />
           <div className="flex items-center justify-end gap-1.5">
             <button
               type="button"
               disabled={pending}
               onClick={() => setPhase('thanks')}
-              className="rounded-md px-2 py-1 text-xs text-neutral-500 hover:bg-neutral-100 disabled:opacity-50 dark:text-neutral-400 dark:hover:bg-neutral-800"
+              className="rounded-md px-2 py-1 text-xs text-muted hover:bg-surface-muted disabled:opacity-50 dark:text-muted dark:hover:bg-surface-muted"
             >
               {t('assistant.chat.survey.skipComment')}
             </button>
             <button
               type="submit"
               disabled={pending || !comment.trim()}
-              className="rounded-md bg-neutral-900 px-2.5 py-1 text-xs text-white disabled:opacity-40 dark:bg-white dark:text-neutral-900"
+              className="rounded-md bg-accent px-2.5 py-1 text-xs text-accent-foreground disabled:opacity-40 dark:bg-accent dark:text-accent-foreground"
             >
               {t('assistant.chat.survey.send')}
             </button>
@@ -128,17 +136,14 @@ export function AssistantSurveyCard({ conversationId, afterMessageId, onEngaged,
       ) : (
         <>
           <div className="flex items-start gap-2">
-            <p className="min-w-0 flex-1 text-neutral-700 dark:text-neutral-200">{t('assistant.chat.survey.question')}</p>
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() => void choose('skipped')}
+            <p className="min-w-0 flex-1 text-foreground dark:text-foreground">{t('assistant.chat.survey.question')}</p>
+            <CloseButton
+              isDisabled={pending}
+              onPress={() => void choose('skipped')}
               aria-label={t('assistant.chat.survey.skip')}
               title={t('assistant.chat.survey.skip')}
-              className="-mr-1 -mt-0.5 shrink-0 rounded p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-600 disabled:opacity-50 dark:hover:bg-neutral-800 dark:hover:text-neutral-300"
-            >
-              <X size={13} />
-            </button>
+              className="-mr-1 -mt-0.5 shrink-0"
+            />
           </div>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {ANSWER_BUTTONS.map(({ answer: value, labelKey }) => (
@@ -147,7 +152,7 @@ export function AssistantSurveyCard({ conversationId, afterMessageId, onEngaged,
                 type="button"
                 disabled={pending}
                 onClick={() => void choose(value)}
-                className="rounded-md border border-neutral-300 px-2.5 py-1 text-xs text-neutral-700 hover:bg-neutral-100 disabled:opacity-50 dark:border-neutral-600 dark:text-neutral-200 dark:hover:bg-neutral-800"
+                className="rounded-md border border-border px-2.5 py-1 text-xs text-foreground hover:bg-surface-muted disabled:opacity-50 dark:border-border dark:text-foreground dark:hover:bg-surface-muted"
               >
                 {t(`assistant.chat.survey.${labelKey}`)}
               </button>

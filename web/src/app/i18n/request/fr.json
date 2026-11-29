@@ -1,0 +1,18 @@
+{
+  "errors": {
+    "writeOutcomeUnknown": "La réponse du serveur a été perdue. La modification a peut-être été appliquée. Vérifiez l'état actuel avant de réessayer.",
+    "expectedPrincipal": "Votre connexion a changé. Cette demande n’a pas été appliquée. Rechargez pour continuer."
+  },
+  "auth": {
+    "principalChanged": "Votre connexion a changé. Rechargez pour continuer.",
+    "reload": "Recharger"
+  },
+  "offlineOwnership": {
+    "retained": "Travail hors ligne conservé",
+    "foreign": "Le travail hors ligne d’un autre compte est conservé sur cet appareil (enregistrements : {{count}}). Connectez-vous avec ce compte pour le synchroniser.",
+    "unowned": "Le travail hors ligne plus ancien n’est associé à aucun compte (enregistrements : {{count}}). Il est conservé sur cet appareil et ne sera pas synchronisé automatiquement.",
+    "legacy": "Les anciennes données de l’éditeur sont conservées sur cet appareil (bases de données : {{count}}). Elles ne seront ni chargées ni synchronisées automatiquement.",
+    "unavailable": "Impossible de vérifier le stockage hors ligne conservé. Le travail antérieur n’a été ni chargé ni envoyé.",
+    "signedOut": "Vous avez du travail non synchronisé du compte dont vous vous êtes déconnecté (enregistrements : {{count}}). Il reste dans cet onglet. La connexion ouvre une nouvelle page et peut supprimer le travail conservé uniquement en mémoire."
+  }
+}

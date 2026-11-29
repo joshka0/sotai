@@ -67,16 +67,20 @@ export function BoardExportMenu({
   // actually open, so this never adds a permanent document-level listener.
   useEffect(() => {
     if (!open) return;
+
     function handlePointerDown(event: MouseEvent) {
       if (rootRef.current && !rootRef.current.contains(event.target as Node)) setOpen(false);
     }
+
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') setOpen(false);
     }
-    document.addEventListener('mousedown', handlePointerDown);
+
+    document.addEventListener('mousedown', handlePointerDown, true);
     document.addEventListener('keydown', handleKeyDown);
+
     return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('mousedown', handlePointerDown, true);
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [open]);
@@ -90,9 +94,11 @@ export function BoardExportMenu({
   async function run(kind: ExportKind, action: () => Promise<void>) {
     setPending(kind);
     setFeedback(null);
+
     try {
       await action();
       setFeedback({ kind, ok: true });
+
       // PNG/SVG close the menu — the download itself (browser chrome/OS
       // notification) is the user's confirmation. Clipboard stays open
       // briefly to show its own "Copied", same idiom as MermaidBlock's
@@ -106,14 +112,16 @@ export function BoardExportMenu({
       setFeedback({ kind, ok: false });
     } finally {
       setPending(null);
+
       if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
       feedbackTimer.current = setTimeout(() => setFeedback(null), FEEDBACK_MS);
     }
   }
 
   const busy = pending !== null;
+
   const itemClass =
-    'px-3 py-1.5 text-left text-neutral-700 hover:bg-neutral-100 disabled:opacity-50 dark:text-neutral-200 dark:hover:bg-neutral-800';
+    'px-3 py-1.5 text-left text-foreground hover:bg-surface-muted disabled:opacity-50 dark:text-foreground dark:hover:bg-surface-muted';
 
   return (
     <div className="relative" ref={rootRef}>
@@ -126,8 +134,8 @@ export function BoardExportMenu({
         title={compact ? t('board.menu.aria') : undefined}
         className={
           compact
-            ? 'inline-flex items-center rounded-full border border-neutral-300 bg-white/90 p-1.5 text-neutral-600 shadow-sm backdrop-blur transition-colors hover:text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-500 dark:border-neutral-700 dark:bg-neutral-900/80 dark:text-neutral-300 dark:hover:text-neutral-100'
-            : 'inline-flex items-center gap-1.5 rounded-full border border-neutral-300 bg-white/90 px-2.5 py-1 text-xs text-neutral-600 shadow-sm backdrop-blur transition-colors hover:text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-500 dark:border-neutral-700 dark:bg-neutral-900/80 dark:text-neutral-300 dark:hover:text-neutral-100'
+            ? 'inline-flex items-center rounded-full border border-border bg-surface p-1.5 text-muted shadow-sm backdrop-blur transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus dark:border-border dark:bg-surface dark:text-muted dark:hover:text-foreground'
+            : 'inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-1 text-xs text-muted shadow-sm backdrop-blur transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus dark:border-border dark:bg-surface dark:text-muted dark:hover:text-foreground'
         }
       >
         {compact ? (
@@ -143,7 +151,7 @@ export function BoardExportMenu({
         <div
           role="menu"
           aria-label={compact ? t('board.menu.aria') : t('board.export.aria')}
-          className="absolute right-0 top-full z-10 mt-1 flex min-w-[9rem] flex-col overflow-hidden rounded-lg border border-neutral-300 bg-white/95 py-1 text-xs shadow-md backdrop-blur dark:border-neutral-700 dark:bg-neutral-900/95"
+          className="absolute right-0 top-full z-10 mt-1 flex min-w-[9rem] flex-col overflow-hidden rounded-lg border border-border bg-surface py-1 text-xs shadow-md backdrop-blur dark:border-border dark:bg-surface"
         >
           {compact && onFitToScreen && (
             <button
@@ -194,7 +202,7 @@ export function BoardExportMenu({
             )}
           </button>
           {feedback && !feedback.ok && (
-            <p role="alert" className="px-3 pt-1 text-red-600 dark:text-red-400">
+            <p role="alert" className="px-3 pt-1 text-danger dark:text-danger">
               {t('board.export.failed')}
             </p>
           )}
@@ -202,7 +210,7 @@ export function BoardExportMenu({
             <div
               role="group"
               aria-label={t('board.mode.aria')}
-              className="mt-1 flex flex-col border-t border-neutral-200 pt-1 dark:border-neutral-700"
+              className="mt-1 flex flex-col border-t border-border pt-1 dark:border-border"
             >
               {MODES.map((option) => (
                 <button
@@ -216,7 +224,7 @@ export function BoardExportMenu({
                   }}
                   className={
                     itemClass +
-                    (mode === option ? ' bg-neutral-100 font-medium text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100' : '')
+                    (mode === option ? ' bg-surface-muted font-medium text-foreground dark:bg-surface-muted dark:text-foreground' : '')
                   }
                 >
                   {t(`board.mode.${option}`)}

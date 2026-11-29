@@ -6,7 +6,7 @@
  * It renders into `<body>` with fixed positioning for the same reason the emoji
  * popover does — the grid lives inside an `overflow-x: auto` scroller, and a
  * menu positioned inside that box would be clipped the moment it reached past
- * an edge. Widths are clamped against `--folio-ed-popmax` in editor.css.
+ * an edge. Widths are clamped against `--sotai-ed-popmax` in editor.css.
  */
 import { createIcon, type IconName } from './icons';
 
@@ -87,7 +87,7 @@ export function openMenu({
   onClose,
 }: MenuOptions): MenuHandle {
   const dom = document.createElement('div');
-  dom.className = 'folio-tablemenu';
+  dom.className = 'sotai-tablemenu';
   dom.setAttribute('role', 'menu');
   dom.setAttribute('aria-label', ariaLabel);
   dom.style.position = 'fixed';
@@ -102,6 +102,7 @@ export function openMenu({
     buttons.forEach((button, index) => {
       button.dataset.active = index === active ? 'true' : 'false';
     });
+
     if (takeFocus) buttons[active]?.focus({ preventScroll: true });
   };
 
@@ -126,32 +127,35 @@ export function openMenu({
   for (const entry of items) {
     if (entry === 'separator') {
       const rule = document.createElement('div');
-      rule.className = 'folio-tablemenu__sep';
+      rule.className = 'sotai-tablemenu__sep';
       dom.appendChild(rule);
       continue;
     }
 
     if ('kind' in entry) {
       const row = document.createElement('div');
-      row.className = 'folio-tablemenu__swatches';
+      row.className = 'sotai-tablemenu__swatches';
       const caption = document.createElement('span');
-      caption.className = 'folio-tablemenu__caption';
+      caption.className = 'sotai-tablemenu__caption';
       caption.textContent = entry.label;
       row.appendChild(caption);
 
       const strip = document.createElement('div');
-      strip.className = 'folio-tablemenu__strip';
+      strip.className = 'sotai-tablemenu__strip';
+
       for (const swatch of entry.items) {
         const button = document.createElement('button');
         button.type = 'button';
-        button.className = `folio-tablemenu__swatch ${swatch.className}`;
+        button.className = `sotai-tablemenu__swatch ${swatch.className}`;
         button.setAttribute('role', 'menuitem');
         button.title = swatch.label;
         button.setAttribute('aria-label', swatch.label);
+
         if (swatch.selected) button.dataset.selected = 'true';
         wire(button, swatch.onSelect);
         strip.appendChild(button);
       }
+
       row.appendChild(strip);
       dom.appendChild(row);
       continue;
@@ -159,13 +163,16 @@ export function openMenu({
 
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'folio-tablemenu__item';
+    button.className = 'sotai-tablemenu__item';
     button.setAttribute('role', 'menuitem');
+
     if (entry.danger) button.dataset.danger = 'true';
+
     if (entry.selected) button.dataset.selected = 'true';
+
     if (entry.icon) button.appendChild(createIcon(entry.icon));
     const label = document.createElement('span');
-    label.className = 'folio-tablemenu__label';
+    label.className = 'sotai-tablemenu__label';
     label.textContent = entry.label;
     button.appendChild(label);
     wire(button, entry.onSelect);
@@ -173,6 +180,7 @@ export function openMenu({
   }
 
   let disposed = false;
+
   const dispose = () => {
     if (disposed) return;
     disposed = true;
@@ -192,9 +200,12 @@ export function openMenu({
       event.preventDefault();
       event.stopPropagation();
       dispose();
+
       return;
     }
+
     if (buttons.length === 0) return;
+
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       event.stopPropagation();
@@ -222,6 +233,7 @@ export function openMenu({
     move,
     choose() {
       const action = actions[active];
+
       if (action) run(action);
     },
   };

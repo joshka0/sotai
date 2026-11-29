@@ -28,6 +28,7 @@ const FORMATS: InlineFormat[] = ['bold', 'italic', 'underline', 'strike', 'code'
 function run(text: string, from: number, to: number, format: InlineFormat): string {
   const edit = inlineFormatEdit(text, from, to, format);
   const out = applyFormatEdit(text, edit);
+
   return `${out.slice(0, edit.selection.from)}«${out.slice(edit.selection.from, edit.selection.to)}»${out.slice(edit.selection.to)}`;
 }
 
@@ -35,6 +36,7 @@ function run(text: string, from: number, to: number, format: InlineFormat): stri
 function pick(marked: string): { text: string; from: number; to: number } {
   const from = marked.indexOf('[');
   const to = marked.indexOf(']') - 1;
+
   return { text: marked.replace('[', '').replace(']', ''), from, to };
 }
 
@@ -93,9 +95,11 @@ describe('a pair with a blank just inside a marker is not a run', () => {
 
   it('is not reported as a run, so the button is not lit', () => {
     expect(runsOf(TEXT, 'italic')).toEqual([]);
+
     for (const at of [TEXT.indexOf('this') + 2, TEXT.length - 2, TEXT.length]) {
       expect(formatActiveIn(TEXT, at, at, 'italic')).toBe(false);
     }
+
     expect(formatActiveIn(TEXT, TEXT.indexOf('this'), TEXT.length, 'italic')).toBe(false);
   });
 

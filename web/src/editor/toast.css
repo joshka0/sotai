@@ -1,0 +1,18 @@
+.sotai-editor__toast {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.sotai-editor__toast-action {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sotai-ed-accent, currentColor);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}

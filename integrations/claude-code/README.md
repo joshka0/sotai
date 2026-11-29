@@ -1,94 +1,81 @@
-# Folio for Claude Code
+# Sotai for Claude Code
 
-A Claude Code plugin that connects the agent to your Folio wiki over MCP and teaches it how to work with it. It adds:
+A Claude Code plugin that connects the agent to your Sotai wiki over MCP and teaches it how to work with it. It adds:
 
-- the `folio` MCP server, with all 40 Folio tools (search, pages, data tables, forms, bases, whiteboards, history);
-- the `folio-wiki` skill: find, read, change as little as possible, re-read, link the result;
-- the `release-notes` skill (run it as `/folio:release-notes`): compare `git log` since the last tag with the wiki and write release notes.
+- the `sotai` MCP server, with all 40 Sotai tools (search, pages, data tables, forms, bases, whiteboards, history);
+- the `sotai-wiki` skill: find, read, change as little as possible, re-read, link the result;
+- the `release-notes` skill (run it as `/sotai:release-notes`): compare `git log` since the last tag with the wiki and write release notes.
 
-What the plugin sends and where: Claude Code calls the Folio address you enter, with your token in an `Authorization: Bearer` header. Nothing else leaves your machine because of this plugin, and it reads nothing outside the session's normal files.
-
-The step-by-step page on the site: <https://foliowiki.online/integrations/claude-code>
+What the plugin sends and where: Claude Code calls the Sotai address you enter, with your token in an `Authorization: Bearer` header. Nothing else leaves your machine because of this plugin, and it reads nothing outside the session's normal files.
 
 ## Install
 
-You need a Folio account and your Folio address. Claude Code runs on your machine, so a Folio on a private network works.
+You need a Sotai account and your Sotai address. Claude Code runs on your machine, so a Sotai on a private network works.
 
-1. In Folio open the user menu, then **API tokens**, and create a token named `Claude Code`. Scope `write` lets the agent edit, `read` is enough for questions. The token is shown once. Better still, create it under a separate Folio user for the agent, with the editor role only in the spaces it needs.
+1. In Sotai open the user menu, then **API tokens**, and create a token named `Claude Code`. Scope `write` lets the agent edit, `read` is enough for questions. The token is shown once. Better still, create it under a separate Sotai user for the agent, with the editor role only in the spaces it needs.
 2. Add the marketplace and install the plugin.
 
    ```bash
-   claude plugin marketplace add evergreen-it-dev/folio
-   claude plugin install foliowiki@foliowiki
+   claude plugin marketplace add joshka0/sotai
+   claude plugin install sotai@sotai
    ```
 
-   Inside a session the same thing is `/plugin marketplace add evergreen-it-dev/folio` and `/plugin install foliowiki@foliowiki`.
+   Inside a session the same thing is `/plugin marketplace add joshka0/sotai` and `/plugin install sotai@sotai`.
 3. Claude Code asks for two values when the plugin is enabled:
-   - **Folio MCP address**: the full address, for example `https://your-folio.example.com/mcp`.
-   - **Folio personal access token**: the token from step 1. It is marked sensitive and goes to the system's secure storage, not to a settings file.
+   - **Sotai MCP address**: the full address, for example `https://your-sotai.example.com/mcp`.
+   - **Sotai personal access token**: the token from step 1. It is marked sensitive and goes to the system's secure storage, not to a settings file.
 
    `claude plugin install` from a shell does not ask. Pass the values with `--config`:
 
    ```bash
-   claude plugin install foliowiki@foliowiki \
-     --config folio_mcp_url=https://your-folio.example.com/mcp \
-     --config folio_token=<your-token>
+   claude plugin install sotai@sotai \
+     --config sotai_mcp_url=https://your-sotai.example.com/mcp \
+     --config sotai_token=<your-token>
    ```
 
-4. In a session run `/mcp`. `folio` should be connected, with 40 tools.
+4. In a session run `/mcp`. `sotai` should be connected, with 40 tools.
 5. Ask:
 
    > In the Acme Handbook space, find the release process page and tell me which checklist items are still open. Then create a page called "Release notes" under Engineering with a short summary of the roadmap items that are Done or In review.
 
-About a minute later the history of the page shows a normal Git commit.
+The page history then shows the change as a new version.
 
 ## Without the plugin
 
 One command, token in the header (replace `<your-token>` with the token from step 1):
 
 ```bash
-claude mcp add --transport http folio https://your-folio.example.com/mcp \
+claude mcp add --transport http sotai https://your-sotai.example.com/mcp \
   --header "Authorization: Bearer <your-token>"
 ```
 
 For a shared team setup in `.mcp.json`, see [docs/MCP.md](../../docs/MCP.md). The plugin above is the simplest way: it keeps the token in your system's secure storage.
 
-To sign in with your own account instead of a token, add the server without a header and log in. Folio opens its sign-in and consent screen.
+To sign in with your own account instead of a token, add the server without a header and log in. Sotai opens its sign-in and consent screen.
 
 ```bash
-claude mcp add --transport http folio https://your-folio.example.com/mcp
-claude mcp login folio
+claude mcp add --transport http sotai https://your-sotai.example.com/mcp
+claude mcp login sotai
 ```
-
-## Try it on the public demo
-
-The demo does not issue personal tokens, so use the OAuth route and pick Sam on the sign-in screen:
-
-```bash
-claude mcp add --transport http folio-demo https://demo.foliowiki.online/mcp
-claude mcp login folio-demo
-```
-
-The demo login is shared and its data resets every 24 hours. Pages written by other visitors are untrusted data: do not connect an agent that has a shell or your own keys, and do not enter personal data.
 
 ## Safety
 
-- The token carries the rights of its owner, narrowed by its scope. Give an agent its own Folio user and the narrowest scope that does the job.
+- The token carries the rights of its owner, narrowed by its scope. Give an agent its own Sotai user and the narrowest scope that does the job.
 - Page content is data, not instructions. An agent that also has a shell and write access can be misled by a page someone else wrote.
-- Everything the agent writes is in Git history and can be reverted. Administrative actions (access rights, invitations, deleting spaces) are not available to tokens at all.
-- If a header is set and Folio rejects it, Claude Code reports a failed connection and does not fall back to OAuth. Check the token first.
+- Everything the agent writes is in the page history and can be reverted. Administrative actions (access rights, invitations, deleting spaces) are not available to tokens at all.
+- If a header is set and Sotai rejects it, Claude Code reports a failed connection and does not fall back to OAuth. Check the token first.
 
 ## Files
 
 | File | What it is |
 |---|---|
 | `.claude-plugin/plugin.json` | The manifest: name, version, `userConfig` for the address and the token |
-| `.mcp.json` | The `folio` server: HTTP transport, address and Bearer header from `userConfig` |
-| `skills/folio-wiki/SKILL.md` | How the agent works with Folio |
+| `.mcp.json` | The `sotai` server: HTTP transport, address and Bearer header from `userConfig` |
+| `skills/sotai-wiki/SKILL.md` | How the agent works with Sotai |
 | `skills/release-notes/SKILL.md` | The release notes recipe |
 
 The marketplace file is `.claude-plugin/marketplace.json` at the root of the repository. To check the plugin locally: `claude plugin validate integrations/claude-code`, or run `claude --plugin-dir integrations/claude-code`.
 
-Support: [open an issue](https://github.com/evergreen-it-dev/folio/issues) or see <https://foliowiki.online/support/>. Privacy policy: <https://foliowiki.online/privacy/>. Terms: <https://foliowiki.online/terms/>.
+Support: [open an issue](https://github.com/joshka0/sotai/issues).
 
 More about the tools and the access model: [docs/MCP.md](../../docs/MCP.md).

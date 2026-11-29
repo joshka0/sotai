@@ -43,6 +43,7 @@ function stubFetch(children: Child[]): void {
     'fetch',
     vi.fn((url: string) => {
       requested.push(String(url));
+
       return Promise.resolve({ ok: true, json: () => Promise.resolve({ children }) } as Response);
     }),
   );
@@ -58,7 +59,7 @@ function stubView(): EditorView {
 }
 
 async function mount(depth = 2): Promise<HTMLElement> {
-  const widget = new PagetreeWidget('page-1', depth, 'uk');
+  const widget = new PagetreeWidget('page-1', depth, 'de');
   let dom!: HTMLElement;
   await act(async () => {
     dom = widget.toDOM(stubView());
@@ -66,6 +67,7 @@ async function mount(depth = 2): Promise<HTMLElement> {
   });
   // One more flushed tick for the fetch promise chain.
   await act(async () => {});
+
   return dom;
 }
 
@@ -87,7 +89,7 @@ describe('PagetreeWidget', () => {
     stubFetch([child('c1', 'Child 1', [child('g1', 'Grandchild')]), child('c2', 'Child 2')]);
     const dom = await mount();
 
-    expect(dom.querySelector('.folio-pagetree-placeholder')).toBeNull();
+    expect(dom.querySelector('.sotai-pagetree-placeholder')).toBeNull();
     const links = [...dom.querySelectorAll('a')];
     expect(links.map((a) => a.textContent?.trim())).toEqual(['Child 1', 'Grandchild', 'Child 2']);
     // Real page hrefs, so the tree is navigable rather than decorative.

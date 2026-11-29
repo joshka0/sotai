@@ -7,7 +7,8 @@
  * named, and how a failed PDF is classified.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiError, UNAUTHORIZED_EVENT } from '../api';
+import { ApiError } from '../api';
+import { UNAUTHORIZED_EVENT, installSession } from '../fk/session/unauthorized';
 import {
   exportUrl,
   fallbackExportFilename,
@@ -26,6 +27,7 @@ interface StubOptions {
 /** Minimal Response stand-in: case-insensitive headers (like a real `Headers`), a blob, and an optional JSON error body. */
 function exportResponse({ status = 200, headers = {}, body = '# hi', json }: StubOptions = {}) {
   const lower = new Map(Object.entries(headers).map(([k, v]) => [k.toLowerCase(), v]));
+
   return {
     ok: status >= 200 && status < 300,
     status,
@@ -39,6 +41,7 @@ function exportResponse({ status = 200, headers = {}, body = '# hi', json }: Stu
 function stubFetch(options?: StubOptions) {
   const fetchMock = vi.fn().mockResolvedValue(exportResponse(options));
   vi.stubGlobal('fetch', fetchMock);
+
   return fetchMock;
 }
 
@@ -126,11 +129,11 @@ describe('isChromiumUnavailable', () => {
 });
 
 describe('fetchPageExport', () => {
-  it('reports a clean export when X-Folio-Export-Truncated is false', async () => {
+  it('reports a clean export when X-Sotai-Export-Truncated is false', async () => {
     stubFetch({
       headers: {
-        'X-Folio-Export-Truncated': 'false',
-        'X-Folio-Export-Pages': '3',
+        'X-Sotai-Export-Truncated': 'false',
+        'X-Sotai-Export-Pages': '3',
         'Content-Disposition': 'attachment; filename="plan.md"',
       },
     });
@@ -144,9 +147,9 @@ describe('fetchPageExport', () => {
   it('surfaces a truncated 200 — the whole reason this goes through fetch and not <a download>', async () => {
     stubFetch({
       headers: {
-        'X-Folio-Export-Truncated': 'pages',
-        'X-Folio-Export-Truncation-Detail': 'stopped after 200 pages',
-        'X-Folio-Export-Pages': '200',
+        'X-Sotai-Export-Truncated': 'pages',
+        'X-Sotai-Export-Truncation-Detail': 'stopped after 200 pages',
+        'X-Sotai-Export-Pages': '200',
       },
     });
 
@@ -156,7 +159,7 @@ describe('fetchPageExport', () => {
   });
 
   it('treats an unknown truncation reason as a truncation, not as clean', async () => {
-    stubFetch({ headers: { 'X-Folio-Export-Truncated': 'something-new' } });
+    stubFetch({ headers: { 'X-Sotai-Export-Truncated': 'something-new' } });
     const result = await fetchPageExport('p1', 'md');
     expect(result.truncation?.reason).toBe('something-new');
   });
@@ -179,13 +182,14 @@ describe('fetchPageExport', () => {
 
   it('re-dispatches UNAUTHORIZED_EVENT on a 401, same contract as api.ts request()', async () => {
     stubFetch({ status: 401, json: { error: 'authentication required' } });
+    const uninstall = installSession({ instance: 'export-test', generation: 1 }, () => {});
     const onUnauthorized = vi.fn();
     window.addEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
 
     await expect(fetchPageExport('p1', 'md')).rejects.toBeInstanceOf(ApiError);
     expect(onUnauthorized).toHaveBeenCalledTimes(1);
 
-    window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
+    window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized); uninstall();
   });
 
   it('survives a non-JSON error body instead of throwing over the parse', async () => {
@@ -198,7 +202,7 @@ describe('fetchPageExport — requested URL per format', () => {
   let fetchMock: ReturnType<typeof stubFetch>;
 
   beforeEach(() => {
-    fetchMock = stubFetch({ headers: { 'X-Folio-Export-Truncated': 'false' } });
+    fetchMock = stubFetch({ headers: { 'X-Sotai-Export-Truncated': 'false' } });
   });
 
   it('asks for each format at its own endpoint', async () => {

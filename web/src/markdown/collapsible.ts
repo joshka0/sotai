@@ -1,6 +1,6 @@
 /**
  * Collapsible reading-view sections. The structure itself (the
- * .folio-collapsible/-body/-stub wrapper, and the pre-counted "N hidden
+ * .sotai-collapsible/-body/-stub wrapper, and the pre-counted "N hidden
  * blocks" stub) is baked into the rendered HTML string by the
  * rehypeCollapsibleSections pipeline plugin — see that file's docblock for
  * why. This module only ever toggles a class on elements that live inside a
@@ -9,21 +9,23 @@
  * management of the segment wrapper divs around that region.
  */
 
-const COLLAPSED_KEY_PREFIX = 'folio:collapsed:';
+const COLLAPSED_KEY_PREFIX = 'sotai:collapsed:';
 
 /** Applies (or clears) the collapsed look for every section from a set of collapsed slugs; markdown.css shows the body or the stub based on this one class. */
 export function applyCollapseState(container: HTMLElement, collapsedSlugs: ReadonlySet<string>): void {
-  for (const section of Array.from(container.querySelectorAll<HTMLElement>('.folio-collapsible'))) {
+  for (const section of Array.from(container.querySelectorAll<HTMLElement>('.sotai-collapsible'))) {
     const slug = section.dataset.collapseSlug;
-    section.classList.toggle('folio-collapsible--collapsed', !!slug && collapsedSlugs.has(slug));
+    section.classList.toggle('sotai-collapsible--collapsed', !!slug && collapsedSlugs.has(slug));
   }
 }
 
 export function readCollapsedSlugs(pageId: string): Set<string> {
   try {
     const raw = localStorage.getItem(COLLAPSED_KEY_PREFIX + pageId);
+
     if (!raw) return new Set();
     const parsed = JSON.parse(raw) as unknown;
+
     return Array.isArray(parsed) ? new Set(parsed.filter((v): v is string => typeof v === 'string')) : new Set();
   } catch {
     return new Set();

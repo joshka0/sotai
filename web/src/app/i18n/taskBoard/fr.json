@@ -1,0 +1,10 @@
+{
+  "help": {
+    "shortcuts": {
+      "taskBoard": {
+        "trigger": "Tableaux des tâches",
+        "desc": "Nouvelle page → Tableau des tâches. Cliquez sur Ajouter une tâche dans une colonne. Faites glisser une carte vers une autre colonne."
+      }
+    }
+  }
+}

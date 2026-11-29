@@ -25,19 +25,29 @@ export interface PublicTreeProps {
 /** The row's leading glyph: the page's emoji when it has one, else a glyph for kinds that look different once opened (a plain doc gets none, like the sidebar's). */
 function NodeIcon({ node }: { node: TreeNode }): ReactNode {
   if (node.kind === 'folder') return <Folder size={14} className="shrink-0 opacity-60" aria-hidden="true" />;
+
   if (node.icon) return <span className="w-[14px] shrink-0 text-center text-[13px] leading-none">{node.icon}</span>;
+
   if (node.kind === 'board') return <LayoutDashboard size={14} className="shrink-0 opacity-60" aria-hidden="true" />;
+
   if (node.kind === 'table') return <Table2 size={14} className="shrink-0 opacity-60" aria-hidden="true" />;
+
   if (node.kind === 'pdf') return <FileType2 size={14} className="shrink-0 opacity-60" aria-hidden="true" />;
+
   if (node.kind === 'form') return <ClipboardList size={14} className="shrink-0 opacity-60" aria-hidden="true" />;
-  if (node.kind === 'canvas') return <Waypoints size={14} className="shrink-0 opacity-60" aria-hidden="true" />;
+
   if (node.kind === 'base') return <Database size={14} className="shrink-0 opacity-60" aria-hidden="true" />;
+
   if (node.kind === 'office') {
     const format = officeFormat(node.path);
+
     if (format === 'xlsx') return <Sheet size={14} className="shrink-0 opacity-60" aria-hidden="true" />;
+
     if (format === 'pptx') return <Presentation size={14} className="shrink-0 opacity-60" aria-hidden="true" />;
+
     return <FileText size={14} className="shrink-0 opacity-60" aria-hidden="true" />;
   }
+
   return <span className="w-[14px] shrink-0" aria-hidden="true" />;
 }
 
@@ -54,15 +64,18 @@ export function PublicTree({ site, nodes, currentId, defaultOpen = 'ancestors', 
   const { t } = useTranslation('app');
   // What the reader toggled by hand; everything else follows `defaultOpen`.
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
+
   const defaultOpenIds = useMemo(() => {
     if (defaultOpen === 'all') return new Set(expandableIds(nodes));
     const chain = currentId ? pathToNode(nodes, currentId) : null;
+
     return new Set((chain ?? []).slice(0, -1).map((node) => node.id));
   }, [defaultOpen, nodes, currentId]);
 
   function isOpen(id: string): boolean {
     return toggled[id] ?? defaultOpenIds.has(id);
   }
+
   function toggle(id: string) {
     setToggled((prev) => ({ ...prev, [id]: !isOpen(id) }));
   }
@@ -74,11 +87,13 @@ export function PublicTree({ site, nodes, currentId, defaultOpen = 'ancestors', 
       const isFolder = node.kind === 'folder';
       const active = !isFolder && node.id === currentId;
       const title = treeNodeDisplayTitle(node, list);
+
       const labelClass = `flex min-w-0 flex-1 items-center gap-1.5 truncate rounded-md px-1.5 py-1 text-left text-sm ${
         active
-          ? 'bg-neutral-200/70 font-medium text-neutral-900 dark:bg-neutral-700/60 dark:text-neutral-50'
-          : 'text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800/70'
+          ? 'bg-surface-muted font-medium text-foreground dark:bg-surface-muted dark:text-foreground'
+          : 'text-foreground hover:bg-surface-muted dark:text-muted dark:hover:bg-surface-muted'
       }`;
+
       return (
         <li key={node.id}>
           <div className="flex items-center" style={{ paddingLeft: `${depth * 0.75}rem` }}>
@@ -88,7 +103,7 @@ export function PublicTree({ site, nodes, currentId, defaultOpen = 'ancestors', 
                 aria-label={t(open ? 'publicSite.tree.collapse' : 'publicSite.tree.expand', { title })}
                 aria-expanded={open}
                 onClick={() => toggle(node.id)}
-                className="flex h-6 w-5 shrink-0 items-center justify-center rounded text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
+                className="flex h-6 w-5 shrink-0 items-center justify-center rounded text-muted hover:text-foreground dark:hover:text-foreground"
               >
                 <ChevronRight size={13} className={open ? 'rotate-90' : undefined} aria-hidden="true" />
               </button>

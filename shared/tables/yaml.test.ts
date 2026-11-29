@@ -37,18 +37,22 @@ describe('yaml: canonical dump/parse round trip (spec §10)', () => {
     const text = dumpTableYaml(doc);
     const parsed = parseTableYaml(text);
     expect(isTableYamlParseError(parsed)).toBe(false);
+
     if (isTableYamlParseError(parsed)) throw new Error(parsed.message);
     expect(parsed).toEqual(doc);
   });
 
   it('round-trips long descriptions without lossy line-folding', () => {
     const longDescription = 'A'.repeat(200) + ' a column description, long enough to check lineWidth: -1';
+
     const withDescription: TableYamlDoc = {
       ...doc,
       columns: [{ ...columns[0], description: longDescription }, columns[1]],
     };
+
     const parsed = parseTableYaml(dumpTableYaml(withDescription));
     expect(isTableYamlParseError(parsed)).toBe(false);
+
     if (isTableYamlParseError(parsed)) throw new Error(parsed.message);
     expect(parsed.columns[0].description).toBe(longDescription);
   });

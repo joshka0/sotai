@@ -15,10 +15,12 @@ export interface ValidationIssue {
  */
 export function issuePath(path: ReadonlyArray<PropertyKey> | undefined): string {
   let out = '';
+
   for (const segment of path ?? []) {
     if (typeof segment === 'number') out += `[${segment}]`;
     else out += out ? `.${String(segment)}` : String(segment);
   }
+
   return out;
 }
 
@@ -33,6 +35,7 @@ export function issuePath(path: ReadonlyArray<PropertyKey> | undefined): string 
 export function issueMessage(issue: ValidationIssue | undefined): string {
   if (!issue) return 'invalid request body';
   const where = issuePath(issue.path);
+
   return where ? `${where}: ${issue.message}` : issue.message;
 }
 
@@ -47,5 +50,6 @@ export function parseBody<T>(schema: { parse: (v: unknown) => T }, body: unknown
 
 export function queryString(query: unknown, key: string): string {
   const v = (query as Record<string, unknown> | null)?.[key];
+
   return typeof v === 'string' ? v : '';
 }

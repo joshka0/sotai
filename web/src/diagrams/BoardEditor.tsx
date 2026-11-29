@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ShareLinkMode } from '@shared/contracts';
-import { useConnectivity } from '../app/offline/connectivity';
+import { useConnectivity } from '../app/offline/reactConnectivity';
 import { isStaleChunkError } from '../app/stale-chunk';
 import { ErrorBoundary } from '../app/ui/ErrorBoundary';
 import { ReportCrashButton } from '../app/feedback/ReportCrashButton';
@@ -10,6 +10,7 @@ import { isKeyboardOpen, keyboardSafeHeight, useVisualViewport } from '../app/vi
 import './i18n/register';
 
 const loadBoardCanvas = () => import('./BoardCanvas');
+
 const LazyBoardCanvas = lazy(loadBoardCanvas);
 
 export interface BoardEditorProps {
@@ -46,6 +47,7 @@ export function BoardEditor({ pageId, shareToken, shareMode, onEditingChange }: 
   // lazy component. Attempt 0 is the module-level one every board shares.
   const [attempt, setAttempt] = useState(0);
   const Canvas = useMemo(() => (attempt === 0 ? LazyBoardCanvas : lazy(loadBoardCanvas)), [attempt]);
+
   return (
     <div ref={wrapRef} className="h-full w-full" style={height === null ? undefined : { height }}>
       <ErrorBoundary
@@ -73,6 +75,7 @@ function BoardEditorUnavailable({ error, onRetry, eventId }: { error: unknown; o
   const { t } = useTranslation('diagrams');
   const connectivity = useConnectivity();
   const chunk = isStaleChunkError(error);
+
   /**
    * A module that failed to load stays failed for the life of the document:
    * the browser remembers the failed fetch and answers every later
@@ -86,25 +89,29 @@ function BoardEditorUnavailable({ error, onRetry, eventId }: { error: unknown; o
    */
   const retry = (): void => {
     if (!chunk) return onRetry();
+
     if (connectivity !== 'offline') window.location.reload();
   };
+
   const was = useRef(connectivity);
   useEffect(() => {
     const before = was.current;
     was.current = connectivity;
+
     if (before === 'offline' && connectivity !== 'offline') retry();
     // `retry` closes over this render's values, which are the ones wanted.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [connectivity]);
+
   return (
-    <div className={`flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center text-sm text-neutral-600 dark:text-neutral-300 ${REPLAY_UNMASK_CLASS}`}>
+    <div className={`flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center text-sm text-muted dark:text-muted ${REPLAY_UNMASK_CLASS}`}>
       <p className="max-w-md">{t(chunk && connectivity === 'offline' ? 'board.editorUnavailableOffline' : 'board.editorFailed')}</p>
       <div className="flex gap-2">
         <button
           type="button"
           disabled={chunk && connectivity === 'offline'}
           onClick={retry}
-          className="rounded-md border border-neutral-300 px-2.5 py-1 text-xs hover:bg-neutral-100 disabled:opacity-40 dark:border-neutral-600 dark:hover:bg-neutral-800"
+          className="rounded-md border border-border px-2.5 py-1 text-xs hover:bg-surface-muted disabled:opacity-40 dark:border-border dark:hover:bg-surface-muted"
         >
           {t('board.retry')}
         </button>
@@ -142,11 +149,13 @@ function useKeyboardSafeHeight(wrap: RefObject<HTMLDivElement | null>): number |
     if (wasOpen.current && !open && typeof window !== 'undefined') window.scrollTo(0, 0);
     wasOpen.current = open;
   }, [open]);
+
   return keyboardSafeHeight(box, top);
 }
 
 function BoardEditorFallback() {
   const { t } = useTranslation('diagrams');
+
   return (
     <div className="flex h-full w-full items-center justify-center text-sm opacity-60">{t('board.loadingEditor')}</div>
   );

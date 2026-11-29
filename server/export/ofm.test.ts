@@ -63,6 +63,7 @@ describe('export: OFM through the print (PDF) processor', () => {
 
   it('leaves no Obsidian syntax and no comment text behind', async () => {
     const html = await markdownToHtml(FIXTURE);
+
     for (const raw of ['[[', '%%', 'hidden remark', 'block comment', '^para-1', '[!warning]', '[!NOTE]']) {
       expect(html, raw).not.toContain(raw);
     }
@@ -71,7 +72,7 @@ describe('export: OFM through the print (PDF) processor', () => {
 
 describe('export: OFM through the DOCX processor', () => {
   it('prints the same words into the document', async () => {
-    const buf = await renderDocx({ markdown: FIXTURE, entry: { space: 'x', title: 'Notes' } as never, baseUrl: 'https://folio.example.com' });
+    const buf = await renderDocx({ markdown: FIXTURE, entry: { space: 'x', title: 'Notes' } as never, baseUrl: 'https://sotai.example.com' });
     const xml = await (await JSZip.loadAsync(buf)).file('word/document.xml')!.async('string');
     const text = xml.replace(/<[^>]+>/g, '').replace(/&gt;/g, '>');
     expect(text).toContain('See Target note, the alias and Target note > Some Heading.');
@@ -82,6 +83,7 @@ describe('export: OFM through the DOCX processor', () => {
     expect(text).toContain('Careful now');
     expect(text).toContain('the body of the callout');
     expect(text).toContain('A paragraph that can be linked to.');
+
     for (const raw of ['[[', '%%', 'hidden remark', 'block comment', '^para-1', '[!warning]']) {
       expect(text, raw).not.toContain(raw);
     }
@@ -90,7 +92,7 @@ describe('export: OFM through the DOCX processor', () => {
 
 describe('export: image embeds', () => {
   const ctx = {
-    baseUrl: 'https://folio.example.com',
+    baseUrl: 'https://sotai.example.com',
     space: 'eng',
     dirPath: 'guides',
     idByPath: new Map<string, string>(),
@@ -99,8 +101,8 @@ describe('export: image embeds', () => {
   };
 
   it('become markdown images with absolute file URLs, relative to the page', () => {
-    expect(rewriteLinks('x ![[photo.png|300]] y', ctx)).toBe('x ![photo.png|300](https://folio.example.com/files/eng/guides/photo.png) y');
-    expect(rewriteLinks('![[../assets/a b.png|a cat|120]]', ctx)).toBe('![a cat|120](<https://folio.example.com/files/eng/assets/a b.png>)');
+    expect(rewriteLinks('x ![[photo.png|300]] y', ctx)).toBe('x ![photo.png|300](https://sotai.example.com/files/eng/guides/photo.png) y');
+    expect(rewriteLinks('![[../assets/a b.png|a cat|120]]', ctx)).toBe('![a cat|120](<https://sotai.example.com/files/eng/assets/a b.png>)');
   });
 
   it('leave note embeds, wikilinks, code and fences alone', () => {
@@ -113,8 +115,9 @@ describe('export: image embeds', () => {
 describe('export: attachments resolved by name', () => {
   const paths = ['Attachments/x.png', 'guides/near.png'];
   const files = { has: (p: string) => paths.includes(p), wikiIndex: buildPagePathIndex(paths), isFolder: () => false };
+
   const ctx = {
-    baseUrl: 'https://folio.example.com',
+    baseUrl: 'https://sotai.example.com',
     space: 'eng',
     dirPath: 'guides',
     idByPath: new Map<string, string>(),
@@ -124,12 +127,12 @@ describe('export: attachments resolved by name', () => {
   };
 
   it('finds a markdown image and an image embed by name', () => {
-    expect(rewriteLinks('![](x.png)', ctx)).toBe('![](https://folio.example.com/files/eng/Attachments/x.png)');
-    expect(rewriteLinks('![[x.png]]', ctx)).toBe('![x.png](https://folio.example.com/files/eng/Attachments/x.png)');
+    expect(rewriteLinks('![](x.png)', ctx)).toBe('![](https://sotai.example.com/files/eng/Attachments/x.png)');
+    expect(rewriteLinks('![[x.png]]', ctx)).toBe('![x.png](https://sotai.example.com/files/eng/Attachments/x.png)');
   });
 
   it('keeps the path as written when a file is there or none is found', () => {
-    expect(rewriteLinks('![](near.png)', ctx)).toBe('![](https://folio.example.com/files/eng/guides/near.png)');
-    expect(rewriteLinks('![](missing.png)', ctx)).toBe('![](https://folio.example.com/files/eng/guides/missing.png)');
+    expect(rewriteLinks('![](near.png)', ctx)).toBe('![](https://sotai.example.com/files/eng/guides/near.png)');
+    expect(rewriteLinks('![](missing.png)', ctx)).toBe('![](https://sotai.example.com/files/eng/guides/missing.png)');
   });
 });

@@ -1,3 +1,5 @@
+import { isPrincipalRetired } from '../app/expectedPrincipal';
+import { PrincipalWebsocketProvider } from '../app/PrincipalWebsocketProvider';
 /**
  * DEV-PLAN Round 29 (DIAGRAMS) — the React binding for a board's collab room.
  *
@@ -10,7 +12,7 @@
  * `web/src/editor/**` cannot be imported from here (DEV-PLAN: editor already
  * imports diagrams/, and the reverse edge would be a cycle) — `anonUser()`
  * below is therefore a deliberate duplicate of editor/collab.ts's function,
- * reading the SAME `folio.editor.identity` localStorage key so the name
+ * reading the SAME `sotai.editor.identity` localStorage key so the name
  * still matches across zones despite the two copies. app/collabIdentity.ts
  * (the signed-in-user identity resolver, fix/collab-identity) is fine to
  * import though: app/auth/AuthProvider.tsx's own import chain never reaches
@@ -22,26 +24,11 @@
  * ./boardYdoc stays trivially testable and BoardCanvas.tsx only has to reach
  * into exactly the pieces it needs.
  */
-import { useEffect, useRef, useState } from 'react';
-import { WebsocketProvider } from 'y-websocket';
-import * as Y from 'yjs';
-import { useAuthOptional } from '../app/auth/AuthProvider';
-import { attachOfflineSession } from '../app/collabOffline';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { resolveAuthedIdentity, useOptionalSessionUser } from '../app/collabIdentity';
-
-/** How often a client re-announces its state vector, repairing any dropped frame. */
-export const RESYNC_INTERVAL_MS = 10_000;
-import type { Awareness } from 'y-protocols/awareness';
-import { boardRoots, type BoardRoots } from './boardYdoc';
-
-/** `id`/`username` are additions (page presence) — see editor/collab.ts's AnonUser docblock, mirrored here. */
-export interface BoardAnonUser {
-  id?: string;
-  name: string;
-  username?: string;
-  color: string;
-  colorLight: string;
-}
+import { openBoardRoom, type BoardAnonUser, type BoardCollabSession } from './boardRoom';
+import { BOARD_PALETTE as PALETTE } from './boardPalette';
+import { readBoardPeers, type BoardPeer } from './boardPresence';
 
 const ADJECTIVES = [
   'Amber', 'Brisk', 'Calm', 'Copper', 'Dusty', 'Eager', 'Fleet', 'Gentle',
@@ -54,10 +41,8 @@ const ANIMALS = [
   'Quokka', 'Badger', 'Kestrel', 'Narwhal', 'Osprey', 'Panda', 'Raven', 'Shrew',
 ];
 
-const PALETTE = ['#d9480f', '#c2255c', '#7048e8', '#1971c2', '#0c8599', '#2f9e44', '#e8590c', '#5f3dc4'];
-
 /** Byte-for-byte the same key editor/collab.ts reads/writes — see this module's docblock. */
-const IDENTITY_KEY = 'folio.editor.identity';
+const IDENTITY_KEY = 'sotai.editor.identity';
 
 function pick<T>(items: readonly T[]): T {
   return items[Math.floor(Math.random() * items.length)];
@@ -73,43 +58,32 @@ function pick<T>(items: readonly T[]): T {
 export function anonUser(): BoardAnonUser {
   try {
     const stored = localStorage.getItem(IDENTITY_KEY);
+
     if (stored) {
       const parsed = JSON.parse(stored) as Partial<BoardAnonUser>;
+
       if (parsed.name && parsed.color && parsed.colorLight) return parsed as BoardAnonUser;
     }
   } catch {
     /* corrupted or unavailable storage — fall through and mint a new identity */
   }
+
   const color = pick(PALETTE);
   const user: BoardAnonUser = { name: `${pick(ADJECTIVES)} ${pick(ANIMALS)}`, color, colorLight: `${color}33` };
+
   try {
     localStorage.setItem(IDENTITY_KEY, JSON.stringify(user));
   } catch {
     /* private mode — an ephemeral identity is fine */
   }
-  return user;
-}
 
-export interface BoardCollabSession extends BoardRoots {
-  pageId: string;
-  doc: Y.Doc;
-  provider: WebsocketProvider;
-  awareness: Awareness;
-  user: BoardAnonUser;
-  /**
-   * The board was created offline and the server did not have it when this
-   * session opened: there is no server to sync with, so `useBoardSynced`
-   * counts it as synced (see app/collabOffline.ts). Absent for every other session.
-   */
-  startedLocal?: boolean;
+  return user;
 }
 
 /**
  * Opens a collab session for `pageId` and tears it down completely when the
- * page changes or the component unmounts. `pageId === ''` (the share-link
- * shape BoardCanvasProps documents) deliberately never opens a session —
- * boards reached via a share token stay on the pre-existing GET/PUT path
- * this round (see BoardCanvas.tsx), so there is nothing to connect to.
+ * page changes or the component unmounts. An empty page ID does not open a
+ * room. Share-link visitors join with the token and do not persist a local copy.
  *
  * Offline mode (app/collabOffline.ts): a signed-in session keeps its Y.Doc on
  * disk while it is open and opens its socket only after that copy has been
@@ -137,87 +111,46 @@ export function useBoardCollabSession(
   space?: string,
 ): BoardCollabSession | null {
   const [session, setSession] = useState<BoardCollabSession | null>(null);
-  // useAuthOptional() reads null on a public /share/* route — <AuthProvider>
-  // never mounts there (see AuthProvider.tsx's docblock), whether or not the
-  // visitor actually has a session cookie. Fix/share-identity: fall back to
-  // useOptionalSessionUser(), which asks GET /api/auth/state directly, so a
-  // share-link visitor who's ALSO logged in still gets their real name/colour
-  // in presence instead of a random anonymous identity (and, downstream, a
-  // git commit authored as "Guest via share …" for edits that really are
-  // theirs — see server/collab.ts's attachToServer, which already resolves
-  // the session cookie the same way regardless of any ?share= token).
-  const authUser = useAuthOptional()?.user ?? useOptionalSessionUser();
+  const authUser = useOptionalSessionUser();
+
+  const identity = useMemo(() => authUser ? resolveAuthedIdentity(authUser, PALETTE) : anonUser(),
+    [authUser?.id, authUser?.name, authUser?.username]);
+
+  const identityRef = useRef(identity);
+  identityRef.current = identity;
   const spaceRef = useRef(space);
   useEffect(() => {
     spaceRef.current = space;
   }, [space]);
 
   useEffect(() => {
+    if (authUser === undefined || isPrincipalRetired()) return;
+
     if (!pageId) {
       setSession(null);
+
       return;
     }
-    const doc = new Y.Doc();
-    // A guest keeps today's behaviour exactly: the socket opens at once and
-    // nothing is kept on disk — a share-link visitor's browser is not the
-    // place for a copy of the board.
-    const shared = Boolean(params?.share);
-    // resyncInterval: y-websocket assumes a reliable transport and never
-    // retransmits a frame the socket swallowed (the vite dev proxy does exactly
-    // that under load: `ws proxy error: write EPIPE`). A periodic sync step 1
-    // costs one state-vector frame and repairs any such gap in both directions
-    // — the server answers step 1 with its own step 1 (see server/collab.ts).
-    const provider = new WebsocketProvider(collabUrl, pageId, doc, {
-      // Not a signed-in session's to open yet: attachOfflineSession connects
-      // once the on-disk copy is in the doc (or, for a board that exists only
-      // in this browser, once the server has created it).
-      connect: shared,
-      resyncInterval: RESYNC_INTERVAL_MS,
-      params,
-    });
-    const user = authUser ? resolveAuthedIdentity(authUser, PALETTE) : anonUser();
-    provider.awareness.setLocalStateField('user', user);
 
-    const offline = shared ? null : attachOfflineSession({ pageId, kind: 'board', doc, provider, getSpace: () => spaceRef.current });
-    let cancelled = false;
-    const open = () =>
-      setSession({
-        pageId,
-        doc,
-        provider,
-        awareness: provider.awareness,
-        user,
-        ...(offline?.startedLocal ? { startedLocal: true } : {}),
-        ...boardRoots(doc),
-      });
-    if (offline) {
-      void offline.ready.then(() => {
-        if (!cancelled) open();
-      });
-    } else {
-      open();
-    }
+    const close = openBoardRoom({
+      pageId,
+      collabUrl,
+      params,
+      getIdentity: () => identityRef.current,
+      getSpace: () => spaceRef.current,
+      onReady: setSession,
+    });
 
     return () => {
-      cancelled = true;
       setSession(null);
-      // Before the provider goes: it decides from the provider's state
-      // whether the on-disk copy is still needed.
-      offline?.dispose();
-      provider.awareness.setLocalStateField('cursor', null);
-      provider.destroy();
-      doc.destroy();
+      close();
     };
-    // authUser?.id (not the object itself): on a share-link visit,
-    // useOptionalSessionUser()'s GET /api/auth/state settles ASYNCHRONOUSLY,
-    // after this effect has already run once with authUser undefined — an id
-    // dependency re-opens the session (reconnect, not a big deal for a fresh
-    // room) the moment a real identity becomes known, instead of latching
-    // onto "anonymous" for the rest of the tab's life. `undefined` covers
-    // both "still loading" and "confirmed anonymous" — both correctly fall
-    // to anonUser() above, so neither transition needs its own case here.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pageId, collabUrl, params?.share, authUser?.id]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- params are serialized into the key
+  }, [pageId, collabUrl, params?.share, authUser === undefined]);
+
+  useEffect(() => {
+    session?.provider.awareness.setLocalStateField('user', identity);
+  }, [session, identity]);
 
   return session;
 }
@@ -236,14 +169,19 @@ export function useBoardConnectionStatus(session: BoardCollabSession | null): Bo
   useEffect(() => {
     if (!session) {
       setStatus('connecting');
+
       return;
     }
+
     const provider = session.provider;
+
     const apply = (value: 'connected' | 'disconnected' | 'connecting') =>
       setStatus(value === 'disconnected' ? 'offline' : value);
+
     apply(provider.wsconnected ? 'connected' : provider.wsconnecting ? 'connecting' : 'disconnected');
     const onStatus = ({ status: next }: { status: 'connected' | 'disconnected' | 'connecting' }) => apply(next);
     provider.on('status', onStatus);
+
     return () => provider.off('status', onStatus);
   }, [session]);
 
@@ -267,46 +205,20 @@ export function useBoardSynced(session: BoardCollabSession | null): boolean {
   useEffect(() => {
     if (!session) {
       setSynced(false);
+
       return;
     }
+
     const local = session.startedLocal === true;
     setSynced(local || session.provider.synced);
     const onSync = (value: boolean) => setSynced(local || value);
     session.provider.on('sync', onSync);
+
     return () => session.provider.off('sync', onSync);
   }, [session]);
 
   return synced;
 }
-
-/**
- * What a board publishes about its pointer. `tool` and `button` are what
- * Excalidraw needs to draw a peer's LASER trail rather than a plain cursor —
- * the owner's report (15.09: "this thing works without sockets", pointing at the laser
- * tool) came from publishing only x/y and hardcoding every peer to `tool:
- * 'pointer'` on the receiving side, so the trail never left the tab. Kept in
- * the same `cursor` awareness field: a peer on an older build still finds its
- * x/y there and simply ignores the rest.
- */
-export interface BoardPointer {
-  x: number;
-  y: number;
-  tool: 'pointer' | 'laser';
-  button: 'up' | 'down';
-}
-
-export interface BoardPeer {
-  clientId: number;
-  user: BoardAnonUser;
-  cursor: BoardPointer | null;
-}
-
-interface BoardAwarenessRecord {
-  user?: Partial<BoardAnonUser>;
-  cursor?: Partial<BoardPointer> | null;
-}
-
-const FALLBACK_USER: BoardAnonUser = { name: 'Someone', color: '#868e96', colorLight: '#868e9633' };
 
 /**
  * Everyone else currently in the room, with their last-known pointer
@@ -320,96 +232,21 @@ export function useBoardPeers(session: BoardCollabSession | null): BoardPeer[] {
   useEffect(() => {
     if (!session) {
       setPeers([]);
+
       return;
     }
+
     const { awareness } = session;
+
     const update = () => {
-      const out: BoardPeer[] = [];
-      for (const [clientId, raw] of awareness.getStates()) {
-        if (clientId === awareness.clientID) continue;
-        if (!raw || typeof raw !== 'object') continue;
-        const record = raw as BoardAwarenessRecord;
-        const u = record.user;
-        const user: BoardAnonUser =
-          u && typeof u.name === 'string' && typeof u.color === 'string'
-            ? { name: u.name, color: u.color, colorLight: typeof u.colorLight === 'string' ? u.colorLight : `${u.color}33` }
-            : FALLBACK_USER;
-        const cursor: BoardPointer | null =
-          record.cursor && typeof record.cursor.x === 'number' && typeof record.cursor.y === 'number'
-            ? {
-                x: record.cursor.x,
-                y: record.cursor.y,
-                // Defensive defaults: an older peer publishes x/y only.
-                tool: record.cursor.tool === 'laser' ? 'laser' : 'pointer',
-                button: record.cursor.button === 'down' ? 'down' : 'up',
-              }
-            : null;
-        out.push({ clientId, user, cursor });
-      }
-      out.sort((a, b) => a.clientId - b.clientId);
-      setPeers(out);
+      setPeers(readBoardPeers(awareness));
     };
+
     update();
     awareness.on('change', update);
+
     return () => awareness.off('change', update);
   }, [session]);
 
   return peers;
-}
-
-/** Publishes this tab's current pointer position — call from Excalidraw's onPointerUpdate. Pass `null` to clear (e.g. the pointer leaving the canvas). */
-export function publishBoardPointer(session: BoardCollabSession, cursor: BoardPointer | null): void {
-  session.awareness.setLocalStateField('cursor', cursor);
-}
-
-/** Same interval the official multiplayer client throttles cursor broadcasts to (CURSOR_SYNC_TIMEOUT). */
-export const CURSOR_SYNC_TIMEOUT_MS = 33;
-
-/**
- * Wraps publishBoardPointer in a trailing-edge throttle: Excalidraw's own
- * onPointerUpdate fires on every raw pointermove, and broadcasting each of
- * those as its own awareness update turns "see a peer's cursor" into a
- * firehose competing with real scene traffic for the same socket — one of
- * the contributors to the "everything jumps" symptom this round fixes. At most one
- * publish per `intervalMs`, but the LAST position within a throttled window
- * always lands eventually (never silently dropped) — call `cancel()` on
- * teardown (session change/unmount) so a stale trailing call can't fire after
- * the session it closes over is gone.
- */
-export function throttledPointerPublisher(
-  session: BoardCollabSession,
-  intervalMs: number = CURSOR_SYNC_TIMEOUT_MS,
-): { publish: (cursor: BoardPointer | null) => void; cancel: () => void } {
-  let lastSent = 0;
-  let timer: ReturnType<typeof setTimeout> | null = null;
-  let pending: BoardPointer | null = null;
-
-  const clearTimer = () => {
-    if (timer !== null) {
-      clearTimeout(timer);
-      timer = null;
-    }
-  };
-
-  return {
-    publish(cursor) {
-      pending = cursor;
-      const now = Date.now();
-      const elapsed = now - lastSent;
-      if (elapsed >= intervalMs) {
-        clearTimer();
-        lastSent = now;
-        publishBoardPointer(session, cursor);
-        return;
-      }
-      if (timer === null) {
-        timer = setTimeout(() => {
-          timer = null;
-          lastSent = Date.now();
-          publishBoardPointer(session, pending);
-        }, intervalMs - elapsed);
-      }
-    },
-    cancel: clearTimer,
-  };
 }

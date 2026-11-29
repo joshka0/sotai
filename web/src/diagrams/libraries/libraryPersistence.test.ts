@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LibraryItems } from '@excalidraw/excalidraw/types';
-import { LIBRARY_STORAGE_KEY, folioLibraryAdapter, mergeLibraryItemsById } from './libraryPersistence';
+import { LIBRARY_STORAGE_KEY, sotaiLibraryAdapter, mergeLibraryItemsById } from './libraryPersistence';
 import { getPresetLibraryItems } from './presetLibraries';
 
 function fakeItem(id: string): LibraryItems[number] {
@@ -29,21 +29,21 @@ describe('mergeLibraryItemsById', () => {
   });
 });
 
-describe('folioLibraryAdapter', () => {
+describe('sotaiLibraryAdapter', () => {
   beforeEach(() => {
     localStorage.clear();
   });
 
   it('load() with nothing saved yet returns exactly the bundled presets', () => {
-    const loaded = folioLibraryAdapter.load();
+    const loaded = sotaiLibraryAdapter.load();
     expect(loaded.libraryItems).toEqual(getPresetLibraryItems());
   });
 
   it('save() then load() round-trips a user-added item alongside the presets', () => {
     const userItem = fakeItem('user-added-1');
-    folioLibraryAdapter.save({ libraryItems: [...getPresetLibraryItems(), userItem] });
+    sotaiLibraryAdapter.save({ libraryItems: [...getPresetLibraryItems(), userItem] });
 
-    const loaded = folioLibraryAdapter.load();
+    const loaded = sotaiLibraryAdapter.load();
     expect(loaded.libraryItems).toContainEqual(userItem);
     expect(loaded.libraryItems.length).toBe(getPresetLibraryItems().length + 1);
   });
@@ -52,9 +52,9 @@ describe('folioLibraryAdapter', () => {
     // Simulates what actually happens end to end: useHandleLibrary persists
     // the *entire* current item list (presets included) back to storage
     // after any add/remove, not just the user's own delta.
-    folioLibraryAdapter.save({ libraryItems: getPresetLibraryItems() });
+    sotaiLibraryAdapter.save({ libraryItems: getPresetLibraryItems() });
 
-    const loaded = folioLibraryAdapter.load();
+    const loaded = sotaiLibraryAdapter.load();
     const ids = loaded.libraryItems.map((item) => item.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(loaded.libraryItems).toEqual(getPresetLibraryItems());
@@ -67,20 +67,20 @@ describe('folioLibraryAdapter', () => {
     // deliberate, visible edit to this test rather than a silent regression
     // either way.
     const withoutFirstPreset = getPresetLibraryItems().slice(1);
-    folioLibraryAdapter.save({ libraryItems: withoutFirstPreset });
+    sotaiLibraryAdapter.save({ libraryItems: withoutFirstPreset });
 
-    const loaded = folioLibraryAdapter.load();
+    const loaded = sotaiLibraryAdapter.load();
     expect(loaded.libraryItems).toEqual(getPresetLibraryItems());
   });
 
   it('load() tolerates corrupt JSON in the storage key (falls back to presets only)', () => {
     localStorage.setItem(LIBRARY_STORAGE_KEY, '{not valid json');
-    expect(folioLibraryAdapter.load().libraryItems).toEqual(getPresetLibraryItems());
+    expect(sotaiLibraryAdapter.load().libraryItems).toEqual(getPresetLibraryItems());
   });
 
   it('load() tolerates a non-array value in the storage key', () => {
     localStorage.setItem(LIBRARY_STORAGE_KEY, JSON.stringify({ not: 'an array' }));
-    expect(folioLibraryAdapter.load().libraryItems).toEqual(getPresetLibraryItems());
+    expect(sotaiLibraryAdapter.load().libraryItems).toEqual(getPresetLibraryItems());
   });
 
   describe('when localStorage.setItem throws (quota exceeded / disabled storage)', () => {
@@ -95,7 +95,7 @@ describe('folioLibraryAdapter', () => {
     });
 
     it('save() does not throw', () => {
-      expect(() => folioLibraryAdapter.save({ libraryItems: getPresetLibraryItems() })).not.toThrow();
+      expect(() => sotaiLibraryAdapter.save({ libraryItems: getPresetLibraryItems() })).not.toThrow();
     });
   });
 });

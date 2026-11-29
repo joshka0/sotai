@@ -342,8 +342,8 @@ describe('linkEdit', () => {
   });
 
   it('treats a selected URL as the target and asks for the label instead', () => {
-    expect(link('https://folio.test/a', 0, 20)).toBe(
-      `[«${LINK_PLACEHOLDER.text}»](https://folio.test/a)`,
+    expect(link('https://sotai.test/a', 0, 20)).toBe(
+      `[«${LINK_PLACEHOLDER.text}»](https://sotai.test/a)`,
     );
     // Relative and in-page targets count too.
     expect(link('/s/eng/p/1', 0, 10)).toBe(`[«${LINK_PLACEHOLDER.text}»](/s/eng/p/1)`);
@@ -433,8 +433,8 @@ describe('linkOverSelectionEdit', () => {
   });
 
   it('writes an address with a parenthesis in the <…> form, like every other link target', () => {
-    const url = 'https://en.wikipedia.org/wiki/Folio_(book)';
-    expect(pasteOver('see Folio now', 'Folio', url)).toBe(`see [Folio](<${url}>) now`);
+    const url = 'https://en.wikipedia.org/wiki/Sotai_(book)';
+    expect(pasteOver('see Sotai now', 'Sotai', url)).toBe(`see [Sotai](<${url}>) now`);
   });
 
   it('starts after a list marker, a task box, a quote or a heading mark', () => {

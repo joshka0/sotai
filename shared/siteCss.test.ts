@@ -10,6 +10,7 @@ describe('sanitizeSiteCss', () => {
       '@import url(https://evil.test/a.css);\n@\\69mport "b.css";\n/* @import x; */ body { color: red }\n@import "tail.css"',
       opts,
     );
+
     expect(r.css).not.toMatch(/import/i);
     expect(r.css).not.toContain('/*');
     expect(r.css).toContain('body { color: red }');
@@ -29,6 +30,7 @@ describe('sanitizeSiteCss', () => {
       ].join('\n'),
       opts,
     );
+
     expect(r.css).not.toMatch(/evil|10\.0\.0\.1|\/api\/me|secret/);
     expect(r.css.match(/none/g)?.length).toBe(8);
     expect(r.warnings.some((w) => w.includes('replaced with none'))).toBe(true);
@@ -46,6 +48,7 @@ describe('sanitizeSiteCss', () => {
       ].join('\n'),
       opts,
     );
+
     expect(r.css).toContain('url("/api/public/spaces/acme/site-assets/brand.woff2")');
     expect(r.css).toContain('url("/api/public/spaces/acme/site-assets/logo.png")');
     expect(r.css.match(/site-assets\/logo\.png/g)?.length).toBe(2);

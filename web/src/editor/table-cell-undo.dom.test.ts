@@ -31,6 +31,7 @@ import { markdownEditorExtensions } from './markdown-setup';
 import { parseGfmTable, serializeGfmTable } from './gfm-table';
 
 const CONTEXT = { space: 'eng', pagePath: 'a.md', pageId: 'P1' };
+
 // `serializeGfmTable` pads columns to a fixed width, and every cell commit —
 // including a no-op one, see `closeWithoutWriting` in table-widget.ts — goes
 // through it. Building the table from that same function (rather than
@@ -38,6 +39,7 @@ const CONTEXT = { space: 'eng', pagePath: 'a.md', pageId: 'P1' };
 // produce, so opening and closing a cell without typing anything cannot by
 // itself add a spurious entry to the document's undo stack.
 const TABLE = serializeGfmTable(parseGfmTable(['| a | b |', '| --- | --- |', '| 1 | 2 |'].join('\n'))!);
+
 const DOC = ['# page', '', TABLE, ''].join('\n');
 
 interface Harness {
@@ -49,6 +51,7 @@ interface Harness {
 }
 
 const views: EditorView[] = [];
+
 const docs: Y.Doc[] = [];
 
 function mount(initial = DOC): Harness {
@@ -62,6 +65,7 @@ function mount(initial = DOC): Harness {
   const undoManager = new Y.UndoManager(ytext, { captureTimeout: 0 });
 
   const mode = new Compartment();
+
   const view = new EditorView({
     state: EditorState.create({
       doc: initial,
@@ -76,6 +80,7 @@ function mount(initial = DOC): Harness {
     }),
     parent: document.body,
   });
+
   views.push(view);
 
   return {
@@ -90,6 +95,7 @@ function mount(initial = DOC): Harness {
 
 afterEach(() => {
   for (const view of views.splice(0)) view.destroy();
+
   for (const doc of docs.splice(0)) doc.destroy();
   document.body.replaceChildren();
 });
@@ -97,6 +103,7 @@ afterEach(() => {
 /** Open a cell the way a click does. */
 function openCell(h: Harness, row: number, col: number): HTMLTextAreaElement {
   h.cell(row, col)!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+
   return h.field()!;
 }
 
@@ -163,6 +170,7 @@ describe('undo inside a table cell', () => {
       bubbles: true,
       cancelable: true,
     });
+
     field.dispatchEvent(event);
 
     expect(event.defaultPrevented).toBe(true);

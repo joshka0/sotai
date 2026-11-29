@@ -8,10 +8,14 @@
  * the tree and the icon picker, not by the panel).
  */
 import type { PageKind } from '../shared/contracts.js';
+import { hasLegacyKindMarker, LEGACY_KIND_KEY } from '../shared/legacyMarkers.pure.js';
 
-export const TABLE_RESERVED_KEYS: readonly string[] = ['folio', 'version', 'id', 'columns', 'views', 'options', 'order', 'icon'];
-export const FORM_RESERVED_KEYS: readonly string[] = ['folio', 'version', 'id', 'table', 'title', 'description', 'public', 'submitButton', 'fields', 'order', 'icon'];
+export const TABLE_RESERVED_KEYS: readonly string[] = ['sotai', 'version', 'id', 'columns', 'views', 'options', 'order', 'icon'];
+
+export const FORM_RESERVED_KEYS: readonly string[] = ['sotai', 'version', 'id', 'table', 'title', 'description', 'public', 'submitButton', 'fields', 'order', 'icon'];
+
 const TABLE_RESERVED: ReadonlySet<string> = new Set(TABLE_RESERVED_KEYS);
+
 const FORM_RESERVED: ReadonlySet<string> = new Set(FORM_RESERVED_KEYS);
 
 /** The reserved keys of a table / form block; null for every other kind. */
@@ -22,6 +26,10 @@ export function reservedKeysOf(kind: PageKind): ReadonlySet<string> | null {
 /** The page's own properties out of its parsed block: a table's / form's without the reserved keys, anything else as it is. */
 export function ownProperties(kind: PageKind, data: Record<string, unknown>): Record<string, unknown> {
   const reserved = reservedKeysOf(kind);
+
   if (!reserved) return data;
-  return Object.fromEntries(Object.entries(data).filter(([key]) => !reserved.has(key)));
+
+  const legacyMarker = hasLegacyKindMarker(kind, data);
+
+  return Object.fromEntries(Object.entries(data).filter(([key]) => !reserved.has(key) && !(legacyMarker && key === LEGACY_KIND_KEY)));
 }

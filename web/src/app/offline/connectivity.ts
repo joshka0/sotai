@@ -18,8 +18,6 @@
  * The decision itself is a pure reducer (`reduceConnectivity`), so its
  * thresholds are tested without timers or fetch.
  */
-import { useSyncExternalStore } from 'react';
-
 export type Connectivity = 'online' | 'degraded' | 'offline';
 
 export interface ConnectivityModel {
@@ -41,8 +39,10 @@ export type ConnectivityEvent =
 
 /** A probe slower than this counts as slow; two in a row make the connection `degraded`. */
 export const SLOW_PROBE_MS = 1500;
+
 /** One failure is a hiccup (`degraded`); this many in a row is `offline`. */
 export const OFFLINE_AFTER_FAILURES = 2;
+
 const SLOW_STREAK = 2;
 
 export const PROBE_INTERVAL_MS: Record<Connectivity, number> = {
@@ -50,6 +50,7 @@ export const PROBE_INTERVAL_MS: Record<Connectivity, number> = {
   degraded: 10_000,
   offline: 5_000,
 };
+
 const PROBE_TIMEOUT_MS = 5_000;
 
 export const INITIAL_CONNECTIVITY: ConnectivityModel = {
@@ -70,11 +71,14 @@ export function reduceConnectivity(model: ConnectivityModel, event: Connectivity
         : { ...model, browserOnline: false, state: 'offline', failures: Math.max(model.failures, OFFLINE_AFTER_FAILURES) };
     case 'failure': {
       const failures = model.failures + 1;
+
       return { ...model, failures, state: failures >= OFFLINE_AFTER_FAILURES ? 'offline' : 'degraded' };
     }
+
     case 'success': {
       const measured = event.latencyMs !== undefined;
       const slow = measured ? (event.latencyMs! > SLOW_PROBE_MS ? model.slow + 1 : 0) : model.slow;
+
       return {
         ...model,
         failures: 0,
@@ -88,17 +92,25 @@ export function reduceConnectivity(model: ConnectivityModel, event: Connectivity
 }
 
 let model: ConnectivityModel = INITIAL_CONNECTIVITY;
+
 const listeners = new Set<() => void>();
+
 let timer: ReturnType<typeof setTimeout> | null = null;
+
 let running = false;
-let probing = false;
+
+let lifetime = 0;
+
+let probing: { controller: AbortController; suppressed: boolean; promise: Promise<Connectivity> } | null = null;
 
 function apply(event: ConnectivityEvent): void {
   const next = reduceConnectivity(model, event);
   const changed = next.state !== model.state;
   model = next;
+
   if (changed) {
     for (const listener of [...listeners]) listener();
+
     // The cadence depends on the state; a change re-arms the timer at once.
     if (running) schedule();
   }
@@ -114,11 +126,8 @@ export function getConnectivityModel(): ConnectivityModel {
 
 export function subscribeConnectivity(listener: () => void): () => void {
   listeners.add(listener);
-  return () => listeners.delete(listener);
-}
 
-export function useConnectivity(): Connectivity {
-  return useSyncExternalStore(subscribeConnectivity, getConnectivity, () => 'online' as Connectivity);
+  return () => listeners.delete(listener);
 }
 
 /** Called by api.ts for every request: a network-level failure, or any response at all (even a 4xx proves the server is there). */
@@ -129,63 +138,97 @@ export function reportRequest(ok: boolean): void {
 /** One probe now. Resolves with the state after it. */
 export async function probeConnectivity(): Promise<Connectivity> {
   if (probing || typeof fetch === 'undefined') return model.state;
-  probing = true;
+  const current = { controller: new AbortController(), suppressed: false, promise: Promise.resolve(model.state) };
+  probing = current;
+  current.promise = runProbe(current);
+
+  return current.promise;
+}
+
+async function runProbe(current: { controller: AbortController; suppressed: boolean }): Promise<Connectivity> {
   const started = performance.now();
+
   try {
-    const controller = new AbortController();
-    const abort = setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS);
+    const abort = setTimeout(() => current.controller.abort(), PROBE_TIMEOUT_MS);
+
     try {
-      const res = await fetch('/api/health', { cache: 'no-store', signal: controller.signal });
+      const res = await fetch('/api/health', { cache: 'no-store', signal: current.controller.signal });
+
       // A proxy answering 502/503 while the container restarts is not "the
       // server is there" as far as saving goes.
-      if (res.status >= 500) apply({ type: 'failure' });
-      else apply({ type: 'success', latencyMs: performance.now() - started });
+      if (!current.suppressed) {
+        if (res.status >= 500) apply({ type: 'failure' });
+        else apply({ type: 'success', latencyMs: performance.now() - started });
+      }
     } finally {
       clearTimeout(abort);
     }
   } catch {
-    apply({ type: 'failure' });
+    if (!current.suppressed) apply({ type: 'failure' });
   } finally {
-    probing = false;
+    if (probing === current) probing = null;
   }
+
   return model.state;
 }
 
-function schedule(): void {
+function schedule(owner = lifetime): void {
   if (timer) clearTimeout(timer);
   timer = setTimeout(async () => {
     // A hidden tab keeps its last answer: nobody is looking, and a probe
     // every few seconds from twenty background tabs is just load.
     if (typeof document === 'undefined' || document.visibilityState === 'visible') await probeConnectivity();
-    if (running) schedule();
+
+    if (running && owner === lifetime) schedule(owner);
   }, PROBE_INTERVAL_MS[model.state]);
 }
 
 /** Starts the probe timer and the browser listeners. Idempotent; returns the stop function. */
-export function startConnectivity(): () => void {
-  if (running || typeof window === 'undefined') return () => undefined;
+export function startConnectivity(): () => Promise<void> {
+  if (running || typeof window === 'undefined') return async () => undefined;
   running = true;
+  const owner = ++lifetime;
+
   const onOnline = () => {
     apply({ type: 'browser', online: true });
     void probeConnectivity();
   };
+
   const onOffline = () => apply({ type: 'browser', online: false });
+
   const onVisible = () => {
     if (document.visibilityState === 'visible') void probeConnectivity();
   };
+
   window.addEventListener('online', onOnline);
   window.addEventListener('offline', onOffline);
   document.addEventListener('visibilitychange', onVisible);
+
   if (typeof navigator !== 'undefined' && navigator.onLine === false) onOffline();
   void probeConnectivity();
   schedule();
+  let stopped: Promise<void> | null = null;
+
   return () => {
+    if (stopped) return stopped;
+
+    if (!running || owner !== lifetime) return Promise.resolve();
     running = false;
+
     if (timer) clearTimeout(timer);
     timer = null;
     window.removeEventListener('online', onOnline);
     window.removeEventListener('offline', onOffline);
     document.removeEventListener('visibilitychange', onVisible);
+    const previous = probing;
+
+    if (!previous) return stopped = Promise.resolve();
+    previous.suppressed = true;
+    previous.controller.abort();
+
+    if (probing === previous) probing = null;
+
+    return stopped = previous.promise.then(() => undefined);
   };
 }
 
@@ -195,5 +238,6 @@ export function resetConnectivityForTests(next: Partial<ConnectivityModel> = {})
   // a test that asks for the state gets the model that goes with it.
   const failures = next.failures ?? (next.state === 'offline' ? OFFLINE_AFTER_FAILURES : 0);
   model = { ...INITIAL_CONNECTIVITY, ...next, failures };
+
   for (const listener of [...listeners]) listener();
 }

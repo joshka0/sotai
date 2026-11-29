@@ -34,6 +34,7 @@ interface Harness {
 function mount(cellText: string): Harness {
   const doc = ['# page', '', '| a |', '| --- |', `| ${cellText} |`, ''].join('\n');
   const mode = new Compartment();
+
   const view = new EditorView({
     state: EditorState.create({
       doc,
@@ -42,7 +43,9 @@ function mount(cellText: string): Harness {
     }),
     parent: document.body,
   });
+
   views.push(view);
+
   return {
     view,
     cell: (row, col) => document.querySelector<HTMLTableCellElement>(`[data-row="${row}"][data-col="${col}"]`),
@@ -58,6 +61,7 @@ afterEach(() => {
 /** Open a cell the way a click does. The table's body rows are 0-indexed. */
 function openCell(h: Harness, row: number, col: number): HTMLTextAreaElement {
   h.cell(row, col)!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+
   return h.field()!;
 }
 
@@ -77,6 +81,7 @@ function visualEndOffset(line: string): number {
   // Mirrors displayToRawOffset(parsed.text, <end of the last span's display text>).
   const chunk = parsed.text.slice(last.from, last.to);
   const rawEnd = last.from + Math.max(0, chunk.indexOf(last.text)) + last.text.length;
+
   return parsed.marker.length + rawEnd;
 }
 
@@ -86,6 +91,7 @@ function labelStartOffset(line: string): number {
   const link = parseInlineSpans(parsed.text).find((span) => span.type === 'link')!;
   const chunk = parsed.text.slice(link.from, link.to);
   const labelFrom = link.from + Math.max(0, chunk.indexOf(link.text));
+
   return parsed.marker.length + labelFrom;
 }
 

@@ -1,80 +1,42 @@
 import { useEffect, useState, useRef } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { AGENT_FOLDER, officeFormat, type PageDoc } from '@shared/contracts';
+import { AGENT_FOLDER } from '@shared/contracts';
 import { PageEditor } from '../../editor';
 import { BoardEditor } from '../../diagrams';
 import { api, ApiError } from '../api';
 import { useApiErrorText } from '../errorText';
-import { getLocalPage, localPageDoc, localPagesReady, onLocalPageSynced, useIsLocalPage } from '../offline';
-import { useConnectivity } from '../offline/connectivity';
+import { onLocalPageSynced } from '../offline';
+import { useIsLocalPage } from '../offline/react';
+import { useConnectivity } from '../offline/reactConnectivity';
 import { useDocumentTitle } from '../hooks';
-import { useSetHeaderInfo } from '../Shell';
+import { useSetHeaderInfo } from '../fk/shell/pageMetadata';
 import { useRecordRecentVisit } from '../recents';
 import { useSpaceRole } from '../auth/AuthProvider';
 import { canEditContent, canManageMembers } from '../auth/roles';
 import { OutlinePanel } from '../outline/OutlinePanel';
 import { PageChrome } from '../page-meta/PageChrome';
+import { usePageComments } from '../comments/useComments';
 import { PagePropertiesPopover, PropertiesBody, PropertiesToggle, usePropertiesOpen } from '../properties/PropertiesPanel';
-import { PageConflictBanner } from '../git/PageConflictBanner';
 import { AgentDemoNote } from '../AgentDemoNote';
 import { trackPageOpen, type PageKind } from '../../analytics';
+import { FilePageContent } from './FilePageContent';
 import { StaticBoardView } from './StaticBoardView';
-import { PdfView } from './PdfView';
-import { OfficeView } from './OfficeView';
-import { CanvasPageView } from './CanvasPageView';
-import { ReplaceFileDropZone } from '../files/ReplaceFileDropZone';
 import { TablePageView, tableRole, type TableViewState } from './TablePageView';
 import { FormPageView } from './FormPageView';
 import { BasePageView } from '../../bases/BasePageView';
 import { NotFound } from './NotFound';
 import { NoAccess } from './NoAccess';
+import { fetchPage } from './fetchPage';
 import '../i18n/register';
+
+// The test of fetchPage (PageContent.fetchPage.test.ts) imports it from here.
+export { fetchPage };
 
 export interface PageContentProps {
   id: string;
-}
-
-/**
- * Round 26 (DATA TABLES) — WORKAROUND, remove once SERVER catches up.
- *
- * `GET /api/pages/:id` still branches only two ways: `kind === 'doc'` reads
- * markdown, and EVERYTHING else falls through to `storage.readBoardSvg(id)`,
- * which rejects a non-board with a 400 (`page is not a board`). The canonical
- * page fetch therefore cannot describe a table at all — without this, the
- * shell can't even learn that the page IS one.
- *
- * `GET /api/tables/:id` answers with the page's own PageMeta (plus the table
- * body, which this path ignores — the live surface reads the document from
- * the CRDT), so it can stand in for identity. server/** belongs to another
- * agent this round; the real fix there is one `if (entry.kind === 'table')`
- * arm returning `{ ...toPageMeta(entry), markdown: <raw file> }`, and this
- * fallback simply stops firing the moment it lands.
- *
- * Exported for its test only.
- */
-export async function fetchPage(id: string): Promise<PageDoc> {
-  // A page created while there was no network has no file on the server yet —
-  // asking for it would 404 (or fail outright) and the page the user just made
-  // would open as an error. The registry answers instead; the body itself is in
-  // the page's Y.Doc, as for any live page. Wait for the registry first: on a
-  // fresh load of a local page's URL nothing has read it from storage yet.
-  await localPagesReady();
-  const local = getLocalPage(id);
-  if (local) return localPageDoc(local);
-  try {
-    return await api.getPage(id);
-  } catch (err) {
-    if (!(err instanceof ApiError) || err.status !== 400) throw err;
-    try {
-      const snapshot = await api.getTable(id);
-      return snapshot.meta;
-    } catch {
-      // Not a table either — surface the ORIGINAL failure, not this one.
-      throw err;
-    }
-  }
+  space: string;
 }
 
 /**
@@ -83,12 +45,11 @@ export async function fetchPage(id: string): Promise<PageDoc> {
  * route (id from the URL) so the fetch/dispatch logic exists in exactly one
  * place.
  */
-export function PageContent({ id }: PageContentProps) {
+export function PageContent({ id, space: routeSpace }: PageContentProps) {
   const { t } = useTranslation('app');
   // The space comes from the URL, not from `data`: when a page did not open
   // (403/404), the page itself is exactly what is missing — and the 403
   // screen (NoAccess) needs the space to decide whether to offer access.
-  const { space: routeSpace } = useParams<{ space: string }>();
   // The welcome wizard opens the first document ready to type in. It says so
   // through router state, never the URL: every link to a page — pasted,
   // bookmarked, reloaded — still opens for reading.
@@ -100,6 +61,7 @@ export function PageContent({ id }: PageContentProps) {
   const navigate = useNavigate();
   const requested = (route.state as { startEditing?: boolean } | null)?.startEditing === true;
   const editRequest = useRef<string | null>(null);
+
   if (requested) editRequest.current = id;
   else if (editRequest.current !== id) editRequest.current = null;
   const startEditing = editRequest.current === id;
@@ -107,6 +69,7 @@ export function PageContent({ id }: PageContentProps) {
     if (requested) navigate(route.pathname + route.search + route.hash, { replace: true, state: null });
   }, [requested, navigate, route.pathname, route.search, route.hash]);
   const errorText = useApiErrorText();
+
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['page', id],
     queryFn: () => fetchPage(id),
@@ -129,6 +92,7 @@ export function PageContent({ id }: PageContentProps) {
     // that risk is acceptable there but not on a standing 30s timer.
     refetchOnWindowFocus: true,
   });
+
   const isLocalPage = useIsLocalPage(id);
   // One open state for the toggle (chrome row) and the body (under it).
   const [propsOpen, setPropsOpen] = usePropertiesOpen(data?.space ?? '');
@@ -146,9 +110,11 @@ export function PageContent({ id }: PageContentProps) {
   useEffect(() => {
     const was = wasOffline.current;
     wasOffline.current = connectivity === 'offline';
+
     if (was && connectivity !== 'offline' && !data) void refetch();
   }, [connectivity, data, refetch]);
   const spaceRole = useSpaceRole(data?.space);
+
   // The space role is not the whole answer: page access (restricted pages,
   // per-person grants) can make a space editor a viewer of THIS page, and the
   // collab socket then drops their edits (server/collab.ts makeReadOnly). An
@@ -158,15 +124,18 @@ export function PageContent({ id }: PageContentProps) {
   const pageRoleQuery = useQuery({
     queryKey: ['my-page-role', id],
     queryFn: () => api.getMyPageRole(id),
-    enabled: Boolean(data) && !isLocalPage && canEditContent(spaceRole),
+    enabled: Boolean(data) && !isLocalPage,
     staleTime: 30_000,
   });
+
   const pageRole = pageRoleQuery.data ? pageRoleQuery.data.role : undefined;
-  const role = pageRole === undefined || canEditContent(pageRole ?? undefined) ? spaceRole : (pageRole ?? undefined);
+  const role = spaceRole === undefined ? pageRole ?? undefined : pageRole === undefined || canEditContent(pageRole ?? undefined) ? spaceRole : (pageRole ?? undefined);
   const editable = canEditContent(role);
   // The icon and the cover are written through the REST API — not available
   // to a page the server does not have yet (offline mode).
   const chromeEditable = editable && !isLocalPage;
+  // Comment threads (ADR 0017): document pages the server knows. A page made offline has no thread yet.
+  const comments = usePageComments(data?.id, data?.kind === 'doc' && !isLocalPage);
 
   // A local page's metadata above came from the registry: a provisional path,
   // a placeholder order. Once the server has created the page, fetch the real
@@ -186,6 +155,7 @@ export function PageContent({ id }: PageContentProps) {
   // The board's own View | Edit switch lives inside the canvas; the board's properties follow it (reading is reading).
   const [boardEditing, setBoardEditing] = useState(false);
 
+
   useDocumentTitle(data?.title);
   useSetHeaderInfo(
     data
@@ -195,12 +165,13 @@ export function PageContent({ id }: PageContentProps) {
           title: data.title,
           icon: data.icon,
           table: data.kind === 'table' && tableViewState ? tableViewState : undefined,
-          fileActions: data.kind === 'pdf' || data.kind === 'office',
+          fileActions: data.kind === 'pdf' || data.kind === 'office' || data.kind === 'artifact',
         }
       : null,
   );
   // Optional analytics (off unless the server enables it): which kind of page was opened, never what is on it.
   const openedId = data?.id;
+
   const openedKind: PageKind | null = !data
     ? null
     : data.path === AGENT_FOLDER || data.path.startsWith(`${AGENT_FOLDER}/`)
@@ -208,6 +179,7 @@ export function PageContent({ id }: PageContentProps) {
       : data.kind === 'folder'
         ? null
         : data.kind;
+
   useEffect(() => {
     if (openedId && openedKind) trackPageOpen(openedKind, routeSpace ?? data?.space ?? '');
     // Keyed on the page: a background refetch of the same page is not another visit.
@@ -219,9 +191,10 @@ export function PageContent({ id }: PageContentProps) {
     // Offline there is nothing to wait for: either the page is on this
     // device (and `data` is already here) or it is not.
     if (connectivity === 'offline') {
-      return <div className="p-8 text-sm text-neutral-500 dark:text-neutral-400">{t('offline.pageUnavailable')}</div>;
+      return <div className="p-8 text-sm text-muted dark:text-muted">{t('offline.pageUnavailable')}</div>;
     }
-    return <div className="p-8 text-sm text-neutral-400">{t('routes.page.loading')}</div>;
+
+    return <div className="p-8 text-sm text-muted">{t('routes.page.loading')}</div>;
   }
 
   if (isError || !data) {
@@ -230,16 +203,19 @@ export function PageContent({ id }: PageContentProps) {
     if (error instanceof ApiError && error.status === 404) {
       return <NotFound message={t('routes.page.notFound')} />;
     }
+
     if (error instanceof ApiError && error.status === 403) {
       return <NoAccess space={routeSpace} page />;
     }
+
     // No network and nothing of this page on this device: not a failure to
     // apologise for in red, just something that has to wait.
     if (connectivity === 'offline') {
-      return <div className="p-8 text-sm text-neutral-500 dark:text-neutral-400">{t('offline.pageUnavailable')}</div>;
+      return <div className="p-8 text-sm text-muted dark:text-muted">{t('offline.pageUnavailable')}</div>;
     }
+
     return (
-      <div className="p-8 text-sm text-red-600 dark:text-red-400">
+      <div className="p-8 text-sm text-danger dark:text-danger">
         {t('routes.page.loadFailed')}{error ? `: ${errorText(error)}` : ''}.
       </div>
     );
@@ -254,7 +230,6 @@ export function PageContent({ id }: PageContentProps) {
     // file's H1.
     return (
       <div className="flex h-full flex-col">
-        <PageConflictBanner space={data.space} pageId={data.id} />
         {!isLocalPage && <PagePropertiesPopover pageId={data.id} space={data.space} canEdit={editable} canManageTypes={canManageMembers(spaceRole)} />}
         <div className="ph-mask min-h-0 flex-1">
           <TablePageView pageId={data.id} role={tableRole(role)} space={data.space} onViewState={setTableViewState} />
@@ -270,7 +245,6 @@ export function PageContent({ id }: PageContentProps) {
     // "view table"/"edit form" row above the fields.
     return (
       <div className="ph-mask flex h-full flex-col overflow-y-auto">
-        <PageConflictBanner space={data.space} pageId={data.id} />
         {/* The toggle rides in the header (portal), the editors in a popover under it. */}
         <PagePropertiesPopover pageId={data.id} space={data.space} canEdit={editable} canManageTypes={canManageMembers(spaceRole)} />
         <FormPageView pageId={data.id} space={data.space} markdown={data.markdown ?? ''} choices={data.formChoices} canEdit={editable} />
@@ -282,11 +256,10 @@ export function PageContent({ id }: PageContentProps) {
     // This round: boards get the same icon chrome a doc's PageChrome renders
     // (no cover — a board has none, see PageChrome's allowCover prop). The
     // board's TITLE is no longer its filename either (server/storage.ts's
-    // folio-title header comment) but is still edited via the rename
+    // sotai-title header comment) but is still edited via the rename
     // affordances (Breadcrumbs.tsx / TreeRow.tsx), not here.
     return (
       <div className="flex h-full flex-col">
-        <PageConflictBanner space={data.space} pageId={data.id} />
         <PageChrome pageId={data.id} space={data.space} icon={data.icon} canEdit={chromeEditable} allowCover={false} compact />
         {!isLocalPage && (
           <PagePropertiesPopover pageId={data.id} space={data.space} canEdit={editable && boardEditing} canManageTypes={canManageMembers(spaceRole)} />
@@ -300,44 +273,14 @@ export function PageContent({ id }: PageContentProps) {
     );
   }
 
-  if (data.kind === 'pdf') {
-    // Read-only, no collab room (server/collab.ts refuses one for a pdf id),
-    // no OutlinePanel (nothing to outline) — same PageChrome icon row a
-    // board gets (compact, no cover), then the file itself.
-    return (
-      <div className="flex h-full flex-col">
-        <PageConflictBanner space={data.space} pageId={data.id} />
-        <PageChrome pageId={data.id} space={data.space} icon={data.icon} canEdit={editable} allowCover={false} compact />
-        <PagePropertiesPopover pageId={data.id} space={data.space} canEdit={chromeEditable} canManageTypes={canManageMembers(spaceRole)} />
-        <ReplaceFileDropZone space={data.space} pageId={data.id} pagePath={data.path} canEdit={chromeEditable} className="ph-no-capture min-h-0 flex-1">
-          <PdfView pageId={data.id} title={data.title} version={data.updatedAt} />
-        </ReplaceFileDropZone>
-      </div>
-    );
-  }
-
-  if (data.kind === 'canvas') {
-    // Obsidian canvas: read-only, no collab room, no OutlinePanel — the icon row
-    // a file page gets (the icon lives in the index, never in the file), then the
-    // canvas itself; editors get "Convert to Folio board" in its toolbar.
-    return (
-      <div className="flex h-full flex-col">
-        <PageConflictBanner space={data.space} pageId={data.id} />
-        <PageChrome pageId={data.id} space={data.space} icon={data.icon} canEdit={chromeEditable} allowCover={false} compact />
-        <PagePropertiesPopover pageId={data.id} space={data.space} canEdit={chromeEditable} canManageTypes={canManageMembers(spaceRole)} />
-        <div className="ph-no-capture min-h-0 flex-1">
-          <CanvasPageView page={data} canConvert={canEditContent(spaceRole) && !isLocalPage} />
-        </div>
-      </div>
-    );
-  }
+  if (data.kind === 'artifact' || data.kind === 'pdf' || data.kind === 'office')
+    return <FilePageContent data={data} editable={editable} chromeEditable={chromeEditable} canManageTypes={canManageMembers(spaceRole)} />;
 
   if (data.kind === 'base') {
     // Obsidian Bases: a view over the space's pages. No collab room, no OutlinePanel; the icon lives in the
     // index row (like a pdf's). Cells edit THOSE pages' properties, each with its own rights (BasePageView).
     return (
       <div className="flex h-full flex-col">
-        <PageConflictBanner space={data.space} pageId={data.id} />
         <PageChrome pageId={data.id} space={data.space} icon={data.icon} canEdit={chromeEditable} allowCover={false} compact />
         <div className="ph-mask min-h-0 flex-1">
           <BasePageView pageId={data.id} space={data.space} canEditBase={editable && !isLocalPage} />
@@ -346,36 +289,18 @@ export function PageContent({ id }: PageContentProps) {
     );
   }
 
-  if (data.kind === 'office') {
-    // Round OFFICE: same shell as the pdf branch above — read-only, no
-    // collab room, no OutlinePanel. officeFormat(data.path) tells docx/xlsx/
-    // pptx apart; it's always defined for a real kind:'office' page (the
-    // server only ever indexes one of those three extensions under this
-    // kind), 'docx' is just a harmless fallback for the type checker.
-    return (
-      <div className="flex h-full flex-col">
-        <PageConflictBanner space={data.space} pageId={data.id} />
-        <PageChrome pageId={data.id} space={data.space} icon={data.icon} canEdit={editable} allowCover={false} compact />
-        <PagePropertiesPopover pageId={data.id} space={data.space} canEdit={chromeEditable} canManageTypes={canManageMembers(spaceRole)} />
-        <ReplaceFileDropZone space={data.space} pageId={data.id} pagePath={data.path} canEdit={chromeEditable} className="ph-no-capture min-h-0 flex-1">
-          <OfficeView pageId={data.id} title={data.title} format={officeFormat(data.path) ?? 'docx'} version={data.updatedAt} />
-        </ReplaceFileDropZone>
-      </div>
-    );
-  }
-
   const collabUrl = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/collab`;
   const inAgentFolder = data.path === AGENT_FOLDER || data.path.startsWith(`${AGENT_FOLDER}/`);
+
   return (
     <div className="flex h-full flex-col">
-      <PageConflictBanner space={data.space} pageId={data.id} />
-      {inAgentFolder && <AgentDemoNote className="shrink-0 bg-amber-50 px-4 py-1.5 dark:bg-amber-950/40" />}
+      {inAgentFolder && <AgentDemoNote className="shrink-0 bg-warning-muted px-4 py-1.5 dark:bg-warning-muted" />}
       {/* Round 5: the outline panel is a flex sibling of the editor, not
           something bolted onto editor/'s own layout (out of this agent's area)
           — min-w-0 on the editor's wrapper keeps it from pushing the outline
           off-screen the way an unconstrained flex child can. */}
       <div className="flex min-h-0 flex-1">
-        {/* flex-col (not a plain block): PageEditor's own root (.folio-editor,
+        {/* flex-col (not a plain block): PageEditor's own root (.sotai-editor,
             editor.css, not this agent's area) hardcodes height:100% — nested
             in a flex column, that resolves as its flex-basis and the browser's
             default flex-shrink:1 lets it correctly cede space to PageChrome
@@ -395,7 +320,6 @@ export function PageContent({ id }: PageContentProps) {
               space={data.space}
               pagePath={data.path}
               title={data.title}
-              lightFootprint={data.lightFootprint === true}
               collabUrl={collabUrl}
               readOnly={!editable}
               defaultMode={startEditing ? 'live' : 'reading'}
@@ -405,7 +329,10 @@ export function PageContent({ id }: PageContentProps) {
                 isLocalPage
                   ? undefined
                   : (mode) => (
-                      <PropertiesToggle pageId={data.id} space={data.space} canEdit={editable && mode !== 'reading'} open={propsOpen} onToggle={() => setPropsOpen((v) => !v)} />
+                      <>
+                        <PropertiesToggle pageId={data.id} space={data.space} canEdit={editable && mode !== 'reading'} open={propsOpen} onToggle={() => setPropsOpen((v) => !v)} />
+                        {comments.toggle}
+                      </>
                     )
               }
               belowChrome={
@@ -421,6 +348,7 @@ export function PageContent({ id }: PageContentProps) {
                       />
                     )
               }
+              comments={comments.editor}
               chromeStart={
                 data.cover ? undefined : (
                   <PageChrome pageId={data.id} space={data.space} icon={data.icon} cover={data.cover} canEdit={chromeEditable} compact />
@@ -429,7 +357,8 @@ export function PageContent({ id }: PageContentProps) {
             />
           </div>
         </div>
-        <OutlinePanel markdown={data.markdown ?? ''} pageId={data.id} />
+        <OutlinePanel markdown={data.markdown ?? ''} pageId={data.id} space={routeSpace} />
+        {comments.panel}
       </div>
     </div>
   );

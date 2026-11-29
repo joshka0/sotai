@@ -38,16 +38,21 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, State> {
       // happened and the chunk is still missing this is a real fault: report it, once, and keep the error screen.
       if (tryReloadForStaleChunk(error)) return;
       // eslint-disable-next-line no-console
-      console.error('[folio] chunk failed to load:', error);
+      console.error('[sotai] chunk failed to load:', error);
+
       if (!shouldReportStaleChunk(error)) return;
       const eventId = captureError(error);
+
       if (eventId) this.setState({ eventId });
+
       return;
     }
+
     // eslint-disable-next-line no-console
-    console.error('[folio] render failed:', error, info.componentStack);
+    console.error('[sotai] render failed:', error, info.componentStack);
     // Reported only when the operator switched error reporting on (web/src/sentry); a no-op otherwise.
     const eventId = captureError(error);
+
     if (eventId) this.setState({ eventId });
   }
 

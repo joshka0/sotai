@@ -21,18 +21,19 @@ afterEach(() => {
 });
 
 function stubFetch(response: { ok: boolean; status?: number; body?: unknown }) {
-  const fn = vi.fn().mockResolvedValue({
-    ok: response.ok,
+  const fn = vi.fn(async () => new Response(JSON.stringify(response.body ?? {}), {
     status: response.status ?? (response.ok ? 201 : 500),
-    statusText: '',
-    json: () => Promise.resolve(response.body ?? {}),
-  });
+    headers: { 'content-type': 'application/json' },
+  }));
+
   vi.stubGlobal('fetch', fn);
+
   return fn;
 }
 
 function renderButton() {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
+
   return render(
     <QueryClientProvider client={queryClient}>
       <RequestAccessButton space="docs" />

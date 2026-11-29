@@ -1,0 +1,6 @@
+{
+  "offline": {
+    "readOnly": "Les modifications ne sont pas enregistrées car vous pouvez seulement consulter cette page. Votre travail est conservé sur cet appareil.",
+    "readOnlyVolatile": "Les modifications ne sont pas enregistrées car vous pouvez seulement consulter cette page. Votre travail est conservé dans cet onglet. Gardez cet onglet ouvert."
+  }
+}

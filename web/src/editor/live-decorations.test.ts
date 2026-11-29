@@ -1,7 +1,7 @@
 import { Text } from '@codemirror/state';
 import { GFM, parser } from '@lezer/markdown';
-import { FolioHighlight } from './highlight-syntax';
-import { FolioUnderline } from './underline-syntax';
+import { SotaiHighlight } from './highlight-syntax';
+import { SotaiUnderline } from './underline-syntax';
 import { describe, expect, it } from 'vitest';
 import {
   CALLOUT_TYPES,
@@ -19,7 +19,7 @@ import {
   type Span,
 } from './live-decorations';
 
-const md = parser.configure([GFM, FolioHighlight, FolioUnderline]);
+const md = parser.configure([GFM, SotaiHighlight, SotaiUnderline]);
 
 /** Build the (doc, tree) snapshot the decoration computation works from. */
 function snapshot(source: string, cursor: number | Span = 0) {
@@ -544,7 +544,7 @@ describe('multi-fragment <details>', () => {
     expect(blocks(src, src.indexOf('<details')).map((spec) => spec.kind)).toEqual(['table']);
   });
 
-  it('renders a single-fragment <details> as the compact Folio disclosure too', () => {
+  it('renders a single-fragment <details> as the compact Sotai disclosure too', () => {
     const src = 'intro\n\n<details><summary>Head</summary>text</details>\n';
     expect(blocks(src)).toEqual([
       expect.objectContaining({ kind: 'details', summary: 'Head', body: 'text', open: false }),
@@ -866,8 +866,8 @@ describe('commit-time lookups', () => {
   // both when the widget is drawn and when an edit is written back. The
   // widget's own position IS that line's start, so resolving from there has to
   // find the table too.
-  it('takes the folio-table metadata line in with the table', () => {
-    const attr = '[//]: # (folio-table: bg=A1:yellow)';
+  it('takes the sotai-table metadata line in with the table', () => {
+    const attr = '[//]: # (sotai-table: bg=A1:yellow)';
     const src = `${attr}\n\n| a | b |\n| - | - |\n| 1 | 2 |\n`;
     const { doc, tree } = resolve(src);
     const range = { from: 0, to: src.length - 1 };
@@ -884,7 +884,7 @@ describe('commit-time lookups', () => {
 });
 
 describe('computeBlockSpecs: round 17 tables', () => {
-  const attr = '[//]: # (folio-table: bg=A1:yellow)';
+  const attr = '[//]: # (sotai-table: bg=A1:yellow)';
   const src = `${attr}\n\n| a | b |\n| - | - |\n| 1 | 2 |\n`;
 
   it('draws one widget over the metadata line and the table together', () => {

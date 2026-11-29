@@ -32,6 +32,7 @@ function stubView(doc: string): StubView {
       },
     } as unknown as EditorView,
   };
+
   return stub;
 }
 

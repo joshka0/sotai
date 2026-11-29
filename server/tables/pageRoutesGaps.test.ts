@@ -16,11 +16,10 @@
  * exercise the DIRECT (non-collab) branch of applyPatch.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { listPageVersions, readPageVersion } from '../content/history.js';
 import matter from 'gray-matter';
 import { setUpTestSchema, deleteTestSpace } from '../db/testSchema.js';
-import * as storage from '../storage.js';
-import * as git from '../git.js';
-import * as gitSync from '../gitSync.js';
+import * as storage from '../fixture.js';
 import * as service from './service.js';
 import { isTableParseError, parseTableFile } from '../../shared/tables/index.js';
 import type { TableColumn } from '../../shared/contracts.js';
@@ -39,7 +38,8 @@ describe('table arms of the generic page routes (real fs + real PG)', () => {
   async function makeTable(title: string, columns: TableColumn[] = [OWNER]) {
     const space = await storage.createSpace(`${title} ${Date.now()}`, null);
     const meta = await storage.createPage({ space: space.slug, parentPath: '', title, kind: 'table', columns });
-    return { space, meta, dir: storage.getRepoDir(space.slug) };
+
+    return { space, meta };
   }
 
   /**
@@ -62,10 +62,11 @@ describe('table arms of the generic page routes (real fs + real PG)', () => {
     const markdown = await service.readTableMarkdown(meta.id);
 
     expect(markdown).toMatch(/^---/); // frontmatter (= the column schema) present
-    expect(markdown).toContain('folio: table');
+    expect(markdown).toContain('sotai: table');
 
     const parsed = parseTableFile(markdown);
     expect(isTableParseError(parsed)).toBe(false);
+
     if (!isTableParseError(parsed)) {
       expect(parsed.columns.map((c) => c.id)).toEqual(['owner']);
       expect(parsed.rows).toEqual([{ id: 'r0000001', values: { owner: 'alice' } }]);
@@ -91,7 +92,6 @@ describe('table arms of the generic page routes (real fs + real PG)', () => {
     });
     expect(matter(await service.readTableMarkdown(meta.id)).data.icon).toBe('😀');
 
-    await storage.scanSpace(space.slug);
     entry = await storage.requireEntry(meta.id);
     expect(entry.icon).toBe('😀');
 
@@ -109,7 +109,7 @@ describe('table arms of the generic page routes (real fs + real PG)', () => {
    * revisions.
    */
   it('restoreTableFromMarkdown brings back the old schema, rows and prose together', async () => {
-    const { space, meta, dir } = await makeTable('Restore Arm');
+    const { space, meta } = await makeTable('Restore Arm');
 
     // v1: one column, one row, its own prose.
     const v1 = await storage.readFreshTableDoc(meta.id);
@@ -118,7 +118,8 @@ describe('table arms of the generic page routes (real fs + real PG)', () => {
       head: '# Restore Arm\n\nVersion one.\n',
       rows: [{ id: 'r0000001', values: { owner: 'alice' } }],
     });
-    await git.commitAll(dir, 'docs: table v1', { name: 'Tester', email: 't@example.test' });
+    const v1Rev = (await listPageVersions(meta.id))[0]!.rev;
+    const atOld = (await readPageVersion(meta.id, v1Rev))!;
 
     // v2: schema grows a column, rows change, prose changes.
     const v2 = await storage.readFreshTableDoc(meta.id);
@@ -131,13 +132,7 @@ describe('table arms of the generic page routes (real fs + real PG)', () => {
         { id: 'r0000002', values: { owner: 'bob', status: null } },
       ],
     });
-    await git.commitAll(dir, 'docs: table v2', { name: 'Tester', email: 't@example.test' });
-
-    const history = await gitSync.getPageHistory(meta.id);
-    const olderSha = history[history.length - 1].sha;
-    const atOldSha = await gitSync.getPageAtSha(meta.id, olderSha);
-
-    await service.restoreTableFromMarkdown(meta.id, atOldSha.markdown!);
+    await service.restoreTableFromMarkdown(meta.id, atOld);
 
     // What actually landed on disk is v1 in full — this is the assertion that
     // fails outright if the restore goes through the prose room instead.

@@ -12,11 +12,12 @@ export function isValidSlug(value: string): boolean {
  * not a lowercase-ASCII handle. Mirrors server/storage.ts isFreeNameKind.
  */
 export function isFreeNameKind(kind: PageKind): boolean {
-  return kind === 'canvas' || kind === 'base';
+  return kind === 'base';
 }
 
 /** Longest file name (bytes, extension excluded) the server takes — storage.FILE_NAME_MAX_BYTES. */
 const FILE_NAME_MAX_BYTES = 200;
+
 // eslint-disable-next-line no-control-regex
 const FILE_NAME_FORBIDDEN_RE = /[/\\:*?"<>|\u0000-\u001f\u007f]/;
 
@@ -27,15 +28,20 @@ const FILE_NAME_FORBIDDEN_RE = /[/\\:*?"<>|\u0000-\u001f\u007f]/;
 export function normalizeFileName(value: string, kind: PageKind): string {
   const ext = extensionForKind(kind);
   let stem = value.normalize('NFC').trim();
+
   if (stem.toLowerCase().endsWith(ext)) stem = stem.slice(0, -ext.length).trim();
+
   return stem;
 }
 
 /** True when `value` (as normalized) is a file name Obsidian would take: not empty, no leading or trailing dot, none of / \\ : * ? " < > |, not too long. */
 export function isValidFileName(value: string, kind: PageKind): boolean {
   const stem = normalizeFileName(value, kind);
+
   if (!stem || stem.startsWith('.') || stem.endsWith('.')) return false;
+
   if (FILE_NAME_FORBIDDEN_RE.test(stem)) return false;
+
   return new TextEncoder().encode(stem).length <= FILE_NAME_MAX_BYTES;
 }
 
@@ -54,6 +60,7 @@ export interface PageSlugInfo {
 
 function basename(path: string): string {
   const idx = path.lastIndexOf('/');
+
   return idx === -1 ? path : path.slice(idx + 1);
 }
 
@@ -72,29 +79,40 @@ function basename(path: string): string {
  */
 export function extensionForKind(kind: PageKind, path?: string): string {
   if (kind === 'board') return '.excalidraw.svg';
+
   if (kind === 'table') return '.table.md';
+
   if (kind === 'form') return '.form.md';
+
   if (kind === 'pdf') return '.pdf';
-  if (kind === 'canvas') return '.canvas';
+
   if (kind === 'base') return '.base';
+
   if (kind === 'office') {
     const fmt = path ? officeFormat(path) : undefined;
+
     return `.${fmt ?? 'docx'}`;
   }
+
   return '.md';
 }
 
 /** i18n key for the default title a newly created page of this kind gets. Never called for 'pdf'/'office' — those pages always have an uploaded filename, never a generated "New …" title. */
 export function newPageTitleKey(kind: PageKind): string {
   if (kind === 'board') return 'sidebar.newBoard';
+
   if (kind === 'table') return 'sidebar.newTable';
+
   if (kind === 'form') return 'sidebar.newForm';
+
   if (kind === 'base') return 'sidebar.newBase';
+
   return 'sidebar.newPage';
 }
 
 function stripExtension(base: string, kind: PageKind): string {
   const ext = extensionForKind(kind, base);
+
   return base.endsWith(ext) ? base.slice(0, -ext.length) : base;
 }
 
@@ -109,11 +127,14 @@ function stripExtension(base: string, kind: PageKind): string {
  */
 export function getPageSlugInfo(path: string, kind: PageKind): PageSlugInfo {
   const base = basename(path);
+
   if (kind !== 'board' && INDEX_BASENAMES.has(base)) {
     const segments = path.split('/');
     segments.pop(); // drop "index.md"/"README.md"
+
     return { slug: segments.pop() ?? '', isDirectoryIndex: true };
   }
+
   return { slug: stripExtension(base, kind), isDirectoryIndex: false };
 }
 
@@ -125,10 +146,12 @@ export function getPageSlugInfo(path: string, kind: PageKind): PageSlugInfo {
 export function previewSlugPath(path: string, kind: PageKind, newSlug: string): string {
   const { isDirectoryIndex } = getPageSlugInfo(path, kind);
   const segments = path.split('/');
+
   if (isDirectoryIndex) {
     segments[segments.length - 2] = newSlug;
   } else {
     segments[segments.length - 1] = `${newSlug}${extensionForKind(kind, path)}`;
   }
+
   return segments.join('/');
 }

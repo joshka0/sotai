@@ -1,0 +1,11 @@
+{
+  "web/src/app/collabAck.pure.ts": "45590fa810fdafae7943f4fd5f5398498f40303c1c3987629cbf1df729ea91e2",
+  "web/src/app/collabAck.ts": "b391cc3ece51dc14fe6ca541f313a95b372889225dc5d1d3d784c9d9f319652f",
+  "web/src/app/offline/flushActor.pure.ts": "9531a087ff1dca31d791da6fe079fbba170d023a1f3764c1ca0e757a632f34da",
+  "web/src/app/offline/flushActor.ts": "43107795e4f1763f018373bf14dab92a3cd590cb29a244eabd391d1210a3310e",
+  "web/src/app/offline/flushDirtyDoc.ts": "8713885f717cd24fb50c3088cc51cf6a2fdf0e8e36e229d919ce8cf59620dc17",
+  "web/src/app/offline/syncEngine.ts": "4a6f32b1a80302fe2f6725f77513101499ffc1238f82f5658da7564c55d9d11f",
+  "quint/state-machines/EF01.qnt": "421916390cb2dba355ac62ac790b5cdaaadd4925dea6dbbd1d632d0b1710725b",
+  "quint/state-machines/EF01_instances.qnt": "7d11d4c8f330e3531feb5cc4907bf655675e031f4d61ab25dc662ce76a8e8ab9",
+  "tsconfig.state-machines-pure.json": "fb7148eeb5db59d5331098e73e6c7bb0ee29e1b51d77dbf11839de8ec25c9441"
+}

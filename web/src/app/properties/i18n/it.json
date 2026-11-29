@@ -1,0 +1,50 @@
+{
+  "properties": {
+    "label": "Proprietà della pagina",
+    "title": "Proprietà ({{n}})",
+    "empty": "Nessuna proprietà ancora.",
+    "add": "Aggiungi proprietà",
+    "addAction": "Aggiungi",
+    "keyLabel": "Nome proprietà",
+    "keyPlaceholder": "Nome",
+    "typeLabel": "Tipo proprietà",
+    "typeFixed": "Questa chiave ha già un tipo nello spazio. Un amministratore dello spazio può modificarlo",
+    "personNeedsAdmin": "Persona (un amministratore dello spazio dichiara le chiavi persona)",
+    "duplicateKey": "Questa pagina ha già quella proprietà",
+    "knownKey": "{{type}}, pagine: {{pages}}",
+    "saveType": "Salva questo tipo per lo spazio",
+    "typeSaved": "Tipo proprietà salvato per lo spazio",
+    "typeSaveFailed": "Impossibile salvare il tipo proprietà",
+    "saveFailed": "Impossibile salvare le proprietà",
+    "conflict": "Queste proprietà sono state modificate altrove mentre stavi modificando. La tua modifica non è stata salvata. Ricarica per vedere i valori attuali.",
+    "remoteChanged": "Qualcun altro ha modificato questo in \"{{value}}\". Invio mantiene il tuo, Esc prende il loro.",
+    "remoteCleared": "Qualcun altro ha cancellato questo valore. Invio mantiene il tuo, Esc prende il loro.",
+    "remoteRemoved": "Qualcun altro ha rimosso questa proprietà. Invio la reinserisce con il tuo valore.",
+    "reload": "Ricarica",
+    "remove": "Rimuovi proprietà {{name}}",
+    "removeChip": "Rimuovi {{chip}}",
+    "addTagPlaceholder": "Aggiungi un'etichetta…",
+    "addItemPlaceholder": "Aggiungi…",
+    "addPersonPlaceholder": "Aggiungi una persona…",
+    "personUnknown": "Non è un membro che puoi vedere",
+    "chipRejected": "Già presente o non è un valore valido qui",
+    "foreign": "valore esterno",
+    "foreignHint": "Scritto da un altro strumento; {{productName}} lo mantiene così com'è",
+    "types": {
+      "text": "Testo",
+      "number": "Numero",
+      "checkbox": "Casella di controllo",
+      "date": "Data",
+      "datetime": "Data e ora",
+      "list": "Elenco",
+      "tags": "Etichette",
+      "aliases": "Alias",
+      "person": "Persona"
+    },
+    "status": {
+      "draft": "Bozza",
+      "published": "Pubblicato",
+      "archived": "Archiviato"
+    }
+  }
+}

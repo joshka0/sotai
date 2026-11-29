@@ -6,6 +6,8 @@ import type { PropertyType } from '@shared/contracts';
 import { api } from '../api';
 import { PROPERTY_TYPES, normalizeKeyInput } from './propertyValues';
 import '../i18n/register';
+import { Select } from '../ui/Select';
+import { Checkbox } from '../ui/Checkbox';
 
 export interface NewProperty {
   key: string;
@@ -25,19 +27,20 @@ export interface AddPropertyFormProps {
 }
 
 const FIELD =
-  'rounded-md border border-neutral-300 bg-transparent px-2 py-1 text-sm text-neutral-900 outline-none focus:border-neutral-500 dark:border-neutral-700 dark:text-neutral-100';
+  'rounded-md border border-border bg-transparent px-2 py-1 text-sm text-foreground outline-none focus:border-border dark:border-border dark:text-foreground';
 
 /**
  * "Add property": a key picked from the space's known keys (GET property-types → `known`)
  * or typed freely, and the type its editor should have. A known key brings its type along
- * and cannot be retyped here; a brand-new key gets a type selector and, for a space admin,
- * an offer to keep that type for the whole space.
+ * and only a space admin can retype it here (the change is then kept for the whole space);
+ * a brand-new key gets a type selector and, for a space admin, an offer to keep that type for the whole space.
+ * Person is always kept for the space, and only a space admin can pick it.
  */
 export function AddPropertyForm({ space, existingKeys, canManageTypes, onAdd, onClose }: AddPropertyFormProps) {
   const { t } = useTranslation('app');
   const listId = useId();
   const [rawKey, setRawKey] = useState('');
-  const [chosenType, setChosenType] = useState<PropertyType>('text');
+  const [chosenType, setChosenType] = useState<PropertyType | null>(null);
   const [saveType, setSaveType] = useState(false);
 
   const { data } = useQuery({
@@ -52,13 +55,19 @@ export function AddPropertyForm({ space, existingKeys, canManageTypes, onAdd, on
   const spaceType = key ? data?.types[key] : undefined;
   // A key the space already types, or has seen with values, brings its type along.
   const knownType = key ? (spaceType ?? known.get(key)?.inferred) : undefined;
-  const type = knownType ?? chosenType;
+  // A space admin may retype a key; everyone else keeps the type the key already has.
+  const locked = knownType !== undefined && !canManageTypes;
+  const type = locked ? knownType : (chosenType ?? knownType ?? 'text');
+  // The space's type decides who is notified (person) and which editor a key gets, so a change of type, and every
+  // new person key, is declared for the space: the admin has no way to pick Person and leave the key undeclared.
+  const declareRequired = canManageTypes && key !== null && (type === 'person' ? spaceType !== 'person' : knownType !== undefined && type !== knownType);
+  const declare = canManageTypes && key !== null && (declareRequired || (saveType && spaceType === undefined));
   const duplicate = key !== null && existingKeys.includes(key);
   const suggestions = (data?.known ?? []).filter((entry) => !existingKeys.includes(entry.key));
 
   function submit() {
     if (!key || duplicate) return;
-    onAdd({ key, type, saveType: canManageTypes && saveType && !spaceType });
+    onAdd({ key, type, saveType: declare });
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
@@ -74,7 +83,7 @@ export function AddPropertyForm({ space, existingKeys, canManageTypes, onAdd, on
   }
 
   return (
-    <div role="group" aria-label={t('properties.add')} className="mt-1 flex flex-wrap items-center gap-2 rounded-md bg-neutral-50 p-2 dark:bg-neutral-900/60" onKeyDown={handleKeyDown}>
+    <div role="group" aria-label={t('properties.add')} className="mt-1 flex flex-wrap items-center gap-2 rounded-md bg-surface-muted p-2 dark:bg-surface" onKeyDown={handleKeyDown}>
       <input
         autoFocus
         list={listId}
@@ -94,35 +103,36 @@ export function AddPropertyForm({ space, existingKeys, canManageTypes, onAdd, on
           </option>
         ))}
       </datalist>
-      <select
+      <Select size="sm"
         aria-label={t('properties.typeLabel')}
         value={type}
-        disabled={knownType !== undefined}
-        title={knownType !== undefined ? t('properties.typeFixed') : undefined}
+        disabled={locked}
+        title={locked ? t('properties.typeFixed') : undefined}
         onChange={(e) => setChosenType(e.target.value as PropertyType)}
-        className={FIELD}
       >
-        {PROPERTY_TYPES.map((option) => (
-          <option key={option} value={option}>
-            {t(`properties.types.${option}`)}
-          </option>
-        ))}
-      </select>
-      {canManageTypes && key && !spaceType && (
-        <label className="flex items-center gap-1.5 text-xs text-neutral-600 dark:text-neutral-400">
-          <input type="checkbox" checked={saveType} onChange={(e) => setSaveType(e.target.checked)} />
-          {t('properties.saveType')}
-        </label>
+        {PROPERTY_TYPES.map((option) => {
+          // Only a space admin can declare a person key.
+          const needsAdmin = option === 'person' && !canManageTypes;
+
+          return (
+            <option key={option} value={option} disabled={needsAdmin}>
+              {needsAdmin ? t('properties.personNeedsAdmin') : t(`properties.types.${option}`)}
+            </option>
+          );
+        })}
+      </Select>
+      {canManageTypes && key && (spaceType === undefined || declareRequired) && (
+        <Checkbox checked={declare} disabled={declareRequired} onChange={setSaveType} label={t('properties.saveType')} />
       )}
       <div className="ml-auto flex items-center gap-1">
-        <button type="button" onClick={onClose} className="rounded-md px-2.5 py-1 text-sm hover:bg-neutral-200/70 dark:hover:bg-neutral-800">
+        <button type="button" onClick={onClose} className="rounded-md px-2.5 py-1 text-sm hover:bg-surface-muted dark:hover:bg-surface-muted">
           {t('ui.cancel')}
         </button>
         <button
           type="button"
           disabled={!key || duplicate}
           onClick={submit}
-          className="rounded-md bg-neutral-900 px-2.5 py-1 text-sm text-white disabled:opacity-50 dark:bg-white dark:text-neutral-900"
+          className="rounded-md bg-accent px-2.5 py-1 text-sm text-accent-foreground disabled:opacity-50 dark:bg-accent dark:text-accent-foreground"
         >
           {t('properties.addAction')}
         </button>

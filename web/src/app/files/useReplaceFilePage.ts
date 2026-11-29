@@ -6,11 +6,11 @@ import { useToast } from '../ui/Toast';
 import '../i18n/register';
 
 /** File types a file page can hold — the same set the upload accepts. */
-export const FILE_PAGE_ACCEPT = '.pdf,.docx,.xlsx,.pptx';
+export const FILE_PAGE_ACCEPT = '.pdf,.docx,.xlsx,.pptx,.html';
 
 /** True when the name has one of the extensions a file page can hold. */
 export function isFilePageName(name: string): boolean {
-  return /\.(pdf|docx|xlsx|pptx)$/i.test(name);
+  return /\.(pdf|docx|xlsx|pptx|html)$/i.test(name);
 }
 
 /**
@@ -20,6 +20,7 @@ export function isFilePageName(name: string): boolean {
  */
 export function useRefreshFilePage(space: string, pageId: string): () => void {
   const queryClient = useQueryClient();
+
   return () => {
     void queryClient.invalidateQueries({ queryKey: ['page', pageId] });
     void queryClient.invalidateQueries({ queryKey: ['tree', space] });
@@ -39,9 +40,9 @@ export function useReplaceFilePage(space: string, pageId: string) {
   const showToast = useToast();
   const refresh = useRefreshFilePage(space, pageId);
 
-  async function undo(sha: string): Promise<void> {
+  async function undo(rev: number): Promise<void> {
     try {
-      await api.restoreVersion(pageId, sha);
+      await api.restoreVersion(pageId, rev);
       refresh();
       showToast(t('files.replace.undone'), 'info');
     } catch (err) {
@@ -53,9 +54,10 @@ export function useReplaceFilePage(space: string, pageId: string) {
     mutationFn: (file: File) => api.replacePageFile(pageId, file),
     onSuccess: (page) => {
       refresh();
-      if (page.previousSha) {
-        const sha = page.previousSha;
-        showToast(t('files.replace.done'), 'info', { label: t('files.replace.undo'), onClick: () => void undo(sha) });
+
+      if (page.previousRev) {
+        const rev = page.previousRev;
+        showToast(t('files.replace.done'), 'info', { label: t('files.replace.undo'), onClick: () => void undo(rev) });
       } else {
         showToast(t('files.replace.same'), 'info');
       }

@@ -6,19 +6,22 @@ import type {
   AssistantMessage,
   AssistantRunInfo,
   AssistantRunStep,
+  AssistantStep,
   SendAssistantMessageBody,
   StartAssistantRunResponse,
 } from '@shared/contracts';
 import { api, ApiError } from '../api';
 import { subscribeAssistantRun } from './stream';
-import { createDeltaBatcher, createRunEventHandler } from './runStream';
+import { createDeltaBatcher, createRunEventHandler, withStep } from './runStream';
 import { useToast } from '../ui/Toast';
 import '../i18n/register';
 
 /** Maps a terminal `error` event's code to a localized toast — see shared/contracts.ts's AssistantStreamEvent. */
 function assistantErrorMessage(t: (key: string) => string, code: string): string {
   if (code === 'ASSISTANT_KEY_REQUIRED') return t('assistant.chat.errors.keyRequired');
+
   if (code === 'ASSISTANT_BUSY') return t('assistant.chat.errors.busy');
+
   return t('assistant.chat.errors.generic');
 }
 
@@ -63,6 +66,8 @@ export interface AssistantRunState {
   /** Accumulated response text for the active run (replay's starting text, plus every `delta` since). */
   streamText: string;
   step: AssistantRunStep | null;
+  /** The active run's tool calls and reasoning so far. */
+  steps: AssistantStep[];
   isRunning: boolean;
   /** True while a dropped connection is backing off before retrying — see stream.ts's subscribeAssistantRun. */
   reconnecting: boolean;
@@ -88,7 +93,9 @@ const HEARTBEAT_MS = 20_000;
 /** Read the app's single assistant-run tracker — see AssistantRunProvider's doc comment for where it's mounted. */
 export function useAssistantRun(): AssistantRunState {
   const ctx = useContext(AssistantRunContext);
+
   if (!ctx) throw new Error('useAssistantRun must be used within AssistantRunProvider');
+
   return ctx;
 }
 
@@ -115,6 +122,7 @@ export function AssistantRunProvider({ children }: { children: ReactNode }) {
   const [activeRun, setActiveRun] = useState<AssistantRunInfo | null>(null);
   const [streamText, setStreamText] = useState('');
   const [step, setStep] = useState<AssistantRunStep | null>(null);
+  const [steps, setSteps] = useState<AssistantStep[]>([]);
   const [reconnecting, setReconnecting] = useState(false);
   const [lastMessage, setLastMessage] = useState<AssistantMessage | null>(null);
 
@@ -130,7 +138,7 @@ export function AssistantRunProvider({ children }: { children: ReactNode }) {
   // runStream.ts's createDeltaBatcher, shared with the public site's Ask panel.
   const deltaBatcher = useMemo(() => createDeltaBatcher((chunk) => setStreamText((current) => current + chunk)), []);
   // What each streamed event does to the view (status -> step line, delta -> text): also shared with the public Ask panel.
-  const handleRunEvent = useMemo(() => createRunEventHandler({ onStep: setStep, onDelta: deltaBatcher.push }), [deltaBatcher]);
+  const handleRunEvent = useMemo(() => createRunEventHandler({ onStep: setStep, onDelta: deltaBatcher.push, onRunStep: (next) => setSteps((current) => withStep(current, next)) }), [deltaBatcher]);
   /** conversationId of the run currently tracked — kept in a ref (not state) so resyncAfterDisconnect, a stable useCallback, always reads the current one instead of whatever was in scope when it was memoized. */
   const conversationIdRef = useRef<string | null>(null);
   /** Sidesteps a circular useCallback dependency: resyncAfterDisconnect needs to call attachSubscription, which is declared after it and itself calls resyncAfterDisconnect on failure. Kept current by the effect right after attachSubscription's declaration. */
@@ -156,6 +164,7 @@ export function AssistantRunProvider({ children }: { children: ReactNode }) {
     setActiveRun(null);
     setStreamText('');
     setStep(null);
+    setSteps([]);
     setReconnecting(false);
   }, [cancelDeltaFlush]);
 
@@ -180,13 +189,17 @@ export function AssistantRunProvider({ children }: { children: ReactNode }) {
     async (runId: string) => {
       try {
         const conversation = await api.getAssistantConversation(conversationIdRef.current ?? undefined);
+
         if (trackedRunIdRef.current !== runId) return; // superseded meanwhile (stop()/start()/unmount)
         const active = conversation.activeRun ?? null;
+
         if (isSameRunStillActive(runId, active)) {
           setActiveRun(active);
           setStreamText(active.text);
           setStep(active.step);
+          setSteps(active.steps);
         }
+
         attachSubscriptionRef.current(runId, lastSeqRef.current);
       } catch {
         if (trackedRunIdRef.current !== runId) return;
@@ -222,24 +235,31 @@ export function AssistantRunProvider({ children }: { children: ReactNode }) {
       })
         .then((terminal) => {
           if (trackedRunIdRef.current !== runId) return;
+
           if (terminal.type === 'complete') {
             setLastMessage(terminal.message);
             refreshAfterRun();
+
             if (!panelOpenRef.current) showToast(t('assistant.chat.finished'), 'info');
           } else if (terminal.type === 'error') {
             showToast(assistantErrorMessage(t, terminal.code));
           }
+
           // 'stopped' is silent — the panel already shows the partial text it captured before calling stop().
           clearRun();
         })
         .catch((error: unknown) => {
           if (trackedRunIdRef.current !== runId) return;
           abortRef.current = null;
+
           if (error instanceof DOMException && error.name === 'AbortError') return; // deliberate stop()/unmount — state already cleared there
+
           if (error instanceof ApiError && error.status === 401) {
             clearRun();
+
             return;
           }
+
           // Reconnect budget exhausted (or another unrecoverable network error): don't just sit
           // there — resync against the server's own record of the run instead of waiting on a
           // visibilitychange that may never come (see resyncAfterDisconnect's doc comment).
@@ -261,6 +281,7 @@ export function AssistantRunProvider({ children }: { children: ReactNode }) {
   // the snapshot carries the accumulated text; the subscription continues from its seq.
   useEffect(() => {
     let cancelled = false;
+
     const adopt = () => {
       // Skip while this instance already tracks a live subscription.
       if (trackedRunIdRef.current) return;
@@ -272,6 +293,7 @@ export function AssistantRunProvider({ children }: { children: ReactNode }) {
           setActiveRun(res.run);
           setStreamText(res.run.text);
           setStep(res.run.step);
+          setSteps(res.run.steps);
           // `text` already covers every delta up to `seq` (both taken from the same
           // server snapshot), so subscribe from there — replaying from 0 on top of the
           // seeded text doubled the streamed answer after F5.
@@ -279,10 +301,12 @@ export function AssistantRunProvider({ children }: { children: ReactNode }) {
         })
         .catch(() => undefined);
     };
+
     adopt();
     // Runs can start outside this tab (another tab, the API, MCP): poll while idle
     // so the button spinner and the panel pick them up without a reload.
     const poll = setInterval(adopt, 15_000);
+
     return () => {
       cancelled = true;
       clearInterval(poll);
@@ -302,11 +326,14 @@ export function AssistantRunProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     function onVisibility() {
       if (document.visibilityState !== 'visible') return;
+
       if (activeRun && !abortRef.current && trackedRunIdRef.current) {
         attachSubscription(trackedRunIdRef.current, lastSeqRef.current);
       }
     }
+
     document.addEventListener('visibilitychange', onVisibility);
+
     return () => document.removeEventListener('visibilitychange', onVisibility);
   }, [activeRun, attachSubscription]);
 
@@ -321,28 +348,33 @@ export function AssistantRunProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!activeRun) return;
     const runId = activeRun.runId;
+
     const timer = setInterval(() => {
       if (trackedRunIdRef.current !== runId) return;
       void api
         .getActiveAssistantRun()
         .then((res) => {
           if (trackedRunIdRef.current !== runId) return;
+
           if (heartbeatNeedsResync(runId, res.run)) void resyncAfterDisconnect(runId);
         })
         .catch(() => undefined); // a failed heartbeat check just tries again next tick — the subscription's own reconnect/silence-timeout logic still covers a genuinely dead connection meanwhile
     }, HEARTBEAT_MS);
+
     return () => clearInterval(timer);
   }, [activeRun, resyncAfterDisconnect]);
 
   const start = useCallback(
     async (body: SendAssistantMessageBody): Promise<StartAssistantRunResponse> => {
       const res = await api.startAssistantRun(body);
+
       const run: AssistantRunInfo = {
         runId: res.runId,
         conversationId: res.conversationId,
         runMode: body.runMode,
         status: 'running',
         step: null,
+        steps: [],
         text: '',
         seq: 0,
         error: null,
@@ -350,12 +382,15 @@ export function AssistantRunProvider({ children }: { children: ReactNode }) {
         startedAt: new Date().toISOString(),
         finishedAt: null,
       };
+
       conversationIdRef.current = run.conversationId;
       cancelDeltaFlush(); // drop any not-yet-flushed frame from whatever run preceded this one
       setActiveRun(run);
       setStreamText('');
       setStep(null);
+      setSteps([]);
       attachSubscription(run.runId, 0);
+
       return res;
     },
     [attachSubscription, cancelDeltaFlush],
@@ -365,6 +400,7 @@ export function AssistantRunProvider({ children }: { children: ReactNode }) {
     const runId = trackedRunIdRef.current;
     abortRef.current?.abort();
     clearRun();
+
     if (runId) {
       try {
         await api.stopAssistantRun(runId);
@@ -372,6 +408,7 @@ export function AssistantRunProvider({ children }: { children: ReactNode }) {
         // Best-effort: the events subscription is already torn down locally either way.
       }
     }
+
     refreshAfterRun();
   }, [clearRun, refreshAfterRun]);
 
@@ -379,6 +416,7 @@ export function AssistantRunProvider({ children }: { children: ReactNode }) {
     activeRun,
     streamText,
     step,
+    steps,
     isRunning: activeRun !== null,
     reconnecting,
     lastMessage,

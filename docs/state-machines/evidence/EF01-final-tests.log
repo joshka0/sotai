@@ -1,0 +1,13 @@
+
+ RUN  v5.1.0 <repository>
+
+
+ Test Files  6 passed (6)
+      Tests  56 passed (56)
+   Start at  17:14:22
+   Duration  58.77s (environment 49%, import 40%, transform 11%)
+
+     Import  73 modules were evaluated 134 times · 20.51s total, 40% of tracked time
+             ~9.34s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+

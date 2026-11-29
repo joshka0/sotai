@@ -14,20 +14,20 @@ describe('reading: wikilinks', () => {
 
   it('links a resolved wikilink to the page, with the heading slug or the block id after #', () => {
     const html = render('See [[Note]], [[Note|the note]], [[Note#Some Heading]] and [[Note#^blk-1]].', ready(links));
-    expect(html).toContain('href="/s/eng/p/P1" class="folio-wikilink" data-wikilink="Note" data-wikilink-state="page" data-folio-nav="/s/eng/p/P1">Note</a>');
+    expect(html).toContain('href="/s/eng/p/P1" class="sotai-wikilink" data-wikilink="Note" data-wikilink-state="page" data-sotai-nav="/s/eng/p/P1">Note</a>');
     expect(html).toContain('>the note</a>');
-    expect(html).toContain('data-folio-nav="/s/eng/p/P1#some-heading"');
+    expect(html).toContain('data-sotai-nav="/s/eng/p/P1#some-heading"');
     expect(html).toContain('>Note > Some Heading</a>');
-    expect(html).toContain('data-folio-nav="/s/eng/p/P1#^blk-1"');
+    expect(html).toContain('data-sotai-nav="/s/eng/p/P1#^blk-1"');
     expect(html).not.toContain('[[');
   });
 
   it('draws a link to a page that does not exist as dashed-unresolved, keeping the target for the create offer', () => {
     const html = render('[[Ghost]]', ready(links));
-    expect(html).toContain('class="folio-wikilink folio-wikilink--unresolved"');
+    expect(html).toContain('class="sotai-wikilink sotai-wikilink--unresolved"');
     expect(html).toContain('data-wikilink="Ghost"');
     expect(html).toContain('data-wikilink-state="unresolved"');
-    expect(html).not.toContain('data-folio-nav');
+    expect(html).not.toContain('data-sotai-nav');
   });
 
   it('makes a link to a file a file link', () => {
@@ -38,13 +38,13 @@ describe('reading: wikilinks', () => {
 
   it('uses the public site URL for a page of a public site', () => {
     const html = render('[[Note#Some Heading]]', { ...ready(links), pageUrl: (id) => `/public/eng/p/${id}` });
-    expect(html).toContain('data-folio-nav="/public/eng/p/P1#some-heading"');
+    expect(html).toContain('data-sotai-nav="/public/eng/p/P1#some-heading"');
   });
 
   it('draws the words only while the answer is on its way, where none can come, or when the index has no row yet', () => {
     expect(render('[[Note]]', { wikilinks: { status: 'pending' } })).toContain('data-wikilink-state="pending"');
-    expect(render('[[Note]]')).toContain('<span class="folio-wikilink folio-wikilink--static" data-wikilink="Note">Note</span>');
-    expect(render('[[Brand new]]', ready(links))).toContain('folio-wikilink--static');
+    expect(render('[[Note]]')).toContain('<span class="sotai-wikilink sotai-wikilink--static" data-wikilink="Note">Note</span>');
+    expect(render('[[Brand new]]', ready(links))).toContain('sotai-wikilink--static');
   });
 
   it('scrolls a link to a heading of this very page, and shows the heading as its text', () => {
@@ -58,12 +58,12 @@ describe('reading: wikilinks', () => {
     expect(table).toContain('>alias</a>');
     const literal = render('\\[[Note]] and `[[Note]]`', ready(links));
     expect(literal).toContain('[[Note]] and <code>[[Note]]</code>');
-    expect(literal).not.toContain('folio-wikilink');
+    expect(literal).not.toContain('sotai-wikilink');
   });
 
   it('does not take [[x]](url) for a wikilink', () => {
     const html = render('[[x]](https://e.com)');
-    expect(html).not.toContain('folio-wikilink');
+    expect(html).not.toContain('sotai-wikilink');
   });
 });
 
@@ -89,22 +89,22 @@ describe('reading: embeds', () => {
 
   it('puts a placeholder where a note is embedded on its own line', () => {
     const html = render('before\n\n![[Other note]]\n\n![[Other note#Part]]\n\nafter', { ...ready(links), embedsEnabled: true });
-    expect(html).toContain('<div class="folio-embed" data-wikilink="Other note" data-wikilink-embed="true" data-wikilink-state="page" data-folio-embed="P2" data-embed-label="Other note">Other note</div>');
-    expect(html).toContain('data-folio-embed="P2" data-embed-fragment="Part"');
+    expect(html).toContain('<div class="sotai-embed" data-wikilink="Other note" data-wikilink-embed="true" data-wikilink-state="page" data-sotai-embed="P2" data-embed-label="Other note">Other note</div>');
+    expect(html).toContain('data-sotai-embed="P2" data-embed-fragment="Part"');
     expect(html).toContain('<p>before</p>');
     expect(html).toContain('<p>after</p>');
   });
 
   it('shows the name only where the note cannot be loaded or does not exist', () => {
-    expect(render('![[Other note]]', { ...ready(links), embedsEnabled: false })).toContain('folio-embed folio-embed--static');
-    expect(render('![[Lost]]', { ...ready(links), embedsEnabled: true })).toContain('folio-embed folio-embed--unresolved');
-    expect(render('![[Other note]]')).toContain('folio-embed folio-embed--static');
+    expect(render('![[Other note]]', { ...ready(links), embedsEnabled: false })).toContain('sotai-embed sotai-embed--static');
+    expect(render('![[Lost]]', { ...ready(links), embedsEnabled: true })).toContain('sotai-embed sotai-embed--unresolved');
+    expect(render('![[Other note]]')).toContain('sotai-embed sotai-embed--static');
   });
 
   it('transcludes a note embedded in the middle of a sentence, as a block between two paragraphs', () => {
     const html = render('see ![[Other note]] here', { ...ready(links), embedsEnabled: true });
     expect(html).toContain('<p>see</p>');
-    expect(html).toContain('data-folio-embed="P2"');
+    expect(html).toContain('data-sotai-embed="P2"');
     expect(html).toContain('<p>here</p>');
   });
 });

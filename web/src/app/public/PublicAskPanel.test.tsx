@@ -28,19 +28,21 @@ const SITE: PublicSiteInfo = {
   allowAssistant: true,
   mode: 'path',
   homePageId: 'p1',
-  instanceUrl: 'https://folio.example.com',
+  instanceUrl: 'https://sotai.example.com',
   title: null,
   tagline: null,
   lang: null,
   logoUrl: null,
   faviconUrl: null,
   cssUrl: null,
-  canonicalBase: 'https://folio.example.com/public/docs',
+  canonicalBase: 'https://sotai.example.com/public/docs',
   indexing: true,
 };
 
-const STORAGE_KEY = 'folio:public-ask:docs';
+const STORAGE_KEY = 'sotai:public-ask:docs';
+
 const RUNS_URL = '/api/public/spaces/docs/assistant/runs';
+
 const encoder = new TextEncoder();
 
 beforeAll(async () => {
@@ -65,6 +67,7 @@ function json(status: number, body: unknown, headers: Record<string, string> = {
 function liveStream() {
   let controller!: ReadableStreamDefaultController<Uint8Array>;
   const body = new ReadableStream<Uint8Array>({ start: (c) => (controller = c) });
+
   return {
     response: () => new Response(body, { status: 200, headers: { 'content-type': 'application/x-ndjson' } }),
     send: (event: unknown) => controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`)),
@@ -87,6 +90,7 @@ async function askButton() {
 
 async function openPanel() {
   fireEvent.click(await askButton());
+
   return (await screen.findByRole('textbox')) as HTMLTextAreaElement;
 }
 
@@ -109,13 +113,13 @@ describe('<PublicAskPanel>', () => {
     fireEvent.click(button);
     expect(await screen.findByRole('dialog', { name: 'Ask AI' })).toBeTruthy();
     expect(button.getAttribute('aria-expanded')).toBe('true');
-    expect(sessionStorage.getItem('folio:public-ask-open:docs')).toBe('1');
+    expect(sessionStorage.getItem('sotai:public-ask-open:docs')).toBe('1');
 
     // The button stays put while the sheet is open (it is the toggle), and a second click closes it.
     fireEvent.click(button);
     expect(screen.queryByRole('dialog', { name: 'Ask AI' })).toBeNull();
     expect(button.getAttribute('aria-expanded')).toBe('false');
-    expect(sessionStorage.getItem('folio:public-ask-open:docs')).toBe('0');
+    expect(sessionStorage.getItem('sotai:public-ask-open:docs')).toBe('0');
 
     // Escape and the sheet's own close button close it as well; a remount comes back open when it was left open.
     fireEvent.click(button);
@@ -136,8 +140,11 @@ describe('<PublicAskPanel>', () => {
       vi.fn(async (input: unknown, init?: RequestInit) => {
         const url = String(input);
         requests.push({ url, init });
+
         if (url === RUNS_URL) return json(202, { runId: 'run-1', conversationId: 'conv-1', guestToken: 'tok-1' });
+
         if (url === `${RUNS_URL}/run-1/events?since=0&guestToken=tok-1`) return events.response();
+
         return json(404, { error: 'not found' });
       }),
     );
@@ -186,10 +193,11 @@ describe('<PublicAskPanel>', () => {
       'fetch',
       vi.fn(async (input: unknown) => {
         if (String(input) !== conversationUrl) return json(404, { error: 'not found' });
+
         return known
           ? json(200, {
               messages: [
-                { id: 'm1', role: 'user', content: 'What is Folio?', createdAt: '2026-10-13T10:00:00Z' },
+                { id: 'm1', role: 'user', content: 'What is Sotai?', createdAt: '2026-10-13T10:00:00Z' },
                 { id: 'm2', role: 'assistant', content: 'A wiki.', createdAt: '2026-10-13T10:00:01Z' },
               ],
               activeRunId: null,
@@ -200,7 +208,7 @@ describe('<PublicAskPanel>', () => {
 
     const first = renderPanel();
     await openPanel();
-    expect(await screen.findByText('What is Folio?')).toBeTruthy();
+    expect(await screen.findByText('What is Sotai?')).toBeTruthy();
     expect((await screen.findByTestId('answer')).textContent).toBe('A wiki.');
     expect(localStorage.getItem(STORAGE_KEY)).not.toBeNull();
     first.unmount();

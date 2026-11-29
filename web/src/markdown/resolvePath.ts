@@ -9,6 +9,7 @@
 /** Directory part of a space-relative page path ("" for a root-level file). */
 export function dirOf(pagePath: string): string {
   const idx = pagePath.lastIndexOf('/');
+
   return idx === -1 ? '' : pagePath.slice(0, idx);
 }
 
@@ -29,14 +30,18 @@ export function resolveRelativePath(pagePath: string, relPath: string): string {
   const inputParts = (isAbsolute ? relPath.slice(1) : relPath).split('/');
 
   const stack = [...baseParts];
+
   for (const part of inputParts) {
     if (part === '' || part === '.') continue;
+
     if (part === '..') {
       if (stack.length) stack.pop();
       continue;
     }
+
     stack.push(part);
   }
+
   return stack.join('/');
 }
 
@@ -52,6 +57,7 @@ export function splitFragment(href: string): { path: string; hash: string } {
   const hash = hashIndex === -1 ? '' : href.slice(hashIndex);
   const queryIndex = withoutHash.indexOf('?');
   const path = queryIndex === -1 ? withoutHash : withoutHash.slice(0, queryIndex);
+
   return { path, hash };
 }
 
@@ -71,5 +77,11 @@ export function isMarkdownPath(path: string): boolean {
 export function isPageLinkPath(path: string): boolean {
   if (isMarkdownPath(path)) return true;
   const last = path.split('/').filter((s) => s && s !== '.' && s !== '..').pop() ?? '';
+
   return last !== '' && !last.includes('.');
+}
+
+/** A raw space path (as the index stores it) as a URL path: each component encoded, so `#`, `?` and `%` stay file-name characters. */
+export function encodeFilePath(path: string): string {
+  return path.split('/').map(encodeURIComponent).join('/');
 }

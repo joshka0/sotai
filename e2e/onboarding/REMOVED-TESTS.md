@@ -1,0 +1,1 @@
+- `web/src/app/onboarding/Onboarding.test.tsx`: Tests the removed three-step wizard, automatic first-page creation, Skip, and the old /welcome tour; replaced by the independent I, A and X acceptance cases.

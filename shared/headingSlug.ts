@@ -29,10 +29,12 @@ export function slugifyHeading(text: string): string {
 /** A slug generator deduped against every slug it has already produced: 1st occurrence bare, 2nd `-2`, 3rd `-3`, ... (the outline's convention). */
 export function createSlugDeduper(): (text: string) => string {
   const seen = new Map<string, number>();
+
   return (text: string): string => {
     const base = slugifyHeading(text);
     const count = seen.get(base) ?? 0;
     seen.set(base, count + 1);
+
     return count === 0 ? base : `${base}-${count + 1}`;
   };
 }
@@ -44,10 +46,14 @@ export function createSlugDeduper(): (text: string) => string {
  */
 export function headingAnchorSource(node: Heading): string {
   let text = '';
+
   const walk = (n: Nodes): void => {
     if (n.type === 'text' || n.type === 'inlineCode') text += n.value;
+
     if ('children' in n) for (const child of n.children as Nodes[]) walk(child);
   };
+
   walk(node);
+
   return text;
 }

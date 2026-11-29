@@ -39,6 +39,7 @@ describe('scrubBreadcrumb', () => {
       data: { text: 'Q3 plan', nodeId: 4 },
       innerText: 'Q3 plan',
     } as never);
+
     expect(out).toEqual({ type: 'default', category: 'ui.click', message: 'div#root > button.save[aria-label][title]' });
     expect(JSON.stringify(out)).not.toMatch(/Q3|Secret/);
     expect(scrubBreadcrumb({ category: 'ui.click', message: 'x'.repeat(900) })?.message).toHaveLength(300);
@@ -51,6 +52,7 @@ describe('scrubEvent', () => {
       user: { id: 7, email: 'a@b.c', username: 'x' },
       request: { url: 'https://h/s/a?q=1', headers: { Authorization: 'Bearer t', Cookie: 'c=1', 'User-Agent': 'UA' }, cookies: { a: 'b' }, data: 'body' },
     });
+
     expect(out.user).toEqual({ id: '7' });
     expect(out.request).toEqual({ url: 'https://h/s/a', headers: { 'User-Agent': 'UA' } });
   });

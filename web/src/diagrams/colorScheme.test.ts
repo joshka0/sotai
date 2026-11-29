@@ -15,17 +15,20 @@ type Listener = () => void;
 /** Minimal matchMedia stand-in: jsdom's own never matches and can't be flipped. */
 function stubMatchMedia(prefersDark: boolean) {
   const listeners = new Set<Listener>();
+
   const mql = {
     matches: prefersDark,
     media: '(prefers-color-scheme: dark)',
     addEventListener: (_: string, fn: Listener) => listeners.add(fn),
     removeEventListener: (_: string, fn: Listener) => listeners.delete(fn),
   };
+
   vi.stubGlobal(
     'matchMedia',
     vi.fn(() => mql),
   );
   window.matchMedia = globalThis.matchMedia;
+
   return {
     /** Flip the OS preference and fire the change event, like a real MQL. */
     set(next: boolean) {

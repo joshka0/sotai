@@ -10,6 +10,7 @@
  */
 
 export const MAX_EXPORT_PAGES = 200;
+
 /** ~5 MB, measured in UTF-8 BYTES of assembled markdown (not JS string length). */
 export const MAX_EXPORT_BYTES = 5 * 1024 * 1024;
 
@@ -31,7 +32,7 @@ export interface ExportTruncation {
  * text) — spec: "in MD — as a comment, in the API response — as a field".
  */
 export function truncationMarkerComment(t: ExportTruncation): string {
-  return `<!-- folio-export: TRUNCATED (${t.reason}) — ${t.message} -->`;
+  return `<!-- sotai-export: TRUNCATED (${t.reason}) — ${t.message} -->`;
 }
 
 export function pagesTruncation(omittedPages: number): ExportTruncation {

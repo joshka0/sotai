@@ -1,3 +1,5 @@
+import { sweepIndex } from './testWait.js';
+import { readStoredText } from './content/fixture.js';
 /**
  * POST /api/pages `fileStem` (wave 2, Obsidian): "Create page “Note”" on an
  * unresolved `[[Note]]` names the new file exactly `Note.md`, so the link
@@ -9,27 +11,31 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import * as fastifyCookieModule from '@fastify/cookie';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { PageMeta, User } from '../shared/contracts.js';
-import * as authStore from './auth/store.js';
+import * as authStore from './fixture.js';
 import * as session from './auth/session.js';
 import { deleteTestSpace, setUpTestSchema } from './db/testSchema.js';
 import { HttpError } from './errors.js';
 import { registerRoutes } from './routes.js';
-import * as storage from './storage.js';
+import * as storage from './fixture.js';
 import { translitSlug } from './translit.js';
+import { sessionHeadersFor } from './auth/testSessions.js';
+import { requireIdentity } from './auth/identity.js';
 
 async function buildApp(): Promise<FastifyInstance> {
   const app = Fastify();
   app.decorateRequest('authUser', null);
   app.setErrorHandler((err, _request, reply) => {
     if (err instanceof HttpError) return reply.status(err.status).send({ error: err.message });
+
     return reply.status(500).send({ error: err instanceof Error ? err.message : 'internal error' });
   });
   await app.register(fastifyCookieModule.default);
   await app.register(async (scope) => {
-    scope.addHook('onRequest', session.requireSession);
+    scope.addHook('onRequest', requireIdentity);
     registerRoutes(scope);
   });
   await app.ready();
+
   return app;
 }
 
@@ -42,10 +48,10 @@ describe('createPage fileStem (real PG)', () => {
 
   beforeAll(async () => {
     teardownSchema = await setUpTestSchema();
-    owner = await authStore.createUser({ email: `stem-owner-${Date.now()}@example.com`, name: 'Owner', passwordHash: 'x', isAdmin: false });
+    owner = await authStore.createUser({ email: `stem-owner-${Date.now()}@example.com`, name: 'Owner', isAdmin: false });
     slug = (await storage.createSpace(`Stem ${Date.now()}`, owner.id)).slug;
     await authStore.setMembership(slug, owner.id, 'admin');
-    auth = { cookie: `${session.SESSION_COOKIE_NAME}=${(await authStore.createSession(owner.id)).token}` };
+    auth = await sessionHeadersFor(owner.id);
     app = await buildApp();
   });
   afterAll(async () => {
@@ -56,6 +62,7 @@ describe('createPage fileStem (real PG)', () => {
 
   const create = async (body: Record<string, unknown>) => {
     const res = await app.inject({ method: 'POST', url: '/api/pages', headers: auth, payload: { space: slug, parentPath: '', kind: 'doc', ...body } });
+
     return { status: res.statusCode, body: res.json() as any };
   };
 
@@ -64,7 +71,7 @@ describe('createPage fileStem (real PG)', () => {
     expect(first.status).toBe(201);
     expect((first.body as PageMeta).path).toBe('My New Note.md');
     expect((first.body as PageMeta).title).toBe('Some title');
-    expect(await fs.readFile(path.join(storage.getSpaceDir(slug), 'My New Note.md'), 'utf8')).toContain('# Some title\n');
+    expect(await readStoredText(slug, 'My New Note.md')).toContain('# Some title\n');
 
     const second = await create({ title: 'Some title', fileStem: 'My New Note' });
     expect(second.status).toBe(201);
@@ -85,11 +92,13 @@ describe('createPage fileStem (real PG)', () => {
   it('refuses a stem a link cannot carry, a dotfile, a blank one and a stem the scan would take for a table or form - and creates nothing', async () => {
     const before = (await storage.listEntries(slug)).length;
     const bad = ['a/b', 'a\\b', 'x#y', 'p|q', 'c^d', 'e:f', 'g[h', 'i]j', '100%', '.hidden', '.md', '   ', 'tab\there', 'ctl\u0001x', 'x.table', 'y.FORM', 'z'.repeat(250), '\u044f'.repeat(130), ''];
+
     for (const fileStem of bad) {
       const res = await create({ title: 'Never', fileStem });
       expect(res.status, JSON.stringify(fileStem)).toBe(400);
       expect(typeof res.body.error).toBe('string');
     }
+
     expect((await storage.listEntries(slug)).length).toBe(before);
   });
 
@@ -109,6 +118,7 @@ describe('createPage fileStem (real PG)', () => {
     expect(await linkOf()).toMatchObject({ linkPath: 'Fresh Linked Note', kind: 'unresolved', targetPageId: null });
     const made = await create({ title: 'Fresh Linked Note', fileStem: 'Fresh Linked Note' });
     expect(made.body.path).toBe('Fresh Linked Note.md');
+    await sweepIndex(); // the create moved the space's generation on: the sweeper resolves Linker again (ADR 0025 R3)
     expect(await linkOf()).toMatchObject({ linkPath: 'Fresh Linked Note', kind: 'page', targetPageId: made.body.id });
   });
 });

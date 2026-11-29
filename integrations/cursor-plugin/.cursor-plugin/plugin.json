@@ -1,19 +1,18 @@
 {
-  "name": "foliowiki",
-  "displayName": "Folio Wiki",
+  "name": "sotai",
+  "displayName": "Sotai Wiki",
   "version": "0.2.0",
-  "description": "Read and update your team's Folio wiki from Cursor: the Folio MCP server, a rule that sends the agent to the wiki for conventions, and skills that explain how to work with pages, tables and boards.",
+  "description": "Read and update your team's Sotai wiki from Cursor: the Sotai MCP server, a rule that sends the agent to the wiki for conventions, and skills that explain how to work with pages, tables and boards.",
   "author": {
-    "name": "Evergreen"
+    "name": "joshka0"
   },
-  "publisher": "Evergreen",
-  "homepage": "https://foliowiki.online/integrations/cursor",
-  "repository": "https://github.com/evergreen-it-dev/folio",
+  "publisher": "joshka0",
+  "homepage": "https://github.com/joshka0/sotai/tree/main/integrations/cursor-plugin",
+  "repository": "https://github.com/joshka0/sotai",
   "license": "MIT",
   "logo": "assets/logo.png",
   "keywords": [
-    "foliowiki",
-    "folio",
+    "sotai",
     "wiki",
     "mcp",
     "knowledge-base",
@@ -25,8 +24,7 @@
     "wiki",
     "docs",
     "mcp",
-    "knowledge",
-    "git"
+    "knowledge"
   ],
   "rules": "./rules/",
   "skills": "./skills/",

@@ -40,7 +40,7 @@ export const MOCK_COLUMNS: TableColumn[] = [
     width: 140,
     options: [
       { value: 'Acme', color: 'purple' },
-      { value: 'Folio', color: 'orange' },
+      { value: 'Sotai', color: 'orange' },
     ],
   },
   {
@@ -108,7 +108,7 @@ export const MOCK_ROWS: TableRow[] = [
     id: 'r7k2mq4c',
     values: {
       week: 'W9 24-28.08',
-      unit: 'Folio',
+      unit: 'Sotai',
       owner: ['@dm'],
       task: 'Data tables: file codec',
       details: '',
@@ -123,7 +123,7 @@ export const MOCK_ROWS: TableRow[] = [
     id: 'r7k2mq4d',
     values: {
       week: 'W10 31.08-04.09',
-      unit: 'Folio',
+      unit: 'Sotai',
       owner: [],
       task: 'Retest production after the release',
       details: '',
@@ -140,7 +140,7 @@ export const MOCK_ROWS: TableRow[] = [
     id: 'r7k2mq4e',
     values: {
       week: 'W8 17-21.08',
-      unit: 'Folio',
+      unit: 'Sotai',
       owner: ['@sk'],
       task: 'Mobile view of the table',
       details: 'A full-screen row panel, a bottom sheet for filters.',
@@ -191,6 +191,7 @@ export function makeMockTableDoc(): TableDoc {
 export function makeLargeMockTableDoc(rowCount = 5000): TableDoc {
   const base = makeMockTableDoc();
   const rows: TableRow[] = [];
+
   for (let index = 0; index < rowCount; index += 1) {
     const template = MOCK_ROWS[index % MOCK_ROWS.length];
     rows.push({
@@ -198,5 +199,6 @@ export function makeLargeMockTableDoc(rowCount = 5000): TableDoc {
       values: { ...template.values, task: `${String(template.values.task)} #${index + 1}` },
     });
   }
+
   return { ...base, rows };
 }

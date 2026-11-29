@@ -35,7 +35,7 @@
     "unresolved": "No page with this name (or you cannot open it)",
     "error": "error",
     "unsupported": "not supported",
-    "unsupportedHint": "{{fn}} is not supported in Folio yet",
+    "unsupportedHint": "{{fn}} is not supported in {{productName}} yet",
     "formulaUnsupported": "formula not supported"
   },
   "group": {
@@ -43,11 +43,16 @@
     "count_one": "{{count}} page",
     "count_other": "{{count}} pages"
   },
+  "board": {
+    "addTask": "Add task",
+    "emptyColumn": "No pages",
+    "moveTo": "Move “{{title}}” to"
+  },
   "edit": {
     "notEditable": "This column cannot be edited",
     "noRights": "You cannot edit this page",
     "readOnlyKey": "“{{key}}” is read-only",
-    "foreign": "“{{key}}” holds a value Folio does not write (it is kept as it is) — edit it in the page",
+    "foreign": "“{{key}}” holds a value {{productName}} does not write (it is kept as it is) — edit it in the page",
     "changedMeanwhile": "This value changed since the base was loaded — the base is refreshed, try again",
     "conflict": "The page changed meanwhile — the base is refreshed, try again"
   },
@@ -67,6 +72,7 @@
     "table": "Table",
     "cards": "Cards",
     "list": "List",
+    "board": "Board",
     "kanban": "Kanban",
     "map": "Map",
     "unsupported": "{{type}} (not supported yet)"
@@ -144,7 +150,6 @@
     "tabYaml": "YAML",
     "conflict": "The base file changed since you opened the editor.",
     "reload": "Reload (drop my changes)",
-    "newView": "New view",
     "addView": "Add view",
     "deleteView": "Delete this view",
     "viewName": "View name",
@@ -157,12 +162,16 @@
     "addColumn": "Add column",
     "sort": "Sort",
     "sortProperty": "Sort by",
-    "direction": "Direction",
+    "sortDirection": "Sort direction",
+    "groupDirection": "Group direction",
     "asc": "Ascending",
     "desc": "Descending",
     "addSort": "Add sort",
     "groupBy": "Group by",
     "groupHint": "One property; leave empty for no groups.",
+    "boardColumns": "Board columns",
+    "boardColumnsHint": "Values left to right, separated by commas. A listed value shows even when no page has it; other values follow.",
+    "boardNeedsGroup": "A board needs a Group by property.",
     "limit": "Limit",
     "image": "Card image",
     "imageHint": "A property holding a link to an image, a URL or a #hex colour.",
@@ -174,7 +183,7 @@
     "filtersViewHint": "Applies to this view only, together with the ones above.",
     "displayNames": "Display names",
     "formulas": "Formulas",
-    "formulasHint": "Use them as formula.<name> in columns, sort, groups and filters. Folio evaluates a subset of Obsidian’s functions; others show “formula not supported”.",
+    "formulasHint": "Use them as formula.<name> in columns, sort, groups and filters. {{productName}} evaluates a subset of Obsidian’s functions; others show “formula not supported”.",
     "formulaName": "Formula name",
     "formulaExpression": "Formula",
     "addFormula": "Add formula",

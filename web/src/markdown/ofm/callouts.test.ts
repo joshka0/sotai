@@ -24,6 +24,7 @@ describe('reading: callouts (Obsidian and GitHub alike)', () => {
       ['faq', 'note', 'Faq'],
       ['my-custom', 'note', 'My-custom'],
     ];
+
     for (const [written, kind, label] of cases) {
       const html = render(`> [!${written}]\n> body`);
       expect(html, written).toContain(`class="md-alert md-alert-${kind}"`);
@@ -59,6 +60,7 @@ describe('reading: callouts (Obsidian and GitHub alike)', () => {
 
   it('leaves a plain quote, a broken marker and a marker with trailing text alone', () => {
     expect(render('> just a quote')).toContain('<blockquote>');
+
     for (const broken of ['> [!note]x text', '> [!] x', '> !NOTE', '> [ !note]']) {
       const html = render(`${broken}\n> body`);
       expect(html, broken).toContain('<blockquote>');

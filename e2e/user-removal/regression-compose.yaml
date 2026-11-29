@@ -1,0 +1,33 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: gate
+      POSTGRES_PASSWORD: ${REMOVAL_REGRESSION_DATABASE_PASSWORD:?runner supplies a disposable password}
+      POSTGRES_DB: live_gate
+    ports: ["127.0.0.1:${REMOVAL_REGRESSION_PG_PORT:?runner supplies the port}:5432"]
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U gate -d live_gate"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+  redis:
+    image: redis:7-alpine
+    command: [redis-server, --save, "", --appendonly, "no"]
+    ports: ["127.0.0.1:${REMOVAL_REGRESSION_REDIS_PORT:?runner supplies the port}:6379"]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+  minio:
+    image: cgr.dev/chainguard/minio@sha256:0f95aa412a12351a95bb43c3b54b66440eb0aa022bb3f3458942678a489e915b
+    environment:
+      MINIO_ROOT_USER: theme-gate
+      MINIO_ROOT_PASSWORD: ${REMOVAL_REGRESSION_S3_SECRET:?runner supplies a disposable secret}
+    command: [server, /data, --address, ':9000']
+    ports: ["127.0.0.1:5999:9000"]
+    tmpfs: ["/data:rw,mode=1777"]
+volumes:
+  postgres:

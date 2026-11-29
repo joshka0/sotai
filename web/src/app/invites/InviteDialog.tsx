@@ -2,11 +2,13 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { dateLocale } from '../formatDate';
 import { Check, Copy, Plus, Trash2 } from 'lucide-react';
-import type { InviteInfo, SpaceRole } from '@shared/contracts';
+import { resourceRoles, type ResourceRole } from '../authorization';
+import { INVITE_MAX_LIFETIME_DAYS, type InviteInfo } from '@shared/invites';
 import { api } from '../api';
+import { invitesApi } from './api';
 import { useApiErrorText } from '../errorText';
-import { roleLabel } from '../auth/roles';
 import { useToast } from '../ui/Toast';
 import { Modal } from '../ui/Modal';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
@@ -14,6 +16,9 @@ import { LabeledInput } from '../ui/LabeledInput';
 import { AccessBlockEditor, nextAccessRowId } from '../admin/access/AccessBlockEditor';
 import type { AccessBlockRow } from '../admin/access/AccessBlockEditor';
 import '../i18n/register';
+import { Select } from '../ui/Select';
+import { Checkbox } from '../ui/Checkbox';
+import { NumberField } from '../ui/NumberField';
 
 export interface InviteDialogProps {
   onClose: () => void;
@@ -27,15 +32,18 @@ export interface InviteDialogProps {
   presetSpace?: { space: string; spaceName: string };
 }
 
-const ROLE_OPTIONS: SpaceRole[] = ['viewer', 'editor', 'admin'];
+const ROLE_OPTIONS = resourceRoles;
+
 const INVITES_QUERY_KEY = ['invites'] as const;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * "Invite by link" (round 9). GET/POST /api/invites, DELETE
- * /api/invites/:id — instance admin sees/creates any invite, space admin
- * only their own (server-enforced; this UI just doesn't offer what a space
- * admin couldn't do anyway). Mirrors ApiTokensModal/GitCredentialsSettings'
- * shape: list + create-toggle + one-time reveal + revoke-with-confirm.
+ * /api/invites/:id — instance admin only (server-enforced). An invitation is
+ * pinned to one email address, expires, and is used once. Mirrors
+ * ApiTokensModal/GitCredentialsSettings' shape: list + create-toggle +
+ * one-time reveal + revoke-with-confirm.
  */
 export function InviteDialog({ onClose, presetSpace }: InviteDialogProps) {
   const { t } = useTranslation('app');
@@ -46,9 +54,10 @@ export function InviteDialog({ onClose, presetSpace }: InviteDialogProps) {
   const [justCreated, setJustCreated] = useState<InviteInfo | null>(null);
   const [revoking, setRevoking] = useState<InviteInfo | null>(null);
 
-  const invites = useQuery({ queryKey: INVITES_QUERY_KEY, queryFn: api.listInvites, retry: false });
+  const invites = useQuery({ queryKey: INVITES_QUERY_KEY, queryFn: invitesApi.listInvites, retry: false });
+
   const relevantInvites = (invites.data?.invites ?? []).filter(
-    (inv) => !presetSpace || inv.memberships.some((m) => m.space === presetSpace.space),
+    (inv) => !presetSpace || inv.grants.some((m) => m.node === presetSpace.space),
   );
 
   function invalidate() {
@@ -56,7 +65,7 @@ export function InviteDialog({ onClose, presetSpace }: InviteDialogProps) {
   }
 
   const revoke = useMutation({
-    mutationFn: (id: string) => api.revokeInvite(id),
+    mutationFn: (id: string) => invitesApi.revokeInvite(id),
     onSuccess: () => {
       setRevoking(null);
       invalidate();
@@ -67,13 +76,13 @@ export function InviteDialog({ onClose, presetSpace }: InviteDialogProps) {
   return (
     <Modal title={t('invites.title')} onClose={onClose} size="lg">
       {invites.isError ? (
-        <p className="text-sm text-neutral-400">{t('invites.notLive')}</p>
+        <p className="text-sm text-muted">{t('invites.notLive')}</p>
       ) : (
         <div className="flex flex-col gap-4">
           {justCreated && <InviteRevealBox invite={justCreated} onDismiss={() => setJustCreated(null)} />}
 
-          {invites.isLoading && <p className="text-sm text-neutral-400">{t('ui.loading')}</p>}
-          {invites.data && relevantInvites.length === 0 && <p className="text-sm text-neutral-400">{t('invites.empty')}</p>}
+          {invites.isLoading && <p className="text-sm text-muted">{t('ui.loading')}</p>}
+          {invites.data && relevantInvites.length === 0 && <p className="text-sm text-muted">{t('invites.empty')}</p>}
 
           {relevantInvites.length > 0 && (
             <ul className="flex flex-col gap-1.5">
@@ -103,7 +112,7 @@ export function InviteDialog({ onClose, presetSpace }: InviteDialogProps) {
             <button
               type="button"
               onClick={() => setCreating(true)}
-              className="flex w-fit items-center gap-1.5 rounded-md border border-neutral-300 px-3 py-1.5 text-sm text-neutral-700 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"
+              className="flex w-fit items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-sm text-foreground hover:bg-surface-muted dark:border-border dark:text-muted dark:hover:bg-surface-muted"
             >
               <Plus size={14} aria-hidden="true" /> {t('invites.createLink')}
             </button>
@@ -130,9 +139,10 @@ export function InviteDialog({ onClose, presetSpace }: InviteDialogProps) {
 function InviteRevealBox({ invite, onDismiss }: { invite: InviteInfo; onDismiss: () => void }) {
   const { t } = useTranslation('app');
   const [copied, setCopied] = useState(false);
+
   return (
-    <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950/40">
-      <p className="mb-2 text-xs font-medium text-amber-800 dark:text-amber-300">{t('invites.linkCreated')}</p>
+    <div className="rounded-lg border border-warning bg-warning-muted p-3 dark:border-warning dark:bg-warning-muted">
+      <p className="mb-2 text-xs font-medium text-warning dark:text-warning">{t('invites.linkCreated')}</p>
       <div className="flex items-center gap-2">
         {/* Round 19 QA fix (#1-client): server now sends a normalized,
             absolute https URL (PUBLIC_URL fix — see DEV-PLAN Round 19's
@@ -149,7 +159,7 @@ function InviteRevealBox({ invite, onDismiss }: { invite: InviteInfo; onDismiss:
           href={invite.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="min-w-0 flex-1 truncate rounded bg-white px-2 py-1.5 font-mono text-xs text-neutral-800 underline decoration-dotted underline-offset-2 hover:text-neutral-950 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:text-white"
+          className="min-w-0 flex-1 truncate rounded bg-surface px-2 py-1.5 font-mono text-xs text-foreground underline decoration-dotted underline-offset-2 hover:text-foreground dark:bg-surface dark:text-foreground dark:hover:text-foreground"
         >
           {invite.url}
         </a>
@@ -163,15 +173,15 @@ function InviteRevealBox({ invite, onDismiss }: { invite: InviteInfo; onDismiss:
           }}
           aria-label={t('ui.copy')}
           title={t('ui.copy')}
-          className="shrink-0 rounded-md border border-neutral-300 p-1.5 text-neutral-600 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"
+          className="shrink-0 rounded-md border border-border p-1.5 text-muted hover:bg-surface-muted dark:border-border dark:text-muted dark:hover:bg-surface-muted"
         >
-          {copied ? <Check size={14} className="text-green-600 dark:text-green-400" /> : <Copy size={14} />}
+          {copied ? <Check size={14} className="text-success dark:text-success" /> : <Copy size={14} />}
         </button>
       </div>
       <button
         type="button"
         onClick={onDismiss}
-        className="mt-2 text-xs text-amber-700 underline underline-offset-2 hover:text-amber-900 dark:text-amber-400 dark:hover:text-amber-200"
+        className="mt-2 text-xs text-warning underline underline-offset-2 hover:text-warning dark:text-warning dark:hover:text-warning"
       >
         {t('ui.close')}
       </button>
@@ -181,23 +191,25 @@ function InviteRevealBox({ invite, onDismiss }: { invite: InviteInfo; onDismiss:
 
 function InviteRow({ invite, onRevoke }: { invite: InviteInfo; onRevoke: () => void }) {
   const { t, i18n } = useTranslation('app');
+
   const membershipText =
-    invite.memberships.map((m) => `${m.space} (${roleLabel(m.role)})`).join(', ') || (invite.isAdmin ? '' : '—');
-  const expiresText = new Date(invite.expiresAt).toLocaleDateString(i18n.language, {
+    invite.grants.map((m) => `${m.node} (${m.role})`).join(', ') || (invite.isAdmin ? '' : '—');
+
+  const expiresText = new Date(invite.expiresAt).toLocaleDateString(dateLocale(i18n.language), {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
   });
 
   return (
-    <li className="flex items-center gap-2 rounded-md border border-neutral-200 px-3 py-2 dark:border-neutral-800">
+    <li className="flex items-center gap-2 rounded-md border border-border px-3 py-2 dark:border-border">
       <div className="min-w-0 flex-1">
-        <div className="truncate text-sm text-neutral-900 dark:text-neutral-100">
+        <div className="truncate text-sm text-foreground dark:text-foreground">
           {[membershipText, invite.isAdmin ? t('invites.instanceAdmin') : null].filter(Boolean).join(' + ')}
         </div>
-        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400">
-          <span>{t('invites.usesOf', { uses: invite.uses, max: invite.maxUses === 0 ? '∞' : invite.maxUses })}</span>
-          {invite.email && <span>· {invite.email}</span>}
+        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted dark:text-muted">
+          <span>{invite.email}</span>
+          {invite.acceptedAt && <span>· {t('invites.accepted')}</span>}
           <span>· {t('invites.expiresAt', { date: expiresText })}</span>
         </div>
       </div>
@@ -206,7 +218,7 @@ function InviteRow({ invite, onRevoke }: { invite: InviteInfo; onRevoke: () => v
         onClick={onRevoke}
         aria-label={t('ui.revoke')}
         title={t('ui.revoke')}
-        className="shrink-0 rounded p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-red-600 dark:hover:bg-neutral-800"
+        className="shrink-0 rounded p-1.5 text-muted hover:bg-surface-muted hover:text-danger dark:hover:bg-surface-muted"
       >
         <Trash2 size={14} />
       </button>
@@ -227,23 +239,22 @@ function CreateInviteForm({
   const errorText = useApiErrorText();
   const showToast = useToast();
   const spaces = useQuery({ queryKey: ['spaces'], queryFn: api.listSpaces, enabled: !presetSpace });
+
   const [rows, setRows] = useState<AccessBlockRow[]>(
     presetSpace ? [{ id: nextAccessRowId(), space: presetSpace.space, role: 'viewer' }] : [],
   );
+
   const [isAdmin, setIsAdmin] = useState(false);
-  const [expiresInDays, setExpiresInDays] = useState(7);
-  const [unlimited, setUnlimited] = useState(false);
-  const [maxUses, setMaxUses] = useState(1);
+  const [expiresInDays, setExpiresInDays] = useState<number | null>(7);
   const [email, setEmail] = useState('');
 
   const create = useMutation({
     mutationFn: () =>
-      api.createInvite({
-        memberships: rows.filter((r) => r.space).map((r) => ({ space: r.space, role: r.role })),
+      invitesApi.createInvite({
+        grants: rows.filter((r) => r.space).map((r) => ({ node: r.space, role: r.role })),
         isAdmin,
-        expiresInDays,
-        maxUses: unlimited ? 0 : maxUses,
-        email: email.trim() || undefined,
+        email: email.trim(),
+        expiresAt: new Date(Date.now() + (expiresInDays ?? 0) * DAY_MS).toISOString(),
       }),
     onSuccess: onCreated,
     onError: (err) => showToast(errorText(err, 'invites.createFailed')),
@@ -251,32 +262,33 @@ function CreateInviteForm({
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
+
     if (canSubmit) create.mutate();
   }
 
-  const canSubmit = presetSpace ? rows.length > 0 && rows[0]!.space.length > 0 : rows.some((r) => r.space) || isAdmin;
+  const hasAccess = presetSpace ? rows.length > 0 && rows[0]!.space.length > 0 : rows.some((r) => r.space) || isAdmin;
+  const canSubmit = hasAccess && email.trim().length > 0 && expiresInDays !== null;
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex flex-col gap-3 rounded-md border border-neutral-200 p-3 dark:border-neutral-800"
+      className="flex flex-col gap-3 rounded-md border border-border p-3 dark:border-border"
     >
       {presetSpace ? (
-        <label className="flex items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300">
+        <label className="flex items-center gap-2 text-sm text-foreground dark:text-muted">
           {t('invites.presetSpace', { space: presetSpace.spaceName })}
-          <select
+          <Select size="sm"
             value={rows[0]?.role ?? 'viewer'}
             onChange={(e) =>
-              setRows([{ id: rows[0]?.id ?? nextAccessRowId(), space: presetSpace.space, role: e.target.value as SpaceRole }])
+              setRows([{ id: rows[0]?.id ?? nextAccessRowId(), space: presetSpace.space, role: e.target.value as ResourceRole }])
             }
-            className="rounded-md border border-neutral-300 bg-transparent px-2 py-1 text-xs text-neutral-800 dark:border-neutral-700 dark:text-neutral-200"
           >
             {ROLE_OPTIONS.map((r) => (
               <option key={r} value={r}>
-                {roleLabel(r)}
+                {r}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       ) : (
         <>
@@ -287,51 +299,32 @@ function CreateInviteForm({
               MembersDialog's own presetSpace invite keeps its single fixed-space
               row above, which is a different shape entirely). */}
           <AccessBlockEditor rows={rows} onChange={setRows} spaceOptions={(spaces.data?.spaces ?? []).map((s) => ({ slug: s.slug, name: s.name }))} />
-          <label className="flex items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300">
-            <input type="checkbox" checked={isAdmin} onChange={(e) => setIsAdmin(e.target.checked)} /> {t('invites.grantInstanceAdmin')}
-          </label>
+          <Checkbox checked={isAdmin} onChange={setIsAdmin} label={t('invites.grantInstanceAdmin')} />
         </>
       )}
 
       <div className="flex flex-wrap gap-3">
-        <label className="flex flex-col gap-1 text-xs text-neutral-500 dark:text-neutral-400">
-          {t('invites.expiresInDays')}
-          <input
-            type="number"
-            min={1}
-            max={90}
-            value={expiresInDays}
-            onChange={(e) => setExpiresInDays(Number(e.target.value))}
-            className="w-20 rounded-md border border-neutral-300 bg-transparent px-2 py-1 text-sm text-neutral-800 dark:border-neutral-700 dark:text-neutral-200"
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-xs text-neutral-500 dark:text-neutral-400">
-          {t('invites.maxUses')}
-          <div className="flex items-center gap-1.5">
-            <input
-              type="number"
-              min={1}
-              disabled={unlimited}
-              value={maxUses}
-              onChange={(e) => setMaxUses(Number(e.target.value))}
-              className="w-16 rounded-md border border-neutral-300 bg-transparent px-2 py-1 text-sm text-neutral-800 disabled:opacity-50 dark:border-neutral-700 dark:text-neutral-200"
-            />
-            <label className="flex items-center gap-1 text-xs text-neutral-600 dark:text-neutral-400">
-              <input type="checkbox" checked={unlimited} onChange={(e) => setUnlimited(e.target.checked)} /> {t('invites.unlimited')}
-            </label>
-          </div>
-        </label>
+        <NumberField
+          label={t('invites.expiresInDays')}
+          integer
+          min={1}
+          max={INVITE_MAX_LIFETIME_DAYS}
+          value={expiresInDays}
+          onChange={setExpiresInDays}
+          className="w-36"
+        />
       </div>
       <LabeledInput
-        label={t('invites.emailOptional')}
+        label={t('invites.email')}
         type="email"
+        required
         placeholder="user@example.com"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
       />
 
       {create.isError && (
-        <p role="alert" className="text-xs text-red-600 dark:text-red-400">
+        <p role="alert" className="text-xs text-danger dark:text-danger">
           {errorText(create.error, 'invites.createFailed')}
         </p>
       )}
@@ -340,14 +333,14 @@ function CreateInviteForm({
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-md px-3 py-1.5 text-sm hover:bg-neutral-100 dark:hover:bg-neutral-800"
+          className="rounded-md px-3 py-1.5 text-sm hover:bg-surface-muted dark:hover:bg-surface-muted"
         >
           {t('ui.cancel')}
         </button>
         <button
           type="submit"
           disabled={!canSubmit || create.isPending}
-          className="rounded-md bg-neutral-900 px-3 py-1.5 text-sm text-white disabled:opacity-50 dark:bg-white dark:text-neutral-900"
+          className="rounded-md bg-accent px-3 py-1.5 text-sm text-accent-foreground disabled:opacity-50 dark:bg-accent dark:text-accent-foreground"
         >
           {create.isPending ? t('invites.creating') : t('invites.createLink')}
         </button>

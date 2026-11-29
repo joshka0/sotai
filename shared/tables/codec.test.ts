@@ -60,7 +60,7 @@ function makeDoc(overrides: Partial<TableDoc> = {}): TableDoc {
         select_c: ['Discovery', 'Delivery, extra'],
         status_c: 'IN PROG',
         user_c: 'sk',
-        link_c: '[Folio](https://example.com/folio)',
+        link_c: '[Sotai](https://example.com/sotai)',
       },
     },
     {
@@ -96,6 +96,7 @@ describe('codec: round trip', () => {
     const file = serializeTableFile(doc);
     const reparsed = parseTableFile(file);
     expect(isTableParseError(reparsed)).toBe(false);
+
     if (isTableParseError(reparsed)) throw new Error(reparsed.message);
     expect(reparsed).toEqual(doc);
     // explicit byte-for-byte checks on the prose, per the brief
@@ -107,6 +108,7 @@ describe('codec: round trip', () => {
     const doc = makeDoc({ head: '', tail: '' });
     const reparsed = parseTableFile(serializeTableFile(doc));
     expect(isTableParseError(reparsed)).toBe(false);
+
     if (isTableParseError(reparsed)) throw new Error(reparsed.message);
     expect(reparsed).toEqual(doc);
   });
@@ -115,6 +117,7 @@ describe('codec: round trip', () => {
     const doc = makeDoc({ rows: [] });
     const reparsed = parseTableFile(serializeTableFile(doc));
     expect(isTableParseError(reparsed)).toBe(false);
+
     if (isTableParseError(reparsed)) throw new Error(reparsed.message);
     expect(reparsed.rows).toEqual([]);
   });
@@ -125,6 +128,7 @@ describe('codec: round trip', () => {
     expect(file).not.toContain('| id |');
     const reparsed = parseTableFile(file);
     expect(isTableParseError(reparsed)).toBe(false);
+
     if (isTableParseError(reparsed)) throw new Error(reparsed.message);
     // values survive by position even though ids are regenerated
     expect(reparsed.rows.map((r) => r.values)).toEqual(doc.rows.map((r) => r.values));
@@ -190,9 +194,10 @@ describe('codec: row ids', () => {
   it('a row with no id in the file gets a freshly generated 8-char id, and no row is dropped', () => {
     const doc = makeDoc();
     const columns = doc.columns;
+
     const file = [
       '---',
-      'folio: table',
+      'sotai: table',
       'version: 1',
       'id: 01JCXYZ8Q0W3M4E5R6',
       `columns: ${JSON.stringify(columns)}`,
@@ -201,17 +206,19 @@ describe('codec: row ids', () => {
       '  rowIds: column',
       '---',
       '',
-      '<!-- folio:table:begin -->',
+      '<!-- sotai:table:begin -->',
       '',
       `| ${columns.map((c) => c.name).join(' | ')} | id |`,
       `| ${columns.map(() => '---').join(' | ')} | --- |`,
       `| ${columns.map(() => 'x').join(' | ')} |  |`,
       '',
-      '<!-- folio:table:end -->',
+      '<!-- sotai:table:end -->',
       '',
     ].join('\n');
+
     const parsed = parseTableFile(file);
     expect(isTableParseError(parsed)).toBe(false);
+
     if (isTableParseError(parsed)) throw new Error(parsed.message);
     expect(parsed.rows).toHaveLength(1);
     expect(parsed.rows[0].id).toMatch(/^[a-z0-9]{8}$/);
@@ -223,6 +230,7 @@ describe('codec: row ids', () => {
     const file = serializeTableFile(doc);
     const parsed = parseTableFile(file);
     expect(isTableParseError(parsed)).toBe(false);
+
     if (isTableParseError(parsed)) throw new Error(parsed.message);
     expect(parsed.rows[0].values.status_c).toBe('TOTALLY_UNKNOWN');
   });
@@ -261,7 +269,7 @@ describe('codec: git-diff friendliness (spec §2.6 acceptance criterion)', () =>
 });
 
 describe('codec: malformed frontmatter never silently drops rows — returns TableParseError instead', () => {
-  it('missing folio: table marker', () => {
+  it('missing sotai: table marker', () => {
     const result = parseTableFile('---\nfoo: 1\n---\nbody');
     expect(isTableParseError(result)).toBe(true);
   });
@@ -274,7 +282,7 @@ describe('codec: malformed frontmatter never silently drops rows — returns Tab
   it('invalid column definition (bad id pattern)', () => {
     const file = [
       '---',
-      'folio: table',
+      'sotai: table',
       'version: 1',
       'id: x',
       'columns:',
@@ -285,20 +293,22 @@ describe('codec: malformed frontmatter never silently drops rows — returns Tab
       'options:',
       '  rowIds: column',
       '---',
-      '<!-- folio:table:begin -->',
+      '<!-- sotai:table:begin -->',
       '| Bad | id |',
       '| --- | --- |',
       '| v | r0000001 |',
-      '<!-- folio:table:end -->',
+      '<!-- sotai:table:end -->',
     ].join('\n');
+
     const result = parseTableFile(file);
     expect(isTableParseError(result)).toBe(true);
+
     if (isTableParseError(result)) expect(result.message.toLowerCase()).toContain('columns');
   });
 
   it('missing begin/end markers', () => {
     const doc = makeDoc();
-    const file = serializeTableFile(doc).replace('<!-- folio:table:end -->', '');
+    const file = serializeTableFile(doc).replace('<!-- sotai:table:end -->', '');
     const result = parseTableFile(file);
     expect(isTableParseError(result)).toBe(true);
   });
@@ -313,7 +323,7 @@ describe('codec: malformed frontmatter never silently drops rows — returns Tab
   it('a blank line inside the table block (would split it into two GFM tables) fails the parse', () => {
     const file = [
       '---',
-      'folio: table',
+      'sotai: table',
       'version: 1',
       'id: x',
       'columns: []',
@@ -321,13 +331,14 @@ describe('codec: malformed frontmatter never silently drops rows — returns Tab
       'options:',
       '  rowIds: none',
       '---',
-      '<!-- folio:table:begin -->',
+      '<!-- sotai:table:begin -->',
       '| id |',
       '| --- |',
       '',
       '| oops |',
-      '<!-- folio:table:end -->',
+      '<!-- sotai:table:end -->',
     ].join('\n');
+
     const result = parseTableFile(file);
     expect(isTableParseError(result)).toBe(true);
   });

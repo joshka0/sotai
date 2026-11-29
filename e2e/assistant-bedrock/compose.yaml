@@ -1,0 +1,23 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: gate
+      POSTGRES_PASSWORD: ${BEDROCK_GATE_DB_PASSWORD:?runner supplies a disposable password}
+      POSTGRES_DB: bedrock_gate
+    ports: ["127.0.0.1:${BEDROCK_GATE_DB_PORT:-5820}:5432"]
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U gate -d bedrock_gate"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+  redis:
+    image: redis:7-alpine
+    command: [redis-server, --save, "", --appendonly, "no"]
+    ports: ["127.0.0.1:${BEDROCK_GATE_REDIS_PORT:-6720}:6379"]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 1s
+      timeout: 3s
+      retries: 60

@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { UI_LANGUAGES } from '../../i18n/languages';
+import { loadLanguage } from '../../i18n/load';
 import i18next from 'i18next';
 import './register';
 import { bundlesFrom } from '../../i18n/bundles';
@@ -6,24 +8,31 @@ import { STANDALONE_LANGUAGE } from '../../i18n/standalone';
 
 /** Every bundle that lies next to this test, keyed by language. */
 const BUNDLES = bundlesFrom(import.meta.glob('./*.json', { eager: true, import: 'default' }));
+
 const LANGUAGES = Object.keys(BUNDLES);
 
 /** Recursively collects dotted key paths from a nested translation object. */
 function flattenKeys(obj: object, prefix = ''): string[] {
   return Object.entries(obj).flatMap(([key, value]) => {
     const path = prefix ? `${prefix}.${key}` : key;
+
     return typeof value === 'object' && value !== null ? flattenKeys(value, path) : [path];
   });
 }
 
+// Every language is under test, and only English ships in the entry bundle.
+beforeAll(() => Promise.all(UI_LANGUAGES.map(loadLanguage)));
+
 describe('diagrams i18n bundles', () => {
   it('every bundle exposes exactly the same set of keys (no translation left behind)', () => {
     const reference = flattenKeys(BUNDLES.en).sort();
+
     for (const lang of LANGUAGES) expect(flattenKeys(BUNDLES[lang]).sort(), lang).toEqual(reference);
   });
 
   it('registers the diagrams namespace for every language, idempotently', () => {
     expect(LANGUAGES).toContain('en');
+
     for (const lang of LANGUAGES) expect(i18next.hasResourceBundle(lang, 'diagrams'), lang).toBe(true);
 
     // Re-registering (as a second import site would, e.g. BoardCanvas.tsx
@@ -44,6 +53,7 @@ describe('diagrams i18n bundles', () => {
 
     for (const lang of LANGUAGES.filter((code) => code !== 'en')) {
       const t = i18next.getFixedT(lang, 'diagrams');
+
       for (const key of ['board.save.saving', 'board.loadFailed', 'board.sessionExpired', 'board.invalidLink']) {
         expect(t(key), `${lang}:${key}`).not.toBe(key);
         expect(t(key), `${lang}:${key}`).not.toBe(en(key));
@@ -58,7 +68,7 @@ describe('diagrams i18n bundles', () => {
 
   it('falls back to the standalone language when a language has no bundle registered', () => {
     const fallback = i18next.getFixedT(STANDALONE_LANGUAGE, 'diagrams')('board.loading');
-    expect(i18next.getFixedT('fr', 'diagrams')('board.loading')).toBe(fallback);
+    expect(i18next.getFixedT('pl', 'diagrams')('board.loading')).toBe(fallback);
     expect(fallback).toBe('Loading board…');
   });
 });

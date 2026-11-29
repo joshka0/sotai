@@ -1,0 +1,13 @@
+Sotai runs one replica at {{ .Values.publicUrl }}.
+
+Set FOLIO_BOOTSTRAP_ADMIN_EMAIL before first start. Only that email can create
+the first account. Later password accounts need invitations.
+{{- if not .Values.ingress.enabled }}
+
+Ingress is off. Use a port-forward with your explicit kubeconfig and context:
+  kubectl --context <context> -n {{ .Release.Namespace }} port-forward svc/{{ include "sotai.fullname" . }} 4870:80
+Use a local port that matches publicUrl, then open {{ .Values.publicUrl }}.
+{{- end }}
+
+Back up Postgres, assets and assistant state before upgrades or uninstall.
+Uninstall deletes the app PVC. The Postgres PVC is retained.

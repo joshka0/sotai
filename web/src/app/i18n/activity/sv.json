@@ -1,0 +1,21 @@
+{
+  "activity": {
+    "title": "Aktivitet",
+    "person": "Person",
+    "action": "Åtgärd",
+    "space": "Utrymmets identifierare",
+    "page": "Sid-ID",
+    "from": "Från (UTC)",
+    "to": "Till (UTC)",
+    "allPeople": "Alla personer",
+    "apply": "Tillämpa",
+    "reset": "Återställ",
+    "csv": "Exportera CSV",
+    "next": "Nästa",
+    "retry": "Försök igen",
+    "failed": "Det gick inte att läsa in aktiviteten.",
+    "empty": "Ingen matchande aktivitet.",
+    "unknownPerson": "Okänd person",
+    "noTarget": "Inget mål"
+  }
+}

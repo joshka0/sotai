@@ -1,4 +1,13 @@
 @import "tailwindcss";
+@import "@heroui/styles";
+@import "./theme/tokens.css";
+@import "./theme/motion.css";
+@import "./theme/foldworks.css";
+@import "./theme/heroui.css";
+@import "./theme/kit.css";
+@import "./theme/foldkit-kit.css";
+@import "./theme/foldkit-grid.css";
+@import "./theme/board.css";
 
 /*
  * Redefines Tailwind's `dark:` variant (default: prefers-color-scheme only)
@@ -42,7 +51,7 @@
  * That container is a bare <div> CodeMirror appends directly to <body>,
  * and stamps with `view.themeClasses` — ALL of the EditorView's active
  * theme classes, indiscriminately, including editor/markdown-setup.ts's
- * `folioTheme`'s root rule (`'&': { height: '100%', ... }`, which compiles
+ * `sotaiTheme`'s root rule (`'&': { height: '100%', ... }`, which compiles
  * to a *bare* generated class, not `.cm-editor.<class>` — CodeMirror's `&`
  * theme selector doesn't compound with the element's other classes). That
  * bare-class height:100% rule ends up matching the tooltip container too,
@@ -51,7 +60,7 @@
  * stray, empty, full-viewport-tall div inflates <body>'s own scrollable
  * content height, making the *window* scroll in addition to whichever
  * scroll container already exists inside the app shell (main, or the
- * editor's own .folio-editor__reading / .cm-scroller) — two scrollbars
+ * editor's own .sotai-editor__reading / .cm-scroller) — two scrollbars
  * fighting, confirmed live via a Node.prototype.appendChild intercept
  * pinpointing the exact stack (createContainer, @codemirror/view) and by
  * toggling this exact rule on/off against a running page.
@@ -70,16 +79,16 @@ html, body, #root {
 
 body {
   margin: 0;
-  background: #ffffff;
-  color: #171717;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--theme-background);
+  color: var(--theme-foreground);
+  font-family: var(--theme-font);
   -webkit-font-smoothing: antialiased;
 }
 
 @media (prefers-color-scheme: dark) {
-  html:not([data-theme='light']) body { background: #0a0a0a; color: #f5f5f5; }
+  html:not([data-theme='light']) body { background: var(--theme-background); color: var(--theme-foreground); }
 }
-html[data-theme='dark'] body { background: #0a0a0a; color: #f5f5f5; }
+html[data-theme='dark'] body { background: var(--theme-background); color: var(--theme-foreground); }
 
 /*
  * Text selection. Without this rule the whole page outside the editor
@@ -87,7 +96,7 @@ html[data-theme='dark'] body { background: #0a0a0a; color: #f5f5f5; }
  * dark theme that is a pale lilac background under light text, on which
  * selected text reads worse than unselected (the owner's report, 11.09). The
  * colors are deliberately the same the editor already has
- * (--folio-ed-selection in editor/editor.css), so that a selection looks the
+ * (--sotai-ed-selection in editor/editor.css), so that a selection looks the
  * same in prose, in source code and in a preview.
  *
  * `color` is set explicitly: otherwise links and code inside a selection keep
@@ -98,12 +107,12 @@ html[data-theme='dark'] body { background: #0a0a0a; color: #f5f5f5; }
  * dark one (under the guard of :not([data-theme='light']), so that an
  * explicit choice of "light" overrides the system one), and the explicit dark one.
  */
-::selection { background: #cfe3f2; color: #171717; }
+::selection { background: var(--theme-selection); color: var(--theme-foreground); }
 
 @media (prefers-color-scheme: dark) {
-  html:not([data-theme='light']) ::selection { background: #23445c; color: #f5f5f5; }
+  html:not([data-theme='light']) ::selection { background: var(--theme-selection); color: var(--theme-foreground); }
 }
-html[data-theme='dark'] ::selection { background: #23445c; color: #f5f5f5; }
+html[data-theme='dark'] ::selection { background: var(--theme-selection); color: var(--theme-foreground); }
 
 /*
  * Assistant chat markdown (AssistantPanel.tsx's `AssistantMessageContent`,
@@ -112,20 +121,71 @@ html[data-theme='dark'] ::selection { background: #23445c; color: #f5f5f5; }
  * (CHAT_MARKDOWN_CLASS) — this covers only what those can't reach: a tight
  * line-height so multi-line replies don't feel airy in a ~440px panel.
  */
-.folio-chat-md {
+.sotai-chat-md {
   line-height: 1.45;
 }
 
 
 /*
  * Excalidraw's Help dialog ("?" on a board) links to Excalidraw's blog, YouTube channel and GitHub issues. The
- * promotion is hidden for good; "Found an issue?" stays only while error reporting is on (html[data-folio-report],
- * set by initSentry), where diagrams/helpDialogLinks.ts turns it into Folio's own "Report a problem" dialog.
+ * promotion is hidden for good; "Found an issue?" stays only while error reporting is on (html[data-sotai-report],
+ * set by initSentry), where diagrams/helpDialogLinks.ts turns it into Sotai's own "Report a problem" dialog.
  */
 .HelpDialog__btn[href*='plus.excalidraw.com'],
 .HelpDialog__btn[href*='youtube.com/@excalidraw'] {
   display: none !important; /* Excalidraw's own `.excalidraw .HelpDialog__btn { display: flex }` is more specific */
 }
-html:not([data-folio-report='on']) .HelpDialog__btn[href*='github.com/excalidraw/excalidraw/issues'] {
+html:not([data-sotai-report='on']) .HelpDialog__btn[href*='github.com/excalidraw/excalidraw/issues'] {
   display: none !important;
 }
+html:not([data-sotai-report='on']) [data-board-help-report] {
+  display: none;
+}
+
+/*
+ * Pele diagram colors (diagrams/MermaidBlock.tsx). The SVG reads these
+ * variables, so a theme flip recolors a diagram without a re-render. Same three
+ * branches as body above. The palette is the neutral one the page uses.
+ */
+.sotai-diagram {
+  --pele-bg: var(--theme-background);
+  --pele-fg: var(--theme-foreground);
+  --pele-muted: var(--theme-muted);
+  --pele-line: var(--theme-border);
+  --pele-surface: var(--theme-surface);
+  --pele-surface-alt: var(--theme-surface-muted);
+  --pele-border: var(--theme-border);
+  --pele-accent: var(--theme-accent);
+  --pele-font: var(--theme-font);
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme='light']) .sotai-diagram {
+    --pele-bg: var(--theme-background);
+    --pele-fg: var(--theme-foreground);
+    --pele-muted: var(--theme-muted);
+    --pele-line: var(--theme-border);
+    --pele-surface: var(--theme-surface);
+    --pele-surface-alt: var(--theme-surface-muted);
+    --pele-border: var(--theme-border);
+    --pele-accent: var(--theme-accent);
+  }
+}
+html[data-theme='dark'] .sotai-diagram {
+  --pele-bg: var(--theme-background);
+  --pele-fg: var(--theme-foreground);
+  --pele-muted: var(--theme-muted);
+  --pele-line: var(--theme-border);
+  --pele-surface: var(--theme-surface);
+  --pele-surface-alt: var(--theme-surface-muted);
+  --pele-border: var(--theme-border);
+  --pele-accent: var(--theme-accent);
+}
+
+*, ::before, ::after {
+  --tw-shadow-color: var(--theme-overlay);
+  --tw-ring-color: var(--theme-focus);
+  --tw-ring-offset-color: var(--theme-surface);
+}
+input, select, textarea { accent-color: var(--theme-accent); }
+input::placeholder, textarea::placeholder { color: var(--theme-muted); }

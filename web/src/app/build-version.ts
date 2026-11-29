@@ -26,8 +26,10 @@ export function entryNameOf(path: string): string | null {
 export function loadedBundleId(doc: Document = document): string | null {
   for (const script of Array.from(doc.querySelectorAll('script[type="module"][src]'))) {
     const name = entryNameOf(script.getAttribute('src') ?? '');
+
     if (name) return name;
   }
+
   return null;
 }
 
@@ -35,9 +37,11 @@ export function loadedBundleId(doc: Document = document): string | null {
 export async function fetchLatestBundleId(): Promise<string | null> {
   try {
     const res = await fetch('/assets/manifest.json', { cache: 'no-cache', credentials: 'same-origin' });
+
     if (!res.ok || !(res.headers.get('content-type') ?? '').includes('json')) return null;
     const manifest = (await res.json()) as Record<string, { file?: string; isEntry?: boolean }>;
     const entry = Object.values(manifest).find((chunk) => chunk.isEntry && typeof chunk.file === 'string');
+
     return entry?.file ? entryNameOf(entry.file) : null;
   } catch {
     return null;

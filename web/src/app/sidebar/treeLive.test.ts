@@ -84,10 +84,13 @@ describe('requestAllTreeRefresh (the socket came back after a break)', () => {
   it('marks every cached tree stale at once but refetches only the ones somebody is looking at, once each, after the delay', async () => {
     const client = makeClient();
     const fetched: string[] = [];
+
     const queryFn = (space: string) => () => {
       fetched.push(space);
+
       return Promise.resolve({ tree: [] });
     };
+
     // 'open' has a mounted observer, 'background' is only cached (a space the user visited earlier).
     await client.prefetchQuery({ queryKey: ['tree', 'background'], queryFn: queryFn('background') });
     const observer = new QueryObserver(client, { queryKey: ['tree', 'open'], queryFn: queryFn('open') });
@@ -123,16 +126,20 @@ describe('requestTreeRefresh over a long session (a mounted tree, fake clock)', 
   function mountTree(client: QueryClient, fetchMs = 20) {
     const starts: number[] = [];
     let counter = 0;
+
     const observer = new QueryObserver(client, {
       queryKey: ['tree', 'sp'],
       queryFn: () => {
         counter += 1;
         const mine = counter;
         starts.push(Date.now());
+
         return new Promise<number>((resolve) => setTimeout(() => resolve(mine), fetchMs));
       },
     });
+
     const stop = observer.subscribe(() => {});
+
     return { starts, stop, data: () => client.getQueryData<number>(['tree', 'sp']) };
   }
 
@@ -150,6 +157,7 @@ describe('requestTreeRefresh over a long session (a mounted tree, fake clock)', 
       expect(tree.starts[base + i] - signalAt).toBeLessThanOrEqual(TREE_REFRESH_JITTER_MS);
       await vi.advanceTimersByTimeAsync(24_000);
     }
+
     tree.stop();
   });
 
@@ -190,15 +198,19 @@ describe('requestTreeRefresh over a long session (a mounted tree, fake clock)', 
     const client = makeClient();
     let fail = false;
     let calls = 0;
+
     const observer = new QueryObserver(client, {
       queryKey: ['tree', 'sp'],
       retry: false,
       queryFn: async () => {
         calls += 1;
+
         if (fail) throw new Error('502 while the server restarts');
+
         return calls;
       },
     });
+
     const stop = observer.subscribe(() => {});
     await vi.advanceTimersByTimeAsync(100);
 

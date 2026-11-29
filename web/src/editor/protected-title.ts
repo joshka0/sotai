@@ -2,6 +2,7 @@ import { EditorState, type Extension, type Transaction } from '@codemirror/state
 import { EditorView } from '@codemirror/view';
 
 const LEADING_H1 = /^#\s+\S/;
+
 /** A heading marker with its text erased: `#`, `# ` (not `## Sub`). */
 const EMPTY_H1 = /^#[ \t]*$/;
 
@@ -17,10 +18,13 @@ export function ensureProtectedPageTitle(markdown: string, title: string): strin
   const lead = /^(?:[ \t]*\n)*/.exec(markdown)![0].length;
   const firstEnd = markdown.indexOf('\n', lead);
   const first = firstEnd === -1 ? markdown.slice(lead) : markdown.slice(lead, firstEnd);
+
   if (LEADING_H1.test(first)) return markdown;
+
   if (EMPTY_H1.test(first)) {
     return `${markdown.slice(0, lead)}# ${safe}${firstEnd === -1 ? '' : markdown.slice(firstEnd)}`;
   }
+
   return `# ${safe}\n\n${markdown}`;
 }
 
@@ -32,6 +36,7 @@ export function ensureProtectedPageTitle(markdown: string, title: string): strin
  */
 function guardsTitle(tr: Transaction): boolean {
   const first = tr.startState.doc.line(1).text;
+
   return LEADING_H1.test(first) || EMPTY_H1.test(first);
 }
 
@@ -51,8 +56,10 @@ function replacesWholeDocument(tr: Transaction): boolean {
   let count = 0;
   tr.changes.iterChanges((fromA, toA) => {
     count += 1;
+
     if (fromA === 0 && toA === tr.startState.doc.length) whole = true;
   });
+
   return whole && count === 1;
 }
 
@@ -63,8 +70,10 @@ function confinedToFirstLine(tr: Transaction): boolean {
   let count = 0;
   tr.changes.iterChanges((fromA, toA, _fromB, _toB, inserted) => {
     count += 1;
+
     if (toA > firstTo || inserted.toString().includes('\n')) confined = false;
   });
+
   return confined && count > 0;
 }
 
@@ -82,12 +91,14 @@ export function protectPageTitle(): Extension {
   const reject = EditorState.changeFilter.of((tr) => {
     if (!userChangedDocument(tr) || !guardsTitle(tr)) return true;
     const first = tr.newDoc.line(1).text;
+
     // "# " without text — the user erased the heading to type a new one; that
     // is allowed (06.09.2026, "it is impossible to overwrite it completely"). A
     // line without `#` at all is either a replacement of the whole document or
     // an edit within the first line only; both cases are repaired by the
     // transactionFilter below.
     if (/^#\s*$/.test(first)) return true;
+
     if (!LEADING_H1.test(first)) return replacesWholeDocument(tr) || confinedToFirstLine(tr);
 
     const oldFirst = tr.startState.doc.line(1);
@@ -97,24 +108,30 @@ export function protectPageTitle(): Extension {
         erasedBoundary = true;
       }
     });
+
     return !erasedBoundary;
   });
 
   const repair = EditorState.transactionFilter.of((tr) => {
     if (!userChangedDocument(tr) || !guardsTitle(tr)) return tr;
     const first = tr.newDoc.line(1).text;
+
     if (LEADING_H1.test(first) || /^#\s*$/.test(first)) return tr;
+
     if (!replacesWholeDocument(tr)) {
       // The user selected the whole title INCLUDING the hidden `# ` marker and
       // typed over it: keep what they typed, put the marker back.
       if (!confinedToFirstLine(tr)) return tr;
+
       return [tr, { changes: { from: 0, insert: '# ' }, sequential: true }];
     }
+
     const oldFirst = tr.startState.doc.line(1).text;
     const title = LEADING_H1.test(oldFirst) ? oldFirst : '# Untitled';
     const prefix = `${title}\n\n`;
     const body = tr.newDoc.toString();
     const caret = body.length === 0 ? prefix.length : prefix.length + body.length;
+
     return [tr, { changes: { from: 0, insert: prefix }, selection: { anchor: caret }, sequential: true }];
   });
 
@@ -133,14 +150,18 @@ export function selectTitleOnDoubleClick(): Extension {
     mousedown(event, view) {
       if (event.detail < 2 || event.button !== 0) return false;
       const pos = view.posAtCoords({ x: event.clientX, y: event.clientY });
+
       if (pos == null) return false;
       const line = view.state.doc.lineAt(pos);
+
       if (line.number !== 1) return false;
       const marker = /^#\s*/.exec(line.text);
+
       if (!marker) return false;
       event.preventDefault();
       view.dispatch({ selection: { anchor: line.from + marker[0].length, head: line.to } });
       view.focus();
+
       return true;
     },
   });

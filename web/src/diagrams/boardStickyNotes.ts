@@ -1,4 +1,6 @@
-import { convertToExcalidrawElements, ROUNDNESS } from '@excalidraw/excalidraw';
+import { newElement } from '@excalidraw/element';
+import { ROUNDNESS } from '@excalidraw/common';
+import { STICKY_NOTE_COLORS, type StickyNoteColorId } from './boardStickyPalette';
 
 /**
  * Miro-style sticky notes (owner request — "a mini plugin for sticky notes,
@@ -17,21 +19,6 @@ import { convertToExcalidrawElements, ROUNDNESS } from '@excalidraw/excalidraw';
  * from the palette, get a standard-size note, no rectangle-drawing step.
  */
 export const STICKY_NOTE_SIZE = 200;
-
-/**
- * Pastel palette, Miro-style. Order here is the order the palette renders
- * in (StickyNotePalette.tsx).
- */
-export const STICKY_NOTE_COLORS = [
-  { id: 'yellow', value: '#fff3a3' },
-  { id: 'pink', value: '#ffb3c9' },
-  { id: 'blue', value: '#a9ddff' },
-  { id: 'green', value: '#b3f0c0' },
-  { id: 'violet', value: '#d9c2ff' },
-  { id: 'orange', value: '#ffcda3' },
-] as const;
-
-export type StickyNoteColorId = (typeof STICKY_NOTE_COLORS)[number]['id'];
 
 function stickyNoteColorValue(colorId: StickyNoteColorId): string {
   return STICKY_NOTE_COLORS.find((color) => color.id === colorId)?.value ?? STICKY_NOTE_COLORS[0].value;
@@ -61,6 +48,7 @@ export interface ViewportAppState {
  */
 export function screenToSceneCoords(clientX: number, clientY: number, appState: ViewportAppState): ScenePoint {
   const zoom = appState.zoom.value || 1;
+
   return {
     x: (clientX - appState.offsetLeft) / zoom - appState.scrollX,
     y: (clientY - appState.offsetTop) / zoom - appState.scrollY,
@@ -75,6 +63,7 @@ export function sceneToScreenCoords(
   appState: ViewportAppState,
 ): { clientX: number; clientY: number } {
   const zoom = appState.zoom.value || 1;
+
   return {
     clientX: (scenePoint.x + appState.scrollX) * zoom + appState.offsetLeft,
     clientY: (scenePoint.y + appState.scrollY) * zoom + appState.offsetTop,
@@ -84,12 +73,7 @@ export function sceneToScreenCoords(
 /**
  * The raw skeleton for a sticky note centred on `center` — an opaque,
  * standard-size rectangle in the given colour. Deliberately has NO `label`
- * key at all (not even `{ text: '' }`): convertToExcalidrawElements only
- * binds a text element when `element.label?.text` is truthy (confirmed
- * against the installed package's own data/transform.ts source) — an empty
- * label would silently create nothing. The point of this whole feature is
- * that the text is added afterwards, live, by the user typing straight into
- * the note (see BoardCanvas.tsx's insertStickyNote), not baked in here.
+ * key at all (not even `{ text: '' }`). The user adds text after insertion.
  */
 export function buildStickyNoteSkeleton(colorId: StickyNoteColorId, center: ScenePoint, size: number = STICKY_NOTE_SIZE) {
   return {
@@ -113,11 +97,12 @@ export function buildStickyNoteSkeleton(colorId: StickyNoteColorId, center: Scen
   };
 }
 
-/** buildStickyNoteSkeleton, run through the package's own converter — this is the single element BoardCanvas actually inserts into the scene. */
 export function createStickyNoteElements(
   colorId: StickyNoteColorId,
   center: ScenePoint,
   size: number = STICKY_NOTE_SIZE,
-): ReturnType<typeof convertToExcalidrawElements> {
-  return convertToExcalidrawElements([buildStickyNoteSkeleton(colorId, center, size)]);
+) {
+  const skeleton = buildStickyNoteSkeleton(colorId, center, size);
+
+  return [newElement({ ...skeleton, width: skeleton.width || 100, height: skeleton.height || 100 })];
 }

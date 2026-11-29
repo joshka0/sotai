@@ -51,12 +51,16 @@ function decodeLabelList(raw: string): string[] {
   const s = raw;
   const result: string[] = [];
   let i = 0;
+
   while (i < s.length) {
     while (s[i] === ' ') i++;
+
     if (i >= s.length) break;
+
     if (s[i] === '"') {
       i++;
       let val = '';
+
       while (i < s.length) {
         if (s[i] === '"') {
           if (s[i + 1] === '"') {
@@ -64,22 +68,30 @@ function decodeLabelList(raw: string): string[] {
             i += 2;
             continue;
           }
+
           i++;
           break;
         }
+
         val += s[i];
         i++;
       }
+
       result.push(val);
+
       while (i < s.length && s[i] !== ',') i++;
+
       if (s[i] === ',') i++;
     } else {
       const start = i;
+
       while (i < s.length && s[i] !== ',') i++;
       result.push(s.slice(start, i).trim());
+
       if (s[i] === ',') i++;
     }
   }
+
   return result.filter((v) => v.length > 0);
 }
 
@@ -87,7 +99,9 @@ function decodeLabelList(raw: string): string[] {
 
 function formatNumber(value: number, precision?: number): string {
   if (precision != null) return value.toFixed(precision);
+
   if (Number.isInteger(value)) return String(value);
+
   // Avoid scientific notation and thousands separators (spec §2.4).
   return value.toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 20 });
 }
@@ -96,13 +110,21 @@ function formatNumber(value: number, precision?: number): string {
 
 const LINK_MD_RE = /^\[(.*)\]\((\S+)\)$/s;
 
+/** The addresses a link may open. A stored `javascript:` value stays plain text. */
+const SAFE_LINK_RE = /^(https?:\/\/|mailto:)\S+$/i;
+
+export const isSafeLinkUrl = (url: string): boolean => SAFE_LINK_RE.test(url);
+
 /** Structured read of a `link` cell's stored value. */
 export function parseLinkValue(raw: string | null | undefined): { url: string; caption?: string } | null {
   if (!raw) return null;
   const trimmed = raw.trim();
+
   if (!trimmed) return null;
   const m = LINK_MD_RE.exec(trimmed);
+
   if (m) return { url: m[2], caption: m[1] || undefined };
+
   return { url: trimmed };
 }
 
@@ -131,17 +153,23 @@ export function encodeCell(col: TableColumn, value: TableCellValue): string {
     case 'status':
       if (col.multiple) {
         const labels = Array.isArray(value) ? value : [];
+
         return labels.length ? encodeLabelList(labels) : '';
       }
+
       return value == null ? '' : String(value);
     case 'user':
       if (col.multiple) {
         const handles = Array.isArray(value) ? value : [];
+
         return handles.length ? encodeLabelList(handles.map((h) => `@${stripAt(h)}`)) : '';
       }
+
       return value == null ? '' : `@${stripAt(String(value))}`;
     case 'link':
       return value == null ? '' : String(value);
+    case 'formula':
+      return value == null ? '' : Array.isArray(value) ? encodeLabelList(value) : String(value);
     default:
       return value == null ? '' : String(value);
   }
@@ -155,6 +183,7 @@ function stripAt(handle: string): string {
 
 export function decodeCell(col: TableColumn, raw: string): TableCellValue {
   const text = raw ?? '';
+
   switch (col.type) {
     case 'text':
       return text === '' ? null : text;
@@ -162,10 +191,13 @@ export function decodeCell(col: TableColumn, raw: string): TableCellValue {
       return text === '' ? null : text.replace(/<br\s*\/?>/gi, '\n');
     case 'number': {
       const t = text.trim();
+
       if (t === '') return null;
       const n = Number(t);
+
       return Number.isNaN(n) ? null : n;
     }
+
     case 'date':
       return text.trim() === '' ? null : text.trim();
     case 'checkbox':
@@ -174,16 +206,21 @@ export function decodeCell(col: TableColumn, raw: string): TableCellValue {
     case 'status':
       if (col.multiple) {
         const labels = decodeLabelList(text);
+
         return labels; // [] for empty — a real string[] value, per contracts.
       }
+
       return text.trim() === '' ? null : text.trim();
     case 'user':
       if (col.multiple) {
         return decodeLabelList(text).map(stripAt);
       }
+
       return text.trim() === '' ? null : stripAt(text.trim());
     case 'link':
       return text.trim() === '' ? null : text.trim();
+    case 'formula':
+      return null; // computed on read (formula.ts): text in a file or a paste is never its value
     default:
       return text === '' ? null : text;
   }
@@ -196,6 +233,7 @@ export function getOutOfListLabels(col: TableColumn, value: TableCellValue): str
   if (col.type !== 'select' && col.type !== 'status') return [];
   const known = new Set((col.options ?? []).map((o) => o.value));
   const labels = col.multiple ? (Array.isArray(value) ? value : []) : value == null ? [] : [String(value)];
+
   return labels.filter((l) => !known.has(l));
 }
 
@@ -213,6 +251,7 @@ export function getOutOfListLabels(col: TableColumn, value: TableCellValue): str
  */
 export function defaultCellValue(col: TableColumn): TableCellValue {
   if (col.default !== undefined && col.default !== null) return col.default as TableCellValue;
+
   return col.type === 'checkbox' ? false : null;
 }
 
@@ -229,6 +268,7 @@ export function isEmptyCellValue(col: TableColumn, value: TableCellValue): boole
     case 'status':
     case 'user':
       if (col.multiple) return !Array.isArray(value) || value.length === 0;
+
       return value == null || value === '';
     default:
       return value == null || value === '';
@@ -259,15 +299,19 @@ export function convertColumnType(
 ): ColumnConversionResult {
   let converted = 0;
   let cleared = 0;
+
   const result = values.map((v) => {
     const hadContent = !isEmptyCellValue(fromCol, v);
     const text = encodeCell(fromCol, v);
     const next = decodeCell(toCol, text);
     const hasContent = !isEmptyCellValue(toCol, next);
+
     if (hadContent && !hasContent) cleared++;
     else if (hadContent && hasContent) converted++;
+
     return next;
   });
+
   return { values: result, converted, cleared };
 }
 
@@ -279,15 +323,22 @@ export function convertColumnType(
 export function convertMultipleToSingle(values: TableCellValue[]): ColumnConversionResult {
   let converted = 0;
   let cleared = 0;
+
   const result = values.map((v) => {
     const arr = Array.isArray(v) ? v : [];
+
     if (arr.length === 0) return null;
+
     if (arr.length === 1) {
       converted++;
+
       return arr[0];
     }
+
     cleared++; // more than one value existed; all but the first are lost
+
     return arr[0];
   });
+
   return { values: result, converted, cleared };
 }

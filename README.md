@@ -1,39 +1,59 @@
-# Folio
+# Sotai
 
-**The vibe-coded, open-source alternative to Notion and Confluence.**
-Your team's wiki lives in Git. People write in the browser, together, in real
-time. AI agents read and write the same pages. One command to run it yourself.
+**A self-hosted, open-source team wiki: documents, data tables, whiteboards and
+forms in one tree, edited together in real time, with AI agents as
+first-class users.**
 
-Website: <https://foliowiki.online> · Featured in [Self-Host Weekly (9 Oct 2026)](https://selfh.st/weekly/2026-10-09/)
+Text lives in Postgres; binary files live in local storage or an S3 bucket.
+People write in the browser, together, and keep writing offline. Agents read
+and write the same pages over MCP. One command runs it yourself.
 
-### 👉 [Try the live demo](https://demo.foliowiki.online/?utm_source=github&utm_medium=readme&utm_campaign=repo)
-
-No install, no sign-up: open it and pick Sam on the sign-in screen. Shared login, data resets every 24 hours; don't enter personal data or API keys.
-
-![Folio: a page with Folio AI at work, a whiteboard and a data table](docs/images/overview.png)
-
-Folio was built to replace Confluence and Notion for a real team — and it was
-built by AI agents, in the open. The plans, specs and hand-off notes the agents
-work from are in this repository, next to the code they wrote.
-[More on that below.](#vibe-coded-and-not-hiding-it)
+![Sotai: a page with Sotai AI at work, a whiteboard and a data table](docs/images/overview.png)
 
 ```bash
-git clone https://github.com/evergreen-it-dev/folio.git
-cd folio
+git clone https://github.com/joshka0/sotai.git
+cd sotai
 docker compose up -d
 ```
 
-Open <http://localhost:4870>, create the first account, start writing.
+Set `FOLIO_BOOTSTRAP_ADMIN_EMAIL` in `.env` (see [docs/INSTALL.md](docs/INSTALL.md)), open <http://localhost:4870>, choose **Create the first account**, start writing.
 
-Not ready to install? [Try the live demo](https://demo.foliowiki.online/?utm_source=github&utm_medium=readme&utm_campaign=repo) first.
+Sotai began as a fork of [Folio](https://github.com/evergreen-it-dev/folio) by Evergreen (Sergii Kravtsov and contributors), MIT. Thank you.
 
 ---
 
-## Why Folio
+## Engineering at a glance
 
-- **You own the content.** Every page is a plain file in a Git repository you
-  control. No export step, no lock-in: stop using Folio tomorrow and the files
-  are still there, readable in any editor.
+- **Postgres and S3 are the source of truth.** Page bodies, versions,
+  properties, collaborative snapshots and access rules live in Postgres.
+  Binary page versions and attachments live in the asset store (local disk or
+  any S3-compatible bucket) by content hash. Redis holds transient state only.
+  See [ADR 0007](docs/adr/0007-content-in-postgres-and-s3.md).
+- **Offline-first collaboration.** Documents, tables and boards are Yjs
+  documents. The browser keeps a local copy in IndexedDB until the server
+  confirms it, and offline edits merge without duplicates when the connection
+  returns.
+- **MCP-native.** A full MCP server at `/mcp` with personal access tokens and
+  OAuth 2.1. The built-in assistant uses the same tools as an outside agent, so
+  there is one implementation and one access check.
+- **TypeScript and Effect v4 throughout.** The server and the web app are
+  TypeScript. Domain logic, codecs and the editor, table, board and offline
+  engines are framework-free TypeScript and Effect modules; the views over
+  them are thin. The UI kits are internal and not a public API.
+- **Token-driven themes.** Every colour in the interface comes from theme
+  tokens, so a deployment can bring its own brand as one file
+  ([docs/THEMES.md](docs/THEMES.md)). A static scan in CI refuses new raw hex
+  colours and palette classes.
+- **Formally checked where it matters.** The access-control kernel, session
+  teardown, user removal, page write order and several other protocols have
+  TLA+, Quint or Bend models with mutants and source-binding guards
+  ([tla/](tla/), [quint/](quint/), [authz/](authz/)).
+
+## Why Sotai
+
+- **You control the storage.** Text and version history live in Postgres.
+  Binary files and attachments live in local storage or an S3 bucket.
+  Back up both stores; export pages when you need a portable copy.
 - **It works the way a wiki should.** Real-time editing, a page tree, search,
   access rights, history, sharing — and it keeps working offline.
 - **Agents are first-class users.** Not a chatbot bolted on the side: a
@@ -41,171 +61,40 @@ Not ready to install? [Try the live demo](https://demo.foliowiki.online/?utm_sou
   Markdown links made for agents.
 - **Documents, tables, whiteboards, diagrams and files in one tree.** A
   roadmap table next to the spec, next to the architecture board, next to the
-  signed PDF. Obsidian canvases and bases open as pages, too.
+  signed PDF. Bases query the properties of pages in a space.
 - **See how your pages connect.** A graph of the space and a local graph beside
   every page, built from the links your team already writes, and showing only
   what the reader may open.
 - **Publish what should be public.** Turn a space into a read-only website,
   with search and an optional "Ask AI" for visitors, at a path of your
   instance, on a subdomain or on your own domain.
-- **One command to run.** Docker, and nothing to configure for a first start.
+- **Run it yourself.** Docker Compose starts the app, Postgres and Redis.
+  Set the first administrator email before you sign up.
 
 ---
 
-## See it in action
+## Content and storage
 
-Short walkthroughs, no slides. The voice in the videos is synthetic.
+Postgres holds text pages, versions, collaborative snapshots, access rules and
+settings. The asset store holds binary page versions and attachments by their
+content hash. Choose `ASSET_BACKEND=local` for `data/assets` on a persistent
+volume, or `ASSET_BACKEND=s3` for a private S3-compatible bucket.
 
-- [A team wiki that lives in Git](https://youtu.be/tm1xB9x9HeY) — edit a page in the browser, press Sync, and it is a real Git commit; a teammate edits from the terminal and the change shows up on the page (0:37)
-- [An AI agent updates your wiki over MCP](https://youtu.be/3ORtBgYlIeY) — one request: the agent reads the release process, writes release notes and adds a roadmap row (0:53)
-- [Onboarding a sales rep with Folio AI](https://youtu.be/T4JXTNRrsMg) — answers from the team's own pages with sources, a weekly check as a form, and the results in a table (1:22)
-- [Whiteboards that live in Git](https://youtu.be/HNK17qafhtc) — draw together, embed the board in a document, and keep every version in history (0:51)
-- [Docs as code without the IDE](https://youtu.be/_e3qILMTFKg) — the `docs/` folder of a product repository becomes a space; a technical writer edits it by hand and with Folio AI, an agent adds a release entry over MCP, and the developer reads the commits with `git pull` (1:36)
-- [Publish a space as a public website, with Ask AI for visitors](https://youtu.be/L8Qd4gm_0d4) — one setting makes a space a read-only site on a path, a subdomain or your own domain; visitors search it, download pages and ask Folio AI (1:21)
-- [The editor and Mermaid diagrams](https://youtu.be/MfK7bhKoxSs) — live Markdown, a source view of the same page, and diagrams you edit visually or as code (1:04)
-- [Is your wiki's AI assistant helping? Folio AI analytics](https://youtu.be/7aszLTDQV8w) — instance admins see rated conversations and unanswered questions, add the missing page, and the same question gets an answer with its source (1:21)
+Explicit saves, moves, renames and restores create versions. Collaborative
+editing creates a version after 90 seconds without a committed flush. History
+and restore read these versions from Postgres.
 
----
-
-## Git-first, all the way down
-
-Most wikis keep your content in a database and offer Git as an export. Folio
-does the opposite: **the Git repository is the wiki**. The database holds the
-index, access rights and the state of live editing — never the only copy of
-your words.
-
-This is what a space looks like on disk:
-
-```text
-acme-handbook/
-├── index.md
-├── welcome-to-acme.md
-├── engineering.md
-├── engineering/
-│   ├── onboarding-checklist.md
-│   ├── release-process.md
-│   ├── incident-runbook.md
-│   └── how-folio-fits-together.excalidraw.svg    ← a whiteboard
-├── meeting-notes.md
-├── meeting-notes/
-│   └── product-sync-september-28.md
-├── roadmap.table.md                               ← a data table
-├── onboarding-feedback.table.md
-├── onboarding-feedback/
-│   └── onboarding-feedback.form.md                ← a form
-├── security-policy.md
-├── security-policy.pdf                            ← files are pages too
-└── security-policy.docx
-```
-
-And this is its history — ordinary commits, with the people who made the
-changes as authors:
-
-```text
-$ git log --format='%h  %an  %s'
-be529a0  Maria Chen  folio:update
-aeac3bb  Maria Chen  folio:update
-6c2c061  Sam Rivera  folio:update
-026d9ec  Maria Chen  folio:update
-...
-4e9ec49  Folio       init: create space
-```
-
-What that gives you:
-
-- **Edit anywhere.** Change a page in the browser or in your IDE and push —
-  both land in the same history. Links between pages are ordinary relative
-  Markdown links, not a private dialect.
-- **Bring your own repository.** Start with an empty space, clone an existing
-  repository, or connect one later. Several spaces can share one repository,
-  each in its own folder — so documentation can live right next to the code.
-- **Review like code.** Merge requests, blame, diff and revert work on your
-  wiki because it *is* a repository.
-- **Docs-as-code friendly.** Front matter keys written by Docusaurus, MkDocs,
-  Hugo or Jekyll are kept byte for byte; a space bound to a folder such as
-  `docs/` writes no ids into your files (a space over a whole repository does);
-  images can be stored in the repository next to the page and linked by a
-  relative path, so GitHub shows them; and moving a page rewrites the links
-  that point to it and the ones inside it, in one commit. A full scenario is in
-  [Docs as code, without the IDE](#docs-as-code-without-the-ide).
-- **Nothing is lost quietly.** Sync state is always visible — clean, ahead,
-  behind, conflict — and conflicts are listed for the whole space. "Take the
-  version from Git" resets a space to the remote branch and saves what was
-  there into a backup branch first.
-- **Readable formats.** A whiteboard is an SVG that opens in any browser and
-  still carries the editable scene. A data table is one Markdown file — the
-  column types and saved views in the front matter, the rows as a table you
-  can read:
-
-```markdown
-# Roadmap
-
-| Initiative | Status | Owner | Team | Due | Effort, days | Urgent | id |
-| --- | --- | --- | --- | --- | ---: | --- | --- |
-| Single sign-on for enterprise plans | In progress | @alex | Engineering | 2026-10-09 | 8 | [x] | 1787nfg3 |
-| New onboarding flow | In review | @sam | Design | 2026-10-02 | 5 | [ ] | b227mwwh |
-| Pricing page redesign | Planned | @sam | Design | 2026-10-16 | 3 | [ ] | ndxvtpa3 |
-```
-
-![Page history with authors](docs/images/history.png)
-
----
-
-## Docs as code, without the IDE
-
-If your documentation lives in the `docs/` folder of a product repository,
-Folio can show that folder as a space. Writers edit it in a browser, developers
-keep their IDE and read ordinary commits, and an agent works on the same pages.
-
-- **Connect the folder, not the repository.** Create a space from the
-  repository URL, choose the branch and pick `docs/` as the root path. Only
-  that folder becomes the space: Markdown files are pages; source code and
-  other files are not pages and are never touched. Folio keeps its page ids in
-  its own index, and the only file it adds is a hidden `docs/.<slug>.folio`.
-- **A writer edits in the browser.** Reading, Live edit or Source (plain
-  Markdown), several people on one page, or a request to Folio AI in the side
-  panel. Folio writes each edit to the file at once and commits after about 90
-  seconds of quiet, or immediately on Sync, to the branch the space follows.
-- **A developer sees a commit with the author's name.** `git pull`, `git log`
-  and `git blame` show the person who edited as the author; Folio is the
-  committer and the message is `folio:update`. Only the last editor in a window
-  is recorded as author. The developer's own commits come back into the space
-  by fetch roughly every three minutes and on every Sync.
-- **An agent updates pages through MCP.** Claude Code, Cursor or any MCP
-  client connects with a personal access token or through OAuth, reads and
-  edits the same pages with the rights of the token's owner and no more, and
-  the commit carries that person's name.
-- **The space can become a docs portal.** Make it public and the same pages
-  are served as a read-only website with search and, if you switch them on,
-  downloads and "Ask AI" for visitors, see [Publish a space as a website](#publish-a-space-as-a-website).
-
-Where it stops: a space follows exactly one branch and Folio pushes straight to
-it, without pull requests (point the space at a `docs` branch if you want
-review before `main`; a protected branch makes the push fail and the space
-shows git's message). A space over the whole repository, with no root path,
-writes an `id` into every page and a small file into the repository root,
-unless an administrator ticks "Light footprint" (a repository with `.obsidian/`
-is detected on its own). Opening a page writes nothing: a file changes only
-when someone edits it. A page's title comes from its first `#` heading, then
-from a front matter `title:`, then from the file name, and Folio does not add a
-heading to a page that has none. An `id` that another tool put in front matter
-(Docusaurus and Jest use `id: intro`) never moves a page between spaces. MDX
-files (`.mdx`) are not pages; the scan logs how many it skipped. Pasted images
-stay in Folio's asset store until a space administrator turns on "Store images
-in the repository". See also [What is not there yet](docs/LIMITATIONS.md).
-
-The walkthrough is in the post
-[Docs-as-code without the IDE: edit your repository's docs in a browser](https://foliowiki.online/blog/docs-as-code-in-the-browser/)
-and in the [video](https://youtu.be/_e3qILMTFKg).
-
----
+Run one application instance. Live editing rooms and timers stay in that
+process. Back up Postgres, the asset store and `FOLIO_SECRET` together.
+See [the storage decision](docs/adr/0007-content-in-postgres-and-s3.md) and
+[installation instructions](docs/INSTALL.md).
 
 ## Write together
 
 Documents, data tables and whiteboards are edited by several people at once.
 You see who is on the page and where their cursor is; changes appear as they
-are typed. When the page goes quiet, Folio commits — with the person who
-edited as the author.
+are typed. The server saves the shared state in Postgres and creates a version
+after a quiet period.
 
 ![Three people editing one page](docs/images/collab.png)
 
@@ -259,7 +148,7 @@ both at home.
 ## Diagrams you draw, not type
 
 Mermaid diagrams come with a visual editor. You build the diagram on a canvas,
-and Folio writes the Mermaid code for you — or you type the code and watch the
+and Sotai writes the Mermaid code for you — or you type the code and watch the
 canvas follow. Both sides stay in sync.
 
 ![The visual Mermaid editor](docs/images/mermaid.png)
@@ -287,8 +176,11 @@ agent.
   link.
 - Views as tabs, each with its own columns, order, widths, multi-column sort
   and `and`/`or` filters — including "me", "today", "this week".
-- Edited together in real time, stored as one readable file in Git.
+- Edited together in real time, stored as Markdown in Postgres.
 - Import and export; up to 20,000 rows per table.
+- Formula columns such as `price * qty`. A formula can also read another table:
+  `sheets.prices.filter(value.sku == sku).map(value.cost).sum()`.
+- A folder with two or more tables is a workbook: its tables show as sheet tabs.
 
 **Forms** turn a table into a questionnaire: every answer becomes a row. A
 form can be public, so people answer without an account.
@@ -319,7 +211,7 @@ Reactions are live for everyone on the board, and people who can only view it
 
 ## Graph
 
-Every link between pages is already in the index, so Folio can draw it. Open
+Every link between pages is already in the index, so Sotai can draw it. Open
 **Graph** under the tag tree and the space appears as a map: pages are nodes,
 links are edges, and the biggest hubs carry their names.
 
@@ -344,7 +236,7 @@ links are edges, and the biggest hubs carry their names.
 - **Access is applied in the query.** A page you cannot open is never a node, a
   ghost or an edge. The graph is built on the server from the page index (5,000
   pages in about 150 ms) and the drawing code loads only when a graph is opened.
-- **Agents can read it too.** The MCP tool `get_graph` returns the same graph, and
+- **Agents can read it too.** The MCP tool `sotai_get_graph` returns the same graph, and
   the built-in assistant uses it.
 
 The limits (10,000 pages, no graph on public sites) are in
@@ -352,39 +244,18 @@ The limits (10,000 pages, no graph on public sites) are in
 
 ---
 
-## Obsidian canvases and bases
+## Bases
 
-An Obsidian vault is not only Markdown, and Folio now opens two more of its
-file types as pages.
-
-![An Obsidian canvas rendered as a page](docs/images/canvas.png)
-
-- **Canvases (`.canvas`).** Text cards rendered as Markdown, note cards with the
-  note's start, images, web page cards, groups and connections with arrows and
-  colours, with pan, zoom and fit. A card that points at a page you may not open
-  says "No access". "Convert to Folio board" makes a new, editable whiteboard in
-  one commit and leaves the canvas as it was.
-- **Bases (`.base`).** A saved query over the pages of a space, shown as a table,
-  cards or a list, with grouping, sorting, formulas and column summaries. An Edit
-  toggle changes a cell in place by changing that page's property, and a visual editor
-  changes views, filters and formulas without disturbing the rest of the file.
-
-![An Obsidian base as a grouped table with summaries](docs/images/base.png)
-
-![The visual editor of a base](docs/images/base-editor.png)
-
-Both follow renames: move a note and the canvas cards and wikilinks that point
-at it are rewritten in the same commit. Bases run in a safe evaluator of our own
-(no `eval`); `kanban` and `map` views and plugin functions are not supported.
-Details and limits: [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
-
----
+A base queries pages in one space. It can show a table, cards or a list with
+filters, formulas, sorting and grouping. Each reader sees only pages they may
+open. Editors can change page properties in cells and configure the base.
+The base definition is YAML stored in Postgres.
 
 ## Properties and a shared timer
 
 **Properties on every kind of page.** The thin "Properties" row above a page now
 appears on data tables, forms, boards and files, not only documents. A board keeps
-its properties in a small sidecar file in Git, next to the board, and they work in
+its properties in Postgres, and they work in
 search (`tag:`, `prop:`), the tag tree and MCP like any other.
 
 ![The properties of a whiteboard, edited in the page header](docs/images/properties-board.png)
@@ -401,36 +272,35 @@ watch.
 ## Document preview
 
 PDF, Word, Excel and PowerPoint files are pages too. Drop one into the tree
-and it opens right inside Folio — no download, no other application, no
+and it opens right inside Sotai — no download, no other application, no
 conversion on the server.
 
-![A PDF previewed inside Folio](docs/images/pdf.png)
+![A PDF previewed inside Sotai](docs/images/pdf.png)
 
-![A Word document previewed inside Folio](docs/images/docx.png)
+![A Word document previewed inside Sotai](docs/images/docx.png)
 
 - **PDF** in the browser's own viewer: thumbnails, zoom, search, print.
 - **Word, Excel and PowerPoint** rendered in the browser.
-- The file sits in the space's Git repository next to the pages about it, in
-  the same tree, under the same access rights.
+- The file appears in the page tree under the same access rules. Its bytes
+  live in the asset store.
 - Open in a new tab or download with one click.
-- Folio never rewrites your file: what you uploaded is byte for byte what is
+- Sotai never rewrites your file: what you uploaded is byte for byte what is
   stored.
 - **A new version of the file, same page.** "Replace with new version…" in
   the tree menu, the button in the page header, or drag a file onto the open
   page. The page keeps its link, place in the tree and access; the new file
   may even be another type (a deck that became a PDF), and links to it from
   other pages are rewritten. A toast offers Undo.
-- **Every version stays.** Each replace is its own commit. The page history
+- **Every version stays.** Each replace creates a version. The page history
   lists the versions with their file name and size, lets you download any of
-  them (or preview a PDF) and restore one, which adds one more commit rather
-  than rewriting anything.
+  them (or preview a PDF) and restore one, which creates a new version.
 
-These files are for viewing: they are not edited in Folio, and search finds
+These files are for viewing: they are not edited in Sotai, and search finds
 them by title.
 
 ---
 
-## Folio AI
+## Sotai AI
 
 An assistant in the side panel that works with your wiki, not next to it.
 
@@ -455,11 +325,11 @@ it appears in the table on the left — and answered from the data.
 required name, a cuisine and a yes/no for Friday" and the agent creates the form
 and the table its answers land in, with the same steps as the form editor.
 
-![Folio AI in Agent mode has built a form, and the form is on the page next to the chat](docs/images/assistant-form.png)
+![Sotai AI in Agent mode has built a form, and the form is on the page next to the chat](docs/images/assistant-form.png)
 
 ### Is the assistant actually helping?
 
-Folio collects three signals about answer quality, without asking anyone to
+Sotai collects three signals about answer quality, without asking anyone to
 fill in a form:
 
 - **👍 / 👎 on an answer.** Every saved assistant answer can be rated
@@ -491,16 +361,16 @@ to the audit log. Other people do not see this page.
 
 Every space has a `.agent` folder. Whatever you put there becomes the
 assistant's instructions **for that space** — and it is written as ordinary
-Folio pages, not as configuration.
+Sotai pages, not as configuration.
 
 - **Build an agent by writing pages.** Its role, its tone, the glossary, the
   rules it must follow, the templates it should use, the process it should
   walk people through.
 - **A different agent for every team.** The support space gets an agent that
   answers like support. The engineering space gets one that knows the release
-  process. Legal gets one that never improvises. Same Folio, different
+  process. Legal gets one that never improvises. Same Sotai, different
   agents.
-- **Versioned like everything else.** The instructions live in Git: you can
+- **Versioned like everything else.** The instructions live in Postgres: you can
   see who changed the agent's behavior, review the change, and roll it back.
 - **Owned by administrators.** Only space administrators see and edit
   `.agent`; everyone else just gets a better assistant.
@@ -510,7 +380,7 @@ alike.
 
 ### Bring your own key
 
-Folio does not resell AI and does not mark it up. The assistant runs on a
+Sotai does not resell AI and does not mark it up. The assistant runs on a
 Cursor key: your own, or one that an administrator provides for a space or for
 the whole instance. Whoever owns the key pays.
 
@@ -522,30 +392,30 @@ the whole instance. Whoever owns the key pays.
 **Who pays.** A run uses the first key that exists: the person's own key, then
 the key of the space, then the key of the instance, then `CURSOR_API_KEY` from
 the server environment. A space administrator sets a space's key (space menu,
-"Folio AI key"); an instance administrator sets the instance key and can turn
+"Sotai AI key"); an instance administrator sets the instance key and can turn
 personal keys off, so everyone uses the shared one. Shared keys are stored
 encrypted and are never shown again after saving; every change is in the audit
 log. Visitors of a [public site](#publish-a-space-as-a-website) have no key of
 their own, so their questions run on the key of the space, of the instance or
 of the server environment, in that order.
 
-Without a key everything else in Folio works as usual.
+Without a key everything else in Sotai works as usual.
 
 ---
 
 ## Built for agents
 
 **MCP server.** 40 tools over `/mcp`: list and search spaces, read and write
-pages, build forms, edit data table columns and views, convert a canvas to a board, read a page's outline, tags, properties and links, list a space's tags and
+pages, build forms, edit data table columns and views, read a page's outline, tags, properties and links, list a space's tags and
 property keys, rename a tag, set page properties, find unresolved links
 and orphan pages, read the link graph, query, create and edit Obsidian bases, create and edit whiteboards, query and update data tables,
 read history.
 Connect with a personal access token, or through OAuth 2.1 from clients that
-run in a vendor's cloud (claude.ai, Claude Desktop, ChatGPT). `search` and
-`fetch` are there for ChatGPT deep research.
+run in a vendor's cloud (claude.ai, Claude Desktop, ChatGPT). `sotai_search` and
+`sotai_fetch` are there for ChatGPT deep research.
 
 ```bash
-claude mcp add folio --transport http https://wiki.example.com/mcp \
+claude mcp add sotai --transport http https://wiki.example.com/mcp \
   --header "Authorization: Bearer folio_pat_…"
 ```
 
@@ -567,9 +437,8 @@ curl https://wiki.example.com/share/<token>.md
 or a zip of a whole space.
 
 For claude.ai or ChatGPT, add `https://wiki.example.com/mcp` as a custom
-connector, sign in to Folio and allow `read` or `read` + `write` on the consent
-screen. The connector acts with your rights and its writes are saved in Git
-under your name. Steps: [docs/MCP.md](docs/MCP.md#oauth-connect-from-claudeai--chatgpt).
+connector, sign in to Sotai and allow the requested scopes on the consent
+page. The connector acts with your rights and its writes create versions in Postgres. Steps: [docs/MCP.md](docs/MCP.md#oauth-connect-from-claudeai--chatgpt).
 
 **Safe by design.** A token or an OAuth grant never has more rights than its
 owner, a `read` token cannot write, and administrative actions are not
@@ -579,7 +448,7 @@ available to either at all. Details: [docs/MCP.md](docs/MCP.md).
 
 ## Moving from Confluence
 
-Point Folio at a Confluence page or a whole tree and it brings the pages over
+Point Sotai at a Confluence page or a whole tree and it brings the pages over
 as Markdown — with images, code, checklists, and panels converted into
 callouts. Pages come from Confluence Cloud and from on-premises
 installations; whiteboards from Confluence Cloud become Excalidraw boards.
@@ -617,17 +486,18 @@ members, to you only, or to selected people with view or edit rights.
 
 **Getting people in**
 
-- **Invitations by link** with preset spaces and roles, an expiry date and a
-  usage limit.
+- **Invitations by link**, the only way to get an account. An instance
+  administrator creates one for one email address. It works once, expires
+  (7 days by default) and can be revoked.
 - **Access requests.** Someone who opens a space they cannot see can ask for
   access; administrators are notified at once and choose the role.
-- **Sign in with Google**, limited to the email domains you list. A new
+- **Sign in with Microsoft** (Entra ID), limited to the tenants you list. A new
   person gets an account and no access until someone grants it.
 - **Deactivate** an account without deleting what the person wrote.
 
 **Sharing outside**
 
-- Share links for people without an account: view or edit, one page or a
+- Read-only share links for people without an account: one page or a
   whole subtree (pages with their own access restrictions are left out),
   revocable at any time.
 - Forms that accept answers without an account.
@@ -640,12 +510,6 @@ members, to you only, or to selected people with view or edit rights.
   not available to tokens at all.
 - The `.agent` folder is visible to space administrators only.
 
-**In Slack and Microsoft Teams**
-
-- A pasted Folio link unfurls into a card with the page's title, place, opening
-  text and headings, built with the access of the person who shared it; a page
-  they cannot open shows no title at all. [Setup](docs/CHAT-PREVIEWS.md).
-
 ---
 
 ## Publish a space as a website
@@ -654,36 +518,26 @@ One setting turns a space into a read-only website for people without an
 account. Open the space menu, choose **Publish as website** and make the space
 public. It is the same space, not a copy: edit a page and the site shows the
 change. Signed-in people read a public space the way they read any space that is
-open to the instance. Typical uses: a documentation portal built from the
-`docs/` folder of a repository (see
-[Docs as code, without the IDE](#docs-as-code-without-the-ide)), a public
-handbook, a changelog.
+open to the instance. You can publish a documentation portal, handbook or
+changelog.
 
-<!-- screenshot: public site -->
-
-A short walkthrough: [Publish a space as a public website, with Ask AI for visitors](https://youtu.be/L8Qd4gm_0d4) (1:21).
-
-How the site looks is kept in your repository, not in the database. Open the
-space menu, choose **Site & PDF settings…** and one page edits the site title,
-description, language, favicon, logo and social image, the site's stylesheet
-and the PDF header, footer and print styles. Everything is saved as files in a
-`.folio/` folder at the root of the space's content (`site.json`, `site.css`,
-`export.css`, `pdf-header.html`, `pdf-footer.html` and `assets/`), one commit
-per save, so you can edit the same files in Git too. Search engines get a
-`<head>` per page, `robots.txt` and `sitemap.xml`; an "index this site" switch
-and a primary address are in the publishing dialog.
+Open the space menu and choose **Site & PDF settings…** to edit the title,
+description, language, favicon, logo, stylesheet and PDF headers and footers.
+Postgres stores the settings; the asset store holds images and fonts. Search
+engines get page metadata, `robots.txt` and `sitemap.xml`. The publishing dialog
+sets indexing and the primary address.
 
 | Address | When it works |
 |---|---|
 | `https://wiki.example.com/public/<space>` | Always, as soon as the space is public. Nothing to set up. |
-| `https://<label>.sites.example.com` | When the operator sets `PUBLIC_SITES_DOMAIN=sites.example.com` and the space administrator picks a label. Needs wildcard DNS, a wildcard certificate and a reverse proxy that routes those hosts to Folio. |
-| `https://docs.example.com` | A custom domain for one space: a CNAME to the host of your Folio, and the reverse proxy routing that host to Folio, with a certificate for it. |
+| `https://<label>.sites.example.com` | When the operator sets `PUBLIC_SITES_DOMAIN=sites.example.com` and the space administrator picks a label. Needs wildcard DNS, a wildcard certificate and a reverse proxy that routes those hosts to Sotai. |
+| `https://docs.example.com` | A custom domain for one space: a CNAME to the host of your Sotai, and the reverse proxy routing that host to Sotai, with a certificate for it. |
 
 - **What visitors get.** The page tree, search inside the space, documents,
   data tables (live, read-only), whiteboards as pictures, forms (view only) and
   PDF and Office files, with breadcrumbs and a layout for phones.
 - **Downloads** as Markdown, PDF or DOCX, switched on per space.
-- **Ask Folio AI**, switched on per space: visitors ask questions and the
+- **Ask Sotai AI**, switched on per space: visitors ask questions and the
   assistant answers in Ask mode only, from the public pages of that one space,
   on the key of the space or the instance. It cannot change anything, and
   questions are rate limited per address and per site.
@@ -691,15 +545,12 @@ and a primary address are in the publishing dialog.
   `.agent` folder and templates. A restriction is not inherited by child pages,
   so check the tree before you publish and lock every page that must stay closed.
 - **Who can publish.** Space and instance administrators, from the browser. The
-  decisions (who sees the site, where, downloads, Folio AI, indexing) live in
-  the database, not in Git; the look of the site lives in `.folio/` in the
-  repository and is changed by space administrators. In the public demo the
-  Folio Handbook is published at
-  <https://demo.foliowiki.online/public/folio-handbook>; you can try the dialog
-  there (no subdomain, custom domain or Ask), and everything resets daily.
+  decisions (who sees the site, where, downloads, Sotai AI, indexing) live in
+  Postgres; site appearance also lives in Postgres and is changed by space
+  administrators.
 - **Search engines.** Each page carries its own title, description, Open Graph
   tags and canonical link, and a page with `unlisted: true` in its front matter
-  stays out of the sitemap. The public demo is never indexed.
+  stays out of the sitemap.
 - **Not yet.** There is no PDF preview before saving, `site.css` cannot load
   external fonts or images (put them in `.folio/assets/`), and the rate limits
   are counted per server process.
@@ -716,21 +567,19 @@ You need [Docker](https://docs.docker.com/get-docker/) and
 [Git](https://git-scm.com/downloads). Nothing else.
 
 ```bash
-git clone https://github.com/evergreen-it-dev/folio.git
-cd folio
+git clone https://github.com/joshka0/sotai.git
+cd sotai
 docker compose up -d
 ```
 
 The first start builds the application and takes a few minutes. Then open
 <http://localhost:4870> and create the first account — it becomes the
-administrator.
+administrator. Before that, set `FOLIO_BOOTSTRAP_ADMIN_EMAIL` in `.env` and use
+that address.
 
-A short welcome takes it from there: pick what to create first — a document,
-a whiteboard or a data table — look through what Folio can do, and land in
-your first space with that page open. Connecting an existing Git repository
-is one link away on the same screen.
-
-![The welcome screen: what do you want to create first](docs/images/welcome.png)
+Choose Confluence import, a blank space or the starter template. Imported
+content has a report with page links and any failures. You can start a short
+tour from the user menu or quick switcher.
 
 | Where | How |
 |---|---|
@@ -738,16 +587,15 @@ is one link away on the same screen.
 | A server or VPS | one command from the published image: [`deploy/vps`](deploy/vps/), or the compose file above plus `--profile https` for automatic HTTPS |
 | Coolify, Railway, Render, DigitalOcean, Dokploy, CapRover, Easypanel, Portainer, Fly.io | ready-made kits in [`deploy/`](deploy/), see [One-click and PaaS](docs/INSTALL.md#one-click-and-paas) |
 | Any other container platform | from the `Dockerfile`, with PostgreSQL, Redis and a persistent volume — see [requirements](docs/INSTALL.md#other-platforms) |
-| Vercel, Netlify and other serverless hosting | not supported — Folio is a long-running server that keeps Git repositories on disk and holds live connections |
+| Vercel, Netlify and other serverless hosting | not supported — Sotai is a long-running server that holds live connections |
 
-One click on Railway: [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/folio)
+The kits in `deploy/` run the published image `ghcr.io/joshka0/sotai` (amd64
+and arm64). Domains, HTTPS, updates and backups: [docs/INSTALL.md](docs/INSTALL.md).
 
-Domains, HTTPS, updates and backups: [docs/INSTALL.md](docs/INSTALL.md).
-
-**No telemetry.** A Folio you run sends nothing about its use to anyone: no
-analytics library is loaded and no connection is opened to the Folio authors or
+**No telemetry.** A Sotai you run sends nothing about its use to anyone: no
+analytics library is loaded and no connection is opened to the Sotai authors or
 to a third party. There is one opt-in exception for people who run a public
-demo: set `FOLIO_POSTHOG_KEY` to a PostHog project of your own and Folio sends
+instance: set `FOLIO_POSTHOG_KEY` to a PostHog project of your own and Sotai sends
 anonymous events (page kinds, space slugs, never content). Without that key
 nothing happens. The same holds for the optional error reporting to a Sentry
 project of your own (`SENTRY_DSN`, with a "Report a problem" menu item and an
@@ -758,23 +606,18 @@ optional recording of recent actions with all text masked, off with
 
 ---
 
-## Vibe-coded, and not hiding it
+## Built by agents, and not hiding it
 
-Folio is written by AI coding agents. A human product owner decides what to
+Sotai is written by AI coding agents. A human product owner decides what to
 build, tries every change in the browser and decides what ships; agents plan
 the work, write the code and the tests, and document what they did.
-
-From the first commit on August 21, 2026 to version 0.1.0 on September 29,
-2026 took 39 days and more than 400 commits upstream. Version 0.2.0 followed on
-October 14, 2026, 54 days in. Today that is roughly 110,000 lines of TypeScript
-and another 70,000 lines of tests. It runs in production for a real team.
 
 We publish how it is made, not only what was made:
 
 | File | What it is |
 |---|---|
 | [AGENTS.md](AGENTS.md) | How the work is organized and the rules agents follow in this repository |
-| [docs/HANDOFF.md](docs/HANDOFF.md) | The current state: how Folio is put together, what must never break, what is open, and the lessons that cost us something to learn |
+| [docs/HANDOFF.md](docs/HANDOFF.md) | The current state: how Sotai is put together, what must never break, what is open, and the lessons that cost us something to learn |
 | [DEV-PLAN.md](DEV-PLAN.md) | What has been built, in the order it was built, and what comes next |
 
 If you are building with agents yourself, this repository is a worked example
@@ -785,17 +628,10 @@ gets in your way.
 
 ## Documentation
 
-- [Website: foliowiki.online](https://foliowiki.online)
-- [Public demo: demo.foliowiki.online](https://demo.foliowiki.online/?utm_source=github&utm_medium=readme&utm_campaign=repo) — shared login, resets every 24 hours
-- Free tools, no sign-up: [Confluence to Markdown converter](https://foliowiki.online/tools/confluence-to-markdown/) · [Mermaid live editor](https://foliowiki.online/tools/mermaid-editor/)
-- [Markdown templates](https://foliowiki.online/templates/): meeting notes, PRD, SOP, runbook, postmortem, onboarding checklist and more (CC0)
-- Alternatives, compared honestly: [Confluence](https://foliowiki.online/alternatives/confluence/) · [Notion](https://foliowiki.online/alternatives/notion/) · [self-hosted wikis](https://foliowiki.online/alternatives/self-hosted-wiki/)
 - [Installation, HTTPS, updates, backups](docs/INSTALL.md)
 - [Features](docs/FEATURES.md)
-- [Docs-as-code without the IDE: edit your repository's docs in a browser](https://foliowiki.online/blog/docs-as-code-in-the-browser/)
 - [What is not there yet](docs/LIMITATIONS.md)
 - [MCP and REST for agents](docs/MCP.md)
-- [Link previews in Slack and Microsoft Teams](docs/CHAT-PREVIEWS.md)
 - [Changelog](CHANGELOG.md)
 
 ## Development
@@ -807,9 +643,25 @@ npm install
 npm run dev                                      # http://localhost:4871
 ```
 
-Node.js 22.12 or newer (22.13 or newer for the assistant). See
+Node.js 24 or newer. See
 [CONTRIBUTING.md](CONTRIBUTING.md) — and [AGENTS.md](AGENTS.md) if your
 contributor is an agent.
+
+## Names inherited from Folio
+
+Sotai keeps some names from upstream Folio because live deployments, issued
+tokens and registered apps depend on them. They are not product branding and
+will not be renamed:
+
+- environment variables in the `FOLIO_*` namespace (for example
+  `FOLIO_SECRET`, `FOLIO_BOOTSTRAP_ADMIN_EMAIL`);
+- the `folio_pat_` prefix of personal access tokens (and `folio_oat_` /
+  `folio_ort_` for OAuth tokens);
+- the `.folio/` folder for space assets and site settings;
+- the Entra delegated API scopes `Folio.Read` and `Folio.Write`;
+- browser storage names such as the `folio-offline` IndexedDB database.
+
+`server/sotaiKeptNames.test.ts` checks that each of them keeps working.
 
 ## Help and security
 
@@ -818,4 +670,13 @@ vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The upstream Folio copyright notice is kept in
+[LICENSE](LICENSE); [NOTICE](NOTICE) lists third-party notices.
+
+Sotai AI's Cursor runtime uses [`@cursor/sdk`](https://www.npmjs.com/package/@cursor/sdk),
+which `npm ci` installs from npm as a runtime dependency and the Docker image
+includes. It is proprietary software, © Anysphere Inc., and is not covered by
+Sotai's MIT License. The assistant calls it only when a Cursor key is
+configured; without a key, everything else in Sotai works as usual.
+
+Contributors follow the [Code of Conduct](CODE_OF_CONDUCT.md).

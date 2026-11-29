@@ -16,13 +16,14 @@ export interface NotFoundProps {
 export function NotFound({ message }: NotFoundProps) {
   const { t } = useTranslation('app');
   useDocumentTitle(t('routes.notFound.title'));
+
   return (
     <div className="flex h-full min-h-[60vh] flex-col items-center justify-center gap-3 p-8 text-center">
-      <div className="text-5xl font-bold text-neutral-300 dark:text-neutral-700">404</div>
-      <p className="max-w-sm text-sm text-neutral-500 dark:text-neutral-400">{message ?? t('routes.notFound.pageNotFound')}</p>
+      <div className="text-5xl font-bold text-muted dark:text-muted">404</div>
+      <p className="max-w-sm text-sm text-muted dark:text-muted">{message ?? t('routes.notFound.pageNotFound')}</p>
       <Link
         to="/"
-        className="text-sm text-blue-600 underline underline-offset-2 dark:text-blue-400"
+        className="text-sm text-accent underline underline-offset-2 dark:text-accent"
       >
         {t('admin.backHome')}
       </Link>

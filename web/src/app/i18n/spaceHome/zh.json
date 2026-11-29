@@ -1,0 +1,42 @@
+{
+  "routes": {
+    "spaceHome": {
+      "panel": {
+        "label": "关于此空间",
+        "pages_other": "{{count}} 个页面",
+        "updated": "最后更新于 {{when}}",
+        "getStarted": "开始使用",
+        "stepsLabel": "设置此空间的步骤",
+        "stepDone": "已完成",
+        "stepTodo": "待办",
+        "steps": {
+          "editHome": {
+            "title": "编辑主页",
+            "description": "说明此空间的用途。打开上方页面并开始输入。"
+          },
+          "addPage": {
+            "title": "添加页面",
+            "description": "使用“新建页面”创建第一个页面。"
+          },
+          "invite": {
+            "title": "邀请他人",
+            "description": "分享空间并添加同事。"
+          },
+          "askAi": {
+            "title": "询问 AI",
+            "description": "向助手询问有关此空间的问题。"
+          },
+          "planBoard": {
+            "title": "在面板上规划工作",
+            "description": "创建任务面板，添加任务并在各列之间拖拽。"
+          }
+        },
+        "sections": "分区",
+        "sectionsLabel": "此空间的分区",
+        "sectionsEmpty": "您添加到此空间的页面和文件夹将显示在此处。",
+        "recent": "最近更新",
+        "recentEmpty": "暂无其他页面。"
+      }
+    }
+  }
+}

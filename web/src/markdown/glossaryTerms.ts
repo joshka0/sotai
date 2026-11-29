@@ -52,25 +52,32 @@ function escapeRegExp(value: string): string {
 function stripParagraphDeclarations(paragraph: Paragraph, terms: GlossaryTerm[]): void {
   for (let i = paragraph.children.length - 1; i >= 0; i--) {
     const child = paragraph.children[i];
+
     if (child.type !== 'text') continue; // a declaration is bare text, never e.g. **bold**
 
     const lines = child.value.split('\n');
     let sawDeclaration = false;
     const kept: string[] = [];
+
     for (const line of lines) {
       const match = DECLARATION_LINE.exec(line);
+
       if (!match) {
         kept.push(line);
         continue;
       }
+
       sawDeclaration = true;
       const term = match[1].trim();
       const description = match[2].trim();
+
       if (term && description) terms.push({ term, description });
     }
+
     if (!sawDeclaration) continue;
 
     const value = kept.join('\n');
+
     if (value.length === 0) {
       paragraph.children.splice(i, 1);
     } else {
@@ -90,11 +97,14 @@ function stripParagraphDeclarations(paragraph: Paragraph, terms: GlossaryTerm[])
 function stripDeclarations(children: RootContent[], terms: GlossaryTerm[]): void {
   for (let i = children.length - 1; i >= 0; i--) {
     const node = children[i];
+
     if (node.type === 'paragraph') {
       stripParagraphDeclarations(node, terms);
+
       if (node.children.length === 0) children.splice(i, 1);
       continue; // a paragraph's children are inline content, never nested paragraphs
     }
+
     if ('children' in node && Array.isArray((node as unknown as Parent).children)) {
       stripDeclarations((node as unknown as Parent).children as RootContent[], terms);
     }
@@ -133,9 +143,11 @@ function buildTermMatcher(terms: GlossaryTerm[]): TermMatcher | null {
   if (terms.length === 0) return null;
   const sorted = [...terms].sort((a, b) => b.term.length - a.term.length);
   const byLowerCase = new Map<string, string>();
+
   for (const { term, description } of sorted) {
     byLowerCase.set(term.toLowerCase(), description); // last declaration of a repeated term wins
   }
+
   const alternation = sorted.map((t) => escapeRegExp(t.term)).join('|');
   // The declared word is a STEM, not an exact form: many languages inflect
   // (Ukrainian declines nouns by case), so a declared "Octopus" must also
@@ -146,6 +158,7 @@ function buildTermMatcher(terms: GlossaryTerm[]): TermMatcher | null {
   // deliberate: a short stem can pick up a neighbor ("cat" + "tle"), and
   // then the term is worth declaring longer.
   const regex = new RegExp(`(?<![\\p{L}\\p{N}_])(${alternation})(\\p{L}{0,3})(?![\\p{L}\\p{N}_])`, 'giu');
+
   return { regex, byLowerCase };
 }
 
@@ -158,15 +171,18 @@ function buildTermMatcher(terms: GlossaryTerm[]): TermMatcher | null {
 function splitTextForTerms(value: string, matcher: TermMatcher): RootContent[] | null {
   matcher.regex.lastIndex = 0;
   let match = matcher.regex.exec(value);
+
   if (!match) return null;
 
   const parts: RootContent[] = [];
   let cursor = 0;
+
   while (match) {
     const from = match.index;
     const to = from + match[0].length;
     // The description is looked up by the STEM (the first group), because the match also contains the tail.
     const description = matcher.byLowerCase.get(match[1].toLowerCase());
+
     if (description !== undefined) {
       if (from > cursor) parts.push({ type: 'text', value: value.slice(cursor, from) });
       parts.push({
@@ -176,15 +192,19 @@ function splitTextForTerms(value: string, matcher: TermMatcher): RootContent[] |
         value: value.slice(from, to),
         data: {
           hName: 'abbr',
-          hProperties: { className: ['folio-glossary-term'], title: description },
+          hProperties: { className: ['sotai-glossary-term'], title: description },
         },
       } as Text);
       cursor = to;
     }
+
     match = matcher.regex.exec(value);
   }
+
   if (cursor === 0) return null;
+
   if (cursor < value.length) parts.push({ type: 'text', value: value.slice(cursor) });
+
   return parts;
 }
 
@@ -192,12 +212,16 @@ function splitTextForTerms(value: string, matcher: TermMatcher): RootContent[] |
 function walkForTerms(children: RootContent[], matcher: TermMatcher): void {
   for (let i = children.length - 1; i >= 0; i--) {
     const node = children[i];
+
     if (node.type === 'text') {
       const parts = splitTextForTerms(node.value, matcher);
+
       if (parts) children.splice(i, 1, ...parts);
       continue;
     }
+
     if (SKIP_TYPES.has(node.type)) continue;
+
     if ('children' in node && Array.isArray((node as unknown as Parent).children)) {
       walkForTerms((node as unknown as Parent).children as RootContent[], matcher);
     }
@@ -217,6 +241,7 @@ export function remarkGlossaryTerms() {
     stripDeclarations(tree.children as RootContent[], terms);
 
     const matcher = buildTermMatcher(terms);
+
     if (!matcher) return;
     walkForTerms(tree.children as RootContent[], matcher);
   };

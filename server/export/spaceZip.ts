@@ -1,34 +1,33 @@
-import fs from 'node:fs/promises';
-import path from 'node:path';
 import JSZip from 'jszip';
 import * as collab from '../collab.js';
 import * as storage from '../storage.js';
+import { query } from '../db/pool.js';
+import { getAsset } from '../assets.js';
+import { publicUrlOrOrigin } from '../publicUrl.js';
+import { notFound } from '../errors.js';
 
-/**
- * Builds a portable snapshot of one space's content root. Git internals are
- * deliberately excluded; markdown, boards, tables, templates and assets are
- * preserved with their relative paths.
- */
+/** One database snapshot selects the paths and immutable blob references. */
 export async function buildSpaceZip(space: string): Promise<Buffer> {
-  const entries = await storage.listEntries(space);
-  await Promise.all(entries.map((entry) => collab.flushDoc(entry.id)));
+  const entries=await storage.listEntries(space);
+  const appUrl = publicUrlOrOrigin('');
+  await Promise.all(entries.map(e=>collab.flushDoc(e.id)));
 
-  const root = storage.getSpaceDir(space);
-  const zip = new JSZip();
+  const rows=await query<{path:string;body:string|null;sha256:string|null;updated_at:Date}>(
+    `SELECT CASE WHEN p.kind='artifact' THEN c.path||'.md' ELSE c.path END AS path,
+       CASE WHEN p.kind='artifact' THEN '# '||p.title||E'\n\n['||p.title||']('||$2||'/s/'||p.space_slug||'/p/'||p.id||')' ELSE c.body END AS body,
+       c.blob_sha256 AS sha256,c.updated_at FROM page_content c JOIN pages_index p ON p.id=c.page_id WHERE c.space_slug=$1 AND NOT c.deleted
+     UNION ALL SELECT '.folio/'||c.path||'.props.yaml',c.properties,NULL,c.updated_at FROM page_content c JOIN pages_index p ON p.id=c.page_id WHERE c.space_slug=$1 AND NOT c.deleted AND c.properties<>''
+     UNION ALL SELECT path,NULL,sha256,mtime FROM space_files WHERE space_slug=$1 AND NOT deleted
+     UNION ALL SELECT '.folio/'||name,content,NULL,now() FROM space_settings WHERE space_slug=$1`,[space,appUrl]);
 
-  async function addDirectory(absDir: string, relDir: string): Promise<void> {
-    const names = (await fs.readdir(absDir)).sort((a, b) => a.localeCompare(b));
-    for (const name of names) {
-      if (name === '.git') continue;
-      const abs = path.join(absDir, name);
-      const rel = relDir ? `${relDir}/${name}` : name;
-      const stat = await fs.lstat(abs);
-      if (stat.isSymbolicLink()) continue;
-      if (stat.isDirectory()) await addDirectory(abs, rel);
-      else if (stat.isFile()) zip.file(rel, await fs.readFile(abs), { date: stat.mtime });
-    }
+  const zip=new JSZip();
+
+  for(const row of rows) {
+    const bytes=row.sha256 ? (await getAsset(row.sha256))?.data : Buffer.from(row.body ?? '');
+
+    if(!bytes) throw notFound('asset');
+    zip.file(row.path,bytes,{date:new Date(row.updated_at)});
   }
 
-  await addDirectory(root, '');
-  return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE', compressionOptions: { level: 6 } });
+  return zip.generateAsync({type:'nodebuffer',compression:'DEFLATE',compressionOptions:{level:6}});
 }

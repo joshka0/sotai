@@ -1,14 +1,14 @@
-# Folio for onboarding
+# Sotai for onboarding
 
-A way to run onboarding out of Folio: a space with the materials a newcomer needs, a form for the end of the first week, and an assistant that answers from those pages and tells you what the pages could not answer.
+A way to run onboarding out of Sotai: a space with the materials a newcomer needs, a form for the end of the first week, and an assistant that answers from those pages and tells you what the pages could not answer.
 
-This folder is a description of the package and starter pages for the assistant. It is not a one-click template: Folio has no template gallery yet, so you create the space and paste the pages. The parts below all exist in Folio today.
+This folder is a description of the package and starter pages for the assistant. It is not a one-click template: Sotai has no template gallery yet, so you create the space and paste the pages. The parts below all exist in Sotai today.
 
-Auth: none to set up for the built-in assistant (each person uses their own Folio account). External agents use a personal access token, see the other folders.
+Auth: none to set up for the built-in assistant (each person uses their own Sotai account). External agents use a personal access token, see the other folders.
 
 ## What the package is
 
-| Part | What it is in Folio |
+| Part | What it is in Sotai |
 |---|---|
 | Materials | Ordinary pages in one space: welcome, a 30/60/90 plan, the product in one page, objections and answers, prices, the process, a glossary |
 | Week-one check | A data table with a form on top of it: the newcomer answers on Friday, the manager reads the rows (and the table can be closed to the newcomer) |
@@ -27,18 +27,14 @@ The loop that makes it worth doing: the newcomer does not just read, they show w
 5. Turn on the assistant: **Account, AI assistant**, and connect a Cursor key (a personal one, or an instance-wide key the operator sets with `CURSOR_API_KEY`). The newcomer opens **Ask AI** and asks.
 6. As a manager open **Account, Assistant analytics** and read **Questions without an answer** each week.
 
-What to know before you do: the built-in assistant sends the pages it works with to Cursor, and Cursor is the only provider for now. Without a subscription everything else in Folio works as usual.
+What to know before you do: the built-in assistant sends the pages it works with to Cursor, and Cursor is the only provider for now. Without a subscription everything else in Sotai works as usual.
 
 ## Without the built-in assistant
 
 An external agent can answer from the same pages: connect Claude Code, Cursor, Open WebUI or another client with a **read** token of the newcomer's own user (see the other folders here). It works the same, with two differences:
 
-- Folio does not record questions without an answer for an external agent. That tool exists only in the built-in assistant.
+- Sotai does not record questions without an answer for an external agent. That tool exists only in the built-in assistant.
 - The `.agent` pages are not visible to external agents. Put the rules in an ordinary page, `agent-pages/agent-playbook.md` in this folder, and say in the client's rule or system prompt: *Read the page "Agent playbook" first.* That also lets the team edit the rules in the browser.
-
-## Try the shape on the public demo
-
-<https://demo.foliowiki.online>, pick Sam on the sign-in screen. The demo is a handbook for Folio itself. Look at how a space is organised: the tree of pages, a table with a form, a whiteboard, and the `.agent` folder in the handbook space (Sam is an administrator there, so it is visible). The built-in assistant and API tokens are switched off on the demo, so you can read the setup but not ask the assistant. The login is shared and the data resets every 24 hours: do not enter personal data.
 
 ## Files
 

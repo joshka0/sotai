@@ -12,13 +12,16 @@ import type { Extension } from '@codemirror/state';
 import { EditorView, hoverTooltip, type Tooltip } from '@codemirror/view';
 import type { PageDoc, PageMeta } from '@shared/contracts';
 import { Markdown } from '../markdown';
+import { registerSessionCache } from '../sessionCaches';
 import { t } from './i18n';
 import { pageContextFacet } from './live-preview';
 import { dirname, normalizeRelative } from './paths';
 import { mountReact, unmountReact } from './react-host';
 
 const HOVER_DELAY_MS = 400;
+
 const PREVIEW_LINES = 15;
+
 const CACHE_LIMIT = 50;
 
 export interface LinkPreview {
@@ -37,14 +40,18 @@ const EXTERNAL = /^(?:[a-zA-Z][a-zA-Z0-9+.-]*:|\/\/|\/)/;
  */
 export function linkTargetPath(url: string, pagePath: string): string | null {
   const raw = url.trim().replace(/^<(.*)>$/, '$1');
+
   if (!raw || raw.startsWith('#')) return null;
+
   if (EXTERNAL.test(raw)) return null;
 
   const withoutHash = raw.split('#')[0].split('?')[0];
+
   if (!withoutHash.toLowerCase().endsWith('.md')) return null;
 
   const dir = dirname(pagePath);
   const joined = normalizeRelative(dir ? `${dir}/${withoutHash}` : withoutHash);
+
   return joined || null;
 }
 
@@ -55,7 +62,9 @@ export function stripLeadingHeading(markdown: string): string {
 
 export function firstLines(markdown: string, count = PREVIEW_LINES): string {
   const lines = markdown.split('\n');
+
   if (lines.length <= count) return markdown;
+
   return `${lines.slice(0, count).join('\n')}\n`;
 }
 
@@ -68,6 +77,7 @@ export function firstLines(markdown: string, count = PREVIEW_LINES): string {
  */
 export function hoverPreviewsSupported(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return true;
+
   return !window.matchMedia('(hover: none)').matches;
 }
 
@@ -87,19 +97,23 @@ export class LruCache<V> {
 
   get(key: string): V | undefined {
     const value = this.entries.get(key);
+
     // Re-insert so recently used keys move to the young end.
     if (value !== undefined) {
       this.entries.delete(key);
       this.entries.set(key, value);
     }
+
     return value;
   }
 
   set(key: string, value: V): void {
     this.entries.delete(key);
     this.entries.set(key, value);
+
     while (this.entries.size > this.limit) {
       const oldest = this.entries.keys().next();
+
       if (oldest.done) break;
       this.entries.delete(oldest.value);
     }
@@ -118,20 +132,28 @@ export class LruCache<V> {
 
 const previews = new LruCache<Promise<LinkPreview | null>>(CACHE_LIMIT);
 
+let cacheGeneration = 0;
+
 export function clearPreviewCache(): void {
+  cacheGeneration += 1;
   previews.clear();
 }
 
-async function load(space: string, path: string): Promise<LinkPreview | null> {
+registerSessionCache(clearPreviewCache);
+
+async function load(space: string, path: string, generation: number): Promise<LinkPreview | null> {
   const query = `space=${encodeURIComponent(space)}&path=${encodeURIComponent(path)}`;
   const resolved = await fetch(`/api/resolve?${query}`, { credentials: 'same-origin' });
+
   if (!resolved.ok) return null;
   const meta = (await resolved.json()) as PageMeta;
-  if (!meta?.id) return null;
+
+  if (generation !== cacheGeneration || !meta?.id) return null;
 
   const page = await fetch(`/api/pages/${encodeURIComponent(meta.id)}`, {
     credentials: 'same-origin',
   });
+
   if (!page.ok) return null;
   const doc = (await page.json()) as PageDoc;
 
@@ -145,11 +167,14 @@ async function load(space: string, path: string): Promise<LinkPreview | null> {
 function preview(space: string, path: string): Promise<LinkPreview | null> {
   const key = `${space}\u0000${path}`;
   const cached = previews.get(key);
+
   if (cached) return cached;
   // A rejected request must not poison the entry forever, so failures memoise
   // as null and are retried after eviction.
-  const pending = load(space, path).catch(() => null);
+  const generation = cacheGeneration;
+  const pending = load(space, path, generation).then(result => generation === cacheGeneration ? result : null).catch(() => null);
   previews.set(key, pending);
+
   return pending;
 }
 
@@ -167,36 +192,42 @@ interface LinkAtPos {
  */
 function linkAt(view: EditorView, pos: number): LinkAtPos | null {
   const tree = syntaxTree(view.state);
+
   for (const side of [1, -1] as const) {
     for (let node = tree.resolveInner(pos, side); node; node = node.parent!) {
       if (node.name === 'Link') {
         const url = node.getChild('URL');
+
         if (!url) return null;
+
         return { url: view.state.sliceDoc(url.from, url.to), from: node.from, to: node.to };
       }
+
       if (!node.parent) break;
     }
   }
+
   return null;
 }
 
 function card(modifier: string): HTMLElement {
   const dom = document.createElement('div');
-  dom.className = `cm-folio-preview ${modifier}`;
+  dom.className = `cm-sotai-preview ${modifier}`;
+
   return dom;
 }
 
 function fill(dom: HTMLElement, data: LinkPreview, space: string): void {
-  dom.classList.remove('cm-folio-preview--loading');
+  dom.classList.remove('cm-sotai-preview--loading');
   dom.replaceChildren();
 
   const title = document.createElement('div');
-  title.className = 'cm-folio-preview__title';
+  title.className = 'cm-sotai-preview__title';
   title.textContent = data.title;
   dom.appendChild(title);
 
   const body = document.createElement('div');
-  body.className = 'cm-folio-preview__body';
+  body.className = 'cm-sotai-preview__body';
   dom.appendChild(body);
 
   // Markdown uses react-router hooks and the tooltip lives outside the app's
@@ -215,14 +246,15 @@ function previewTooltip(space: string, target: string, from: number, to: number)
     end: to,
     above: true,
     create() {
-      const dom = card('cm-folio-preview--loading');
+      const dom = card('cm-sotai-preview--loading');
       dom.textContent = t('preview.loading');
 
       void preview(space, target).then((data) => {
         if (!dom.isConnected) return;
+
         if (data) fill(dom, data, space);
         else {
-          dom.className = 'cm-folio-preview cm-folio-preview--missing';
+          dom.className = 'cm-sotai-preview cm-sotai-preview--missing';
           dom.textContent = t('preview.missing');
         }
       });
@@ -230,7 +262,8 @@ function previewTooltip(space: string, target: string, from: number, to: number)
       return {
         dom,
         destroy() {
-          const body = dom.querySelector<HTMLElement>('.cm-folio-preview__body');
+          const body = dom.querySelector<HTMLElement>('.cm-sotai-preview__body');
+
           if (body) unmountReact(body);
         },
       };
@@ -245,11 +278,15 @@ export function linkPreview(): Extension {
       try {
         if (!hoverPreviewsSupported()) return null;
         const link = linkAt(view, pos);
+
         if (!link) return null;
         const { space, pagePath } = view.state.facet(pageContextFacet);
+
         if (!space) return null;
         const target = linkTargetPath(link.url, pagePath);
+
         if (!target) return null;
+
         // Anchored to the link itself, so the card follows the link and not the
         // whole line when the pointer moves on.
         return previewTooltip(space, target, link.from, link.to);

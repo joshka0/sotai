@@ -9,7 +9,7 @@
  * `docs/spec.md` §3.2 reserved a `status` directive from the start. The text
  * form `:name[label]{attrs}` is the one remark-directive accepts for inline
  * content (the spec's old `::status{…}Text::` sketch is not parseable).
- * Outside Folio the source degrades to readable text — `:status[Selected]` —
+ * Outside Sotai the source degrades to readable text — `:status[Selected]` —
  * and the label is always the first thing in it.
  *
  * The text is stored exactly as typed; upper case is a presentation detail
@@ -19,7 +19,9 @@
 
 /** Confluence's six lozenge colours, in palette order. `grey` is the default. */
 export const STATUS_COLORS = ['grey', 'blue', 'green', 'yellow', 'red', 'purple'] as const;
+
 export type StatusColor = (typeof STATUS_COLORS)[number];
+
 export const DEFAULT_STATUS_COLOR: StatusColor = 'grey';
 
 /**
@@ -29,7 +31,9 @@ export const DEFAULT_STATUS_COLOR: StatusColor = 'grey';
  */
 export function resolveStatusColor(raw: string | null | undefined): StatusColor {
   const value = (raw ?? '').trim().toLowerCase();
+
   if (value === 'gray') return 'grey';
+
   return (STATUS_COLORS as readonly string[]).includes(value) ? (value as StatusColor) : DEFAULT_STATUS_COLOR;
 }
 
@@ -47,15 +51,16 @@ export const STATUS_PALETTE: Record<StatusColor, { bg: string; fg: string }> = {
   purple: { bg: '#eae6ff', fg: '#403294' },
 };
 
-/** Class list of the rendered badge, everywhere: `folio-status folio-status--green`. */
+/** Class list of the rendered badge, everywhere: `sotai-status sotai-status--green`. */
 export function statusClassNames(color: string | null | undefined): string[] {
-  return ['folio-status', `folio-status--${resolveStatusColor(color)}`];
+  return ['sotai-status', `sotai-status--${resolveStatusColor(color)}`];
 }
 
 /** `{color=green}` / `{color="green"}` / `{color='green'}` -> `green`; null when no colour is given. */
 export function parseStatusAttrs(attrs: string | null | undefined): string | null {
   if (!attrs) return null;
   const match = /(?:^|[\s,])colou?r\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`}]+))/i.exec(attrs);
+
   return match ? (match[1] ?? match[2] ?? match[3] ?? '') : null;
 }
 
@@ -68,6 +73,7 @@ export function parseStatusAttrs(attrs: string | null | undefined): string | nul
  * (raw HTML) and `&` (character references). Everything else is stored as is.
  */
 const LABEL_ESCAPE_RE = /[\\[\]*_`~<&]/g;
+
 const LABEL_UNESCAPE_RE = /\\([\\[\]*_`~<&])/g;
 
 /** Collapses line breaks and runs of whitespace: a status is a single inline word group. */
@@ -87,6 +93,7 @@ export function unescapeStatusLabel(raw: string): string {
 export function serializeStatus(label: string, color: string | null | undefined = DEFAULT_STATUS_COLOR): string {
   const resolved = resolveStatusColor(color);
   const attrs = resolved === DEFAULT_STATUS_COLOR ? '' : `{color=${resolved}}`;
+
   return `:status[${escapeStatusLabel(label)}]${attrs}`;
 }
 
@@ -106,7 +113,9 @@ export interface ParsedStatus {
 /** Parses a tag that STARTS at the beginning of `text`, or returns null. */
 export function parseStatusAt(text: string): ParsedStatus | null {
   const match = new RegExp(`^${STATUS_SOURCE}`).exec(text);
+
   if (!match) return null;
+
   return {
     label: unescapeStatusLabel(match[1]),
     color: resolveStatusColor(parseStatusAttrs(match[2])),
@@ -122,6 +131,7 @@ export function parseStatusAt(text: string): ParsedStatus | null {
  */
 export function stripStatusDirectives(markdown: string): string {
   if (!markdown.includes(':status[')) return markdown;
+
   return markdown.replace(new RegExp(STATUS_SOURCE, 'g'), (_whole, label: string) => unescapeStatusLabel(label));
 }
 
@@ -146,35 +156,43 @@ interface MdastLike {
  * A remark plugin for the export pipelines (PDF print), which — unlike the
  * reading view — do not run remark-directive: `:status[Text]{color=…}` is
  * still sitting inside a `text` node there. It splits such nodes and puts a
- * `folioStatus` node in the gap, hinted (`data.hName`) to render as
- * `<span class="folio-status folio-status--…">`. Code and raw HTML are
+ * `sotaiStatus` node in the gap, hinted (`data.hName`) to render as
+ * `<span class="sotai-status sotai-status--…">`. Code and raw HTML are
  * different node types and never reach it.
  */
 export function remarkStatusInText() {
   const walk = (parent: MdastLike): void => {
     if (!parent.children) return;
     const next: MdastLike[] = [];
+
     for (const child of parent.children) {
       if (child.type !== 'text' || !child.value?.includes(':status[')) {
         walk(child);
         next.push(child);
         continue;
       }
+
       let last = 0;
+
       for (const match of child.value.matchAll(DECODED_STATUS_RE)) {
         const label = cleanStatusLabel(match[1]);
+
         if (!label) continue;
+
         if (match.index > last) next.push({ type: 'text', value: child.value.slice(last, match.index) });
         next.push({
-          type: 'folioStatus',
+          type: 'sotaiStatus',
           children: [{ type: 'text', value: label }],
           data: { hName: 'span', hProperties: { className: statusClassNames(parseStatusAttrs(match[2])) } },
         });
         last = match.index + match[0].length;
       }
+
       if (last < child.value.length) next.push({ type: 'text', value: child.value.slice(last) });
     }
+
     parent.children = next;
   };
+
   return (tree: MdastLike): void => walk(tree);
 }

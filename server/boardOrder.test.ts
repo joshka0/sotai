@@ -88,6 +88,7 @@ describe('orderBoardElements', () => {
       box('z-sent-to-back', 'a0'),
       label('t-z-sent-to-back', 'z-sent-to-back', 'a1'),
     ]);
+
     expect(ids(out)).toEqual(['z-sent-to-back', 't-z-sent-to-back', 'a', 't-a']);
   });
 

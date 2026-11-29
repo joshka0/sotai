@@ -3,15 +3,18 @@
  * The Ask / Agent mode switch of the chat panel is translated (it used to show
  * the English words in uk).
  */
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import i18next from 'i18next';
-import type { AssistantSettings } from '@shared/contracts';
+import type { AssistantSettings, CursorAssistantSettings } from '@shared/contracts';
 import { ToastProvider } from '../ui/Toast';
 import '../i18n/register';
+import { FixedSession } from '../fk/session/acceptance.steps';
 import { AssistantPanel } from './AssistantPanel';
+import { loadLanguage } from '../../i18n/load';
+import russian from '../i18n/ru.json';
 
 vi.mock('./runState', () => ({
   useAssistantRun: () => ({
@@ -27,8 +30,8 @@ vi.mock('./runState', () => ({
   }),
 }));
 
-const SETTINGS: AssistantSettings = {
-  provider: 'CURSOR',
+const SETTINGS: CursorAssistantSettings = {
+  runtime: 'cursor',
   model: 'auto',
   apiKeyConfigured: true,
   apiKeySource: 'personal',
@@ -47,14 +50,20 @@ beforeEach(() => {
   localStorage.clear();
   window.matchMedia ??= ((query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
   Element.prototype.scrollIntoView ??= () => {};
+
   vi.stubGlobal(
     'fetch',
     vi.fn(async (input: RequestInfo | URL) => {
       const url = typeof input === 'string' ? input : input.toString();
+
       if (url === '/api/assistant/settings') return jsonResponse(SETTINGS);
+
       if (url.startsWith('/api/assistant/chat')) return jsonResponse({ conversationId: null, title: '', model: 'auto', messages: [] });
+
       if (url === '/api/assistant/conversations') return jsonResponse({ items: [] });
+
       if (url === '/api/spaces') return jsonResponse({ spaces: [] });
+
       return jsonResponse({});
     }),
   );
@@ -73,30 +82,30 @@ function renderPanel() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
-      <ToastProvider>
+      <FixedSession><ToastProvider>
         <MemoryRouter>
           <AssistantPanel open onClose={() => {}} />
         </MemoryRouter>
-      </ToastProvider>
+      </ToastProvider></FixedSession>
     </QueryClientProvider>,
   );
 }
 
-// Written as escapes: the public repository allows Cyrillic only in data files, and a language's bundle
-// may be absent from a build (those cases skip themselves then).
-const UK_ASK = '\u0417\u0430\u043f\u0438\u0442\u0430\u0442\u0438'; // uk "Ask"
-const AGENT = '\u0410\u0433\u0435\u043d\u0442'; // uk "Agent"
+// A language's bundle may be absent from a build (those cases skip themselves then). Russian, downloaded on demand,
+// spells neither label as English does (German writes "Agent").
+beforeAll(() => loadLanguage('ru'));
 
 describe('AssistantPanel mode switch labels', () => {
   it.each([
     ['en', 'Ask', 'Agent'],
-    ['uk', UK_ASK, AGENT],
+    ['ru', russian.assistant.chat.modes.ask, russian.assistant.chat.modes.agent],
   ])('renders %s labels', async (lang, ask, agent) => {
     if (lang !== 'en' && !i18next.hasResourceBundle(lang, 'app')) return;
     await i18next.changeLanguage(lang);
     renderPanel();
     expect(await screen.findByRole('button', { name: ask })).toBeTruthy();
     expect(screen.getByRole('button', { name: agent })).toBeTruthy();
+
     if (lang !== 'en') {
       expect(screen.queryByRole('button', { name: 'Ask' })).toBeNull();
       expect(screen.queryByRole('button', { name: 'Agent' })).toBeNull();

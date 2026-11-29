@@ -20,20 +20,22 @@ import { recordAudit } from './audit.js';
 import * as session from './auth/session.js';
 import { assertNotDemoAccount } from './demo.js';
 import { badRequest } from './errors.js';
-import type { GitIdentity } from './git.js';
 import { AppearanceConflictError, deleteAsset, readAppearance, uploadAsset, writeAppearance } from './spaceAppearance.js';
 import { parseBody, queryString } from './validate.js';
 
-function actorOf(request: FastifyRequest): GitIdentity {
+function actorOf(request: FastifyRequest): Pick<import('../shared/contracts.js').User, 'name' | 'email'> {
   return { name: request.authUser!.name, email: request.authUser!.email };
 }
 
 async function guard(request: FastifyRequest, write: boolean): Promise<string> {
   const { space } = request.params as { space: string };
+
   if (write) assertNotDemoAccount(request.authUser!, 'Editing site settings');
   session.requireCookieAuth(request);
   await session.requireSpaceRole(request, space, 'admin');
+
   if (write) session.requireWriteScope(request);
+
   return space;
 }
 
@@ -43,15 +45,18 @@ const RAW_ASSET_TYPES = /^(?:image\/|font\/|application\/(?:x-)?font|application
 export function registerSpaceAppearanceRoutes(app: FastifyInstance): void {
   app.get('/api/spaces/:space/appearance', async (request) => {
     const space = await guard(request, false);
+
     return readAppearance(space);
   });
 
   app.put('/api/spaces/:space/appearance', async (request, reply) => {
     const space = await guard(request, true);
     const body = parseBody(putAppearanceBodySchema, request.body);
+
     try {
-      const state = await writeAppearance(space, actorOf(request), body.changes);
+      const state = await writeAppearance(space, body.changes);
       recordAudit(request.authUser!.id, 'space.appearance', space, { files: body.changes.map((c) => c.file) });
+
       return state;
     } catch (err) {
       if (err instanceof AppearanceConflictError) return reply.status(409).send({ error: err.message, ...err.current });
@@ -69,21 +74,27 @@ export function registerSpaceAppearanceRoutes(app: FastifyInstance): void {
       let name = queryString(query, 'name').trim();
       const replace = ['1', 'true', 'yes'].includes(queryString(query, 'replace').toLowerCase());
       let bytes: Buffer;
+
       if (request.isMultipart()) {
         const file = await request.file({ limits: { fileSize: SITE_ASSET_MAX_BYTES + 1 } });
+
         if (!file) throw badRequest('no file uploaded (expected multipart field "file")');
         bytes = await file.toBuffer();
+
         if (file.file.truncated || bytes.length > SITE_ASSET_MAX_BYTES) bytes = Buffer.alloc(SITE_ASSET_MAX_BYTES + 1);
+
         if (!name) name = file.filename;
       } else if (Buffer.isBuffer(request.body)) {
         bytes = request.body;
       } else {
         throw badRequest('send the file as the request body with its Content-Type, or as multipart field "file"');
       }
+
       if (!name) throw badRequest('name is required');
       const info = await uploadAsset(space, actorOf(request), name, bytes, replace);
       recordAudit(request.authUser!.id, 'space.appearance', space, { files: [`assets/${name}`], action: replace ? 'replace' : 'add' });
       reply.status(201);
+
       return info;
     });
   });
@@ -93,6 +104,7 @@ export function registerSpaceAppearanceRoutes(app: FastifyInstance): void {
     const { name } = request.params as { name: string };
     await deleteAsset(space, actorOf(request), name);
     recordAudit(request.authUser!.id, 'space.appearance', space, { files: [`assets/${name}`], action: 'remove' });
+
     return reply.status(204).send();
   });
 }

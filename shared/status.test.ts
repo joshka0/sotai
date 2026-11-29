@@ -19,6 +19,7 @@ import {
 describe('resolveStatusColor', () => {
   it('knows the six Confluence colours', () => {
     expect([...STATUS_COLORS]).toEqual(['grey', 'blue', 'green', 'yellow', 'red', 'purple']);
+
     for (const color of STATUS_COLORS) expect(resolveStatusColor(color)).toBe(color);
   });
 
@@ -38,9 +39,9 @@ describe('resolveStatusColor', () => {
 
 describe('statusClassNames', () => {
   it('always carries the base class and the resolved colour', () => {
-    expect(statusClassNames('green')).toEqual(['folio-status', 'folio-status--green']);
-    expect(statusClassNames('nope')).toEqual(['folio-status', 'folio-status--grey']);
-    expect(statusClassNames(undefined)).toEqual(['folio-status', 'folio-status--grey']);
+    expect(statusClassNames('green')).toEqual(['sotai-status', 'sotai-status--green']);
+    expect(statusClassNames('nope')).toEqual(['sotai-status', 'sotai-status--grey']);
+    expect(statusClassNames(undefined)).toEqual(['sotai-status', 'sotai-status--grey']);
   });
 });
 
@@ -130,18 +131,18 @@ describe('remarkStatusInText (export pipelines, no remark-directive)', () => {
 
   it('renders the tag as a coloured span and keeps the surrounding text', () => {
     expect(html('Level: :status[Must have]{color=red} now')).toBe(
-      '<p>Level: <span class="folio-status folio-status--red">Must have</span> now</p>',
+      '<p>Level: <span class="sotai-status sotai-status--red">Must have</span> now</p>',
     );
   });
 
   it('works inside a table cell and for two tags in one line', () => {
     const out = html('| a |\n| - |\n| :status[A]{color=green} :status[B] |');
-    expect(out).toContain('<span class="folio-status folio-status--green">A</span>');
-    expect(out).toContain('<span class="folio-status folio-status--grey">B</span>');
+    expect(out).toContain('<span class="sotai-status sotai-status--green">A</span>');
+    expect(out).toContain('<span class="sotai-status sotai-status--grey">B</span>');
   });
 
   it('does not touch code', () => {
     const out = html('`:status[x]` and\n\n```\n:status[y]\n```');
-    expect(out).not.toContain('folio-status');
+    expect(out).not.toContain('sotai-status');
   });
 });

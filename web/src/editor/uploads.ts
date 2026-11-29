@@ -1,14 +1,16 @@
 /**
  * Pasting and dropping files into the page.
  *
- * The upload is the only side effect; everything that reaches the document goes
- * through a normal `view.dispatch`, so it lands in Yjs and the undo history like
- * anything the user typed. A placeholder line marks the spot while the request
- * is in flight and is re-located by exact text match at commit time — if the
- * author deleted it meanwhile, nothing is inserted.
+ * Files go through the attachment pipeline (attachments.ts): a local pending
+ * item per file, and one ordinary dispatch of the final Markdown once the server
+ * has committed the file. Rich HTML paste converts the HTML first and then
+ * uploads its embedded data-URL images through the same uploader.
  */
 import { EditorView } from '@codemirror/view';
 import type { Extension } from '@codemirror/state';
+import type { UploadAssetResponse } from '@shared/contracts';
+import { captureSession, captureSessionRevision, isCurrentSessionRevision, sessionSignal } from '../app/fk/session/unauthorized';
+import { attachFiles, attachments, uploadAsset, type AssetUploader } from './attachments';
 import { t } from './i18n';
 import { liveModeFacet, pageContextFacet } from './live-preview';
 import { showToast } from './toast';
@@ -16,7 +18,7 @@ import { formatLinkTarget, relativePath } from './paths';
 import {
   convertClipboardHtml,
   htmlHasRichFormatting,
-  isFolioClipboardHtml,
+  isSotaiClipboardHtml,
   looksLikeMarkdown,
   type ConvertedClipboardHtml,
 } from './html-paste';
@@ -27,24 +29,7 @@ export interface TextEdit {
   insert: string;
 }
 
-/**
- * What an upload resolved to. `url` is always usable on this origin; `path` is set
- * only for a repo-mode upload (a space that keeps its images in the repository):
- * the file's path relative to the space's content root, e.g. `assets/x.png`.
- */
-export interface UploadedAsset {
-  url: string;
-  path?: string;
-}
-
-/** Uploads a file and resolves to the URL the server assigned it (a bare string, or the richer {url, path?}). */
-export type AssetUploader = (space: string, file: File) => Promise<string | UploadedAsset>;
-
 /* ----------------------------------------------------------------- pure -- */
-
-export function placeholderFor(filename: string): string {
-  return `![${t('upload.placeholder', { name: filename })}]()`;
-}
 
 /** Filename without its extension, made safe to sit inside `![...]`. */
 export function altTextFor(filename: string): string {
@@ -57,20 +42,23 @@ export function linkTextFor(filename: string): string {
 }
 
 function sanitizeLabel(text: string): string {
-  return text.replace(/[[\]\r\n]/g, ' ').replace(/\s+/g, ' ').trim();
+  return text.replace(/[[\]\\\r\n]/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
 /**
- * The link target to write into the page for an uploaded file. A store-mode
- * upload (no `path`) keeps the server's URL exactly as it came back. A repo-mode
- * upload is written as a link RELATIVE to the page (`../assets/x.png` for a page
- * at `guides/setup.md`), so the image also renders on GitHub and travels with
- * the docs; Folio resolves such links back to /files/<space>/... itself.
+ * The Markdown link destination to write into the page for an uploaded file.
+ * A store-mode upload (no `path`) keeps the server's URL. A repo-mode upload is
+ * written as a link RELATIVE to the page (`../assets/x.png` for a page at
+ * `guides/setup.md`), so the image also renders on GitHub and travels with the
+ * docs; Sotai resolves such links back to /files/<space>/... itself. Each path
+ * component is URL-encoded (`#` and `%` are file-name characters, not URL
+ * syntax), and a destination Markdown cannot take bare goes in angle brackets.
  */
-export function assetLinkTarget(uploaded: string | UploadedAsset, pagePath: string): string {
-  if (typeof uploaded === 'string') return uploaded;
-  if (!uploaded.path) return uploaded.url;
-  return formatLinkTarget(relativePath(pagePath, uploaded.path));
+export function assetLinkTarget(uploaded: string | Pick<UploadAssetResponse, 'url' | 'path'>, pagePath: string): string {
+  if (typeof uploaded === 'string') return formatLinkTarget(uploaded);
+  if (!uploaded.path) return formatLinkTarget(uploaded.url);
+  const relative = relativePath(pagePath, uploaded.path).split('/').map((part) => (part === '..' ? part : encodeURIComponent(part))).join('/');
+  return formatLinkTarget(relative);
 }
 
 /** The link target comes back ready to use (see assetLinkTarget); never rewrite it. */
@@ -93,26 +81,6 @@ export function lineInsertEdit(line: { from: number; text: string }, pos: number
   };
 }
 
-/**
- * Find the placeholder again and swap it for the final markdown (or for nothing,
- * when the upload failed). `hint` is where it was inserted; the search falls back
- * to the whole document because edits above it may have moved it earlier.
- * Returns null when the placeholder is gone — the author deleted it, so the
- * upload result is simply dropped.
- */
-export function replacePlaceholderEdit(
-  text: string,
-  placeholder: string,
-  replacement: string,
-  hint = 0,
-): TextEdit | null {
-  if (!placeholder) return null;
-  let index = text.indexOf(placeholder, Math.max(0, hint));
-  if (index < 0) index = text.indexOf(placeholder);
-  if (index < 0) return null;
-  return { from: index, to: index + placeholder.length, insert: replacement };
-}
-
 /** Replace a rich-paste image marker after its data URL has been uploaded. */
 export function replaceClipboardImageEdit(text: string, marker: string, url: string): TextEdit | null {
   if (!marker) return null;
@@ -133,61 +101,7 @@ export function isImageFile(file: File): boolean {
   return file.type.startsWith('image/');
 }
 
-/* ---------------------------------------------------------------- upload -- */
-
-export const uploadAsset: AssetUploader = async (space, file) => {
-  const body = new FormData();
-  // Field name must stay "file" — see the multipart handler in server/routes.ts.
-  body.append('file', file, file.name);
-
-  const response = await fetch(`/api/spaces/${encodeURIComponent(space)}/assets`, {
-    method: 'POST',
-    body,
-    credentials: 'same-origin',
-  });
-  if (!response.ok) throw new Error(`upload failed with ${response.status}`);
-
-  const data = (await response.json()) as { url?: unknown; path?: unknown };
-  if (typeof data.url !== 'string' || !data.url) throw new Error('upload response has no url');
-  return typeof data.path === 'string' && data.path ? { url: data.url, path: data.path } : { url: data.url };
-};
-
 /* -------------------------------------------------------------- handling -- */
-
-/** Uploads run one after another so two files never share a placeholder. */
-export async function insertFiles(
-  view: EditorView,
-  files: readonly File[],
-  at: number,
-  upload: AssetUploader,
-): Promise<void> {
-  const { space, pagePath } = view.state.facet(pageContextFacet);
-  let pos = at;
-
-  for (const file of files) {
-    if (!view.dom.isConnected) return; // page switched away mid-upload
-
-    pos = Math.min(pos, view.state.doc.length);
-    const placeholder = placeholderFor(file.name);
-    const edit = lineInsertEdit(view.state.doc.lineAt(pos), pos, placeholder);
-    view.dispatch({ changes: edit });
-    const hint = edit.from + edit.insert.indexOf(placeholder);
-
-    let markdown = '';
-    try {
-      const uploaded = await upload(space, file);
-      markdown = markdownFor(file.name, assetLinkTarget(uploaded, pagePath), isImageFile(file));
-    } catch {
-      if (view.dom.isConnected) showToast(view, t('upload.failed', { name: file.name }));
-    }
-
-    if (!view.dom.isConnected) return;
-    const replace = replacePlaceholderEdit(view.state.doc.toString(), placeholder, markdown, hint);
-    if (!replace) continue;
-    view.dispatch({ changes: replace });
-    pos = replace.from + replace.insert.length;
-  }
-}
 
 function pasteInsertEdit(
   view: EditorView,
@@ -216,18 +130,20 @@ export async function insertConvertedHtml(
   upload: AssetUploader,
 ): Promise<void> {
   if (!converted.markdown) return;
-  const { space, pagePath } = view.state.facet(pageContextFacet);
+  const revision = captureSessionRevision();
+  const { space, pagePath, pageId } = view.state.facet(pageContextFacet);
   view.dispatch({ changes: pasteInsertEdit(view, from, to, converted.markdown, converted.block) });
 
   for (const image of converted.images) {
-    if (!view.dom.isConnected) return;
+    if (!isCurrentSessionRevision(revision) || !view.dom.isConnected) return;
     let url = '';
     try {
-      url = assetLinkTarget(await upload(space, image.file), pagePath);
+      url = assetLinkTarget(await upload(space, pageId, image.file, AbortSignal.timeout(10 * 60_000)), pagePath);
     } catch {
+      if (!isCurrentSessionRevision(revision) || !view.dom.isConnected) return;
       showToast(view, t('upload.failed', { name: image.file.name }));
     }
-    if (!view.dom.isConnected) return;
+    if (!isCurrentSessionRevision(revision) || !view.dom.isConnected) return;
     const edit = replaceClipboardImageEdit(view.state.doc.toString(), image.marker, url);
     if (edit) view.dispatch({ changes: edit });
   }
@@ -237,7 +153,10 @@ export async function insertConvertedHtml(
  * Slash-menu entry point: ask for files, then run the same upload pipeline that
  * paste and drop use. Cancelling the dialog inserts nothing.
  */
-export function pickImageFiles(view: EditorView, upload: AssetUploader = uploadAsset): void {
+export function pickImageFiles(view: EditorView): void {
+  const stamp = captureSession();
+  const revision = captureSessionRevision();
+  const signal = stamp ? sessionSignal(stamp) : undefined;
   const input = document.createElement('input');
   input.type = 'file';
   input.accept = 'image/*';
@@ -247,12 +166,14 @@ export function pickImageFiles(view: EditorView, upload: AssetUploader = uploadA
   input.style.opacity = '0';
   document.body.appendChild(input);
 
-  const cleanup = () => input.remove();
+  const cleanup = () => { signal?.removeEventListener('abort', cleanup); input.remove(); };
+  if (signal?.aborted) { cleanup(); return; }
+  signal?.addEventListener('abort', cleanup, { once: true });
   input.addEventListener('cancel', cleanup);
   input.addEventListener('change', () => {
     const chosen = filesFrom(input.files);
     cleanup();
-    if (chosen.length === 0) return;
+    if (!isCurrentSessionRevision(revision) || !view.dom.isConnected || chosen.length === 0) return;
 
     // `accept` is a hint, not a guarantee: most pickers let you override it.
     const images = chosen.filter(isImageFile);
@@ -262,7 +183,7 @@ export function pickImageFiles(view: EditorView, upload: AssetUploader = uploadA
     if (images.length === 0) return;
 
     view.focus();
-    void insertFiles(view, images, view.state.selection.main.head, upload);
+    void attachFiles(view, images, view.state.selection.main.head);
   });
 
   input.click();
@@ -276,18 +197,25 @@ function hasFiles(transfer: DataTransfer | null): boolean {
   return !!transfer && Array.from(transfer.types).includes('Files');
 }
 
+function hasText(transfer: DataTransfer | null): boolean {
+  return !!transfer && (transfer.getData('text/plain') !== '' || transfer.getData('text/html') !== '');
+}
+
 /**
- * Paste and drop handling. Pasted non-images are left to CodeMirror (a copied
- * spreadsheet cell should stay text); dropped non-images are uploaded and
- * inserted as a plain link.
+ * Paste and drop handling. Pasted images become attachments, and so do other
+ * pasted files when the clipboard carries no text: a copied spreadsheet cell
+ * keeps its text paste. Dropped files are all attached; non-images become links.
  */
 export function assetUploads(upload: AssetUploader = uploadAsset): Extension {
-  return EditorView.domEventHandlers({
+  return [attachments(upload), EditorView.domEventHandlers({
     paste(event, view) {
-      const images = filesFrom(event.clipboardData?.files).filter(isImageFile);
-      if (images.length > 0) {
+      const files = filesFrom(event.clipboardData?.files);
+      const images = files.filter(isImageFile);
+      // An image file wins over the HTML/text twins that describe the same image.
+      const chosen = images.length > 0 ? images : hasText(event.clipboardData) ? [] : files;
+      if (chosen.length > 0) {
         event.preventDefault();
-        void insertFiles(view, images, view.state.selection.main.head, upload);
+        void attachFiles(view, chosen, view.state.selection.main.head);
         return true;
       }
 
@@ -300,8 +228,8 @@ export function assetUploads(upload: AssetUploader = uploadAsset): Extension {
       // says, the user wants the raw text. And in live mode, text that already
       // reads as markdown must be pasted verbatim — turndown would escape it.
       if (!view.state.facet(liveModeFacet)) return false;
-      // Copied out of Folio's own Live edit: `text/plain` IS the markdown.
-      if (isFolioClipboardHtml(html) && (event.clipboardData?.getData('text/plain') ?? '') !== '') return false;
+      // Copied out of Sotai's own Live edit: `text/plain` IS the markdown.
+      if (isSotaiClipboardHtml(html) && (event.clipboardData?.getData('text/plain') ?? '') !== '') return false;
       // Google Docs' plain-text list/link markup also "looks like markdown",
       // but its HTML twin carries real formatting (links, bold, lists…) that
       // plain text can't — only skip the HTML conversion when the HTML has
@@ -335,8 +263,8 @@ export function assetUploads(upload: AssetUploader = uploadAsset): Extension {
       event.preventDefault();
       const at =
         view.posAtCoords({ x: event.clientX, y: event.clientY }) ?? view.state.selection.main.head;
-      void insertFiles(view, files, at, upload);
+      void attachFiles(view, files, at);
       return true;
     },
-  });
+  })];
 }

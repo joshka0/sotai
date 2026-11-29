@@ -6,6 +6,7 @@
  * better trade than a request per keystroke.
  */
 import type { TreeNode } from '@shared/contracts';
+import { registerSessionCache } from '../sessionCaches';
 
 export interface PageEntry {
   id: string;
@@ -24,15 +25,19 @@ export const INDEX_TTL_MS = 30_000;
  */
 export function flattenTree(nodes: readonly TreeNode[]): PageEntry[] {
   const out: PageEntry[] = [];
+
   const walk = (list: readonly TreeNode[]) => {
     for (const node of list) {
       if (node.kind !== 'folder' && node.path) {
         out.push({ id: node.id, title: node.title, path: node.path, kind: node.kind });
       }
+
       if (node.children?.length) walk(node.children);
     }
   };
+
   walk(nodes);
+
   return out;
 }
 
@@ -49,17 +54,21 @@ async function load(space: string): Promise<PageEntry[]> {
   const response = await fetch(`/api/spaces/${encodeURIComponent(space)}/tree`, {
     credentials: 'same-origin',
   });
+
   if (!response.ok) throw new Error(`tree request failed with ${response.status}`);
   const data = (await response.json()) as { tree?: TreeNode[] };
+
   return flattenTree(data.tree ?? []);
 }
 
 function slotFor(space: string): CacheSlot {
   let slot = cache.get(space);
+
   if (!slot) {
     slot = { at: 0, entries: [], pending: null };
     cache.set(space, slot);
   }
+
   return slot;
 }
 
@@ -67,18 +76,23 @@ function refresh(slot: CacheSlot, space: string): Promise<PageEntry[]> {
   if (slot.pending) return slot.pending;
   slot.pending = load(space)
     .then((entries) => {
+      if (cache.get(space) !== slot) return [];
       slot.entries = entries;
       slot.at = Date.now();
+
       return entries;
     })
     .catch(() => {
+      if (cache.get(space) !== slot) return [];
       // Keep whatever we had; a failed refresh must not empty the picker.
       slot.at = Date.now();
+
       return slot.entries;
     })
     .finally(() => {
       slot.pending = null;
     });
+
   return slot.pending;
 }
 
@@ -89,14 +103,18 @@ function refresh(slot: CacheSlot, space: string): Promise<PageEntry[]> {
  */
 export function pageIndex(space: string, now = Date.now()): PageEntry[] {
   const slot = slotFor(space);
+
   if (now - slot.at >= INDEX_TTL_MS) void refresh(slot, space);
+
   return slot.entries;
 }
 
 /** Resolves once the space has been loaded at least once. */
 export function ensurePageIndex(space: string): Promise<PageEntry[]> {
   const slot = slotFor(space);
+
   if (slot.at === 0 || slot.pending) return refresh(slot, space);
+
   return Promise.resolve(slot.entries);
 }
 
@@ -104,3 +122,5 @@ export function ensurePageIndex(space: string): Promise<PageEntry[]> {
 export function clearPageIndex(): void {
   cache.clear();
 }
+
+registerSessionCache(clearPageIndex);

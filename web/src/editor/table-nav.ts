@@ -30,11 +30,16 @@ export function verticalMove(ref: CellRef, rowCount: number, dir: 1 | -1): CellM
     if (ref.row === HEADER_ROW) {
       return rowCount > 0 ? { kind: 'cell', row: 0, col: ref.col } : { kind: 'newRow', row: 0, col: ref.col };
     }
+
     if (ref.row < rowCount - 1) return { kind: 'cell', row: ref.row + 1, col: ref.col };
+
     return { kind: 'newRow', row: ref.row + 1, col: ref.col };
   }
+
   if (ref.row === HEADER_ROW) return { kind: 'exit' };
+
   if (ref.row === 0) return { kind: 'cell', row: HEADER_ROW, col: ref.col };
+
   return { kind: 'cell', row: ref.row - 1, col: ref.col };
 }
 
@@ -49,10 +54,13 @@ export function verticalMove(ref: CellRef, rowCount: number, dir: 1 | -1): CellM
 export function horizontalMove(ref: CellRef, cols: number, rowCount: number, step: number): CellMove {
   if (cols <= 0) return { kind: 'exit' };
   const index = (ref.row + 1) * cols + ref.col + step;
+
   if (index < 0) return { kind: 'exit' };
+
   if (index >= (rowCount + 1) * cols) {
     // Stepping forward off the end grows the table; anything else leaves it.
     return step > 0 ? { kind: 'newRow', row: rowCount, col: 0 } : { kind: 'exit' };
   }
+
   return { kind: 'cell', row: Math.floor(index / cols) - 1, col: index % cols };
 }

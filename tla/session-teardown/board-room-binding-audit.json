@@ -1,0 +1,35 @@
+{
+  "reviewed_product": "61e87e347081dc7a9cfd8c77b784a277f96a69bf",
+  "previous_binding": "a7a94286008fd0691fbbe48484819b739d96f6fd",
+  "product_commits": [
+    "1c848813cd5a91fd3ab92a37148696882e76a3d9",
+    "61e87e347081dc7a9cfd8c77b784a277f96a69bf"
+  ],
+  "unchanged_anchors": 51,
+  "moved_anchors": 0,
+  "new_sites": {
+    "BOARD_ROOM_LIFETIME_SITE": "web/src/diagrams/boardRoom.ts:35",
+    "BOARD_ROOM_REACT_OWNER_SITE": "web/src/diagrams/boardCollab.ts:122"
+  },
+  "bound_sites": 53,
+  "todo_sites": 0,
+  "changed_product_paths": [
+    "package.json",
+    "package-lock.json",
+    "web/src/diagrams/boardCollab.ts",
+    "web/src/diagrams/boardHeading.ts",
+    "web/src/diagrams/boardRoom.ts",
+    "web/src/diagrams/reactionsModel.ts"
+  ],
+  "unchanged_resolved_dependencies": {
+    "pele": "1.7.0",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "foldkit": "0.168.0",
+    "yjs": "13.6.32",
+    "y-websocket": "2.1.0",
+    "y-indexeddb": "9.0.12",
+    "@tanstack/react-query": "5.101.4",
+    "@excalidraw/excalidraw": "0.18.1"
+  }
+}

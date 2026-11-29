@@ -18,6 +18,7 @@ export function loadEnv(): void {
 
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   let raw: string;
+
   try {
     raw = fs.readFileSync(path.join(root, '.env'), 'utf8');
   } catch {
@@ -26,13 +27,17 @@ export function loadEnv(): void {
 
   for (const line of raw.split('\n')) {
     const trimmed = line.trim();
+
     if (!trimmed || trimmed.startsWith('#')) continue;
     const eq = trimmed.indexOf('=');
+
     if (eq === -1) continue;
     const key = trimmed.slice(0, eq).trim();
     let value = trimmed.slice(eq + 1).trim();
     const quoted = (value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"));
+
     if (quoted) value = value.slice(1, -1);
+
     if (key && process.env[key] === undefined) process.env[key] = value;
   }
 }

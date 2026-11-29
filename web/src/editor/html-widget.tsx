@@ -75,14 +75,17 @@ export class HtmlBlockWidget extends WidgetType {
       // make the decoration give way to the markdown source, which is exactly
       // what a click on the summary must not do.
       event.preventDefault();
+
       if (summaryAt(event.target)) return;
       revealSource(view, wrap);
     });
 
     wrap.addEventListener('click', (event) => {
       const summary = summaryAt(event.target);
+
       if (!summary) return;
       const details = summary.closest('details');
+
       if (!details) return;
       // Toggling by hand rather than letting the disclosure do it: the widget
       // sits inside a `contenteditable` surface, where the browser's own
@@ -97,6 +100,7 @@ export class HtmlBlockWidget extends WidgetType {
 
   destroy(dom: HTMLElement): void {
     const host = dom.querySelector<HTMLElement>('.cm-md-htmlblock__host');
+
     if (host) unmountReact(host);
   }
 }

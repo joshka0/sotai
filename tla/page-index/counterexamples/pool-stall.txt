@@ -1,0 +1,29 @@
+FAIL: Deadlock reached.
+  1. initial state
+       pc = [w1 |-> "start", w2 |-> "start"]
+       rev = [a |-> 1, b |-> 1]
+       ixRev = [a |-> 1, b |-> 1]
+       ixText = [a |-> 1, b |-> 1]
+       ixMeta = [a |-> 1, b |-> 1]
+       ixFm = [a |-> 1, b |-> 1]
+       lnk = << >>
+       lnkGen = << >>
+       frg = << >>
+       pathVer = [a |-> 1, b |-> 1]
+       gen = [s1 |-> 1]
+       lockC = [a |-> "none", b |-> "none"]
+       lockI = [a |-> {}, b |-> {}]
+       lockL = [a |-> "none", b |-> "none"]
+       conns = [w1 |-> 0, w2 |-> 0]
+       fails = 0
+       aborts = 0
+       ext = [ rd |-> [t |-> 0, done |-> FALSE, m |-> 0, f |-> 0],
+  2. content tx: connect
+       pc = [w1 |-> "lockC", w2 |-> "start"]
+       conns = [w1 |-> 1, w2 |-> 0]
+  3. content tx: SELECT page_content FOR UPDATE
+       pc = [w1 |-> "poolRead", w2 |-> "start"]
+       lockC = [a |-> "w1", b |-> "none"]
+  4. content tx: connect
+       pc = [w1 |-> "poolRead", w2 |-> "lockC"]
+       conns = [w1 |-> 1, w2 |-> 1]

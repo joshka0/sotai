@@ -26,6 +26,7 @@ const base = (over: Partial<LabelPlanInput>): LabelPlanInput => ({
   maxLabels: 600,
   ...over,
 });
+
 const ids = (labels: Array<{ id: string }>) => labels.map((l) => l.id);
 
 describe('planLabels: zoom reveals labels', () => {
@@ -58,10 +59,12 @@ describe('planLabels: zoom reveals labels', () => {
 
   it('the fitted overview of a big graph is hubs only, whatever the window size; the reveal zoom is the larger of the threshold and twice the fit', () => {
     const candidates = grid(109);
+
     for (const fitK of [1.0, 0.25]) {
       const overview = planLabels(base({ candidates, total: 109, k: fitK, fitK }));
       expect(overview.length).toBeLessThanOrEqual(hubCount(109) + 8);
     }
+
     // fit 1.0: everything from 2.0 (twice the fit); fit 0.25: everything from the threshold, 1.1
     expect(planLabels(base({ candidates, total: 109, k: 2, fitK: 1 }))).toHaveLength(109);
     expect(planLabels(base({ candidates, total: 109, k: 1.1, fitK: 0.25 }))).toHaveLength(109);
@@ -100,6 +103,7 @@ describe('planLabels: focus', () => {
     const candidates = grid(109);
     const hot = new Set(['n100', 'n101', 'n105']);
     const labels = planLabels(base({ candidates, total: 109, k: 0.3, hot, focusId: 'n100' }));
+
     for (const id of hot) expect(labels.find((l) => l.id === id)).toMatchObject({ alpha: 1, important: true });
     // important ones come first; the others step back
     expect(ids(labels).slice(0, 3).sort()).toEqual(['n100', 'n101', 'n105']);
@@ -124,6 +128,7 @@ describe('planLabels: collisions', () => {
       { id: 'mid', sx: 210, sy: 100, radiusPx: 4, degree: 5, text: 'Middle', isCenter: false },
       { id: 'far', sx: 600, sy: 100, radiusPx: 4, degree: 1, text: 'Far away', isCenter: false },
     ];
+
     const labels = planLabels(base({ candidates: stacked, total: 3, k: 2 }));
     expect(ids(labels)).toEqual(['big', 'far']);
   });

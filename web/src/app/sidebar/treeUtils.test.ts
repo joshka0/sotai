@@ -51,9 +51,9 @@ describe('getTopLevelNodes', () => {
     expect(getTopLevelNodes({ tree: [root] })).toEqual(root.children);
   });
 
-  it('unwraps a single root-index node into its children', () => {
+  it('keeps an index page as an ordinary page', () => {
     const root = node('root', 'index.md', [node('a', 'onboarding.md'), node('b', 'architecture/index.md')]);
-    expect(getTopLevelNodes({ tree: [root] })).toEqual(root.children);
+    expect(getTopLevelNodes({ tree: [root] })).toEqual([root]);
   });
 
   it('uses a flat tree as-is when there is no wrapping root node', () => {
@@ -62,14 +62,15 @@ describe('getTopLevelNodes', () => {
     expect(getTopLevelNodes({ tree: [a, b] })).toEqual([a, b]);
   });
 
-  it('drops a stray literal index.md entry from a flat tree (home is shown separately)', () => {
+  it('keeps a literal index.md entry in a flat tree', () => {
     const home = node('root', 'index.md');
     const a = node('a', 'onboarding.md');
-    expect(getTopLevelNodes({ tree: [home, a] })).toEqual([a]);
+    expect(getTopLevelNodes({ tree: [home, a] })).toEqual([home, a]);
   });
 
-  it('returns an empty list for a space with only an index page', () => {
-    expect(getTopLevelNodes({ tree: [node('root', 'index.md')] })).toEqual([]);
+  it('keeps the only page in a space even when its name is index.md', () => {
+    const root = node('root', 'index.md');
+    expect(getTopLevelNodes({ tree: [root] })).toEqual([root]);
   });
 });
 
@@ -86,6 +87,7 @@ describe('findNodeByPath', () => {
     const tree = [
       node('a', 'docs', [node('dir:docs/api', 'docs/api', [], 'folder'), node('b', 'docs/intro.md')], 'folder'),
     ];
+
     expect(findNodeByPath(tree, 'docs/api')?.id).toBe('dir:docs/api');
     expect(findNodeByPath(tree, 'docs/intro.md')?.id).toBe('b');
     expect(findNodeByPath(tree, 'nope')).toBeUndefined();
@@ -172,10 +174,10 @@ describe('findSpaceRootPage', () => {
  * makes the nesting real for ::pagetree, exports and the folder listing.
  */
 describe('childDirOf', () => {
-  it('a directory index is its directory — children are that directory\'s entries', () => {
-    expect(childDirOf(node('a', 'index.md'))).toBe('');
-    expect(childDirOf(node('a', 'docs/index.md'))).toBe('docs');
-    expect(childDirOf(node('a', 'docs/README.md'))).toBe('docs');
+  it('an index page has a same-stem child directory', () => {
+    expect(childDirOf(node('a', 'index.md'))).toBe('index');
+    expect(childDirOf(node('a', 'docs/index.md'))).toBe('docs/index');
+    expect(childDirOf(node('a', 'docs/README.md'))).toBe('docs/README');
   });
 
   it("a leaf page's children live in the same-named directory next to it (the bug: this returned the leaf's OWN directory)", () => {
@@ -234,18 +236,18 @@ describe('resolvePlusTargetDir — the top «+»\'s "which directory" rule', () 
   });
 
   it('targets INSIDE an index page that already has children', () => {
-    const index = node('i', 'docs/index.md', [node('c', 'docs/nested.md')]);
-    expect(resolvePlusTargetDir([index], 'i', undefined)).toBe('docs');
+    const index = node('i', 'docs/index.md', [node('c', 'docs/index/nested.md')]);
+    expect(resolvePlusTargetDir([index], 'i', undefined)).toBe(index.children.length ? 'docs/index' : 'docs');
   });
 
   it('an index page with no children yet still targets its own directory (nothing else makes sense)', () => {
     const index = node('i', 'docs/index.md', []);
-    expect(resolvePlusTargetDir([index], 'i', undefined)).toBe('docs');
+    expect(resolvePlusTargetDir([index], 'i', undefined)).toBe(index.children.length ? 'docs/index' : 'docs');
   });
 
   it('a README.md is treated as a directory index too, same as index.md', () => {
-    const readme = node('r', 'docs/README.md', [node('c', 'docs/nested.md')]);
-    expect(resolvePlusTargetDir([readme], 'r', undefined)).toBe('docs');
+    const readme = node('r', 'docs/README.md', [node('c', 'docs/README/nested.md')]);
+    expect(resolvePlusTargetDir([readme], 'r', undefined)).toBe('docs/README');
   });
 });
 

@@ -1,0 +1,96 @@
+FAIL: Invariant IndexCoherentAtRest is violated.
+  1. initial state
+       pc = [w1 |-> "start", w2 |-> "start"]
+       rev = [a |-> 1, b |-> 1]
+       ixRev = [a |-> 1, b |-> 1]
+       ixText = [a |-> 1, b |-> 1]
+       ixMeta = [a |-> 1, b |-> 1]
+       ixFm = [a |-> 1, b |-> 1]
+       lnk = << >>
+       lnkGen = << >>
+       frg = << >>
+       pathVer = [a |-> 1, b |-> 1]
+       gen = [s1 |-> 1]
+       lockC = [a |-> "none", b |-> "none"]
+       lockI = [a |-> {}, b |-> {}]
+       lockL = [a |-> "none", b |-> "none"]
+       conns = [w1 |-> 0, w2 |-> 0]
+       fails = 0
+       aborts = 0
+       ext = [ rd |-> [t |-> 0, done |-> FALSE, m |-> 0, f |-> 0],
+  2. content tx: connect
+       pc = [w1 |-> "lockC", w2 |-> "start"]
+       conns = [w1 |-> 1, w2 |-> 0]
+  3. content tx: SELECT page_content FOR UPDATE
+       pc = [w1 |-> "commit", w2 |-> "start"]
+       lockC = [a |-> "w1", b |-> "none"]
+  4. content tx: body, rev COMMIT
+       pc = [w1 |-> "readFm", w2 |-> "start"]
+       rev = [a |-> 2, b |-> 1]
+       lockC = [a |-> "none", b |-> "none"]
+       conns = [w1 |-> 0, w2 |-> 0]
+  5. index: read the committed front matter
+       pc = [w1 |-> "stamp", w2 |-> "start"]
+  6. index: UPDATE pages_index title, search text
+       pc = [w1 |-> "p1begin", w2 |-> "start"]
+       ixText = [a |-> 2, b |-> 1]
+  7. index phase 1: BEGIN
+       pc = [w1 |-> "p1lockI", w2 |-> "start"]
+       conns = [w1 |-> 1, w2 |-> 0]
+  8. content tx: connect
+       pc = [w1 |-> "p1lockI", w2 |-> "lockC"]
+       conns = [w1 |-> 1, w2 |-> 1]
+  9. content tx: SELECT page_content FOR UPDATE
+       pc = [w1 |-> "p1lockI", w2 |-> "commit"]
+       lockC = [a |-> "w2", b |-> "none"]
+ 10. content tx: body, rev COMMIT
+       pc = [w1 |-> "p1lockI", w2 |-> "read"]
+       rev = [a |-> 3, b |-> 1]
+       lockC = [a |-> "none", b |-> "none"]
+       conns = [w1 |-> 1, w2 |-> 0]
+ 11. index: read the committed body
+       pc = [w1 |-> "p1lockI", w2 |-> "stamp"]
+ 12. index: UPDATE pages_index title, search text
+       pc = [w1 |-> "p1lockI", w2 |-> "p1begin"]
+       ixText = [a |-> 3, b |-> 1]
+ 13. index phase 1: BEGIN
+       pc = [w1 |-> "p1lockI", w2 |-> "p1lockI"]
+       conns = [w1 |-> 1, w2 |-> 1]
+ 14. index phase 1: pages_index FOR NO KEY UPDATE
+       pc = [w1 |-> "p1lockI", w2 |-> "p1lockL"]
+       lockI = [a |-> {<<"w2", "NKU">>}, b |-> {}]
+ 15. index phase 1: DELETE own link rows
+       pc = [w1 |-> "p1lockI", w2 |-> "p1commit"]
+       lockL = [a |-> "w2", b |-> "none"]
+ 16. index phase 1: rows, front matter COMMIT
+       pc = [w1 |-> "p1lockI", w2 |-> "resRead"]
+       ixMeta = [a |-> 3, b |-> 1]
+       ixFm = [a |-> 3, b |-> 1]
+       lockI = [a |-> {}, b |-> {}]
+       lockL = [a |-> "none", b |-> "none"]
+       conns = [w1 |-> 1, w2 |-> 0]
+ 17. index phase 1: pages_index FOR NO KEY UPDATE
+       pc = [w1 |-> "p1lockL", w2 |-> "resRead"]
+       lockI = [a |-> {<<"w1", "NKU">>}, b |-> {}]
+ 18. index phase 1: DELETE own link rows
+       pc = [w1 |-> "p1commit", w2 |-> "resRead"]
+       lockL = [a |-> "w1", b |-> "none"]
+ 19. index phase 1: rows, front matter COMMIT
+       pc = [w1 |-> "resRead", w2 |-> "resRead"]
+       ixMeta = [a |-> 2, b |-> 1]
+       ixFm = [a |-> 2, b |-> 1]
+       lockI = [a |-> {}, b |-> {}]
+       lockL = [a |-> "none", b |-> "none"]
+       conns = [w1 |-> 0, w2 |-> 0]
+ 20. resolve: statement snapshot of targets and headings
+       pc = [w1 |-> "resLock", w2 |-> "resRead"]
+       conns = [w1 |-> 1, w2 |-> 0]
+ 21. resolve: link kinds and fragments written
+       pc = [w1 |-> "done", w2 |-> "resRead"]
+       conns = [w1 |-> 0, w2 |-> 0]
+ 22. resolve: statement snapshot of targets and headings
+       pc = [w1 |-> "done", w2 |-> "resLock"]
+       conns = [w1 |-> 0, w2 |-> 1]
+ 23. resolve: link kinds and fragments written
+       pc = [w1 |-> "done", w2 |-> "done"]
+       conns = [w1 |-> 0, w2 |-> 0]

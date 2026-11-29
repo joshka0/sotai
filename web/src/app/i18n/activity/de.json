@@ -1,0 +1,21 @@
+{
+  "activity": {
+    "title": "Aktivität",
+    "person": "Person",
+    "action": "Aktion",
+    "space": "Bereichskennung",
+    "page": "Seiten-ID",
+    "from": "Von (UTC)",
+    "to": "Bis (UTC)",
+    "allPeople": "Alle Personen",
+    "apply": "Anwenden",
+    "reset": "Zurücksetzen",
+    "csv": "CSV exportieren",
+    "next": "Weiter",
+    "retry": "Erneut versuchen",
+    "failed": "Aktivität konnte nicht geladen werden.",
+    "empty": "Keine passende Aktivität.",
+    "unknownPerson": "Unbekannte Person",
+    "noTarget": "Kein Ziel"
+  }
+}

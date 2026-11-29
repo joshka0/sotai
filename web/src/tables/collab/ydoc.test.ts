@@ -60,12 +60,14 @@ function seeded(doc: TableDoc = fixtureDoc()): Y.Doc {
     seedTableYDoc(ydoc, doc);
     tableRoots(ydoc).meta.set('seeded', true);
   });
+
   return ydoc;
 }
 
 function fork(base: Y.Doc): Y.Doc {
   const d = new Y.Doc();
   Y.applyUpdate(d, Y.encodeStateAsUpdate(base));
+
   return d;
 }
 
@@ -78,7 +80,9 @@ function sync(a: Y.Doc, b: Y.Doc): void {
 
 function byId(doc: TableDoc, id: string): TableRow {
   const r = doc.rows.find((x) => x.id === id);
+
   if (!r) throw new Error(`no row ${id}`);
+
   return r;
 }
 
@@ -205,11 +209,13 @@ describe('applyTablePatch (the grid vocabulary)', () => {
     const ydoc = seeded();
     let transactions = 0;
     ydoc.on('afterTransaction', () => transactions++);
+
     const patches: TablePatch[] = [
       { kind: 'rows:update', rows: [{ id: 'r1', values: { owner: 'a' } }] },
       { kind: 'rows:update', rows: [{ id: 'r2', values: { owner: 'b' } }] },
       { kind: 'rows:delete', ids: ['r3'] },
     ];
+
     applyTablePatches(ydoc, patches);
     expect(transactions).toBe(1);
 
@@ -237,7 +243,7 @@ describe('undo scoping (spec §6 rule 7)', () => {
     // A remote update arrives (the provider is the origin for those) ...
     ydoc.transact(() => tableRoots(ydoc).rows.get(1).set('owner', 'theirs'), 'remote-provider');
     // ... and so does the server's reconcile pass.
-    ydoc.transact(() => tableRoots(ydoc).rows.get(2).set('owner', 'server'), 'folio:table:seed');
+    ydoc.transact(() => tableRoots(ydoc).rows.get(2).set('owner', 'server'), 'sotai:table:seed');
 
     undo.undo();
 
@@ -274,6 +280,7 @@ describe('concurrent merge through the client patch path', () => {
     applyTablePatches(a, [{ kind: 'rows:update', rows: [{ id: 'r1', values: { owner: 'A' } }] }]);
     applyTablePatches(b, [{ kind: 'rows:update', rows: [{ id: 'r2', values: { owner: 'B' } }] }]);
     sync(a, b);
+
     for (const d of [tableDocFromYDoc(a), tableDocFromYDoc(b)]) {
       expect(byId(d, 'r1').values.owner).toBe('A');
       expect(byId(d, 'r2').values.owner).toBe('B');
@@ -301,6 +308,7 @@ describe('concurrent merge through the client patch path', () => {
     applyTablePatches(a, [{ kind: 'rows:delete', ids: ['r2'] }]);
     applyTablePatches(b, [{ kind: 'rows:update', rows: [{ id: 'r2', values: { owner: 'into-the-void' } }] }]);
     sync(a, b);
+
     for (const d of [tableDocFromYDoc(a), tableDocFromYDoc(b)]) {
       expect(d.rows.map((r) => r.id)).toEqual(['r1', 'r3']);
       expect(JSON.stringify(d)).not.toContain('into-the-void');
@@ -311,12 +319,14 @@ describe('concurrent merge through the client patch path', () => {
 describe('pruneDanglingColumnRefs', () => {
   it('strips hidden/order/width/sort/filter references to a column that is gone', () => {
     const view = fixtureDoc().views[0];
+
     const withRefs = {
       ...view,
       columns: { hidden: ['owner', 'gone'], order: ['week', 'gone'], width: { week: 100, gone: 50 } },
       sort: [{ column: 'gone', dir: 'asc' as const }],
       filter: { op: 'and' as const, rules: [{ column: 'gone', operator: 'is' as const, value: 'x' }] },
     };
+
     const pruned = pruneDanglingColumnRefs(withRefs, new Set(['week', 'owner']));
     expect(pruned.columns.hidden).toEqual(['owner']);
     expect(pruned.columns.order).toEqual(['week']);

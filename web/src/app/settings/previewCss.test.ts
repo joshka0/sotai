@@ -12,6 +12,7 @@ function siteDocument(): Document {
   link.rel = 'stylesheet';
   link.href = '/api/public/spaces/docs/site.css?v=abc';
   doc.head.appendChild(link);
+
   return doc;
 }
 

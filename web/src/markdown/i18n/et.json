@@ -1,0 +1,73 @@
+{
+  "pagetree": {
+    "loading": "Lehepuu laadimine…",
+    "empty": "Alamlehti pole",
+    "fallback": "lehepuu"
+  },
+  "base": {
+    "unavailable": "Alusvaadet näidatakse sisselogitud lugejatele ainult tootes {{productName}}"
+  },
+  "form": {
+    "loading": "Vormi laadimine…",
+    "notFound": "Vormi ei leitud",
+    "fallback": "vorm",
+    "publicUnavailable": "Vormi saab täita ainult tootes {{productName}}"
+  },
+  "alerts": {
+    "note": "Märkus",
+    "tip": "Nipp",
+    "important": "Oluline",
+    "warning": "Hoiatus",
+    "caution": "Ettevaatust",
+    "info": "Info",
+    "todo": "Teha",
+    "abstract": "Kokkuvõte",
+    "success": "Õnnestus",
+    "question": "Küsimus",
+    "failure": "Ebaõnnestumine",
+    "danger": "Oht",
+    "bug": "Viga",
+    "example": "Näide",
+    "quote": "Tsitaat"
+  },
+  "table": {
+    "switchToScroll": "Näita algseid veerulaiusi (kerimine)",
+    "switchToFit": "Sobita tabel mahuti laiusega"
+  },
+  "backlinks": {
+    "title": "Tagasilingid"
+  },
+  "collapsible": {
+    "toggleLabel": "Ahenda jaotis",
+    "hiddenBlocks_one": "{{count}} peidetud plokk",
+    "hiddenBlocks_other": "{{count}} peidetud plokki"
+  },
+  "link": {
+    "shareUnavailable": "See leht pole selle lingi kaudu saadaval",
+    "notFound": "Lehte ei leitud: {{path}}"
+  },
+  "image": {
+    "viewer": "Pildivaatur",
+    "zoomOut": "Suumi välja",
+    "zoomIn": "Suumi sisse",
+    "resetZoom": "Lähtesta suum",
+    "close": "Sulge"
+  },
+  "embed": {
+    "loading": "„{{title}}” laadimine…",
+    "cycle": "„{{title}}” on juba ülal näidatud, seega seda ei manustata uuesti",
+    "depth": "Manustatud märkmeid näidatakse kuni {{max}} taseme sügavuselt",
+    "missing": "„{{title}}” ei leitud",
+    "fragment": "„{{title}}” manustatud jaotist ei leitud",
+    "forbidden": "Sul puudub juurdepääs „{{title}}”",
+    "unsupported": "„{{title}}” ei saa siia manustada",
+    "failed": "„{{title}}” laadimine ebaõnnestus",
+    "open": "Ava „{{title}}”"
+  },
+  "wikilink": {
+    "notFound": "Lehte „{{name}}” pole olemas",
+    "create": "Loo leht „{{name}}”",
+    "creating": "Loomine…",
+    "createFailed": "Lehe loomine ebaõnnestus"
+  }
+}

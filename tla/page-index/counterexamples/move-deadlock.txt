@@ -1,0 +1,84 @@
+FAIL: Invariant NoDeadlockAbort is violated.
+  1. initial state
+       pc = [mover |-> "mStart", w1 |-> "start"]
+       rev = [a |-> 1, b |-> 1]
+       ixRev = [a |-> 1, b |-> 1]
+       ixText = [a |-> 1, b |-> 1]
+       ixMeta = [a |-> 1, b |-> 1]
+       ixFm = [a |-> 1, b |-> 1]
+       lnk = (<<"a", "b">> :> 1 @@ <<"b", "a">> :> 1)
+       lnkGen = (<<"a", "b">> :> 1 @@ <<"b", "a">> :> 1)
+       frg = (<<"a", "b">> :> 1 @@ <<"b", "a">> :> 1)
+       pathVer = [a |-> 1, b |-> 1]
+       gen = [s1 |-> 1]
+       lockC = [a |-> "none", b |-> "none"]
+       lockI = [a |-> {}, b |-> {}]
+       lockL = [a |-> "none", b |-> "none"]
+       conns = [mover |-> 0, w1 |-> 0]
+       fails = 0
+       aborts = 0
+       ext = [ rd |-> [t |-> 0, done |-> FALSE, m |-> 0, f |-> 0],
+  2. content tx: connect
+       pc = [mover |-> "mStart", w1 |-> "lockC"]
+       conns = [mover |-> 0, w1 |-> 1]
+  3. content tx: SELECT page_content FOR UPDATE
+       pc = [mover |-> "mStart", w1 |-> "commit"]
+       lockC = [a |-> "w1", b |-> "none"]
+  4. content tx: body, rev COMMIT
+       pc = [mover |-> "mStart", w1 |-> "read"]
+       rev = [a |-> 2, b |-> 1]
+       lockC = [a |-> "none", b |-> "none"]
+       conns = [mover |-> 0, w1 |-> 0]
+  5. index: read the committed body
+       pc = [mover |-> "mStart", w1 |-> "stamp"]
+  6. index: UPDATE pages_index title, search text
+       pc = [mover |-> "mStart", w1 |-> "p1begin"]
+       ixText = [a |-> 2, b |-> 1]
+  7. index phase 1: BEGIN
+       pc = [mover |-> "mStart", w1 |-> "p1lockI"]
+       conns = [mover |-> 0, w1 |-> 1]
+  8. index phase 1: pages_index FOR NO KEY UPDATE
+       pc = [mover |-> "mStart", w1 |-> "p1lockL"]
+       lockI = [a |-> {<<"w1", "NKU">>}, b |-> {}]
+  9. index phase 1: DELETE own link rows
+       pc = [mover |-> "mStart", w1 |-> "p1commit"]
+       lockL = [a |-> "w1", b |-> "none"]
+ 10. index phase 1: rows, front matter COMMIT
+       pc = [mover |-> "mStart", w1 |-> "resRead"]
+       ixMeta = [a |-> 2, b |-> 1]
+       ixFm = [a |-> 2, b |-> 1]
+       lnk = (<<"a", "b">> :> -1 @@ <<"b", "a">> :> 1)
+       frg = (<<"a", "b">> :> -1 @@ <<"b", "a">> :> 1)
+       lockI = [a |-> {}, b |-> {}]
+       lockL = [a |-> "none", b |-> "none"]
+       conns = [mover |-> 0, w1 |-> 0]
+ 11. resolve: statement snapshot of targets and headings
+       pc = [mover |-> "mStart", w1 |-> "resLock"]
+       conns = [mover |-> 0, w1 |-> 1]
+ 12. resolve: locks link rows
+       lockL = [a |-> "w1", b |-> "none"]
+ 13. rename: authz tx BEGIN
+       pc = [mover |-> "mLockCa", w1 |-> "resLock"]
+       conns = [mover |-> 1, w1 |-> 1]
+ 14. rename: moved page content lock
+       pc = [mover |-> "mLockIa", w1 |-> "resLock"]
+       lockC = [a |-> "mover", b |-> "none"]
+ 15. rename: moved page pages_index lock
+       pc = [mover |-> "mLockCs", w1 |-> "resLock"]
+       lockI = [a |-> {<<"mover", "U">>}, b |-> {}]
+ 16. rename: link source content lock
+       pc = [mover |-> "mLockIs", w1 |-> "resLock"]
+       lockC = [a |-> "mover", b |-> "mover"]
+ 17. rename: link source pages_index lock (in-tx index)
+       pc = [mover |-> "mLockLs", w1 |-> "resLock"]
+       lockI = [a |-> {<<"mover", "U">>}, b |-> {<<"mover", "NKU">>}]
+ 18. rename: link source link rows (in-tx index)
+       pc = [mover |-> "mResAll", w1 |-> "resLock"]
+       lockL = [a |-> "w1", b |-> "mover"]
+ 19. Postgres aborts a deadlocked transaction
+       pc = [mover |-> "mFailed", w1 |-> "resLock"]
+       lockC = [a |-> "none", b |-> "none"]
+       lockI = [a |-> {}, b |-> {}]
+       lockL = [a |-> "w1", b |-> "none"]
+       conns = [mover |-> 0, w1 |-> 1]
+       aborts = 1

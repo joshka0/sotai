@@ -1,0 +1,50 @@
+{
+  "properties": {
+    "label": "Lehe omadused",
+    "title": "Omadused ({{n}})",
+    "empty": "Omadusi veel pole.",
+    "add": "Lisa omadus",
+    "addAction": "Lisa",
+    "keyLabel": "Omaduse nimi",
+    "keyPlaceholder": "Nimi",
+    "typeLabel": "Omaduse tüüp",
+    "typeFixed": "Sellel võtmel on ruumis juba tüüp. Ruumi administraator saab seda muuta",
+    "personNeedsAdmin": "Isik (ruumi administraator määrab isikuvõtmed)",
+    "duplicateKey": "Sellel lehel on see omadus juba olemas",
+    "knownKey": "{{type}}, lehed: {{pages}}",
+    "saveType": "Salvesta see tüüp ruumi jaoks",
+    "typeSaved": "Omaduse tüüp salvestatud ruumi jaoks",
+    "typeSaveFailed": "Omaduse tüüpi ei saanud salvestada",
+    "saveFailed": "Omadusi ei saanud salvestada",
+    "conflict": "Neid omadusi muudeti mujal, kui sa redigeerisid. Sinu muudatust ei salvestatud. Laadi uuesti, et näha praeguseid väärtusi.",
+    "remoteChanged": "Keegi teine muutis selle väärtuseks „{{value}}”. Enter jätab sinu oma, Esc võtab nende oma.",
+    "remoteCleared": "Keegi teine tühjendas selle väärtuse. Enter jätab sinu oma, Esc võtab nende oma.",
+    "remoteRemoved": "Keegi teine eemaldas selle omaduse. Enter paneb selle tagasi sinu väärtusega.",
+    "reload": "Laadi uuesti",
+    "remove": "Eemalda omadus {{name}}",
+    "removeChip": "Eemalda {{chip}}",
+    "addTagPlaceholder": "Lisa silt…",
+    "addItemPlaceholder": "Lisa…",
+    "addPersonPlaceholder": "Lisa isik…",
+    "personUnknown": "Pole liige, keda sa näed",
+    "chipRejected": "Juba olemas või pole siin lubatud väärtus",
+    "foreign": "väline väärtus",
+    "foreignHint": "Kirjutatud teise tööriista poolt; {{productName}} hoiab seda muutmata",
+    "types": {
+      "text": "Tekst",
+      "number": "Number",
+      "checkbox": "Märkeruut",
+      "date": "Kuupäev",
+      "datetime": "Kuupäev ja kellaaeg",
+      "list": "Loend",
+      "tags": "Sildid",
+      "aliases": "Aliased",
+      "person": "Isik"
+    },
+    "status": {
+      "draft": "Mustand",
+      "published": "Avaldatud",
+      "archived": "Arhiveeritud"
+    }
+  }
+}

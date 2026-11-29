@@ -43,7 +43,7 @@ import type { BinaryFileData } from '@excalidraw/excalidraw/types';
  *    board's own undo is Excalidraw's built-in history (it already knows how
  *    to undo a local drag/resize), so there is nothing analogous to wire up.
  */
-export const BOARD_LOCAL_ORIGIN = 'folio:board:local';
+export const BOARD_LOCAL_ORIGIN = 'sotai:board:local';
 
 export interface BoardRoots {
   elements: Y.Map<unknown>;
@@ -71,7 +71,9 @@ type VersionedElement = Pick<ExcalidrawElement, 'id' | 'version' | 'versionNonce
 function isNotOlderThan(a: VersionedElement, b: VersionedElement): boolean {
   const av = a.version ?? 0;
   const bv = b.version ?? 0;
+
   if (av !== bv) return av > bv;
+
   return (a.versionNonce ?? 0) >= (b.versionNonce ?? 0);
 }
 
@@ -91,19 +93,24 @@ const DELETED_ELEMENT_TIMEOUT_MS = 24 * 60 * 60 * 1000;
 
 export function isSyncableElement(element: Pick<ExcalidrawElement, 'type' | 'isDeleted' | 'updated'>): boolean {
   if (element.type === 'selection') return false;
+
   if (element.isDeleted) {
     // No timestamp at all (a hand-built fixture, or a genuinely malformed
     // element) — err on the side of syncing it rather than silently eating
     // a delete; only a KNOWN-old `updated` can mark a tombstone stale.
     const updated = typeof element.updated === 'number' ? element.updated : Date.now();
+
     return Date.now() - updated < DELETED_ELEMENT_TIMEOUT_MS;
   }
+
   return true;
 }
 
 function compareStrings(a: string, b: string): number {
   if (a < b) return -1;
+
   if (a > b) return 1;
+
   return 0;
 }
 
@@ -117,9 +124,12 @@ function compareStrings(a: string, b: string): number {
  */
 export function orderedElementsFromMap(map: Y.Map<unknown>): ExcalidrawElement[] {
   const elements = Array.from(map.values()) as ExcalidrawElement[];
+
   return elements.slice().sort((a, b) => {
     const byIndex = compareStrings((a as { index?: string | null }).index ?? '', (b as { index?: string | null }).index ?? '');
+
     if (byIndex !== 0) return byIndex;
+
     return compareStrings(a.id, b.id);
   });
 }
@@ -161,11 +171,14 @@ export function writeElementsToMap(map: Y.Map<unknown>, sceneElements: readonly 
   for (const el of sceneElements) {
     if (!isSyncableElement(el)) continue;
     const existing = map.get(el.id) as ExcalidrawElement | undefined;
+
     if (!existing) {
       map.set(el.id, detach(el));
       continue;
     }
+
     if (existing.version === el.version && existing.versionNonce === el.versionNonce) continue; // nothing changed
+
     if (isNotOlderThan(el, existing)) map.set(el.id, detach(el));
     // else: this tab's own copy is stale relative to what's already in the
     // room (a race with a remote write) — leave the newer entry alone; the
@@ -220,6 +233,7 @@ export function createThrottledElementsWriter(
     lastWrite = Date.now();
     const scene = pending;
     pending = null;
+
     if (scene) applyLocalElements(doc, map, scene);
   };
 
@@ -228,10 +242,13 @@ export function createThrottledElementsWriter(
       pending = sceneElements;
       const now = Date.now();
       const elapsed = now - lastWrite;
+
       if (elapsed >= intervalMs) {
         commit();
+
         return;
       }
+
       if (timer === null) timer = setTimeout(commit, intervalMs - elapsed);
     },
     flush() {
@@ -245,6 +262,7 @@ export function createThrottledElementsWriter(
         clearTimeout(timer);
         timer = null;
       }
+
       pending = null;
     },
   };
@@ -256,12 +274,14 @@ export function createThrottledElementsWriter(
 
 /** The only scene-level field DEV-PLAN names concretely; kept as a whitelist so a stray appState key never leaks into the shared doc. */
 const BOARD_SCENE_FIELDS = ['viewBackgroundColor'] as const;
+
 type BoardSceneField = (typeof BOARD_SCENE_FIELDS)[number];
 
 export function writeBoardFields(map: Y.Map<unknown>, appState: Partial<Record<BoardSceneField, unknown>>): void {
   for (const key of BOARD_SCENE_FIELDS) {
     if (!(key in appState)) continue;
     const value = appState[key];
+
     if (map.get(key) !== value) map.set(key, value);
   }
 }
@@ -272,6 +292,7 @@ export function applyLocalBoardFields(doc: Y.Doc, map: Y.Map<unknown>, appState:
 
 export function boardFieldsFromMap(map: Y.Map<unknown>): { viewBackgroundColor?: string } {
   const vbg = map.get('viewBackgroundColor');
+
   return typeof vbg === 'string' ? { viewBackgroundColor: vbg } : {};
 }
 
@@ -299,6 +320,8 @@ export function applyLocalFiles(doc: Y.Doc, map: Y.Map<unknown>, files: Record<s
 
 export function filesFromMap(map: Y.Map<unknown>): Record<string, BinaryFileData> {
   const out: Record<string, BinaryFileData> = {};
+
   for (const [id, file] of map.entries()) out[id] = file as BinaryFileData;
+
   return out;
 }

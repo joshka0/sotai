@@ -46,6 +46,7 @@ export interface RemoteSelection {
 }
 
 const DEFAULT_COLOR = '#30bced';
+
 // The colour ends up in a style attribute and comes from another client:
 // accept plain colour notations only.
 const SAFE_COLOR = /^(#[0-9a-f]{3,8}|(rgb|rgba|hsl|hsla)\([0-9.,%\s]+\))$/i;
@@ -75,6 +76,7 @@ class RemoteCaretWidget extends WidgetType {
     info.className = 'cm-ySelectionInfo';
     info.textContent = this.name;
     caret.append('⁠', dot, '⁠', info, '⁠');
+
     return caret;
   }
 
@@ -95,19 +97,23 @@ class RemoteCaretWidget extends WidgetType {
 function outsideAtomic(view: EditorView | null, pos: number): number {
   if (!view) return pos;
   let result = pos;
+
   for (const source of view.state.facet(EditorView.atomicRanges)) {
     try {
       source(view).between(result, result, (from, to) => {
         if (from < result && result < to) {
           result = result - from <= to - result ? from : to;
+
           return false;
         }
+
         return undefined;
       });
     } catch {
       /* a provider that cannot answer right now: keep the position */
     }
   }
+
   return result;
 }
 
@@ -119,11 +125,13 @@ export function remoteSelectionDecorations(state: EditorState, selections: reado
   const length = state.doc.length;
   const clamp = (pos: number) => (Number.isFinite(pos) ? Math.max(0, Math.min(Math.trunc(pos), length)) : 0);
   const ranges: Range<Decoration>[] = [];
+
   for (const sel of selections) {
     const anchor = clamp(sel.anchor);
     const head = clamp(sel.head);
     const from = Math.min(anchor, head);
     const to = Math.max(anchor, head);
+
     if (from < to) {
       // ONE mark over the whole range: CodeMirror splits it at line breaks and
       // around replaced content by itself. No line decorations — they restyle
@@ -131,10 +139,11 @@ export function remoteSelectionDecorations(state: EditorState, selections: reado
       ranges.push(
         Decoration.mark({
           class: 'cm-ySelection',
-          attributes: { style: `--folio-ysel-bg: ${sel.colorLight}` },
+          attributes: { style: `--sotai-ysel-bg: ${sel.colorLight}` },
         }).range(from, to),
       );
     }
+
     const caretAt = clamp(outsideAtomic(view, head));
     ranges.push(
       Decoration.widget({
@@ -144,6 +153,7 @@ export function remoteSelectionDecorations(state: EditorState, selections: reado
       }).range(caretAt),
     );
   }
+
   return Decoration.set(ranges, true);
 }
 
@@ -152,14 +162,18 @@ export function remoteSelectionDecorations(state: EditorState, selections: reado
  * editor never does): then every "\r\n" before the index is one character
  * fewer in the editor. Only computed when the lengths disagree.
  */
-function yIndexMapper(ytext: Y.Text, state: EditorState): (index: number) => number {
+export function yIndexMapper(ytext: Y.Text, state: EditorState): (index: number) => number {
   if (ytext.length === state.doc.length) return (index) => index;
   const raw = ytext.toString();
+
   if (!raw.includes('\r')) return (index) => index;
+
   return (index) => {
     let removed = 0;
     const end = Math.min(index, raw.length);
+
     for (let i = 0; i < end; i++) if (raw.charCodeAt(i) === 13 && raw.charCodeAt(i + 1) === 10) removed++;
+
     return index - removed;
   };
 }
@@ -196,8 +210,10 @@ class RemoteSelectionsPluginValue {
     this.awareness = this.conf.awareness as unknown as AwarenessLike;
     this.listener = ({ added, updated, removed }) => {
       const local = this.awareness.doc.clientID;
+
       if ([...added, ...updated, ...removed].some((id) => id !== local)) this.requestRedraw();
     };
+
     this.awareness.on('change', this.listener);
     this.decorations = this.build(view.state);
   }
@@ -205,6 +221,7 @@ class RemoteSelectionsPluginValue {
   /** A redraw transaction — deferred when the view is in the middle of an update. */
   private requestRedraw(): void {
     if (this.destroyed) return;
+
     try {
       this.view.dispatch({ annotations: [remoteSelectionsRefresh.of(true)] });
     } catch {
@@ -222,27 +239,32 @@ class RemoteSelectionsPluginValue {
     } catch (error) {
       warn('publishing the local selection', error);
     }
+
     this.decorations = this.build(update.state, update);
   }
 
   /** Our own selection into awareness — the same rules as upstream. */
   private publishLocalSelection(update: ViewUpdate): void {
     const local = this.awareness.getLocalState();
+
     if (local == null) return;
     const ytext = this.conf.ytext;
     const hasFocus = update.view.hasFocus && update.view.dom.ownerDocument.hasFocus();
     const current = local.cursor as CursorJson | null | undefined;
+
     if (hasFocus) {
       const sel = update.state.selection.main;
       // Editor -> Y.Text index is the identity unless the Y.Text holds "\r";
       // clamping keeps a lagging Y.Text from throwing.
       const anchor = Y.createRelativePositionFromTypeIndex(ytext, Math.min(sel.anchor, ytext.length));
       const head = Y.createRelativePositionFromTypeIndex(ytext, Math.min(sel.head, ytext.length));
+
       const same =
         current?.anchor != null &&
         current.head != null &&
         Y.compareRelativePositions(Y.createRelativePositionFromJSON(current.anchor), anchor) &&
         Y.compareRelativePositions(Y.createRelativePositionFromJSON(current.head), head);
+
       if (!same) this.awareness.setLocalStateField('cursor', { anchor, head });
     }
   }
@@ -251,16 +273,20 @@ class RemoteSelectionsPluginValue {
     try {
       const ytext = this.conf.ytext;
       const ydoc = ytext.doc;
+
       if (!ydoc) return Decoration.none;
       const toEditor = yIndexMapper(ytext, state);
       const selections: RemoteSelection[] = [];
       this.awareness.getStates().forEach((peer, clientId) => {
         if (clientId === this.awareness.doc.clientID) return;
         const cursor = peer?.cursor as CursorJson | null | undefined;
+
         if (cursor?.anchor == null || cursor.head == null) return;
+
         try {
           const anchor = Y.createAbsolutePositionFromRelativePosition(Y.createRelativePositionFromJSON(cursor.anchor), ydoc);
           const head = Y.createAbsolutePositionFromRelativePosition(Y.createRelativePositionFromJSON(cursor.head), ydoc);
+
           if (!anchor || !head || anchor.type !== ytext || head.type !== ytext) return;
           const user = (peer.user ?? {}) as { color?: unknown; colorLight?: unknown; name?: unknown };
           const color = safeColor(user.color, DEFAULT_COLOR);
@@ -276,9 +302,11 @@ class RemoteSelectionsPluginValue {
           warn(`reading the cursor of client ${clientId}`, error);
         }
       });
+
       return remoteSelectionDecorations(state, selections, this.view);
     } catch (error) {
       warn('drawing', error);
+
       // Whatever was drawn before, moved along with the text — or nothing.
       try {
         return update?.docChanged ? this.decorations.map(update.changes) : this.decorations;
@@ -290,11 +318,12 @@ class RemoteSelectionsPluginValue {
 
   destroy(): void {
     this.destroyed = true;
+
     if (this.retry) clearTimeout(this.retry);
     this.awareness.off('change', this.listener);
   }
 }
 
-export const folioRemoteSelections: Extension = ViewPlugin.fromClass(RemoteSelectionsPluginValue, {
+export const sotaiRemoteSelections: Extension = ViewPlugin.fromClass(RemoteSelectionsPluginValue, {
   decorations: (value) => value.decorations,
 });

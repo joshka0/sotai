@@ -1,0 +1,63 @@
+# Other audit, part 2
+
+Range: `6b410ecfbd85e1f9cacecb729775f2c77f6330a6` to `9c964432528c6d4c8f29e6c135337d405d5c7f1b`.
+
+Classes: `none` = no modeled effect; `covers` = existing model covers the step.
+
+| File | Diff | Change | Class | Reason |
+| --- | --- | --- | --- | --- |
+| `server/filePages.ts` | changed-ast | Content and service shell: `inspectFilePageUpload`, `replaceFilePage` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/forms/definition.ts` | changed-ast | Content and service shell: `planFields` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/forms/rateLimit.ts` | removed | Unused module removal | none | Base production graph does not reach this module; transfer decode and body bounds are unchanged. |
+| `server/frontmatter.ts` | changed-ast | Content and service shell: `SotaiKey`, `SotaiFrontmatter` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/graph.ts` | changed-ast | Content and service shell: `buildGraph` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/htmlArtifactSettings.ts` | added | Content and service shell: `htmlArtifactsEnabled`, `requireHtmlArtifactsEnabled` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/htmlArtifactStore.ts` | added | Content and service shell: `storeArtifactBlob`, `readArtifactBytes` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/htmlArtifacts.pure.ts` | added | Content and service shell: `artifactDelivery`, `artifactHeaders` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/htmlArtifacts.ts` | added | Content and service shell: `registerArtifactSecurity`, `registerHtmlArtifactRoutes` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/i18n/de.json` | added | Content and service shell | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/i18n/en.json` | non-ts | Content and service shell | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/i18n/es.json` | added | Content and service shell | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/i18n/et.json` | added | Content and service shell | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/i18n/fr.json` | added | Content and service shell | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/i18n/it.json` | added | Content and service shell | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/i18n/ja.json` | added | Content and service shell | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/i18n/pt.json` | added | Content and service shell | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/i18n/ru.json` | added | Content and service shell | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/i18n/sv.json` | added | Content and service shell | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/i18n/uk.json` | removed | Content and service shell | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/i18n/zh.json` | added | Content and service shell | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/index.ts` | changed-ast | Startup and route wiring: `app`, `main` | covers | Expire / Forget still start at boot. New background work uses disjoint locks; protected writes install the common credential context. |
+| `server/indexV2/indexPage.ts` | changed-ast | Content and service shell: `writeIndex` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/indexV2/sweeper.ts` | changed-ast | Content and service shell: `sweepOne`, `sweepClaim` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/instanceLanguage.ts` | added | Content and service shell: `MISSING_ROW`, `getInstanceLanguage` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/instanceLanguageRoutes.ts` | added | Content and service shell: `registerInstanceLanguageRoutes` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/instrument.ts` | changed-ast | Content and service shell | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/integrationHealth/checks.pure.ts` | added | Content and service shell: `CheckState`, `GraphRead` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/integrationHealth/cli.ts` | added | Content and service shell: `states`, `count` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/integrationHealth/routes.ts` | added | Content and service shell: `registerIntegrationHealthRoutes` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/integrationHealth/run.ts` | added | Content and service shell: `domainSchema`, `runIntegrationChecks` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/integrationHealth/store.ts` | added | Content and service shell: `domainReads`, `graphReadOf` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/markdownImport/commit.ts` | changed-ast | Importer export: `asImporter`, `importer` | covers | No import finalization order change; existing importer/asImporter exported for the Confluence shell. |
+| `server/markdownImport/convert.ts` | changed-ast | Content and service shell: `planPage` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/notifications/socket.ts` | changed-ast | Content and service shell: `register`, `attachToServer` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/ocr/process.ts` | changed-ast | Content and service shell: `runPdfTool` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/ocr/scratch.ts` | changed-ast | Content and service shell: `createOcrScratch`, `sweepOcrScratch` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/ocr/worker.ts` | changed-ast | Content and service shell: `startOcrWorker` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/pageDoc.ts` | changed-ast | Content and service shell: `buildPageDoc` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/pageHistoryRoutes.ts` | added | Content and service shell: `registerPageHistoryRoutes` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/pageIndexRoutes.ts` | added | Content and service shell: `registerPageIndexRoutes` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/pageMeta.ts` | changed-ast | Content and service shell: `renderIndexHtml` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/pagePutRoute.ts` | changed-ast | Content and service shell: `registerPagePutRoute` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/pageRoutes.ts` | added | Content and service shell: `registerPageRoutes` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/pageStructureRoutes.ts` | added | Content and service shell: `renamePageSlugBodySchema`, `registerPageStructureRoutes` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/properties.ts` | changed-ast | Content and service shell: `FOLIO_VALUE_KEYS`, `sotaiValue` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/propertiesNonDoc/pure.ts` | changed-ast | Content and service shell: `registerPure` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/propertiesSignal.ts` | changed-ast | Content and service shell: `PROPERTIES_SIGNAL_CHANNEL` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/propertyTypes.ts` | changed-ast | Content and service shell: `readDeclaredTypes`, `writeSpacePropertyTypes` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/propsSidecar.ts` | changed-ast | Content and service shell: `SIDECAR_KINDS` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/publicRoutes.ts` | changed-ast | Content and service shell | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/publicSites.ts` | changed-ast | Content and service shell: `publicReadablePageIds`, `isPublicPage` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/reservedPropertyKeys.ts` | changed-ast | Content and service shell: `TABLE_RESERVED_KEYS`, `FORM_RESERVED_KEYS` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/routes.ts` | changed-ast | Content and service shell: `registerRoutes`, `-renamePageSlugBodySchema` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |
+| `server/scripts/backfillSpaceHomes.ts` | changed-ast | Content and service shell: `backfillSpaceHomes`, `main` | none | Non-transfer content, presentation or service work; no transfer session/reservation/permit mutation. See subsystem analysis. |

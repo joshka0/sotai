@@ -32,10 +32,10 @@ describe('public site URLs', () => {
   });
 
   it('the sign-in link opens the same page in the app and opts out of the public redirect', () => {
-    const site = { space: 'docs', instanceUrl: 'https://folio.example.com/' };
-    expect(appPageUrl(site, 'p1')).toBe('https://folio.example.com/s/docs/p/p1?signin=1');
-    expect(appPageUrl(site)).toBe('https://folio.example.com/s/docs?signin=1');
-    expect(appPageUrl(site, null)).toBe('https://folio.example.com/s/docs?signin=1');
+    const site = { space: 'docs', instanceUrl: 'https://sotai.example.com/' };
+    expect(appPageUrl(site, 'p1')).toBe('https://sotai.example.com/s/docs/p/p1?signin=1');
+    expect(appPageUrl(site)).toBe('https://sotai.example.com/s/docs?signin=1');
+    expect(appPageUrl(site, null)).toBe('https://sotai.example.com/s/docs?signin=1');
   });
 });
 
@@ -43,9 +43,9 @@ describe('readHostSiteSlug', () => {
   it('reads the boot meta tag, and only when it has a value', () => {
     const doc = document.implementation.createHTMLDocument('x');
     expect(readHostSiteSlug(doc)).toBeNull();
-    doc.head.innerHTML = '<meta name="folio-public-site" content="  ">';
+    doc.head.innerHTML = '<meta name="sotai-public-site" content="  ">';
     expect(readHostSiteSlug(doc)).toBeNull();
-    doc.head.innerHTML = '<meta name="folio-public-site" content="docs">';
+    doc.head.innerHTML = '<meta name="sotai-public-site" content="docs">';
     expect(readHostSiteSlug(doc)).toBe('docs');
   });
 });

@@ -1,0 +1,4 @@
+
+> sotai@0.4.0 typecheck
+> tsrs -p tsconfig.json --noEmit && tsrs -p tsconfig.node.json --noEmit
+

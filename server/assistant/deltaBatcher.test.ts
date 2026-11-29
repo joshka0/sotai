@@ -11,10 +11,12 @@ import { createDeltaBatcher } from './deltaBatcher.js';
 function fakeScheduler() {
   let pending: { id: number; fn: () => void } | null = null;
   let nextId = 1;
+
   return {
     schedule: (fn: () => void, _ms: number): unknown => {
       const id = nextId++;
       pending = { id, fn };
+
       return id;
     },
     cancel: (handle: unknown): void => {
@@ -118,15 +120,19 @@ describe('createDeltaBatcher', () => {
     // timer whenever enough simulated time has passed since it was armed.
     let simulatedMs = 0;
     let armedAt = -1;
+
     for (let i = 0; i < TOKEN_COUNT; i++) {
       batcher.push('a'.repeat(CHARS_PER_TOKEN));
+
       if (armedAt === -1) armedAt = simulatedMs;
       simulatedMs += MS_PER_TOKEN;
+
       if (isArmed() && simulatedMs - armedAt >= INTERVAL_MS) {
         fire();
         armedAt = -1;
       }
     }
+
     batcher.flush(); // trailing partial frame
 
     const AFTER = flushes.length;

@@ -24,8 +24,9 @@ import './i18n/register';
  * (on both axes), which puts it clear of Excalidraw's corner resize handle.
  */
 const BUTTON_OFFSET_PX = 26;
+
 /** Excalidraw's selection colour, so the button reads as part of the selected shape's frame. */
-const SELECTION_COLOR = '#6965db';
+const SELECTION_COLOR = 'var(--theme-focus)';
 
 export interface BoardReactionsProps {
   api: ExcalidrawImperativeAPI | null;
@@ -61,12 +62,14 @@ export function BoardReactions({ api, containerRef, doc, reactions, canReact, us
     if (!reactions) return;
     const onChange = () => rerender();
     reactions.observe(onChange);
+
     return () => reactions.unobserve(onChange);
   }, [reactions]);
 
   // Re-render (coalesced to one per frame) on any scene/appState change.
   useEffect(() => {
     if (!api || typeof api.onChange !== 'function') return;
+
     const schedule = () => {
       if (frameRef.current !== null) return;
       frameRef.current = requestAnimationFrame(() => {
@@ -74,10 +77,13 @@ export function BoardReactions({ api, containerRef, doc, reactions, canReact, us
         rerender();
       });
     };
+
     const unsubscribe = api.onChange(schedule);
     schedule();
+
     return () => {
       unsubscribe();
+
       if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
       frameRef.current = null;
     };
@@ -87,20 +93,25 @@ export function BoardReactions({ api, containerRef, doc, reactions, canReact, us
   // No deps on purpose: it re-checks on every render, and renders follow every Excalidraw change.
   useEffect(() => {
     if (!pickerFor || !api || typeof api.getAppState !== 'function') return;
+
     if (reactionTarget(api.getSceneElements(), api.getAppState())?.id !== pickerFor) setPickerFor(null);
   });
 
   // Popup: close on outside press or Escape.
   useEffect(() => {
     if (!pickerFor) return;
+
     const onDown = (event: PointerEvent) => {
       if (!(event.target as Element | null)?.closest('[data-board-reactions-popup]')) setPickerFor(null);
     };
+
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setPickerFor(null);
     };
+
     document.addEventListener('pointerdown', onDown, true);
     document.addEventListener('keydown', onKey);
+
     return () => {
       document.removeEventListener('pointerdown', onDown, true);
       document.removeEventListener('keydown', onKey);
@@ -117,6 +128,7 @@ export function BoardReactions({ api, containerRef, doc, reactions, canReact, us
 
   if (!api || typeof api.onChange !== 'function' || typeof api.getAppState !== 'function') return null;
   const container = containerRef.current;
+
   if (!container) return null;
 
   const appState = api.getAppState();
@@ -133,19 +145,24 @@ export function BoardReactions({ api, containerRef, doc, reactions, canReact, us
     const b = elementSceneBounds(el);
     const bottomLeft = sceneToContainerPoint({ x: b.left, y: b.bottom }, appState, origin);
     const bottomRight = sceneToContainerPoint({ x: b.right, y: b.bottom }, appState, origin);
+
     return { bottomLeft, bottomRight };
   };
+
   /** Tooltip / accessible name of an emoji: its palette label ("Yes", "In progress", ...) or '' for one outside the palette. */
   const labelOf = (emoji: string): string => {
     const key = reactionLabelKey(emoji);
+
     return key ? t(`board.reactions.labels.${key}`) : '';
   };
+
   const inView = (x: number, y: number) =>
     x > -200 && y > -100 && x < appState.width + 200 && y < appState.height + 100 && zoom > 0;
 
   const nameList = (ids: string[]): string => {
     const known = ids.map((id) => (id === userId ? t('board.reactions.you') : names[id])).filter((n): n is string => !!n);
     const unknown = ids.length - known.length;
+
     return unknown > 0 ? `${known.join(', ')}${known.length ? ' ' : ''}+${unknown}` : known.join(', ');
   };
 
@@ -153,12 +170,14 @@ export function BoardReactions({ api, containerRef, doc, reactions, canReact, us
     <div ref={rootRef} className="pointer-events-none absolute inset-0 z-[3] overflow-hidden" data-board-reactions-layer>
       {withChips.map((el) => {
         const { bottomLeft, bottomRight } = anchorOf(el);
+
         if (!inView(bottomLeft.x, bottomLeft.y)) return null;
         const selected = !!appState.selectedElementIds[el.id];
         // While the add button is shown next to this shape, the chips wrap inside the shape's own width
         // so a long row never runs under the button (which sits just right of the bottom-right corner).
         const maxWidth = target?.id === el.id ? Math.max(bottomRight.x - bottomLeft.x + 8, 64) : undefined;
         const byEmoji = index?.get(el.id) ?? new Map<string, string[]>();
+
         return (
           <div
             key={el.id}
@@ -171,17 +190,20 @@ export function BoardReactions({ api, containerRef, doc, reactions, canReact, us
               const emojiLabel = labelOf(emoji);
               const label = `${emoji} ${emojiLabel ? `${emojiLabel} ` : ''}${ids.length}`;
               const tip = [emojiLabel, nameList(ids)].filter(Boolean).join(' — ');
+
               const cls = `inline-flex select-none items-center gap-1 rounded-full border px-1.5 py-0.5 text-xs leading-none shadow-sm ${
                 mine
-                  ? 'border-blue-400 bg-blue-50 text-blue-800 dark:border-blue-500 dark:bg-blue-950 dark:text-blue-200'
-                  : 'border-neutral-300 bg-white text-neutral-700 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200'
+                  ? 'border-accent bg-accent-muted text-accent dark:border-accent dark:bg-accent-muted dark:text-accent'
+                  : 'border-border bg-surface text-foreground dark:border-border dark:bg-surface dark:text-foreground'
               }`;
+
               const body = (
                 <>
                   <span>{emoji}</span>
                   <span className="tabular-nums">{ids.length}</span>
                 </>
               );
+
               return canReact ? (
                 <button
                   key={emoji}
@@ -207,7 +229,9 @@ export function BoardReactions({ api, containerRef, doc, reactions, canReact, us
 
       {target && (() => {
         const { bottomRight } = anchorOf(target);
+
         if (!inView(bottomRight.x, bottomRight.y)) return null;
+
         return (
           <button
             type="button"
@@ -216,7 +240,7 @@ export function BoardReactions({ api, containerRef, doc, reactions, canReact, us
             aria-label={t('board.reactions.add')}
             title={t('board.reactions.add')}
             onClick={() => setPickerFor((prev) => (prev === target.id ? null : target.id))}
-            className="pointer-events-auto absolute flex h-[22px] w-[22px] items-center justify-center rounded-full border bg-white text-neutral-600 shadow-sm hover:text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:text-neutral-100"
+            className="pointer-events-auto absolute flex h-[22px] w-[22px] items-center justify-center rounded-full border bg-surface text-muted shadow-sm hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus dark:bg-surface dark:text-muted dark:hover:text-foreground"
             style={{
               left: bottomRight.x + BUTTON_OFFSET_PX - 11,
               top: bottomRight.y + BUTTON_OFFSET_PX - 11,
@@ -231,13 +255,14 @@ export function BoardReactions({ api, containerRef, doc, reactions, canReact, us
       {picker && (() => {
         const { bottomRight } = anchorOf(picker);
         const mineSet = new Set([...(index?.get(picker.id) ?? [])].filter(([, ids]) => ids.includes(userId)).map(([e]) => e));
+
         return (
           <div
             role="menu"
             aria-label={t('board.reactions.pick')}
             data-board-reactions
             data-board-reactions-popup
-            className="pointer-events-auto absolute grid grid-cols-6 gap-0.5 rounded-lg border border-neutral-300 bg-white p-1 shadow-lg dark:border-neutral-700 dark:bg-neutral-900"
+            className="pointer-events-auto absolute grid grid-cols-6 gap-0.5 rounded-lg border border-border bg-surface p-1 shadow-lg dark:border-border dark:bg-surface"
             style={{ left: bottomRight.x + BUTTON_OFFSET_PX - 11, top: bottomRight.y + BUTTON_OFFSET_PX + 14 }}
           >
             {REACTION_EMOJIS.map((emoji) => (
@@ -252,8 +277,8 @@ export function BoardReactions({ api, containerRef, doc, reactions, canReact, us
                   toggle(picker.id, emoji);
                   setPickerFor(null);
                 }}
-                className={`flex h-7 w-7 items-center justify-center rounded text-base hover:bg-neutral-100 dark:hover:bg-neutral-800 ${
-                  mineSet.has(emoji) ? 'bg-blue-50 dark:bg-blue-950' : ''
+                className={`flex h-7 w-7 items-center justify-center rounded text-base hover:bg-surface-muted dark:hover:bg-surface-muted ${
+                  mineSet.has(emoji) ? 'bg-accent-muted dark:bg-accent-muted' : ''
                 }`}
               >
                 {emoji}

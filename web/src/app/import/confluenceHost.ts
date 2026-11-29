@@ -14,6 +14,7 @@
 export function confluenceHostFromUrl(pageUrl: string): string | undefined {
   try {
     const host = new URL(pageUrl.trim()).host.toLowerCase();
+
     return host || undefined;
   } catch {
     return undefined;

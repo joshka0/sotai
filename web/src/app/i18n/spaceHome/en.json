@@ -1,0 +1,43 @@
+{
+  "routes": {
+    "spaceHome": {
+      "panel": {
+        "label": "About this space",
+        "pages_one": "{{count}} page",
+        "pages_other": "{{count}} pages",
+        "updated": "Last updated {{when}}",
+        "getStarted": "Get started",
+        "stepsLabel": "Steps to set up this space",
+        "stepDone": "done",
+        "stepTodo": "to do",
+        "steps": {
+          "editHome": {
+            "title": "Edit the home page",
+            "description": "Say what this space is for. Open the page above and start typing."
+          },
+          "addPage": {
+            "title": "Add a page",
+            "description": "Create the first page with New page."
+          },
+          "invite": {
+            "title": "Invite someone",
+            "description": "Share the space and add a colleague."
+          },
+          "askAi": {
+            "title": "Ask AI",
+            "description": "Ask the assistant a question about this space."
+          },
+          "planBoard": {
+            "title": "Plan work on a board",
+            "description": "Create a task board, add tasks and drag them between columns."
+          }
+        },
+        "sections": "Sections",
+        "sectionsLabel": "Sections of this space",
+        "sectionsEmpty": "Pages and folders you add to this space appear here.",
+        "recent": "Recently updated",
+        "recentEmpty": "No other pages yet."
+      }
+    }
+  }
+}

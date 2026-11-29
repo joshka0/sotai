@@ -1,0 +1,286 @@
+{
+  "exit": 2,
+  "instances": 6,
+  "mutants": [
+    {
+      "mutant": "activate-in-request-context",
+      "expected": "AcceptedPersistenceIndependent",
+      "actual": [
+        "AcceptedPersistenceIndependent"
+      ],
+      "exit": 12,
+      "caught": true,
+      "property": "AcceptedPersistenceIndependent"
+    },
+    {
+      "mutant": "allocate-before-check",
+      "expected": "AllocationHasAdmission",
+      "actual": [
+        "AllocationHasAdmission"
+      ],
+      "exit": 12,
+      "caught": true,
+      "property": "AllocationHasAdmission"
+    },
+    {
+      "mutant": "borrow-request-context",
+      "expected": "OnlyCapturedCredential",
+      "actual": [
+        "OnlyCapturedCredential"
+      ],
+      "exit": 12,
+      "caught": true,
+      "property": "OnlyCapturedCredential"
+    },
+    {
+      "mutant": "check-before-queue",
+      "expected": "CredentialValidAtAdmission",
+      "actual": [
+        "CredentialValidAtAdmission"
+      ],
+      "exit": 12,
+      "caught": true,
+      "property": "CredentialValidAtAdmission"
+    },
+    {
+      "mutant": "check-unrelated-client",
+      "expected": "CheckUsesWriteClient",
+      "actual": [
+        "CheckUsesWriteClient"
+      ],
+      "exit": 12,
+      "caught": true,
+      "property": "CheckUsesWriteClient"
+    },
+    {
+      "mutant": "cleanup-current-cookie",
+      "expected": "CleanupKeepsOwner",
+      "actual": [
+        "CleanupKeepsOwner"
+      ],
+      "exit": 12,
+      "caught": true,
+      "property": "CleanupKeepsOwner"
+    },
+    {
+      "mutant": "discard-legacy",
+      "expected": "LegacyRetained",
+      "actual": [
+        "LegacyRetained"
+      ],
+      "exit": 12,
+      "caught": true,
+      "property": "LegacyRetained"
+    },
+    {
+      "mutant": "ignore-commit-command",
+      "expected": "RollbackNeverPublishes",
+      "actual": [
+        "RollbackNeverPublishes"
+      ],
+      "exit": 12,
+      "caught": true,
+      "property": "RollbackNeverPublishes"
+    },
+    {
+      "mutant": "ignore-socket-cancellation",
+      "expected": "NoStaleActivation",
+      "actual": [
+        "NoStaleActivation"
+      ],
+      "exit": 12,
+      "caught": true,
+      "property": "NoStaleActivation"
+    },
+    {
+      "mutant": "load-foreign-record",
+      "expected": "OnlyOwnerLoads",
+      "actual": [
+        "OnlyOwnerLoads"
+      ],
+      "exit": 12,
+      "caught": true,
+      "property": "OnlyOwnerLoads"
+    },
+    {
+      "mutant": "omit-owner-key",
+      "expected": "NamespacesSeparate",
+      "actual": [
+        "NamespacesSeparate"
+      ],
+      "exit": 12,
+      "caught": true,
+      "property": "NamespacesSeparate"
+    },
+    {
+      "mutant": "origin-after-identity",
+      "expected": "NoCrossOriginLookup",
+      "actual": [
+        "NoCrossOriginLookup"
+      ],
+      "exit": 12,
+      "caught": true,
+      "property": "NoCrossOriginLookup"
+    },
+    {
+      "mutant": "publish-rollback",
+      "expected": "RollbackNeverPublishes",
+      "actual": [
+        "RollbackNeverPublishes"
+      ],
+      "exit": 12,
+      "caught": true,
+      "property": "RollbackNeverPublishes"
+    },
+    {
+      "mutant": "rebind-foldkit-reconnect",
+      "expected": "Invariant IntentMatchesActor is violated",
+      "actual": [
+        "IntentMatchesActor"
+      ],
+      "exit": 12,
+      "caught": true,
+      "property": "IntentMatchesActor"
+    },
+    {
+      "mutant": "recapture-record-owner",
+      "expected": "RecordOwnerAdmitted",
+      "actual": [
+        "RecordOwnerAdmitted"
+      ],
+      "exit": 12,
+      "caught": true,
+      "property": "RecordOwnerAdmitted"
+    },
+    {
+      "mutant": "reenter-before-release",
+      "expected": "Invariant ReleaseBeforeReentry is violated",
+      "actual": [
+        "ReleaseBeforeReentry"
+      ],
+      "exit": 12,
+      "caught": true,
+      "property": "ReleaseBeforeReentry"
+    },
+    {
+      "mutant": "register-before-grant-check",
+      "expected": "CredentialValidAtAdmission",
+      "actual": [
+        "CredentialValidAtAdmission"
+      ],
+      "exit": 12,
+      "caught": true,
+      "property": "CredentialValidAtAdmission"
+    },
+    {
+      "mutant": "release-pending-early",
+      "expected": "NoStaleActivation",
+      "actual": [
+        "NoStaleActivation"
+      ],
+      "exit": 12,
+      "caught": true,
+      "property": "NoStaleActivation"
+    },
+    {
+      "mutant": "reopen-retired-generation",
+      "expected": "Invariant NoReopenRetiredGeneration is violated",
+      "actual": [
+        "NoReopenRetiredGeneration"
+      ],
+      "exit": 12,
+      "caught": true,
+      "property": "NoReopenRetiredGeneration"
+    },
+    {
+      "mutant": "retarget-foldkit-socket",
+      "expected": "Invariant SocketIdentityStable is violated",
+      "actual": [
+        "SocketIdentityStable"
+      ],
+      "exit": 12,
+      "caught": true,
+      "property": "SocketIdentityStable"
+    },
+    {
+      "mutant": "retire-replacement-generation",
+      "expected": "Invariant NoStaleRefusal is violated",
+      "actual": [
+        "NoStaleRefusal"
+      ],
+      "exit": 12,
+      "caught": true,
+      "property": "NoStaleRefusal"
+    },
+    {
+      "mutant": "reuse-expired-scope",
+      "expected": "EachTransactionChecks",
+      "actual": [
+        "EachTransactionChecks"
+      ],
+      "exit": 12,
+      "caught": true,
+      "property": "EachTransactionChecks"
+    },
+    {
+      "mutant": "reuse-transaction-admission",
+      "expected": "EachTransactionChecks",
+      "actual": [
+        "EachTransactionChecks"
+      ],
+      "exit": 12,
+      "caught": true,
+      "property": "EachTransactionChecks"
+    },
+    {
+      "mutant": "seed-before-admission",
+      "expected": "SeedRequiresAdmission",
+      "actual": [
+        "SeedRequiresAdmission"
+      ],
+      "exit": 12,
+      "caught": true,
+      "property": "SeedRequiresAdmission"
+    },
+    {
+      "mutant": "send-retired-generation",
+      "expected": "Invariant NoStaleSend is violated",
+      "actual": [
+        "NoStaleSend"
+      ],
+      "exit": 12,
+      "caught": true,
+      "property": "NoStaleSend"
+    },
+    {
+      "mutant": "skip-foldkit-admission",
+      "expected": "Invariant IntentMatchesActor is violated",
+      "actual": [
+        "IntentMatchesActor"
+      ],
+      "exit": 12,
+      "caught": true,
+      "property": "IntentMatchesActor"
+    },
+    {
+      "mutant": "substitute-same-user",
+      "expected": "OnlyCapturedCredential",
+      "actual": [
+        "OnlyCapturedCredential"
+      ],
+      "exit": 12,
+      "caught": true,
+      "property": "OnlyCapturedCredential"
+    },
+    {
+      "mutant": "watch-after-check",
+      "expected": "NoStaleActivation",
+      "actual": [
+        "NoStaleActivation"
+      ],
+      "exit": 12,
+      "caught": true,
+      "property": "NoStaleActivation"
+    }
+  ]
+}

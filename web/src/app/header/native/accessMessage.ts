@@ -1,0 +1,45 @@
+import { Schema } from 'effect';
+import { Grant, GrantKind, GrantPerson, HistoryLine, Node, Person, Role } from './accessModel';
+import { InviteRow } from './inviteModel';
+
+const Status = Schema.Literals(['loading', 'error', 'ready']);
+
+export const accessMessages = {
+  AccessOpened: { id: Schema.String, title: Schema.NullOr(Schema.String) },
+  GotPageNode: { pageId: Schema.String, restricted: Schema.NullOr(Schema.Boolean) },
+  GotNode: { id: Schema.String, status: Status, node: Schema.NullOr(Node) },
+  GotGrants: { id: Schema.String, status: Status, grants: Schema.NullOr(Schema.mutable(Schema.Array(Grant))) },
+  GotGrantPeople: { id: Schema.String, people: Schema.mutable(Schema.Array(GrantPerson)) },
+  GotUsers: { users: Schema.NullOr(Schema.mutable(Schema.Array(Person))) },
+  GotIntegrationHealth: { emailSharing: Schema.NullOr(Schema.Boolean) },
+  AccessQuery: { value: Schema.String },
+  AccessPersonActive: { index: Schema.Number },
+  AccessPicked: { id: Schema.String, label: Schema.String },
+  AccessRole: { role: Role },
+  AccessSubmitted: {},
+  AccessRoleChanged: { kind: GrantKind, subject: Schema.String, role: Role },
+  AccessRemoved: { kind: GrantKind, subject: Schema.String },
+  AccessRestricted: { restricted: Schema.Boolean },
+  AccessShowAll: {},
+  AccessHistoryToggled: {},
+  AccessHistoryShowAll: {},
+  GotAccessHistory: { id: Schema.String, ok: Schema.Boolean, lines: Schema.mutable(Schema.Array(HistoryLine)) },
+  AccessChanged: { id: Schema.String, error: Schema.NullOr(Schema.String), added: Schema.Boolean },
+  InviteClosed: {},
+  InvitesLoaded: { ok: Schema.Boolean, rows: Schema.mutable(Schema.Array(InviteRow)) },
+  InviteFormOpened: {},
+  InviteFormCancelled: {},
+  InviteRole: { role: Role },
+  InviteDays: { value: Schema.String },
+  InviteEmail: { value: Schema.String },
+  InviteSubmitted: {},
+  InviteCreated: { error: Schema.NullOr(Schema.String) },
+  InviteDismissed: {},
+  InviteCopyRequested: {},
+  InviteCopied: {},
+  InviteCopiedCleared: {},
+  InviteRevokeAsked: { id: Schema.String },
+  InviteRevokeCancelled: {},
+  InviteRevokeConfirmed: {},
+  InviteRevoked: { ok: Schema.Boolean },
+} as const;

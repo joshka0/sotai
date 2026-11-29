@@ -64,12 +64,12 @@ describe('FormRenderer answers draft', () => {
     first.unmount();
 
     renderForm(key);
-    expect((screen.getByLabelText(/Name/) as HTMLInputElement).value).toBe('Ann');
-    expect((screen.getByLabelText(/Feedback/) as HTMLTextAreaElement).value).toBe('Great');
+    expect(screen.getByLabelText<HTMLInputElement>(/Name/).value).toBe('Ann');
+    expect(screen.getByLabelText<HTMLTextAreaElement>(/Feedback/).value).toBe('Great');
     expect(screen.getByRole('status').textContent).toMatch(/answers from .* were restored/);
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
-    expect((screen.getByLabelText(/Name/) as HTMLInputElement).value).toBe('');
+    expect(screen.getByLabelText<HTMLInputElement>(/Name/).value).toBe('');
     expect(screen.queryByRole('status')).toBeNull();
     expect(readDraft(key)).toBeNull();
   });
@@ -96,7 +96,7 @@ describe('FormRenderer answers draft', () => {
     expect(readDraft(key)).toBeNull();
     first.unmount();
     renderForm(key);
-    expect((screen.getByLabelText(/Name/) as HTMLInputElement).value).toBe('');
+    expect(screen.getByLabelText<HTMLInputElement>(/Name/).value).toBe('');
   });
 
   it('keeps the draft when the submit fails', async () => {
@@ -120,13 +120,13 @@ describe('FormRenderer answers draft', () => {
     first.unmount();
 
     renderForm(bobF1);
-    expect((screen.getByLabelText(/Name/) as HTMLInputElement).value).toBe('');
+    expect(screen.getByLabelText<HTMLInputElement>(/Name/).value).toBe('');
     cleanup();
     renderForm(aliceF2);
-    expect((screen.getByLabelText(/Name/) as HTMLInputElement).value).toBe('');
+    expect(screen.getByLabelText<HTMLInputElement>(/Name/).value).toBe('');
     cleanup();
     renderForm(aliceF1);
-    expect((screen.getByLabelText(/Name/) as HTMLInputElement).value).toBe('Alice answer');
+    expect(screen.getByLabelText<HTMLInputElement>(/Name/).value).toBe('Alice answer');
   });
 
   it('registers a beforeunload warning only while there are unsent answers', () => {
@@ -180,7 +180,7 @@ describe('FormRenderer answers draft', () => {
     flushAutosave();
     first.unmount();
     renderForm(key, undefined, { fields: [FIELDS[0]] });
-    expect((screen.getByLabelText(/Name/) as HTMLInputElement).value).toBe('Ann');
+    expect(screen.getByLabelText<HTMLInputElement>(/Name/).value).toBe('Ann');
     expect(screen.queryByLabelText(/Feedback/)).toBeNull();
   });
 });
@@ -188,11 +188,14 @@ describe('FormRenderer answers draft', () => {
 describe('toAnswersDraft', () => {
   it('keeps plain answers, drops empty ones and never stores non-primitive or sensitive-kind values', () => {
     const file = new File(['secret'], 'cv.pdf');
+
     const fields = [
       ...FIELDS,
-      { columnId: 'pw', label: 'Password', required: false, kind: 'password' as unknown as FormField['kind'] },
+      // SAFETY: This fixture deliberately supplies an unsupported kind to check that sensitive answers are omitted.
+      { columnId: 'pw', label: 'Password', required: false, kind: 'password' as FormField['kind'] },
       { columnId: 'cv', label: 'CV', required: false, kind: 'text' as const },
     ];
+
     const draft = toAnswersDraft({ c1: 'Ann', c2: '', c3: false, pw: 'hunter2', cv: file, ghost: 'x' }, fields);
     expect(draft.values).toEqual({ c1: 'Ann' });
     expect(draft.skipped.sort()).toEqual(['cv', 'pw']);

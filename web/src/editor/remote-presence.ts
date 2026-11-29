@@ -28,26 +28,34 @@ export function attachRemotePresenceExpiry(
     delete editor.dataset.remotePresence;
     timer = null;
   };
+
   const hasRemoteCursor = () =>
     Array.from(awareness.getStates()).some(
       ([clientId, state]) => clientId !== awareness.doc.clientID && state?.cursor != null,
     );
+
   const show = () => {
     if (timer) clearTimeout(timer);
+
     if (!hasRemoteCursor()) return hide();
     editor.dataset.remotePresence = 'active';
     timer = setTimeout(hide, visibleMs);
   };
+
   const onChange = ({ added, updated, removed }: AwarenessChange) => {
     const local = awareness.doc.clientID;
+
     if (![...added, ...updated, ...removed].some((clientId) => clientId !== local)) return;
     show();
   };
 
   awareness.on('change', onChange);
+
   if (hasRemoteCursor()) show();
+
   return () => {
     awareness.off('change', onChange);
+
     if (timer) clearTimeout(timer);
     delete editor.dataset.remotePresence;
   };

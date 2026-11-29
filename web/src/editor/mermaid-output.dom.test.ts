@@ -33,7 +33,7 @@ describe('what the add button writes', () => {
     ['timeline', 'timeline\n  title X\n  2024 : Idea', 'New period : New event'],
     ['gantt with dates', 'gantt\n  title X\n  dateFormat YYYY-MM-DD\n  section A\n  T1 :a1, 2026-01-05, 7d', 'New task'],
     ['gantt bare', 'gantt\n  title X\n  section A\n  T1 :1d', 'New task'],
-    ['mindmap', 'mindmap\n  root((Folio))\n    Pages', 'New idea'],
+    ['mindmap', 'mindmap\n  root((Sotai))\n    Pages', 'New idea'],
     ['pie', 'pie showData\n  title X\n  "Dev" : 45', 'New slice'],
     ['sequence', 'sequenceDiagram\n  participant A\n  A->>B: hi', 'New participant'],
     ['class', 'classDiagram\n  class Page', 'NewClass'],
@@ -45,7 +45,7 @@ describe('what the add button writes', () => {
   });
 
   it('parses after a mindmap child is indented under its parent', async () => {
-    const editor = editorFor('mindmap\n  root((Folio))\n    Pages\n      Markdown\n    Collab');
+    const editor = editorFor('mindmap\n  root((Sotai))\n    Pages\n      Markdown\n    Collab');
     expect(addChild(editor, 'item:2', 'New idea')).toBe('item:3');
     await expectParses(editor);
   });

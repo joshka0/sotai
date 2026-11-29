@@ -38,22 +38,28 @@ export interface ExportInput {
 function csvField(value: string, delimiter: string): string {
   if (value === '') return '';
   const needsQuotes = value.includes(delimiter) || value.includes('"') || /[\r\n]/.test(value);
+
   if (!needsQuotes) return value;
+
   return `"${value.replace(/"/g, '""')}"`;
 }
 
 export function toDelimited({ doc, rows, columns, includeIds }: ExportInput, delimiter: ',' | '\t'): string {
   const header = [...columns.map((column) => column.name), ...(includeIds ? ['id'] : [])];
   const lines = [header.map((cell) => csvField(cell, delimiter)).join(delimiter)];
+
   for (const row of rows) {
     const cells = columns.map((column) =>
       csvField(formatCellText(column, (row.values[column.id] ?? null) as never), delimiter),
     );
+
     if (includeIds) cells.push(csvField(row.id, delimiter));
     lines.push(cells.join(delimiter));
   }
+
   // CRLF per RFC 4180. Excel cares; everything else tolerates it.
   void doc;
+
   return `${lines.join('\r\n')}\r\n`;
 }
 
@@ -68,17 +74,22 @@ export function toDelimited({ doc, rows, columns, includeIds }: ExportInput, del
 export function toMarkdown({ rows, columns, includeIds }: ExportInput): string {
   const escape = (value: string) => value.replace(/\|/g, '\\|').replace(/\n/g, '<br>');
   const header = [...columns.map((c) => c.name), ...(includeIds ? ['id'] : [])];
+
   const alignRow = [
     ...columns.map((c) => (c.align === 'right' ? '---:' : c.align === 'center' ? ':---:' : '---')),
     ...(includeIds ? ['---'] : []),
   ];
+
   const body = rows.map((row) => {
     const cells = columns.map((column) =>
       escape(formatCellText(column, (row.values[column.id] ?? null) as never)),
     );
+
     if (includeIds) cells.push(row.id);
+
     return `| ${cells.join(' | ')} |`;
   });
+
   return [`| ${header.map(escape).join(' | ')} |`, `| ${alignRow.join(' | ')} |`, ...body].join('\n');
 }
 
@@ -113,9 +124,13 @@ export function toYaml({ doc, rows, columns }: ExportInput): string {
 
   const scalar = (value: unknown): string => {
     if (value === null || value === undefined) return 'null';
+
     if (typeof value === 'boolean') return value ? 'true' : 'false';
+
     if (typeof value === 'number') return Number.isFinite(value) ? String(value) : 'null';
+
     if (Array.isArray(value)) return `[${value.map((item) => scalar(item)).join(', ')}]`;
+
     return quote(String(value));
   };
 
@@ -125,14 +140,19 @@ export function toYaml({ doc, rows, columns }: ExportInput): string {
   lines.push(`  rowIds: ${quote(doc.meta.rowIds)}`);
 
   lines.push('columns:');
+
   for (const column of columns) {
     lines.push(`  - id: ${quote(column.id)}`);
     lines.push(`    name: ${quote(column.name)}`);
     lines.push(`    type: ${quote(column.type)}`);
+
     if (column.description) lines.push(`    description: ${quote(column.description)}`);
+
     if (column.multiple) lines.push('    multiple: true');
+
     if (column.options?.length) {
       lines.push('    options:');
+
       for (const option of column.options) {
         const description = option.description ? `, description: ${quote(option.description)}` : '';
         lines.push(`      - { value: ${quote(option.value)}, color: ${quote(option.color ?? 'gray')}${description} }`);
@@ -141,9 +161,11 @@ export function toYaml({ doc, rows, columns }: ExportInput): string {
   }
 
   lines.push('rows:');
+
   for (const row of rows) {
     lines.push(`  - id: ${quote(row.id)}`);
     lines.push('    values:');
+
     for (const column of columns) {
       lines.push(`      ${column.id}: ${scalar(row.values[column.id] ?? null)}`);
     }
@@ -189,5 +211,6 @@ export function exportFilename(title: string, format: ExportFormat): string {
       .replace(/[\\/:*?"<>|]+/g, '-')
       .replace(/\s+/g, '-')
       .slice(0, 60) || 'table';
+
   return `${base}.${format}`;
 }

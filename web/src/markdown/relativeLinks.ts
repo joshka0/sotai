@@ -1,7 +1,7 @@
 import { visit } from 'unist-util-visit';
 import type { Root, Element } from 'hast';
 import type { WikilinkContext } from './wikilinks';
-import { dirOf, isExternalUrl, isMarkdownPath, isPageLinkPath, resolveRelativePath, splitFragment } from './resolvePath';
+import { dirOf, encodeFilePath, isExternalUrl, isMarkdownPath, isPageLinkPath, resolveRelativePath, splitFragment } from './resolvePath';
 
 export interface RelativeLinksOptions {
   space: string;
@@ -25,9 +25,13 @@ export interface RelativeLinksOptions {
   wikilinks?: WikilinkContext;
 }
 
-/** /files/<space>/<resolved>, plus ?share=<token> when rendering for a guest (round 8). */
+/**
+ * /files/<space>/<resolved>, plus ?share=<token> when rendering for a guest (round 8). `resolved` is already a URL
+ * path: a path as the page wrote it, or an index-resolved raw path passed through encodeFilePath.
+ */
 function filesUrl(space: string, resolved: string, shareToken: string | undefined): string {
   const base = `/files/${space}/${resolved}`;
+
   return shareToken ? `${base}?share=${encodeURIComponent(shareToken)}` : base;
 }
 
@@ -35,7 +39,7 @@ function filesUrl(space: string, resolved: string, shareToken: string | undefine
  * Rehype plugin:
  * - rewrites relative <img src> to the static file route (/files/<space>/<resolved>);
  * - marks relative <a href> that point at another markdown page with
- *   data-folio-link="<resolved path>" so the reading container can intercept
+ *   data-sotai-link="<resolved path>" so the reading container can intercept
  *   the click and route in-app instead of doing a full page navigation;
  * - rewrites relative <a href> that point at anything else (a linked PDF,
  *   export, etc. living next to the page) to the SAME /files/<space>/...
@@ -46,9 +50,9 @@ function filesUrl(space: string, resolved: string, shareToken: string | undefine
  *   resolution never pointed at the right place);
  * - external links get target="_blank" rel="noopener noreferrer";
  * - round 25: so does that same rewritten /files/... link — it's a real
- *   download/new-tab destination (an uploaded file, never another Folio
+ *   download/new-tab destination (an uploaded file, never another Sotai
  *   page: those go through the isMarkdownPath branch below instead, as an
- *   in-app data-folio-link navigation, not a plain href), so it gets the
+ *   in-app data-sotai-link navigation, not a plain href), so it gets the
  *   identical "leaves the current page" treatment as an external link.
  *   This is shared by every caller of renderMarkdownToHtml (see pipeline.ts),
  *   which covers both the reading view and the editor's hover link-preview
@@ -57,10 +61,12 @@ function filesUrl(space: string, resolved: string, shareToken: string | undefine
  */
 export function rehypeRelativeLinks({ space, pagePath, shareToken, wikilinks }: RelativeLinksOptions) {
   const attachment = wikilinks?.status === 'ready' ? wikilinks.resolveAttachment : undefined;
+
   return (tree: Root) => {
     visit(tree, 'element', (node: Element) => {
       if (node.tagName === 'img') {
         const src = node.properties.src;
+
         if (
           typeof src === 'string' &&
           src &&
@@ -73,50 +79,64 @@ export function rehypeRelativeLinks({ space, pagePath, shareToken, wikilinks }: 
           !src.startsWith('/')
         ) {
           const { path } = splitFragment(src);
+
           // A bare name may live elsewhere (`![[x.png]]` in `attachments/`): until the index answers, no request is
           // better than a wasted 404; the render after the answer sets the real src.
           if (wikilinks?.status === 'pending' && !path.includes('/')) {
             delete node.properties.src;
-            node.properties.dataFolioPendingSrc = '';
+            node.properties.dataSotaiPendingSrc = '';
+
             return;
           }
-          const resolved = attachment?.(path) ?? resolveRelativePath(pagePath, path);
+
+          const found = attachment?.(path);
+          const resolved = found !== undefined ? encodeFilePath(found) : resolveRelativePath(pagePath, path);
           node.properties.src = filesUrl(space, resolved, shareToken);
         }
+
         return;
       }
 
       if (node.tagName === 'a') {
         const href = node.properties.href;
+
         if (typeof href !== 'string' || !href) return;
 
         if (isExternalUrl(href)) {
           node.properties.target = '_blank';
           node.properties.rel = ['noopener', 'noreferrer'];
+
           return;
         }
 
         if (href.startsWith('#')) return; // same-page anchor, leave alone
+
         if (href.startsWith('/')) return; // app-absolute (/a/... asset, app route) — already correct
 
         const { path, hash } = splitFragment(href);
+
         if (!path) return;
         const resolved = resolveRelativePath(pagePath, path);
+
         if (isMarkdownPath(path)) {
-          node.properties.dataFolioLink = resolved;
+          node.properties.dataSotaiLink = resolved;
+
           return;
         }
+
         if (isPageLinkPath(path)) {
           // No extension at all: a page (`../getting-started`, resolved with
           // `.md` by /api/resolve) or a plain file (`../LICENSE`, `Makefile`).
           // <Markdown>'s click handler asks for the page first and, when there
           // is none, opens the file link below exactly as before.
-          node.properties.dataFolioLink = resolved;
-          node.properties.dataFolioFile = '';
+          node.properties.dataSotaiLink = resolved;
+          node.properties.dataSotaiFile = '';
         }
-        // A real file (pdf/zip/etc.), not another Folio page — opens outside
+
+        // A real file (pdf/zip/etc.), not another Sotai page — opens outside
         // the SPA, same as an external link (round 25).
-        node.properties.href = filesUrl(space, attachment?.(path) ?? resolved, shareToken) + hash;
+        const found = attachment?.(path);
+        node.properties.href = filesUrl(space, found !== undefined ? encodeFilePath(found) : resolved, shareToken) + hash;
         node.properties.target = '_blank';
         node.properties.rel = ['noopener', 'noreferrer'];
       }

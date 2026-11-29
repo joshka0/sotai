@@ -8,7 +8,6 @@ import {
   filesFromConflictBody,
   mergeServerFiles,
   parseSiteJson,
-  repoFileUrl,
   robotsAndSitemapUrls,
   setDraft,
   withSiteField,
@@ -21,7 +20,7 @@ const stored = (file: AppearanceFileState['file'], content: string, etag: string
   exists: etag !== null,
   etag,
   content,
-  source: etag ? 'folio' : 'none',
+  source: etag ? 'sotai' : 'none',
   warnings: [],
 });
 
@@ -90,18 +89,17 @@ describe('assets and addresses', () => {
     expect(checkAssetFile({ name: 'big.png', size: 2 * 1024 * 1024, type: 'image/png' })).toEqual({ ok: false, reason: 'size' });
   });
 
-  it('builds repository links, robots.txt and the sitemap of a path-mode and of a host-mode site', () => {
-    expect(repoFileUrl('https://github.com/a/b/blob/main/', 'docs/.folio/site.css')).toBe('https://github.com/a/b/blob/main/docs/.folio/site.css');
-    expect(repoFileUrl(null, 'x')).toBeNull();
+  it('builds robots.txt and the sitemap of a path-mode and of a host-mode site', () => {
 
     const base: SpacePublicSettingsResponse = {
       visibility: 'public',
       settings: { subdomain: null, domain: null, allowDownload: false, allowAssistant: false, indexing: true, primaryHost: 'auto' },
-      urls: { path: 'https://folio.example.com/public/docs', subdomain: null, domain: null },
+      urls: { path: 'https://sotai.example.com/public/docs', subdomain: null, domain: null },
       sitesDomain: null,
-      mainHost: 'folio.example.com',
+      mainHost: 'sotai.example.com',
     };
-    expect(robotsAndSitemapUrls(base)).toEqual({ robots: 'https://folio.example.com/robots.txt', sitemap: 'https://folio.example.com/public/docs/sitemap.xml' });
+
+    expect(robotsAndSitemapUrls(base)).toEqual({ robots: 'https://sotai.example.com/robots.txt', sitemap: 'https://sotai.example.com/public/docs/sitemap.xml' });
     const onDomain = { ...base, urls: { ...base.urls, domain: 'https://docs.acme.com' } };
     expect(robotsAndSitemapUrls(onDomain)).toEqual({ robots: 'https://docs.acme.com/robots.txt', sitemap: 'https://docs.acme.com/sitemap.xml' });
   });

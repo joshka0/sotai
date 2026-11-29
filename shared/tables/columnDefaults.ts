@@ -3,7 +3,7 @@
  * `status` column with the normative status preset (spec §3) and a `select`
  * column with an empty-but-present options list (TablePage.tsx's add column,
  * the column editor, the form editor's "+ Add field"). The MCP tools that add
- * columns (create_form, update_form, folio_table_create, folio_table_add_column)
+ * columns (sotai_create_form, sotai_update_form, sotai_table_create, sotai_table_add_column)
  * apply the same defaults, so a column an agent adds is the column a person
  * would have got.
  */
@@ -24,7 +24,9 @@ export const STATUS_PRESET_OPTIONS: NonNullable<TableColumn['options']> = [
 /** `options` a new column of `type` starts with when none were given: the status preset, `[]` for select, nothing otherwise. */
 export function defaultColumnOptions(type: TableColumn['type']): TableColumn['options'] {
   if (type === 'status') return STATUS_PRESET_OPTIONS.map((o) => ({ ...o }));
+
   if (type === 'select') return [];
+
   return undefined;
 }
 
@@ -32,5 +34,6 @@ export function defaultColumnOptions(type: TableColumn['type']): TableColumn['op
 export function withNewColumnDefaults<T extends Pick<TableColumn, 'type' | 'options'>>(column: T): T {
   if (column.options !== undefined) return column;
   const options = defaultColumnOptions(column.type);
+
   return options === undefined ? column : { ...column, options };
 }

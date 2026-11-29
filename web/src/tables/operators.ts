@@ -12,7 +12,7 @@
  * before the engine runs.
  *
  * What changed on the way in: tablecn's variants (text/number/range/date/
- * dateRange/boolean/select/multiSelect) are replaced by Folio's nine column
+ * dateRange/boolean/select/multiSelect) are replaced by Sotai's nine column
  * TYPES from spec §3, its Drizzle-flavoured operator names (iLike, ne,
  * inArray…) by our `tableFilterOperatorSchema` enum from
  * shared/contracts.ts, and its English labels by i18n keys — the operator
@@ -79,6 +79,7 @@ const OPERATORS_BY_TYPE: Record<TableColumn['type'], TableFilterOperator[]> = {
   status: ['is_any_of', 'is_none_of', 'is_empty', 'is_not_empty'],
   user: ['is_any_of', 'is_none_of', 'is_me', 'is_empty'],
   link: ['contains', 'is_empty', 'is_not_empty'],
+  formula: ['contains', 'is', 'is_not', 'gt', 'lt', 'gte', 'lte', 'between', 'is_empty', 'is_not_empty'],
 };
 
 /**
@@ -90,9 +91,11 @@ const OPERATORS_BY_TYPE: Record<TableColumn['type'], TableFilterOperator[]> = {
  */
 export function operatorsForColumn(column: TableColumn): TableFilterOperator[] {
   const base = OPERATORS_BY_TYPE[column.type] ?? OPERATORS_BY_TYPE.text;
+
   if (column.multiple && (column.type === 'select' || column.type === 'user')) {
     return [...base.slice(0, 2), 'has_all', 'has_any', ...base.slice(2)];
   }
+
   return base;
 }
 
@@ -104,10 +107,15 @@ export function defaultOperatorForColumn(column: TableColumn): TableFilterOperat
 /** Which value editor a rule row shows. `options`/`option` collapse to a plain text box when the column has no option list. */
 export function inputForOperator(operator: TableFilterOperator, column: TableColumn): OperatorInput {
   const input = INPUT_BY_OPERATOR[operator] ?? 'text';
+
   if (input === 'number' && column.type === 'date' && operator !== 'last_n_days') return 'date';
+
   if (input === 'number-range' && column.type === 'date') return 'date-range';
+
   if ((input === 'options' || input === 'option') && column.type === 'user') return 'user';
+
   if ((input === 'options' || input === 'option') && (column.options ?? []).length === 0) return 'text';
+
   return input;
 }
 

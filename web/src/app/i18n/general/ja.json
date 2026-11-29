@@ -1,0 +1,20 @@
+{
+  "auth": {
+    "userMenu": {
+      "general": "一般"
+    }
+  },
+  "admin": {
+    "general": {
+      "title": "一般",
+      "language": "言語を選択していないユーザーのデフォルト言語",
+      "languageNone": "ブラウザの言語",
+      "saveFailed": "デフォルト言語を保存できませんでした"
+    }
+  },
+  "settings": {
+    "language": {
+      "loadFailed": "言語を読み込めませんでした。接続を確認して、もう一度お試しください。"
+    }
+  }
+}

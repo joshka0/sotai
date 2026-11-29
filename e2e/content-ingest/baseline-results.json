@@ -1,0 +1,458 @@
+{
+  "source": "7b383d400b5c0ccf8f957fc3a4b056342868ef30",
+  "main": "9bba5bb9e75175aaa33fd8493be7b564a6ae8b08",
+  "productDiffFromMain": "",
+  "command": "npm run gate:content-ingest -- --image sotai:content-ingest-gate-9bba5bb",
+  "started": "2026-10-27T12:47:12.305Z",
+  "elapsedMs": 93585,
+  "image": "sotai:content-ingest-gate-9bba5bb",
+  "imageId": "sha256:a433c89f1392aa337f7e8d5f04bbfd9107d830edbf0445f77a98cc387a12a1c0",
+  "imageSource": "9bba5bb9e75175aaa33fd8493be7b564a6ae8b08",
+  "project": "sotai-ingest-gate-3971-9e1731ee",
+  "fixtureCheck": {
+    "crc32": "cbf43926",
+    "storedAndDeflatedRoundtrip": true,
+    "unsafeOriginalPreserved": true
+  },
+  "sourceHashes": {
+    "CONTRACT.md": "629d7481c2cfbbc979e0a42ea4bdcbac0f374d8b9a20931102d8fe02c7448608",
+    "FAILURE-LIST.md": "d06650814be5b8c0e281f3babb01b2a11b4dfcfad418a46b5396f4c5af2e77e5",
+    "README.md": "6c4c85c80a9636b15abcba6d81942fa36023cf9bba52eb4ac0d17255dc1144b1",
+    "access.mjs": "49db9ecfc862954f5e2ba14eebb48876c5010119b494fd9b82c306018057cf86",
+    "api.mjs": "64adc96f11ea0b73e3d07fad5e4748e319609e7199b3c2d0112d9b8b96ae0f21",
+    "browser.mjs": "ec52b035ab4f2e6f4be386f09bf96906186f1dc0b8ccc6bffdfe8ecdfb072497",
+    "compose.yaml": "3ce9b6c07c8a76abde2b8b2ca81a843441be3d0434b682a1417ed1f50a9ae1ef",
+    "conversion.mjs": "a53c5427c7073237a32cf14cdefc2b4b715786a3956c2f397ae952176aad0b2b",
+    "editor-lifecycle.mjs": "f0ea0090fff802a8983606d5f278be28f8cbd6ba5b2a9213319e742886ee9c3e",
+    "fixtures.mjs": "41a1fa9d63940ed20ed17fcf5e011054ba4b90a07a6139a7a4f81e6d5f19b854",
+    "import-ui.mjs": "de75b2eaccb1e2550aead674cbdf0b64c524e68b0f68115975950b4ffe2778f6",
+    "imports.mjs": "e590ee3fad6f0d1b53bd1a6949122b403978fdb7ee22a8b57e55f71006cb778e",
+    "jobs.mjs": "66fba95f8838b3ef1cb30f667d748b8ac3a02b4efb67aa252a5f7815ebe1348c",
+    "limits.mjs": "e95e57ce79453dee2fd6297354ddf1503a90ef3f646fa6108dd39125ab093123",
+    "run.mjs": "4832206ec161170ed35aaf45d39032e08d45fd61927219fc39f08e134c31d220",
+    "stack.mjs": "5b4609b2aa4180d3c0a2fd4a233dec1fbff3d3aaebef4f2cc6ffbf0e5ed16e7a",
+    "uploads.mjs": "a23d47f1b38a149b4d7d2add656d087768a6a6a8a7bc6e56c508fef854f86962"
+  },
+  "totals": {
+    "PASS": 0,
+    "RED": 17,
+    "PREREQUISITE-RED": 86,
+    "HARNESS_ERROR": 0
+  },
+  "cleanupDone": true,
+  "fullReceipt": "e2e/content-ingest/artifacts/2026-10-27T12-47-12-305Z-3971/results.json",
+  "results": [
+    {
+      "id": "I01",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I03.folder.parent",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I03.zip.parent",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I03.folder.absolute",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I03.zip.absolute",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I03.folder.drive",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I03.zip.drive",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I03.folder.unc",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I03.zip.unc",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I03.folder.mixed",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I03.zip.mixed",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I03.folder.encoded",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I03.zip.encoded",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I03.folder.nul",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I03.zip.nul",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I04",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I05.duplicate",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I05.case",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I05.nfc",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I05.extension",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I05.file-directory",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I05.path-bytes",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I05.depth",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I07.ratio",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I07.lie",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I08.entries",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I08.nested",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I09.corrupt",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I09.truncated",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I09.encrypted",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I09.compression",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I09.crc",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I11.size",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I11.missing",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I11.duplicate",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I13",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I16",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I16.invalid",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I20.tag",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I20.duplicate",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I20.malformed",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I20.depth",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I22",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I19",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "J06",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I26",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I25",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I31.data",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I32",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "J03",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I06.limit.folder",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I06.limit.zip",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I08.pages",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I16.limit",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I07.transfer",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I07.aggregate",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "A04",
+      "status": "RED"
+    },
+    {
+      "id": "A05",
+      "status": "RED"
+    },
+    {
+      "id": "A06",
+      "status": "RED"
+    },
+    {
+      "id": "A07.offline",
+      "status": "RED"
+    },
+    {
+      "id": "A07.folder",
+      "status": "RED"
+    },
+    {
+      "id": "A07.missing",
+      "status": "RED"
+    },
+    {
+      "id": "A12",
+      "status": "RED"
+    },
+    {
+      "id": "import.A01",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "import.A02",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "import.A03",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "A15.destination",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "A18",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "J16.browser",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "J04",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "J05",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "U01",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "U04.empty",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "U04.png",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "U04.html",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "U04.zip",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "U10",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "U13",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "U15",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "A21",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "E01.text",
+      "status": "RED"
+    },
+    {
+      "id": "E01.image",
+      "status": "RED"
+    },
+    {
+      "id": "E01.padding",
+      "status": "RED"
+    },
+    {
+      "id": "E01.widget",
+      "status": "RED"
+    },
+    {
+      "id": "E03.reading-paste",
+      "status": "RED"
+    },
+    {
+      "id": "E02",
+      "status": "RED"
+    },
+    {
+      "id": "E05.Live-edit.drop",
+      "status": "RED"
+    },
+    {
+      "id": "E05.Live-edit.paste",
+      "status": "RED"
+    },
+    {
+      "id": "E05.Source.drop",
+      "status": "RED"
+    },
+    {
+      "id": "E05.Source.paste",
+      "status": "RED"
+    },
+    {
+      "id": "E09",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "E12.cancel",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "E12.navigate",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "E12.remote-delete",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "E17",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "E13.replace",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "E13.revoke",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "E20",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "E08.markdown",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "E08.spreadsheet",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "E08.html",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I02.folder",
+      "status": "PREREQUISITE-RED"
+    },
+    {
+      "id": "I02.zip",
+      "status": "PREREQUISITE-RED"
+    }
+  ]
+}

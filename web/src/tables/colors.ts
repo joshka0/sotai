@@ -96,8 +96,11 @@ export function colorForValue(column: TableColumn, value: string): TableColor | 
 /** True when a cell holds a select/status label that is not in the column's option list. */
 export function isOutOfList(column: TableColumn, value: string): boolean {
   if (column.type !== 'select' && column.type !== 'status') return false;
+
   if (value === '') return false;
   const options = column.options ?? [];
+
   if (options.length === 0) return false;
+
   return !options.some((option) => option.value === value);
 }

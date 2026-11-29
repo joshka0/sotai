@@ -23,12 +23,13 @@ import type { Element, ElementContent, Root } from 'hast';
 
 /** Handle length bounds, mirroring `usernameSchema` in shared/contracts.ts. */
 export const MIN_HANDLE = 2;
+
 export const MAX_HANDLE = 32;
 
 /**
  * What may *not* sit in front of an `@` for it to count as a mention: letters
  * and digits (mid-word), and the characters an e-mail address is made of —
- * `a@b`, `team.lead@folio.dev` and `x-1@y` all land on this rule. Line start,
+ * `a@b`, `team.lead@sotai.dev` and `x-1@y` all land on this rule. Line start,
  * a space or ordinary punctuation (`(@ann)`, `«@ann»`) all pass.
  */
 const BLOCKED_BEFORE = /[\p{L}\p{N}_@.+-]/u;
@@ -61,13 +62,17 @@ export interface MentionToken {
 export function findMentionTokens(text: string): MentionToken[] {
   const tokens: MentionToken[] = [];
   HANDLE_IN_TEXT.lastIndex = 0;
+
   for (let match = HANDLE_IN_TEXT.exec(text); match; match = HANDLE_IN_TEXT.exec(text)) {
     const at = match.index;
+
     if (at > 0 && BLOCKED_BEFORE.test(text[at - 1])) continue;
     const handle = match[1].replace(TRAILING_PUNCTUATION, '');
+
     if (handle.length < MIN_HANDLE || handle.length > MAX_HANDLE) continue;
     tokens.push({ from: at, to: at + 1 + handle.length, handle: handle.toLowerCase() });
   }
+
   return tokens;
 }
 
@@ -81,27 +86,36 @@ export type MentionLookup = (handle: string) => string | undefined;
  */
 export function splitMentionText(text: string, lookup: MentionLookup): ElementContent[] | null {
   const tokens = findMentionTokens(text);
+
   if (tokens.length === 0) return null;
 
   const parts: ElementContent[] = [];
   let cursor = 0;
   let matchedAny = false;
+
   for (const token of tokens) {
     const name = lookup(token.handle);
+
     if (name === undefined) continue; // unknown handle: leave as plain text, as stored
     matchedAny = true;
+
     if (token.from > cursor) parts.push({ type: 'text', value: text.slice(cursor, token.from) });
+
     const pill: Element = {
       type: 'element',
       tagName: 'span',
-      properties: { className: ['folio-mention'], title: name },
+      properties: { className: ['sotai-mention'], title: name },
       children: [{ type: 'text', value: text.slice(token.from, token.to) }],
     };
+
     parts.push(pill);
     cursor = token.to;
   }
+
   if (!matchedAny) return null;
+
   if (cursor < text.length) parts.push({ type: 'text', value: text.slice(cursor) });
+
   return parts;
 }
 
@@ -109,14 +123,18 @@ export function splitMentionText(text: string, lookup: MentionLookup): ElementCo
 function walk(children: ElementContent[], lookup: MentionLookup): void {
   for (let i = 0; i < children.length; i++) {
     const node = children[i];
+
     if (node.type === 'text') {
       const parts = splitMentionText(node.value, lookup);
+
       if (parts) {
         children.splice(i, 1, ...parts);
         i += parts.length - 1; // resume right after the nodes just inserted
       }
+
       continue;
     }
+
     if (node.type === 'element') {
       if (SKIP_TAGS.has(node.tagName)) continue; // never light up code/pre content
       walk(node.children as ElementContent[], lookup);
@@ -126,7 +144,7 @@ function walk(children: ElementContent[], lookup: MentionLookup): void {
 
 /**
  * Rehype plugin: wraps every known `@handle` in the tree's text with
- * `<span class="folio-mention" title="Full Name">@handle</span>`.
+ * `<span class="sotai-mention" title="Full Name">@handle</span>`.
  * `lookup` undefined (space unknown, or the mentionable list hasn't loaded
  * yet — see mentionIndex.ts) is a no-op: the safe default is plain text,
  * exactly what would be shown for an unknown handle anyway.

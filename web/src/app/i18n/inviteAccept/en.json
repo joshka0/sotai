@@ -1,0 +1,9 @@
+{
+  "invites": {
+    "accept": {
+      "alreadyLoggedIn": "You're already signed in as {{name}}.",
+      "submit": "Accept and sign in",
+      "newAccountOnly": "This invite is for a new account. Sign out to accept it."
+    }
+  }
+}

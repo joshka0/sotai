@@ -1,0 +1,121 @@
+{
+  "routes": {
+    "nativeBoard": {
+      "preview": "Pré-visualização do quadro",
+      "newBoardHint": "Novo quadro — comece a desenhar",
+      "loading": "Carregando quadro…",
+      "fontsLoading": "Carregando fontes do quadro…",
+      "failed": "Não foi possível abrir esta pré-visualização do quadro.",
+      "retry": "Tentar novamente",
+      "openEditor": "Abrir editor do quadro",
+      "canvas": "Pré-visualização do quadro",
+      "canvasKeys": "Pressione Enter para criar a forma, linha, seta, moldura ou texto selecionado no centro. Use as teclas de seta para mover o elemento selecionado.",
+      "view": "Visualizar",
+      "edit": "Editar",
+      "tools": "Ferramentas do quadro",
+      "help": {
+        "title": "Ajuda do quadro",
+        "shortcuts": "Atalhos de teclado",
+        "documentation": "Documentação",
+        "pan": "Mover",
+        "panKeys": "Espaço + arrastar",
+        "move": "Mover elemento selecionado",
+        "create": "Criar forma, linha, seta, moldura ou texto",
+        "cancel": "Cancelar desenho",
+        "finishText": "Finalizar edição de texto",
+        "open": "Abrir ajuda do quadro"
+      },
+      "sticky": {
+        "label": "Notas adesivas",
+        "yellow": "Nota adesiva amarela",
+        "pink": "Nota adesiva rosa",
+        "blue": "Nota adesiva azul",
+        "green": "Nota adesiva verde",
+        "violet": "Nota adesiva violeta",
+        "orange": "Nota adesiva laranja"
+      },
+      "elements": {
+        "label": "Elementos",
+        "empty": "Este quadro não tem elementos.",
+        "locked": "bloqueado",
+        "openLink": "Abrir link para {{name}}",
+        "connect": "Conectar",
+        "connectTo": "Conectar a {{name}}",
+        "cancelConnection": "Cancelar conexão",
+        "kinds": {
+          "rectangle": "Retângulo",
+          "diamond": "Losango",
+          "ellipse": "Elipse",
+          "line": "Linha",
+          "arrow": "Seta",
+          "freedraw": "Desenho",
+          "text": "Texto",
+          "image": "Imagem",
+          "frame": "Moldura",
+          "magicframe": "Moldura",
+          "iframe": "Incorporado",
+          "embeddable": "Incorporado",
+          "other": "Elemento"
+        }
+      },
+      "select": "Selecionar",
+      "laser": "Laser",
+      "hand": "Mão",
+      "eraser": "Borracha",
+      "rectangle": "Retângulo",
+      "diamond": "Losango",
+      "ellipse": "Elipse",
+      "delete": "Excluir",
+      "duplicate": "Duplicar",
+      "undo": "Desfazer",
+      "redo": "Refazer",
+      "permissionUnavailable": "A edição está indisponível até que a permissão da página possa ser verificada.",
+      "connection": {
+        "connecting": "Conectando…",
+        "connected": "Ao vivo",
+        "offline": "Sem conexão"
+      },
+      "export": {
+        "svg": "Baixar SVG",
+        "excalidraw": "Baixar Excalidraw",
+        "png": "Baixar PNG",
+        "pending": "Exportando quadro…"
+      },
+      "notice": {
+        "retiredConflict": "Uma alteração no quadro não pôde ser aplicada porque o quadro mudou.",
+        "exportFailed": "O quadro não pôde ser exportado.",
+        "missingGlyphs": "Exportado com caracteres ausentes: {{characters}}.",
+        "conflict": "Alguns elementos não foram restaurados porque outra pessoa os alterou.",
+        "unsupported": "Esta alteração não pode ser aplicada ao elemento.",
+        "linkNotFound": "O elemento do quadro vinculado não foi encontrado.",
+        "failed": "A alteração no quadro não pôde ser aplicada.",
+        "imageFailed": "As imagens não puderam ser adicionadas.",
+        "imageTooLarge": "A imagem é maior que 4 MiB.",
+        "imageBusy": "Aguarde a importação da imagem atual terminar."
+      },
+      "image": {
+        "pending": "Adicionando imagens…",
+        "pick": "Adicionar imagens"
+      },
+      "line": "Linha",
+      "arrow": "Seta",
+      "freedraw": "Desenhar",
+      "frame": "Moldura",
+      "text": "Texto",
+      "textEditor": {
+        "label": "Texto do quadro",
+        "done": "Concluído",
+        "retry": "Tentar novamente",
+        "failed": "O texto não pôde ser salvo. Tente novamente.",
+        "composition": "Termine de compor o texto e tente novamente."
+      },
+      "camera": {
+        "label": "Zoom do quadro",
+        "zoomOut": "Reduzir zoom",
+        "zoomIn": "Ampliar zoom",
+        "resetZoom": "Redefinir zoom",
+        "fit": "Ajustar à tela"
+      }
+    }
+  }
+}

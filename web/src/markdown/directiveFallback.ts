@@ -50,8 +50,10 @@ interface DirectiveNode {
 function sourceOf(node: { position?: { start: { offset?: number }; end: { offset?: number } } }, file: VFile): string | null {
   const from = node.position?.start?.offset;
   const to = node.position?.end?.offset;
+
   if (from === undefined || to === undefined) return null;
   const value = String(file.value ?? '');
+
   return value.slice(from, to) || null;
 }
 
@@ -66,7 +68,7 @@ export function remarkDirectiveFallback() {
       // own characters back and get out of the way (see the module docblock).
       //
       // Deliberately `textDirective` only. The authored directive forms in
-      // Folio are the leaf `::name` and the container `:::name` — those keep
+      // Sotai are the leaf `::name` and the container `:::name` — those keep
       // the visible fallback the product spec requires (§3.2: a directive
       // without a defined text fallback is not accepted), because a `::foo`
       // in a document really is someone reaching for markup. The single-colon
@@ -75,8 +77,10 @@ export function remarkDirectiveFallback() {
       // is the correct fallback.
       if (!fallbackFor && node.type === 'textDirective' && parent && typeof index === 'number') {
         const original = sourceOf(node as never, file);
+
         if (original) {
           (parent.children as unknown[])[index] = { type: 'text', value: original };
+
           return;
         }
       }
@@ -97,14 +101,15 @@ export function remarkDirectiveFallback() {
         // data-directive-label + a CSS ::before, the same data-not-CSS-text
         // scheme alerts.ts uses for its callout labels.
         data.hName = 'div';
-        data.hProperties = { className: 'folio-directive-fallback-block', dataDirectiveLabel: text };
+        data.hProperties = { className: 'sotai-directive-fallback-block', dataDirectiveLabel: text };
+
         return;
       }
 
       // `::name` / `:name[…]`: no body to lose (`::pagetree{depth=2}` is the
       // real case), so the whole node collapses to its fallback text inline.
       data.hName = 'span';
-      data.hProperties = { className: 'folio-directive-fallback' };
+      data.hProperties = { className: 'sotai-directive-fallback' };
       data.hChildren = [{ type: 'text', value: text }];
     });
   };

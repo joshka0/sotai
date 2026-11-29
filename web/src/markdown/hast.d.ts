@@ -12,9 +12,9 @@ import 'hast';
 declare module 'hast' {
   interface Properties {
     /** Set on <a> to a space-relative path when it targets another markdown page; read by <Markdown>'s click handler. */
-    dataFolioLink?: string | undefined;
-    /** Set (empty) next to dataFolioLink on an extensionless link: when no page resolves, the click handler opens the <a>'s own /files/ href instead of a "not found" hint. */
-    dataFolioFile?: string | undefined;
+    dataSotaiLink?: string | undefined;
+    /** Set (empty) next to dataSotaiLink on an extensionless link: when no page resolves, the click handler opens the <a>'s own /files/ href instead of a "not found" hint. */
+    dataSotaiFile?: string | undefined;
     /** Set on the <div> a GFM alert blockquote is rendered as (note|tip|important|warning|caution). */
     dataAlert?: string | undefined;
     /** Round 22: the same alert's label, translated at render time (see alerts.ts) — markdown.css reads this for the visible ::before text instead of dataAlert itself. */
@@ -28,11 +28,11 @@ declare module 'hast' {
     dataWikilinkState?: string | undefined;
     dataWikilinkSelf?: string | undefined;
     /** A `#tag` chip: the normalized tag. */
-    dataFolioTag?: string | undefined;
+    dataSotaiTag?: string | undefined;
     /** The TeX of a `$...$` / `$$...$$` formula. */
     dataMath?: string | undefined;
     /** An embedded note placeholder: the page id, the fragment as written and the label to show while it loads. */
-    dataFolioEmbed?: string | undefined;
+    dataSotaiEmbed?: string | undefined;
     dataEmbedFragment?: string | undefined;
     dataEmbedLabel?: string | undefined;
     /** Set on a collapsible section's wrapper <div> (round 5) to its heading's slug. */

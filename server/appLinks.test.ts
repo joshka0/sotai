@@ -1,6 +1,7 @@
+import { reindexPage, sweepIndex } from './testWait.js';
 /**
- * Folio app URLs in the page index, real PG + real files (prod 16.10.2026: the
- * graph of a space linked "the Folio way" showed 35 pages and 0 links). A page
+ * Sotai app URLs in the page index, real PG + real files (prod 16.10.2026: the
+ * graph of a space linked "the Sotai way" showed 35 pages and 0 links). A page
  * links to others by `/s/<space>/p/<id>`, by the absolute URL "Copy link" gives,
  * by a bare pasted URL and by the space home; the index resolves them, across
  * spaces too, and every reader built on it follows: backlinks, page metadata
@@ -12,17 +13,18 @@ import * as fs from 'node:fs/promises';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { User } from '../shared/contracts.js';
 import { INDEX_META_VERSION } from '../shared/contracts.js';
-import { userViewer } from './accessSql.js';
-import * as authStore from './auth/store.js';
+import { userViewer } from './authorization/visibility.js';
+import * as authStore from './fixture.js';
 import * as collab from './collab.js';
 import { query } from './db/pool.js';
 import { deleteTestSpace, setUpTestSchema } from './db/testSchema.js';
 import * as graph from './graph.js';
 import * as indexRead from './indexV2/read.js';
-import * as storage from './storage.js';
+import * as storage from './fixture.js';
 
 const AUTHOR = { name: 'Tester', email: 't@example.test' };
-const HOST = 'folio.example.com';
+
+const HOST = 'sotai.example.com';
 
 interface Row {
   link_path: string;
@@ -32,10 +34,11 @@ interface Row {
   fragment: string | null;
   fragment_resolved: boolean | null;
 }
-const linksOf = (id: string) =>
-  query<Row>('SELECT link_path, kind, target_path, target_page_id, fragment, fragment_resolved FROM page_links WHERE source_page_id = $1 ORDER BY line, id', [id]);
 
-describe('index: Folio app URLs resolve to pages, across spaces (real PG)', () => {
+const linksOf = (id: string) =>
+  query<Row>(`SELECT link_path, kind, target_path, target_page_id, fragment, CASE WHEN fragment_key IS NULL OR target_page_id IS NULL OR kind <> 'page' THEN NULL WHEN fragment_kind = 'block' THEN EXISTS (SELECT 1 FROM page_blocks b WHERE b.page_id = target_page_id AND lower(b.block_id) = fragment_key) ELSE EXISTS (SELECT 1 FROM page_headings h WHERE h.page_id = target_page_id AND h.slug = fragment_key) END AS fragment_resolved FROM page_links WHERE source_page_id = $1 ORDER BY line, id`, [id]);
+
+describe('index: Sotai app URLs resolve to pages, across spaces (real PG)', () => {
   let teardownSchema: () => Promise<void>;
   let savedPublicUrl: string | undefined;
   let owner: User;
@@ -52,15 +55,19 @@ describe('index: Folio app URLs resolve to pages, across spaces (real PG)', () =
     savedPublicUrl = process.env.PUBLIC_URL;
     process.env.PUBLIC_URL = `https://${HOST}`;
     const stamp = Date.now();
-    owner = await authStore.createUser({ email: `app-owner-${stamp}@example.com`, name: 'Owner', passwordHash: 'x', isAdmin: false });
-    reader = await authStore.createUser({ email: `app-reader-${stamp}@example.com`, name: 'Reader', passwordHash: 'x', isAdmin: false });
-    outsider = await authStore.createUser({ email: `app-outsider-${stamp}@example.com`, name: 'Outsider', passwordHash: 'x', isAdmin: false });
+    owner = await authStore.createUser({ email: `app-owner-${stamp}@example.com`, name: 'Owner', isAdmin: false });
+    reader = await authStore.createUser({ email: `app-reader-${stamp}@example.com`, name: 'Reader', isAdmin: false });
+    outsider = await authStore.createUser({ email: `app-outsider-${stamp}@example.com`, name: 'Outsider', isAdmin: false });
+
     const mk = async (name: string, members: Array<[User, 'admin' | 'viewer']>) => {
       const slug = (await storage.createSpace(`${name} ${stamp}`, owner.id)).slug;
       spaces.push(slug);
+
       for (const [u, role] of members) await authStore.setMembership(slug, u.id, role);
+
       return slug;
     };
+
     A = await mk('Implementation', [[owner, 'admin'], [reader, 'viewer'], [outsider, 'viewer']]);
     B = await mk('Operations', [[owner, 'admin'], [reader, 'viewer']]);
     C = await mk('Closed', [[owner, 'admin']]);
@@ -98,6 +105,7 @@ describe('index: Folio app URLs resolve to pages, across spaces (real PG)', () =
   afterAll(async () => {
     if (savedPublicUrl === undefined) delete process.env.PUBLIC_URL;
     else process.env.PUBLIC_URL = savedPublicUrl;
+
     for (const slug of spaces) await deleteTestSpace(slug);
     await teardownSchema();
   });
@@ -198,10 +206,11 @@ describe('index: Folio app URLs resolve to pages, across spaces (real PG)', () =
   });
 
   it('a rename keeps the app links and never rewrites a page of another space', async () => {
-    const runbookBefore = await fs.readFile((await storage.getEntry(id.runbook))!.absPath, 'utf8');
-    await collab.renamePageSlug(id.setup, 'setting-up', AUTHOR);
+    const runbookBefore = await storage.readCommittedBody(id.runbook);
+    await collab.renamePageSlug(id.setup, 'setting-up');
+    await sweepIndex();
     // `guide/setup.md` in the runbook is a path of space B: renaming A's page of that path must not touch it
-    expect(await fs.readFile((await storage.getEntry(id.runbook))!.absPath, 'utf8')).toBe(runbookBefore);
+    expect(await storage.readCommittedBody(id.runbook)).toBe(runbookBefore);
     expect(runbookBefore).toContain('[a local note](guide/setup.md)');
     const rows = await linksOf(id.guide);
     expect(rows.slice(0, 3).map((r) => [r.kind, r.target_page_id, r.target_path])).toEqual([
@@ -211,14 +220,15 @@ describe('index: Folio app URLs resolve to pages, across spaces (real PG)', () =
     ]);
   });
 
-  it('deleting a target turns its app links unresolved; rows of the old parser are re-parsed by the next scan', async () => {
+  it('deleting a target turns its app links unresolved; reindexing rebuilds app links from the stored body', async () => {
     await storage.deletePage(id.install, owner.id);
+    await sweepIndex();
     expect((await linksOf(id.guide))[1]).toMatchObject({ kind: 'unresolved', target_page_id: null, target_path: `/s/${A}/p/${id.install}` });
 
     // As prod has them: indexed by parser 2, the app link stored as 'external'.
     await query(`UPDATE page_links SET kind = 'external', target_page_id = NULL, target_path = link_path WHERE source_page_id = $1`, [id.guide]);
     await query('UPDATE pages_index SET meta_version = 2 WHERE id = $1', [id.guide]);
-    await storage.scanSpace(A);
+    await reindexPage(id.guide);
     const rows = await linksOf(id.guide);
     expect(rows[0]).toMatchObject({ kind: 'page', target_page_id: id.setup, fragment_resolved: true });
     expect(rows.filter((r) => r.kind === 'page')).toHaveLength(6);

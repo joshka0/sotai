@@ -6,6 +6,7 @@
  *  - 403 -> NoAccess: it exists; the request-access button appears only when
  *    the caller has no role in the route's space.
  */
+import { TestRouteProvider } from '../fk/root/testRoute';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -18,10 +19,13 @@ import '../i18n/register';
 
 // Only the error screens are under test; the editors are heavy and irrelevant.
 vi.mock('../../editor', () => ({ PageEditor: () => null }));
+
 vi.mock('../../diagrams', () => ({ BoardEditor: () => null }));
-vi.mock('../Shell', () => ({ useSetHeaderInfo: () => undefined }));
+
+vi.mock('../fk/shell/pageMetadata', () => ({ useSetHeaderInfo: () => undefined }));
 
 const role = vi.hoisted(() => ({ current: undefined as SpaceRole | undefined }));
+
 vi.mock('../auth/AuthProvider', () => ({
   useSpaceRole: () => role.current,
 }));
@@ -44,9 +48,11 @@ function renderPage() {
   render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={['/s/secret/p/page-1']}>
-        <Routes>
-          <Route path="/s/:space/p/:id" element={<PageView />} />
-        </Routes>
+        <TestRouteProvider>
+          <Routes>
+            <Route path="/s/:space/p/:id" element={<PageView space="secret" id="page-1" />} />
+          </Routes>
+        </TestRouteProvider>
       </MemoryRouter>
     </QueryClientProvider>,
   );

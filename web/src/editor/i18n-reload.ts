@@ -16,7 +16,7 @@ export const languageChangedEffect = StateEffect.define<string>();
 
 /** Language stamp for widget `eq()` comparisons. */
 export function currentLanguage(): string {
-  return i18next.language || 'uk';
+  return i18next.language || 'en';
 }
 
 /**
@@ -25,7 +25,7 @@ export function currentLanguage(): string {
  */
 function publishCssStrings(): void {
   document.documentElement.style.setProperty(
-    '--folio-pages-hint',
+    '--sotai-pages-hint',
     JSON.stringify(t('pagesHeader')),
   );
 }

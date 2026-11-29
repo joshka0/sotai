@@ -11,7 +11,6 @@ import {
   Square,
   StickyNote,
   Waypoints,
-  X,
   type LucideIcon,
 } from 'lucide-react';
 import { scrollActiveEditorToHeading, scrollActiveEditorToOffset } from '../../editor';
@@ -20,8 +19,8 @@ import { extractNotes, type NoteKind } from '../../markdown/notes';
 import { useLocalStorage } from '../hooks';
 import '../i18n/register';
 import { useLiveDocText } from '../liveDocText';
-import { useParams } from 'react-router';
 import { LocalGraphSection } from '../graph/LocalGraphSection';
+import { CloseButton } from '../ui/CloseButton';
 
 /** One icon per NoteEntry.kind — a compact visual hint for what kind of entry a row is. */
 const NOTE_ICONS: Record<NoteKind, LucideIcon> = {
@@ -44,6 +43,7 @@ export interface OutlinePanelProps {
    * no editor (a share view), where `markdown` is the only source anyway.
    */
   pageId?: string;
+  space?: string;
 }
 
 /**
@@ -109,7 +109,7 @@ export interface OutlinePanelProps {
  * but hidden from the visible list by default — see doneCount/totalTasks
  * below.
  */
-export function OutlinePanel({ markdown, pageId }: OutlinePanelProps) {
+export function OutlinePanel({ markdown, pageId, space }: OutlinePanelProps) {
   const { t } = useTranslation('app');
   // Live text wins while someone is typing; the server snapshot is the
   // fallback for reading-only surfaces and for the moment before the collab
@@ -118,18 +118,17 @@ export function OutlinePanel({ markdown, pageId }: OutlinePanelProps) {
   const source = live ?? markdown;
   const headings = useMemo(() => extractHeadings(source), [source]);
   const notes = useMemo(() => extractNotes(source), [source]);
-  const [outlineOpen, setOutlineOpen] = useLocalStorage('folio:outline-open', true);
+  const [outlineOpen, setOutlineOpen] = useLocalStorage('sotai:outline-open', true);
   // Round 30 tail (owner, 11.09: "now notes open only together with the
   // outline, and they have to be independent"): the two lists are separate reading aids
   // — a long document you're navigating by heading is exactly the document
   // whose notes you may want out of the way, and vice versa. So each keeps its
   // own persisted open/closed state, and the rail shows an icon for whichever
   // one is currently put away.
-  const [notesOpen, setNotesOpen] = useLocalStorage('folio:notes-open', true);
+  const [notesOpen, setNotesOpen] = useLocalStorage('sotai:notes-open', true);
   // Graph view (16.10.2026): the page's local graph, a third section with its own open/closed state. Only where
   // there is a space and a page (not on a share link).
-  const { space } = useParams<{ space: string }>();
-  const [graphOpen, setGraphOpen] = useLocalStorage('folio:local-graph-open', true);
+  const [graphOpen, setGraphOpen] = useLocalStorage('sotai:local-graph-open', true);
   const hasGraph = !!space && !!pageId;
   const [activeSlug, setActiveSlug] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -211,9 +210,9 @@ export function OutlinePanel({ markdown, pageId }: OutlinePanelProps) {
     return (
       <div className="mt-3">
         <div className="mb-1 flex items-center gap-1 px-1.5">
-          <span className="text-xs font-medium text-neutral-400 dark:text-neutral-500">{t('notes.label')}</span>
+          <span className="text-xs font-medium text-muted dark:text-muted">{t('notes.label')}</span>
           {doneTasks > 0 && (
-            <span className="text-[11px] text-neutral-400 dark:text-neutral-500">
+            <span className="text-[11px] text-muted dark:text-muted">
               {t('notes.tasksDone', { done: doneTasks, total: totalTasks })}
             </span>
           )}
@@ -223,7 +222,7 @@ export function OutlinePanel({ markdown, pageId }: OutlinePanelProps) {
               onClick={onHide}
               aria-label={t('notes.hide')}
               title={t('notes.hide')}
-              className="ml-auto rounded p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
+              className="ml-auto rounded p-1 text-muted hover:bg-surface-muted hover:text-foreground dark:hover:bg-surface-muted dark:hover:text-foreground"
             >
               <ChevronsRight size={14} />
             </button>
@@ -242,7 +241,7 @@ export function OutlinePanel({ markdown, pageId }: OutlinePanelProps) {
                       if (variant === 'mobile') setMobileOpen(false);
                     }}
                     title={entry.text}
-                    className={`flex w-full items-center gap-1.5 truncate rounded pl-1.5 pr-1.5 text-left ${textSize} ${rowPad} text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200`}
+                    className={`flex w-full items-center gap-1.5 truncate rounded pl-1.5 pr-1.5 text-left ${textSize} ${rowPad} text-muted hover:text-foreground dark:text-muted dark:hover:text-foreground`}
                   >
                     <Icon size={variant === 'docked' ? 12 : 14} className="shrink-0" />
                     <span className="truncate">{entry.text}</span>
@@ -276,7 +275,7 @@ export function OutlinePanel({ markdown, pageId }: OutlinePanelProps) {
           onClick={() => setOutlineOpen(true)}
           aria-label={t('outline.show')}
           title={t('outline.show')}
-          className="rounded-md p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
+          className="rounded-md p-1.5 text-muted hover:bg-surface-muted hover:text-foreground dark:hover:bg-surface-muted dark:hover:text-foreground"
         >
           <ListTree size={16} />
         </button>
@@ -287,7 +286,7 @@ export function OutlinePanel({ markdown, pageId }: OutlinePanelProps) {
           onClick={() => setGraphOpen(true)}
           aria-label={t('graph.local.show')}
           title={t('graph.local.show')}
-          className="rounded-md p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
+          className="rounded-md p-1.5 text-muted hover:bg-surface-muted hover:text-foreground dark:hover:bg-surface-muted dark:hover:text-foreground"
         >
           <Waypoints size={16} />
         </button>
@@ -298,7 +297,7 @@ export function OutlinePanel({ markdown, pageId }: OutlinePanelProps) {
           onClick={() => setNotesOpen(true)}
           aria-label={t('notes.show')}
           title={t('notes.show')}
-          className="rounded-md p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
+          className="rounded-md p-1.5 text-muted hover:bg-surface-muted hover:text-foreground dark:hover:bg-surface-muted dark:hover:text-foreground"
         >
           <StickyNote size={16} />
         </button>
@@ -309,13 +308,13 @@ export function OutlinePanel({ markdown, pageId }: OutlinePanelProps) {
   const outlineSection = (
     <div>
       <div className="mb-1 flex items-center justify-between px-1.5">
-        <span className="text-xs font-medium text-neutral-400 dark:text-neutral-500">{t('outline.label')}</span>
+        <span className="text-xs font-medium text-muted dark:text-muted">{t('outline.label')}</span>
         <button
           type="button"
           onClick={() => setOutlineOpen(false)}
           aria-label={t('outline.hide')}
           title={t('outline.hide')}
-          className="rounded p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
+          className="rounded p-1 text-muted hover:bg-surface-muted hover:text-foreground dark:hover:bg-surface-muted dark:hover:text-foreground"
         >
           <ChevronsRight size={14} />
         </button>
@@ -330,8 +329,8 @@ export function OutlinePanel({ markdown, pageId }: OutlinePanelProps) {
               style={{ paddingLeft: `${(h.level - 1) * 10 + 6}px` }}
               className={`block w-full truncate rounded py-1 pr-1.5 text-left text-xs ${
                 activeSlug === h.slug
-                  ? 'font-medium text-neutral-900 dark:text-neutral-100'
-                  : 'text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200'
+                  ? 'font-medium text-foreground dark:text-foreground'
+                  : 'text-muted hover:text-foreground dark:text-muted dark:hover:text-foreground'
               }`}
             >
               {h.text}
@@ -377,28 +376,21 @@ export function OutlinePanel({ markdown, pageId }: OutlinePanelProps) {
         onClick={() => setMobileOpen(true)}
         aria-label={t('outline.show')}
         title={t('outline.show')}
-        className="fixed right-4 bottom-4 z-40 flex h-11 w-11 items-center justify-center rounded-full bg-white text-neutral-600 shadow-lg ring-1 ring-neutral-200 min-[1100px]:hidden dark:bg-neutral-900 dark:text-neutral-300 dark:ring-neutral-700"
+        className="fixed right-4 bottom-4 z-40 flex h-11 w-11 items-center justify-center rounded-full bg-surface text-muted shadow-lg ring-1 ring-focus min-[1100px]:hidden dark:bg-surface dark:text-muted dark:ring-focus"
       >
         <ListTree size={18} />
       </button>
 
       {mobileOpen && (
         <div className="fixed inset-0 z-50 min-[1100px]:hidden" role="dialog" aria-modal="true" aria-label={t('outline.label')}>
-          <div className="absolute inset-0 bg-black/40" onClick={() => setMobileOpen(false)} aria-hidden="true" />
+          <div className="absolute inset-0 bg-scrim" onClick={() => setMobileOpen(false)} aria-hidden="true" />
           <nav
             aria-label={t('outline.label')}
-            className="absolute inset-y-0 right-0 flex w-72 max-w-[85vw] flex-col bg-white shadow-xl dark:bg-neutral-950"
+            className="absolute inset-y-0 right-0 flex w-72 max-w-[85vw] flex-col bg-surface shadow-xl dark:bg-background"
           >
-            <div className="flex shrink-0 items-center justify-between border-b border-neutral-200 p-3 dark:border-neutral-800">
-              <span className="text-sm font-medium text-neutral-700 dark:text-neutral-300">{t('outline.label')}</span>
-              <button
-                type="button"
-                onClick={() => setMobileOpen(false)}
-                aria-label={t('ui.close')}
-                className="rounded p-1 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
-              >
-                <X size={16} />
-              </button>
+            <div className="flex shrink-0 items-center justify-between border-b border-border p-3 dark:border-border">
+              <span className="text-sm font-medium text-foreground dark:text-muted">{t('outline.label')}</span>
+              <CloseButton onPress={() => setMobileOpen(false)} aria-label={t('ui.close')} />
             </div>
             {/* flex-1 + overflow-y-auto lives on this wrapper rather than the
                 <ul> itself, so the heading list and the Notes section below
@@ -419,8 +411,8 @@ export function OutlinePanel({ markdown, pageId }: OutlinePanelProps) {
                       style={{ paddingLeft: `${(h.level - 1) * 10 + 6}px` }}
                       className={`block w-full truncate rounded py-2 pr-1.5 text-left text-sm ${
                         activeSlug === h.slug
-                          ? 'font-medium text-neutral-900 dark:text-neutral-100'
-                          : 'text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100'
+                          ? 'font-medium text-foreground dark:text-foreground'
+                          : 'text-muted hover:text-foreground dark:text-muted dark:hover:text-foreground'
                       }`}
                     >
                       {h.text}

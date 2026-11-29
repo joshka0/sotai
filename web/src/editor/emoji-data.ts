@@ -127,6 +127,7 @@ const LANGUAGE_ALIASES = Object.values(
 
 function toEntry([emoji, name, aliases]: Row, priority: number): EmojiEntry {
   const all = [aliases, ...LANGUAGE_ALIASES.map((language) => language[name] ?? '')].join(' ');
+
   return { emoji, name, aliases: all.split(' ').filter(Boolean), priority };
 }
 
@@ -136,8 +137,10 @@ export const EMOJI: EmojiEntry[] = [
 ];
 
 const BY_NAME = new Map<string, EmojiEntry>();
+
 for (const entry of EMOJI) {
   BY_NAME.set(entry.name, entry);
+
   for (const alias of entry.aliases) if (!BY_NAME.has(alias)) BY_NAME.set(alias, entry);
 }
 

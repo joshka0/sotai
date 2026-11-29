@@ -8,13 +8,18 @@
  * not fail".
  */
 import { randomBytes } from 'node:crypto';
-import Redis from 'ioredis';
+import { createRequire } from 'node:module';
+import type { Redis as RedisClient } from 'ioredis';
 import { loadEnv } from '../env.js';
 
-let client: Redis | undefined;
+// Loaded with require: @opentelemetry/instrumentation-ioredis patches only the CommonJS load, not an ESM import.
+const { Redis } = createRequire(import.meta.url)('ioredis') as typeof import('ioredis');
+
+let client: RedisClient | undefined;
+
 let warnedUnavailable = false;
 
-export function getRedis(): Redis {
+export function getRedis(): RedisClient {
   if (!client) {
     loadEnv();
     const url = process.env.REDIS_URL ?? 'redis://localhost:6379';
@@ -36,6 +41,7 @@ export function getRedis(): Redis {
       warnedUnavailable = false;
     });
   }
+
   return client;
 }
 
@@ -51,36 +57,39 @@ export async function closeRedis(): Promise<void> {
 }
 
 // ---------------------------------------------------------------------------
-// Login rate limiting: sliding window via a per-IP sorted set (score = ms
-// timestamp). Mirrors the shape of the round-2 in-memory limiter so the two
-// are interchangeable to callers.
+// Failed sign-in attempts: a sliding window per IP in a sorted set (score =
+// ms timestamp). server/auth/loginLimit.ts owns the policy and the in-memory
+// fallback; these two functions are its Redis storage.
 // ---------------------------------------------------------------------------
-
-const RATE_LIMIT_WINDOW_MS = 60_000;
-const RATE_LIMIT_MAX_ATTEMPTS = 10;
 
 export interface RateLimitResult {
   limited: boolean;
   retryAfterSeconds?: number;
 }
 
-export async function checkLoginRateLimitRedis(ip: string): Promise<RateLimitResult> {
+const failureKey = (ip: string) => `sotai:ratelimit:login-failures:${ip}`;
+
+/** Limited when `max` failures from `ip` fall inside the last `windowMs`. Records nothing. */
+export async function loginFailuresExceededRedis(ip: string, max: number, windowMs: number): Promise<RateLimitResult> {
   const redis = getRedis();
-  const key = `folio:ratelimit:login:${ip}`;
+  const key = failureKey(ip);
   const now = Date.now();
-  await redis.zremrangebyscore(key, 0, now - RATE_LIMIT_WINDOW_MS);
+  await redis.zremrangebyscore(key, 0, now - windowMs);
   const count = await redis.zcard(key);
 
-  if (count >= RATE_LIMIT_MAX_ATTEMPTS) {
-    const oldest = await redis.zrange(key, '0', '0', 'WITHSCORES');
-    const oldestScore = oldest.length >= 2 ? Number(oldest[1]) : now;
-    const retryAfterMs = oldestScore + RATE_LIMIT_WINDOW_MS - now;
-    return { limited: true, retryAfterSeconds: Math.max(1, Math.ceil(retryAfterMs / 1000)) };
-  }
+  if (count < max) return { limited: false };
+  const oldest = await redis.zrange(key, '0', '0', 'WITHSCORES');
+  const oldestScore = oldest.length >= 2 ? Number(oldest[1]) : now;
 
+  return { limited: true, retryAfterSeconds: Math.max(1, Math.ceil((oldestScore + windowMs - now) / 1000)) };
+}
+
+export async function recordLoginFailureRedis(ip: string, windowMs: number): Promise<void> {
+  const redis = getRedis();
+  const key = failureKey(ip);
+  const now = Date.now();
   await redis.zadd(key, String(now), `${now}-${randomBytes(4).toString('hex')}`);
-  await redis.pexpire(key, RATE_LIMIT_WINDOW_MS);
-  return { limited: false };
+  await redis.pexpire(key, windowMs);
 }
 
 // ---------------------------------------------------------------------------
@@ -114,7 +123,7 @@ export async function withSpaceLock<T>(space: string, fn: () => Promise<T>, opti
   if (!isRedisReady()) return fn();
 
   const redis = getRedis();
-  const key = `folio:lock:space:${space}`;
+  const key = `sotai:lock:space:${space}`;
   const token = randomBytes(12).toString('hex');
   const deadline = Date.now() + waitMs;
   let acquired = false;
@@ -122,10 +131,12 @@ export async function withSpaceLock<T>(space: string, fn: () => Promise<T>, opti
   try {
     while (Date.now() < deadline) {
       const res = await redis.set(key, token, 'PX', ttlMs, 'NX');
+
       if (res === 'OK') {
         acquired = true;
         break;
       }
+
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
   } catch {

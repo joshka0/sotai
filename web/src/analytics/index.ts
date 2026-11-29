@@ -19,6 +19,7 @@ import type { PostHog as PostHogClient } from 'posthog-js';
 import type { AnalyticsConfig } from '@shared/contracts';
 
 type PostHog = Pick<PostHogClient, 'capture' | 'debug' | 'get_distinct_id' | 'get_session_id'>;
+
 type Props = Record<string, string | number | boolean | null>;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -29,9 +30,13 @@ export interface Handoff {
 }
 
 let handoff: Handoff | null = null;
+
 let started = false;
+
 let client: PostHog | null = null;
+
 const queue: Array<[string, Props | undefined]> = [];
+
 const seen = new Set<string>();
 
 /** Reads `ph_did` / `ph_sid` from the address and removes them. Call once, before the first render. */
@@ -39,16 +44,20 @@ export function captureHandoff(loc: Location = window.location, hist: History = 
   const params = new URLSearchParams(loc.search);
   const did = params.get('ph_did');
   const sid = params.get('ph_sid');
+
   if (did === null && sid === null) return handoff;
   params.delete('ph_did');
   params.delete('ph_sid');
   const query = params.toString();
+
   try {
     hist.replaceState(hist.state, '', loc.pathname + (query ? `?${query}` : '') + loc.hash);
   } catch {
     // an address we cannot rewrite is left as it is
   }
+
   if (did && UUID.test(did)) handoff = { did, sid: sid && UUID.test(sid) ? sid : null };
+
   return handoff;
 }
 
@@ -85,8 +94,10 @@ export function initAnalytics(config: AnalyticsConfig | undefined): void {
       ...posthogOptions(config, handoff),
       loaded: (ph) => {
         client = ph;
+
         // ?ph_debug on the first page prints every event in the browser console.
         if (window.location.search.includes('ph_debug')) ph.debug();
+
         for (const [event, props] of queue.splice(0)) ph.capture(event, props);
       },
     });
@@ -96,6 +107,7 @@ export function initAnalytics(config: AnalyticsConfig | undefined): void {
 /** Sends an event. A no-op while analytics is off; held until posthog-js has loaded. */
 export function track(event: string, props?: Props): void {
   if (!started) return;
+
   if (client) client.capture(event, props);
   else if (queue.length < 50) queue.push([event, props]);
 }
@@ -103,12 +115,13 @@ export function track(event: string, props?: Props): void {
 /** Like track, but only the first time `key` is seen in this page load. */
 export function trackOnce(event: string, key: string, props?: Props): void {
   const id = `${event}:${key}`;
+
   if (!started || seen.has(id)) return;
   seen.add(id);
   track(event, props);
 }
 
-export type PageKind = 'doc' | 'board' | 'table' | 'form' | 'pdf' | 'office' | 'canvas' | 'base' | 'agent';
+export type PageKind = 'doc' | 'board' | 'table' | 'form' | 'pdf' | 'office' | 'base' | 'artifact' | 'agent';
 
 export function trackPageOpen(kind: PageKind, space: string): void {
   track('page_open', { kind, space_slug: space });
@@ -125,7 +138,7 @@ export function trackBoardEdit(pageId: string): void {
   trackEdit('board', pageId);
 }
 
-/** The anonymous id for the `x-folio-visitor` header, so the server can tie the OAuth consent steps to this visitor. */
+/** The anonymous id for the `x-sotai-visitor` header, so the server can tie the OAuth consent steps to this visitor. */
 export function visitorId(): string | null {
   return client ? client.get_distinct_id() || null : null;
 }
@@ -133,7 +146,8 @@ export function visitorId(): string | null {
 /** Headers for the sign-in and auth-state calls. Empty while analytics is off. */
 export function visitorHeaders(): Record<string, string> {
   const id = visitorId();
-  return id ? { 'x-folio-visitor': id } : {};
+
+  return id ? { 'x-sotai-visitor': id } : {};
 }
 
 export function __resetAnalyticsForTests(): void {

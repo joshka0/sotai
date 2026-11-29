@@ -1,0 +1,11 @@
+{
+  "auth": {
+    "retirementFailed": "Väljalogimine ei saanud ohutult lõppeda.",
+    "retirementReload": "Vana seanss ei saanud sulguda. Jätkamiseks laadi leht uuesti.",
+    "retirementVolatile": "Väljalogimine ei saanud ohutult lõppeda. Sünkroonimata muudatused on ainult sellel vahelehel.",
+    "retirementUncertain": "Server võis need muudatused vastu võtta. Sünkroonimata muudatused võivad olla ainult sellel vahelehel. Proovi uuesti, et väljalogimine lõpule viia.",
+    "retirementDiscard": "Loobu ja logi välja",
+    "retirementDiscardConfirm_one": "Sünkroonimata muudatused {{count}} lehel on ainult sellel vahelehel. Loobu neist ja logi välja?",
+    "retirementDiscardConfirm_other": "Sünkroonimata muudatused {{count}} lehel on ainult sellel vahelehel. Loobu neist ja logi välja?"
+  }
+}

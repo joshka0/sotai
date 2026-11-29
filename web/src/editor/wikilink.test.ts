@@ -198,6 +198,7 @@ describe('flattenTree', () => {
         children: [node({ id: '3', path: 'architecture/data-flow.md', title: 'Data flow' })],
       }),
     ];
+
     expect(flattenTree(tree).map((entry) => entry.id)).toEqual(['1', '2', '3']);
   });
 
@@ -211,6 +212,7 @@ describe('flattenTree', () => {
         children: [node({ id: 'c', path: 'group/page.md', title: 'Page' })],
       }),
     ];
+
     expect(flattenTree(tree).map((entry) => entry.id)).toEqual(['c']);
   });
 

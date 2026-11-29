@@ -28,10 +28,12 @@ export function headingPositions(markdown: string): HeadingPosition[] {
   // exactly how far every offset below has to be shifted back.
   const shift = markdown.length - body.length;
   const out: HeadingPosition[] = [];
+
   for (const heading of parseHeadings(body)) {
     if (heading.offset === undefined) continue;
     out.push({ slug: heading.slug, pos: shift + heading.offset });
   }
+
   return out;
 }
 
@@ -42,6 +44,7 @@ export function headingPositions(markdown: string): HeadingPosition[] {
  */
 export function scrollToHeading(view: EditorView, slug: string): boolean {
   const found = headingPositions(view.state.doc.toString()).find((heading) => heading.slug === slug);
+
   if (!found || found.pos > view.state.doc.length) return false;
 
   const line = view.state.doc.lineAt(found.pos);
@@ -50,6 +53,7 @@ export function scrollToHeading(view: EditorView, slug: string): boolean {
     effects: EditorView.scrollIntoView(line.from, { y: 'start', yMargin: 24 }),
   });
   view.focus();
+
   return true;
 }
 
@@ -72,6 +76,7 @@ export function scrollToOffset(view: EditorView, pos: number): boolean {
     effects: EditorView.scrollIntoView(line.from, { y: 'start', yMargin: 24 }),
   });
   view.focus();
+
   return true;
 }
 

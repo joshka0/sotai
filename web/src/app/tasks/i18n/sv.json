@@ -1,0 +1,8 @@
+{
+  "notifications": {
+    "task": {
+      "assigned": "{{name}} tilldelade dig “{{page}}”",
+      "assignedAnonymous": "Du tilldelades “{{page}}”"
+    }
+  }
+}

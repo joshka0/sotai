@@ -41,6 +41,7 @@ const EMPTY_KEY_ROW: SharedKeyRow = { configured: false, apiKeyName: null, email
 
 function toKeyRow(row: RawKeyInfoRow | undefined): SharedKeyRow {
   if (!row || !row.has_key) return { ...EMPTY_KEY_ROW };
+
   return {
     configured: true,
     apiKeyName: row.cursor_key_name,
@@ -66,6 +67,7 @@ export async function getInstanceKeyInfo(): Promise<SharedKeyRow> {
        LEFT JOIN users u ON u.id = s.updated_by
       WHERE s.id = 1`,
   );
+
   return toKeyRow(row);
 }
 
@@ -74,7 +76,9 @@ export async function getDecryptedInstanceKey(): Promise<{ apiKey: string; apiKe
   const row = await queryOne<{ cursor_key_enc: Buffer | null; cursor_key_name: string | null }>(
     'SELECT cursor_key_enc, cursor_key_name FROM instance_assistant_settings WHERE id = 1',
   );
+
   if (!row?.cursor_key_enc) return null;
+
   return { apiKey: decryptSecret(row.cursor_key_enc), apiKeyName: row.cursor_key_name };
 }
 
@@ -104,6 +108,7 @@ export async function deleteInstanceKey(actorId: string | null = null): Promise<
 /** Default true (the pre-shared-keys behaviour) when the singleton row is somehow missing. */
 export async function getPersonalKeysAllowed(): Promise<boolean> {
   const row = await queryOne<{ personal_keys_allowed: boolean }>('SELECT personal_keys_allowed FROM instance_assistant_settings WHERE id = 1');
+
   return row?.personal_keys_allowed ?? true;
 }
 
@@ -129,6 +134,7 @@ export async function getSpaceKeyInfo(space: string): Promise<SharedKeyRow> {
       WHERE s.space_slug = $1`,
     [space],
   );
+
   return toKeyRow(row);
 }
 
@@ -138,7 +144,9 @@ export async function getDecryptedSpaceKey(space: string): Promise<{ apiKey: str
     'SELECT cursor_key_enc, cursor_key_name FROM space_assistant_settings WHERE space_slug = $1',
     [space],
   );
+
   if (!row) return null;
+
   return { apiKey: decryptSecret(row.cursor_key_enc), apiKeyName: row.cursor_key_name };
 }
 
@@ -182,6 +190,7 @@ export function toSharedKeyInfo(
 
 export async function buildInstanceKeyInfo(): Promise<SharedAssistantKeyInfo> {
   const [row, personalKeysAllowed] = await Promise.all([getInstanceKeyInfo(), getPersonalKeysAllowed()]);
+
   return toSharedKeyInfo('instance', null, row, personalKeysAllowed);
 }
 
@@ -197,13 +206,17 @@ export async function buildSpaceKeyInfo(space: string): Promise<SharedAssistantK
  */
 export async function verifySharedKeyBody(body: unknown): Promise<{ apiKey: string; apiKeyName: string; email: string | null }> {
   if (!hasSecretConfigured()) throw conflict('FOLIO_SECRET is not configured on this server — Cursor API keys cannot be stored securely.');
+
   if (!cursorRuntimeAvailable()) throw new HttpError(503, 'Cursor SDK requires Node.js 22.13 or newer');
   const input = parseBody(saveSharedAssistantKeyBodySchema, body);
   let identity: Awaited<ReturnType<typeof verifyCursorApiKey>>;
+
   try {
     identity = await verifyCursorApiKey(input.apiKey);
-  } catch {
+  } catch (err) {
+    if (err instanceof HttpError) throw err;
     throw badRequest('Cursor API key was not accepted');
   }
+
   return { apiKey: input.apiKey, apiKeyName: identity.apiKeyName, email: identity.email };
 }

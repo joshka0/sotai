@@ -1,3 +1,4 @@
+import { readableFoldersFor } from './authorization/visibility.js';
 /**
  * Public sites (13.10.2026) — the HTTP surface. Two groups:
  *
@@ -65,7 +66,9 @@ function requestOrigin(request: FastifyRequest): string {
 async function requirePublicSpace(request: FastifyRequest): Promise<PublicSpace> {
   const { slug } = request.params as { slug: string };
   const site = await getPublicSpace(slug);
+
   if (!site) throw notFound('space');
+
   return site;
 }
 
@@ -76,31 +79,38 @@ async function requirePublicSpace(request: FastifyRequest): Promise<PublicSpace>
 async function requirePublicPage(request: FastifyRequest, site: PublicSpace): Promise<storage.PageIndexEntry> {
   const { id } = request.params as { id: string };
   const entry = id.startsWith('dir:') ? undefined : await storage.getEntry(id);
+
   if (!entry || entry.space !== site.slug || !(await isPublicPage(entry))) throw notFound('page');
+
   return entry;
 }
 
 export function registerPublicSiteRoutes(app: FastifyInstance): void {
-  // The site served at this request's Host (subdomain / custom domain) — what the SPA asks first when the HTML shell carries the folio-public-site marker.
+  // The site served at this request's Host (subdomain / custom domain) — what the SPA asks first when the HTML shell carries the sotai-public-site marker.
   app.get('/api/public/site', async (request): Promise<PublicSiteInfo> => {
     const site = await resolvePublicSiteByHost(request.hostname);
+
     if (!site) throw notFound('a public site');
+
     return buildPublicSiteInfo(site, 'host', requestOrigin(request));
   });
 
   app.get('/api/public/spaces/:slug', async (request): Promise<PublicSiteInfo> => {
     const site = await requirePublicSpace(request);
+
     return buildPublicSiteInfo(site, 'path', requestOrigin(request));
   });
 
   app.get('/api/public/spaces/:slug/tree', async (request): Promise<{ tree: TreeNode[] }> => {
     const site = await requirePublicSpace(request);
-    return { tree: await storage.getTree(site.slug, await publicReadablePageIds(site.slug)) };
+
+    return { tree: await storage.getTree(site.slug, await publicReadablePageIds(site.slug), await readableFoldersFor(null,site.slug)) };
   });
 
   app.get('/api/public/spaces/:slug/pages/:id', async (request): Promise<PublicPagePayload> => {
     const site = await requirePublicSpace(request);
     const entry = await requirePublicPage(request, site);
+
     return { page: await buildPageDoc(entry, { kind: 'public', space: site.slug }), spaceName: site.name };
   });
 
@@ -109,6 +119,7 @@ export function registerPublicSiteRoutes(app: FastifyInstance): void {
     const site = await requirePublicSpace(request);
     const entry = await requirePublicPage(request, site);
     parseEmbedDepth(queryString(request.query, 'depth'));
+
     return buildEmbed(entry, queryString(request.query, 'fragment') || null);
   });
 
@@ -116,6 +127,7 @@ export function registerPublicSiteRoutes(app: FastifyInstance): void {
   app.get('/api/public/spaces/:slug/pages/:id/links', async (request): Promise<PublicPageLinks> => {
     const site = await requirePublicSpace(request);
     const entry = await requirePublicPage(request, site);
+
     return { links: await getPageLinks(entry.id, { kind: 'public', space: site.slug }) };
   });
 
@@ -123,13 +135,16 @@ export function registerPublicSiteRoutes(app: FastifyInstance): void {
   app.get('/api/public/spaces/:slug/resolve', async (request): Promise<{ id: string }> => {
     const site = await requirePublicSpace(request);
     const resolved = await storage.resolve(site.slug, queryString(request.query, 'path'));
-    if (!(await isPublicPage({ id: resolved.id, space: site.slug, relPath: resolved.path }))) throw notFound('page');
+
+    if (!(await isPublicPage({ id: resolved.id }))) throw notFound('page');
+
     return { id: resolved.id };
   });
 
   app.get('/api/public/spaces/:slug/search', async (request): Promise<{ hits: SearchHit[] }> => {
     const site = await requirePublicSpace(request);
     const q = queryString(request.query, 'q').trim().slice(0, MAX_PUBLIC_QUERY_LENGTH);
+
     return { hits: q ? await searchPublicSpace(q, site.slug) : [] };
   });
 
@@ -140,13 +155,16 @@ export function registerPublicSiteRoutes(app: FastifyInstance): void {
   app.get('/api/public/spaces/:slug/site.css', async (request, reply) => {
     const site = await requirePublicSpace(request);
     const css = await readSiteCss(site.slug);
+
     if (!css || !css.css.trim()) throw notFound('site.css');
     const etag = `"${css.etag}"`;
     reply.header('Content-Type', 'text/css; charset=utf-8');
     reply.header('X-Content-Type-Options', 'nosniff');
     reply.header('ETag', etag);
     reply.header('Cache-Control', 'public, max-age=300');
+
     if (request.headers['if-none-match'] === etag) return reply.status(304).send();
+
     return reply.send(css.css);
   });
 
@@ -155,10 +173,12 @@ export function registerPublicSiteRoutes(app: FastifyInstance): void {
     const site = await requirePublicSpace(request);
     const { name } = request.params as { name: string };
     const asset = await readAsset(site.slug, name);
+
     if (!asset) throw notFound('asset');
     reply.headers(asset.headers);
     const versioned = queryString(request.query, 'v') !== '';
     reply.header('Cache-Control', versioned ? 'public, max-age=31536000, immutable' : 'public, max-age=300');
+
     return reply.send(asset.bytes);
   });
 }
@@ -169,12 +189,15 @@ export function registerPublicSiteRoutes(app: FastifyInstance): void {
 
 async function requireSettingsAdmin(actor: User, space: string): Promise<void> {
   if (!(await storage.spaceExists(space))) throw notFound('space');
+
   if (!(await session.canAdministerSpace(actor, space))) throw forbidden('requires instance admin, or admin role in this space');
 }
 
 async function settingsResponse(space: string, originFallback: string): Promise<SpacePublicSettingsResponse> {
   const state = await getSpacePublicSettings(space);
+
   if (!state) throw notFound('space');
+
   return {
     visibility: state.visibility,
     settings: state.settings,
@@ -186,6 +209,7 @@ async function settingsResponse(space: string, originFallback: string): Promise<
 
 export async function getPublicSettings(actor: User, space: string, originFallback: string): Promise<SpacePublicSettingsResponse> {
   await requireSettingsAdmin(actor, space);
+
   return settingsResponse(space, originFallback);
 }
 
@@ -205,6 +229,7 @@ export async function updatePublicSettings(actor: User, space: string, input: Sp
     indexing: settings.indexing,
     primaryHost: settings.primaryHost,
   });
+
   return settingsResponse(space, originFallback);
 }
 
@@ -213,6 +238,7 @@ export function registerPublicSiteAdminRoutes(app: FastifyInstance): void {
   app.get('/api/spaces/:space/public-settings', async (request) => {
     session.requireCookieAuth(request);
     const { space } = request.params as { space: string };
+
     return getPublicSettings(request.authUser!, space, requestOrigin(request));
   });
 
@@ -221,6 +247,7 @@ export function registerPublicSiteAdminRoutes(app: FastifyInstance): void {
     session.requireWriteScope(request);
     const { space } = request.params as { space: string };
     const body = parseBody(updateSpacePublicSettingsBodySchema, request.body);
+
     return updatePublicSettings(request.authUser!, space, body, requestOrigin(request));
   });
 }

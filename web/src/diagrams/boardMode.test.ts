@@ -55,7 +55,7 @@ describe('storeBoardMode', () => {
     vi.restoreAllMocks();
   });
 
-  it('persists the choice under folio.board.mode, readable back by readStoredBoardMode', () => {
+  it('persists the choice under sotai.board.mode, readable back by readStoredBoardMode', () => {
     storeBoardMode('edit');
     expect(localStorage.getItem(BOARD_MODE_KEY)).toBe('edit');
     expect(readStoredBoardMode()).toBe('edit');
@@ -119,7 +119,8 @@ describe('isCompactViewport', () => {
   });
 
   it('answers "desktop" where matchMedia does not exist at all (jsdom, SSR) instead of throwing', () => {
-    expect(window.matchMedia).toBeUndefined(); // jsdom's baseline — the guard's real-world case
+    vi.stubGlobal('matchMedia', undefined); // the shared jsdom setup installs a stub; the guard's real-world case is its absence
+    expect(window.matchMedia).toBeUndefined();
     expect(() => isCompactViewport()).not.toThrow();
     expect(isCompactViewport()).toBe(false);
   });

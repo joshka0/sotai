@@ -24,6 +24,7 @@ import { serializeGfmTable } from './gfm-table';
 import type { IconName } from './icons';
 import { NS, t } from './i18n';
 import { requestTableFocus } from './table-widget';
+import { insertTaskPage } from './task-page';
 import { pickImageFiles } from './uploads';
 
 export interface BlockItem {
@@ -47,6 +48,11 @@ export interface BlockItem {
    */
   linePrefix?: string;
   /**
+   * The command turns selected text into its result (`/task` titles a page with it): `runBlockCommand`
+   * hands it the selection instead of opening a fresh line first.
+   */
+  fromSelection?: boolean;
+  /**
    * Replace `[from, to)` with what this command produces. `completion` is the
    * autocomplete entry when the «/» menu is driving, and null when a button is.
    */
@@ -62,6 +68,7 @@ const picked = (completion: Completion | null) =>
 /** A static snippet, parsed once. */
 function snippetInsert(template: string): BlockItem['insert'] {
   const run = snippet(template);
+
   return (view, from, to, completion) => run(view, completion, from, to);
 }
 
@@ -114,12 +121,14 @@ const insertTable: BlockItem['insert'] = (view, from, to, completion) => {
  */
 function columnsItem(count: number): BlockItem {
   const empty = new Array<string>(count).fill('');
+
   const source = serializeGfmTable({
     header: [...empty],
     align: new Array(count).fill(null),
     rows: [[...empty]],
     attrs: { bg: {}, width: {}, layout: 'columns' },
   });
+
   const insert: BlockItem['insert'] = (view, from, to, completion) => {
     const line = view.state.doc.lineAt(from);
     const before = view.state.sliceDoc(line.from, from);
@@ -135,6 +144,7 @@ function columnsItem(count: number): BlockItem {
       ...picked(completion),
     });
   };
+
   return {
     id: `columns${count}`,
     aliases: `${count} columns cols layout`,
@@ -176,6 +186,14 @@ const insertStatusTag: BlockItem['insert'] = (view, from, to, completion) => {
   insertStatus(view);
 };
 
+/**
+ * A task page (ADR 0018). With a button and a selection, the selection is the title and is replaced by the
+ * link; otherwise the typed trigger is removed and the title is asked for.
+ */
+const insertTaskPageLink: BlockItem['insert'] = (view, from, to, completion) => {
+  insertTaskPage(view, from, to, completion === null ? view.state.sliceDoc(from, to).trim() : '');
+};
+
 /** Opens the OS file picker and hands the result to the upload pipeline. */
 const insertImage: BlockItem['insert'] = (view, from, to, completion) => {
   view.dispatch({ changes: { from, to, insert: '' }, ...picked(completion) });
@@ -204,7 +222,8 @@ export const BLOCK_ITEMS: readonly BlockItem[] = [
   { id: 'text', aliases: 'text paragraph', hint: '', icon: 'text', linePrefix: '', insert: snippetInsert('${}') },
   { id: 'list', aliases: 'list bullet ul', hint: '- …', icon: 'list', linePrefix: '- ', insert: snippetInsert('- ${}') },
   { id: 'ordered', aliases: 'ordered list ol numbered', hint: '1. …', icon: 'listOrdered', linePrefix: '1. ', insert: snippetInsert('1. ${}') },
-  { id: 'task', aliases: 'task todo checklist check', hint: '- [ ] …', icon: 'checklist', linePrefix: '- [ ] ', insert: snippetInsert('- [ ] ${}') },
+  { id: 'taskPage', aliases: 'task todo', hint: '[[Tasks/…]]', icon: 'page', fromSelection: true, insert: insertTaskPageLink },
+  { id: 'task', aliases: 'todo checklist check', hint: '- [ ] …', icon: 'checklist', linePrefix: '- [ ] ', insert: snippetInsert('- [ ] ${}') },
   { id: 'table', aliases: 'table grid', hint: '| … | … |', icon: 'table', insert: insertTable },
   columnsItem(2),
   columnsItem(3),
@@ -238,13 +257,15 @@ export const blockItemById = (id: string): BlockItem | undefined => BLOCK_ITEMS.
  */
 export function matchText(item: BlockItem): string {
   const names = UI_LANGUAGES.map((lng) => i18next.t(`${NS}:slash.${item.id}.name`, { lng }));
+
   return [...new Set(names), item.aliases].join(' ');
 }
 
 /**
- * Ids that earn their own button on the pinned toolbar, in order — the ones
- * the owner named for round 25: headings, lists, the check-list, the table,
- * code, mermaid, an image, the callouts, the divider and the page tree.
+ * Ids that earn their own button on the pinned toolbar, in order — board F10
+ * (2026-10-30): headings, lists, the check-list, Note and Warning, an image,
+ * the table and mermaid. Code blocks, Tip, Important, the divider and the
+ * page tree moved to the overflow menu with the rest.
  * Everything else lands in the toolbar's overflow menu, derived below rather
  * than written out a second time.
  */
@@ -255,16 +276,11 @@ export const TOOLBAR_PRIMARY: readonly string[] = [
   'list',
   'ordered',
   'task',
-  'table',
-  'code',
-  'mermaid',
-  'image',
   'note',
-  'tip',
-  'important',
   'warning',
-  'divider',
-  'pagetree',
+  'image',
+  'table',
+  'mermaid',
 ];
 
 /**
@@ -307,6 +323,7 @@ const LINE_MARKER = /^(?:#{1,6}[ \t]+|[-*+][ \t]+\[[ xX]\][ \t]+|[-*+][ \t]+|\d+
 export function lineLead(text: string): { carry: string; marker: string } {
   const carry = LINE_CARRY.exec(text)?.[0] ?? '';
   const marker = LINE_MARKER.exec(text.slice(carry.length))?.[0] ?? '';
+
   return { carry, marker };
 }
 
@@ -327,13 +344,16 @@ function restyleLines(view: EditorView, prefix: string): void {
   const last = state.doc.lineAt(range.to).number;
 
   const changes: { from: number; to: number; insert: string }[] = [];
+
   for (let number = first; number <= last; number++) {
     const line = state.doc.line(number);
     const carry = LINE_CARRY.exec(line.text)?.[0] ?? '';
     const marker = LINE_MARKER.exec(line.text.slice(carry.length))?.[0] ?? '';
+
     if (marker === prefix) continue;
     changes.push({ from: line.from + carry.length, to: line.from + carry.length + marker.length, insert: prefix });
   }
+
   if (changes.length === 0) return;
 
   const set = state.changes(changes);
@@ -370,11 +390,20 @@ export function runBlockCommand(view: EditorView, item: BlockItem): void {
   if (item.linePrefix !== undefined) {
     restyleLines(view, item.linePrefix);
     view.focus();
+
     return;
   }
 
   const state = view.state;
   const range = state.selection.main;
+
+  if (item.fromSelection && !range.empty) {
+    item.insert(view, range.from, range.to, null);
+    view.focus();
+
+    return;
+  }
+
   const line = state.doc.lineAt(range.from);
   const lineEnd = state.doc.lineAt(range.to).to;
 
@@ -385,5 +414,6 @@ export function runBlockCommand(view: EditorView, item: BlockItem): void {
     const fresh = view.state.doc.lineAt(view.state.selection.main.head);
     item.insert(view, fresh.from, fresh.to, null);
   }
+
   view.focus();
 }

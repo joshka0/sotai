@@ -15,6 +15,7 @@ import { UI_LANGUAGES } from '../i18n/languages';
 /** Real i18next lookup against the real bundle, in the given language. */
 function translator(lang: string) {
   const fixed = i18next.getFixedT(lang, 'app');
+
   return (key: string, values?: Record<string, unknown>) => fixed(key, values ?? {}) as string;
 }
 
@@ -30,6 +31,7 @@ describe('matchApiErrorRule — public sites', () => {
   it('shows them in every language, never the English the server wrote', () => {
     for (const lang of UI_LANGUAGES) {
       const t = translator(lang);
+
       for (const message of ['subdomain is already taken', 'domain is already in use', 'not a public site']) {
         const text = apiErrorText(t, new ApiError(message === 'not a public site' ? 404 : 409, message));
         expect(text, `${lang}: ${message}`).not.toBe(message);
@@ -128,6 +130,7 @@ describe('apiErrorText — fallback ladder', () => {
 
   it('translates into whatever language is asked for', () => {
     expect(apiErrorText(en, new ApiError(401, 'invalid email or password'))).toBe('Wrong email or password.');
+
     for (const lang of UI_LANGUAGES) {
       const t = translator(lang);
       expect(apiErrorText(t, new ApiError(401, 'invalid email or password'))).toBe(t('errors.invalidCredentials'));
@@ -144,8 +147,10 @@ describe('apiErrorText — fallback ladder', () => {
       'errors.status.server',
       'errors.status.unknown',
     ];
+
     for (const lang of UI_LANGUAGES) {
       const t = translator(lang);
+
       for (const key of keys) expect(t(key), `${lang}:${key}`).not.toBe(key);
     }
   });

@@ -8,7 +8,7 @@
  *     `request()` cannot be reused — it unconditionally does `res.json()`.
  *     This module owns the blob path instead, while still mirroring the two
  *     behaviors of `request()` that actually matter to the rest of the app:
- *     a 401 re-dispatches UNAUTHORIZED_EVENT, and every non-2xx becomes an
+ *     a 401 reports the starting session, and every non-2xx becomes an
  *     ApiError carrying the server's own `{ error }` message.
  *  2. The interesting logic here (URL building, Content-Disposition parsing,
  *     truncation-header reading, the chromium-unavailable classification) is
@@ -19,10 +19,11 @@
  * touches `URL.createObjectURL`.
  */
 import type { ExportFormat } from '@shared/contracts';
-import { ApiError, UNAUTHORIZED_EVENT } from '../api';
+import { ApiError } from '../api';
+import { captureSession, isCurrentSession, sessionSignal, signalUnauthorized } from '../fk/session/unauthorized';
 
 /**
- * `X-Folio-Export-Truncated` is `false` on a clean export, otherwise names
+ * `X-Sotai-Export-Truncated` is `false` on a clean export, otherwise names
  * WHY the server cut the document short (server/export/limits.ts): too many
  * pages, too many bytes, or too many table rows.
  *
@@ -35,16 +36,16 @@ import { ApiError, UNAUTHORIZED_EVENT } from '../api';
  */
 export interface ExportTruncationInfo {
   reason: string;
-  /** `X-Folio-Export-Truncation-Detail` — the server's own ASCII-scrubbed English explanation. */
+  /** `X-Sotai-Export-Truncation-Detail` — the server's own ASCII-scrubbed English explanation. */
   detail?: string;
 }
 
 export interface PageExportResult {
   blob: Blob;
   filename: string;
-  /** `X-Folio-Export-Pages` — how many pages actually made it into the document. */
+  /** `X-Sotai-Export-Pages` — how many pages actually made it into the document. */
   pageCount: number | null;
-  /** null when `X-Folio-Export-Truncated` is `false` (or absent). */
+  /** null when `X-Sotai-Export-Truncated` is `false` (or absent). */
   truncation: ExportTruncationInfo | null;
 }
 
@@ -70,16 +71,21 @@ export interface PageExportOptions {
 export function exportUrl(pageId: string, format: ExportFormat, options: PageExportOptions = {}): string {
   const base = `/api/pages/${encodeURIComponent(pageId)}/export.${format}`;
   const params = new URLSearchParams();
+
   if (options.children) params.set('children', '1');
+
   if (options.view) params.set('view', options.view);
   const query = params.toString();
+
   return query ? `${base}?${query}` : base;
 }
 
 /** Percent-decodes an RFC 5987 `filename*=UTF-8''…` value, tolerating a malformed one. */
 function decodeExtendedValue(raw: string): string | null {
   const match = /^[^']*'[^']*'(.*)$/.exec(raw);
+
   if (!match) return null;
+
   try {
     return decodeURIComponent(match[1]);
   } catch {
@@ -99,14 +105,18 @@ export function filenameFromDisposition(header: string | null | undefined): stri
   if (!header) return null;
 
   const extended = /filename\*\s*=\s*([^;]+)/i.exec(header);
+
   if (extended) {
     const decoded = decodeExtendedValue(extended[1].trim());
+
     if (decoded) return decoded;
   }
 
   const plain = /filename\s*=\s*("([^"]*)"|[^;]+)/i.exec(header);
+
   if (plain) {
     const value = (plain[2] ?? plain[1]).trim();
+
     if (value) return value;
   }
 
@@ -142,12 +152,15 @@ export function fallbackExportFilename(source: ExportNameSource, format: ExportF
   let base = '';
 
   const segment = source.path?.split('/').pop() ?? '';
+
   if (segment) {
     const lower = segment.toLowerCase();
     const suffix = PAGE_PATH_SUFFIXES.find((candidate) => lower.endsWith(candidate));
     base = sanitizeForFilename(suffix ? segment.slice(0, segment.length - suffix.length) : segment);
   }
+
   if (!base && source.title) base = sanitizeForFilename(source.title);
+
   if (!base) base = 'export';
 
   return `${base}.${format}`;
@@ -166,7 +179,9 @@ export function fallbackExportFilename(source: ExportNameSource, format: ExportF
  */
 export function isChromiumUnavailable(error: unknown): boolean {
   if (!(error instanceof ApiError)) return false;
+
   if (error.status === 503) return true;
+
   return /chromium/i.test(error.message);
 }
 
@@ -180,29 +195,37 @@ export async function fetchPageExport(
   options: PageExportOptions = {},
   nameSource: ExportNameSource = {},
 ): Promise<PageExportResult> {
-  const res = await fetch(exportUrl(pageId, format, options));
+  const stamp = captureSession();
+  const url = exportUrl(pageId, format, options);
+  const res = await (stamp ? fetch(url, { signal: sessionSignal(stamp) }) : fetch(url));
 
   if (!res.ok) {
     let message = res.statusText || `HTTP ${res.status}`;
+
     try {
       const body = (await res.json()) as { error?: string };
+
       if (body?.error) message = body.error;
     } catch {
       // Not JSON (a proxy's HTML error page, an empty body) — keep the status fallback.
     }
-    // Same contract as api.ts's request(): a 401 anywhere means the session is
-    // gone, and AuthProvider listens for exactly this to bounce to login.
-    if (res.status === 401) window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+
+    // A delayed 401 can retire only the session that started the export.
+    if (res.status === 401) signalUnauthorized(stamp);
     throw new ApiError(res.status, message);
   }
 
-  const truncatedHeader = res.headers.get('X-Folio-Export-Truncated');
-  const detail = res.headers.get('X-Folio-Export-Truncation-Detail');
-  const pagesHeader = res.headers.get('X-Folio-Export-Pages');
+  const truncatedHeader = res.headers.get('X-Sotai-Export-Truncated');
+  const detail = res.headers.get('X-Sotai-Export-Truncation-Detail');
+  const pagesHeader = res.headers.get('X-Sotai-Export-Pages');
   const pageCount = pagesHeader !== null && pagesHeader !== '' && Number.isFinite(Number(pagesHeader)) ? Number(pagesHeader) : null;
 
+  const blob = await res.blob();
+
+  if (stamp && !isCurrentSession(stamp)) throw new DOMException('Session retired', 'AbortError');
+
   return {
-    blob: await res.blob(),
+    blob,
     filename: filenameFromDisposition(res.headers.get('Content-Disposition')) ?? fallbackExportFilename(nameSource, format),
     pageCount,
     // Anything other than the literal `false` (including a header a proxy

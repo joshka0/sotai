@@ -53,15 +53,23 @@ describe('formatRelativeDate', () => {
     expect(result).toMatch(/\d{4}/); // contains a year
   });
 
+  it('shows a date past ~30 days day first under English (30 Aug 2026, not Aug 30, 2026)', () => {
+    const iso = '2026-08-30T12:00:00.000Z';
+    const day = new Date(iso).getDate(); // local day: the zone may move noon UTC to the 31st
+    expect(formatRelativeDate(iso, new Date('2026-10-20T12:00:00.000Z'))).toBe(`${day} Aug 2026`);
+  });
+
   it('has a plural form for every count in every language that has a bundle (round 10)', async () => {
     for (const lang of UI_LANGUAGES) {
       await i18next.changeLanguage(lang);
+
       for (const count of [1, 2, 5, 11, 21]) {
         const text = formatRelativeDate(new Date(now.getTime() - count * 60_000).toISOString(), now);
         expect(text, `${lang}:${count}`).toContain(String(count));
         expect(text, `${lang}:${count}`).not.toContain('minutesAgo');
       }
     }
+
     await i18next.changeLanguage('en');
   });
 });

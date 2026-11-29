@@ -1,0 +1,435 @@
+{
+  "mode": {
+    "source": "Lähtekood",
+    "live": "Otse redigeerimine",
+    "reading": "Lugemine",
+    "sourceTitle": "Redigeeri töötlemata Markdowni",
+    "liveTitle": "Redigeeri reaalajas vormindusega",
+    "readingTitle": "Vaata renderdatud lehte",
+    "aria": "Redaktori režiim",
+    "pick": "Režiim: {{mode}}. Muuda"
+  },
+  "status": {
+    "connected": "ühendatud",
+    "connecting": "ühendamine",
+    "offline": "võrguühenduseta",
+    "title": "Koostöö: {{state}}",
+    "peers": "· {{count}} veel",
+    "unsaved": "muudatused salvestamata",
+    "unsavedShort": "Salvestamata",
+    "chipLive": "Otse",
+    "chipSaved": "Salvestatud",
+    "chipViewing": "{{count}} vaatab",
+    "chipConnecting": "Ühenduse taastamine…",
+    "chipOffline": "Võrguühenduseta · muudatused säilitatakse selles seadmes",
+    "unsavedHint": "Server ei ole teie viimaseid muudatusi kinnitanud. Need on salvestatud sellesse brauserisse — ärge sulgege vahekaarti. Kui see ei lahene, ei pruugi teil olla luba seda lehte redigeerida."
+  },
+  "readonly": "Ainult lugemiseks",
+  "commentMark": {
+    "replies": "Vastuseid: {{count}}"
+  },
+  "loadingPage": "Lehe laadimine…",
+  "unavailableOffline": "See leht pole võrguühenduseta saadaval: seda pole selles seadmes veel avatud. See laaditakse automaatselt, kui ühendus taastub.",
+  "connecting": "Ühendamine…",
+  "placeholder": "Kirjuta markdown — “/” lisab ploki, ⌘F otsib lehelt.",
+  "pagesHeader": "Otsi lehti — alusta tippimist",
+  "emptyHint": {
+    "insert": " — lisa plokk (tabel, diagramm, pilt…)",
+    "links": " — link lehele      (( — emoji      :nimi — emoji nime järgi",
+    "search": " — otsing ja navigeerimine"
+  },
+  "table": {
+    "addRow": "Rida",
+    "addRowTitle": "Lisa rida",
+    "addColumn": "Veerg",
+    "addColumnTitle": "Lisa veerg",
+    "source": "Lähtekood",
+    "sourceTitle": "Näita markdowni lähtekoodi",
+    "deleteColumn": "Kustuta veerg",
+    "deleteRow": "Kustuta rida",
+    "headerPlaceholder": "Veerg {{n}}",
+    "errorMoved": "Tabel muutus — muudatust ei rakendatud",
+    "errorParse": "Tabelit ei õnnestunud parsida — muudatust ei rakendatud",
+    "columnMenu": "Veerg {{n}}: menüü",
+    "rowMenu": "Rida {{n}}: menüü",
+    "cellMenu": "Lahter: menüü",
+    "insertColumnHere": "Lisa veerg siia",
+    "insertRowHere": "Lisa rida siia",
+    "insertColumnBefore": "Lisa veerg vasakule",
+    "insertColumnAfter": "Lisa veerg paremale",
+    "insertRowAbove": "Lisa rida üles",
+    "insertRowBelow": "Lisa rida alla",
+    "alignLeft": "Joonda vasakule",
+    "alignCenter": "Joonda keskele",
+    "alignRight": "Joonda paremale",
+    "alignNone": "Joondus puudub",
+    "merge": "Ühenda lahtrid",
+    "unmerge": "Tühista lahtrite ühendamine",
+    "background": "Taust",
+    "emoji": "Emoji…",
+    "resetWidth": "Automaatsed veerulaiused",
+    "columnWidth": "Veeru {{n}} laius — lohista",
+    "tableWidth": "Tabeli laius — lohista välimist serva",
+    "widthGroup": "Tabeli laius",
+    "widthNarrow": "Kitsas tabel",
+    "widthMedium": "Keskmine tabel",
+    "widthFull": "Täislaiusega tabel",
+    "bg": {
+      "yellow": "Kollane",
+      "green": "Roheline",
+      "teal": "Sinakasroheline",
+      "blue": "Sinine",
+      "purple": "Lilla",
+      "red": "Roosa",
+      "orange": "Oranž",
+      "gray": "Hall",
+      "none": "Taustata"
+    }
+  },
+  "cellSlash": {
+    "aria": "Sisesta lahtrisse sisu",
+    "bullet": "Täpploend",
+    "task": "Kontroll-loend",
+    "ordered": "Nummerdatud loend",
+    "heading1": "1. taseme pealkiri",
+    "heading2": "2. taseme pealkiri",
+    "heading3": "3. taseme pealkiri",
+    "link": "Link",
+    "linkPlaceholder": "tekst"
+  },
+  "format": {
+    "aria": "Teksti vormindamine",
+    "bold": "Paks",
+    "italic": "Kaldkiri",
+    "underline": "Allajoonitud",
+    "strike": "Läbikriipsutatud",
+    "code": "Kood",
+    "highlight": "Esiletõst",
+    "highlightColor": "Esiletõstu värv",
+    "highlightNone": "Esiletõstuta",
+    "quote": "Tsitaat",
+    "link": "Link",
+    "status": "Olek",
+    "comment": "Kommentaar"
+  },
+  "toolbar": {
+    "aria": "Käskude tööriistariba",
+    "more": "Rohkem käske",
+    "moreShort": "Rohkem",
+    "unpin": "Peida tööriistariba ({{key}})",
+    "show": "Kuva käskude tööriistariba ({{key}})",
+    "hint": "Tööriistariba on peidetud. Too see tagasi režiimilüliti kõrval oleva nupuga või klahviga {{key}}; «/» lisab ploki.",
+    "indent": "Pesasta loendiüksus",
+    "dedent": "Eemalda loendiüksuse pesastus"
+  },
+  "html": {
+    "title": "HTML-plokk — muuda lähtekoodis"
+  },
+  "details": {
+    "toggle": "Laienda või ahenda",
+    "untitled": "Üksikasjad",
+    "empty": "Veel pole midagi sees",
+    "editHint": "Ahendatav plokk — muuda lähtekoodis"
+  },
+  "preview": {
+    "loading": "Laadimine…",
+    "missing": "Lehte ei leitud"
+  },
+  "image": {
+    "clickToEdit": "Klõpsa, et avada markdown-lähtekood",
+    "edit": "Muuda pilti",
+    "description": "Kirjeldus",
+    "descriptionPlaceholder": "Kirjelda pilti",
+    "size": "Suurus",
+    "sizeAuto": "Automaatne",
+    "cancel": "Tühista",
+    "save": "Salvesta",
+    "notFound": "Pilti ei leitud: {{src}}"
+  },
+  "task": {
+    "done": "Ülesanne tehtud",
+    "notDone": "Ülesanne tegemata"
+  },
+  "upload": {
+    "failed": "{{name}} ei saanud üles laadida",
+    "onlyImages": "Lisada saab ainult pilte",
+    "listLabel": "Lisatavad failid",
+    "uploading": "Üleslaadimine",
+    "offline": "Failide üleslaadimiseks loo ühendus",
+    "cancel": "Tühista",
+    "retry": "Proovi uuesti",
+    "remove": "Eemalda",
+    "announce": "{{name}}: {{state}}",
+    "reason": {
+      "session": "Üleslaadimiseks logi uuesti sisse",
+      "access": "Sa ei saa sellele lehele faile lisada",
+      "size": "Fail on suurem kui 50 MiB",
+      "rate": "Liiga palju üleslaadimisi. Proovi hiljem uuesti",
+      "storage": "Salvestusruum pole saadaval. Proovi uuesti",
+      "timeout": "Üleslaadimine aegus",
+      "connection": "Ühendus ebaõnnestus",
+      "unsaved": "Oota, kuni leht on salvestatud, seejärel proovi uuesti"
+    },
+    "reading": {
+      "edit": "Failide lisamiseks muuda",
+      "denied": "Failide lisamiseks on vaja muutmisõigust",
+      "ready": "Lisamiseks valmis faile: {{count}}. Pärast uuesti laadimist vali need uuesti.",
+      "discard": "Loobu"
+    }
+  },
+  "pasteChooser": {
+    "title": "Kleebitud markdown-dokument",
+    "lines": "Kleebitud markdown-dokument ({{count}} rida)",
+    "body": "Sisesta sisusse",
+    "link": "Loo alamleht ja sisesta link",
+    "cancel": "Tühista",
+    "failed": "Lehe loomine ebaõnnestus",
+    "untitled": "Kleebitud dokument"
+  },
+  "emoji": {
+    "searchPlaceholder": "Otsi emojit…"
+  },
+  "mermaid": {
+    "edit": "Muuda diagrammi",
+    "notFound": "Diagrammiplokki ei leitud",
+    "doubleClickToEdit": "Lohistamiseks liiguta, Ctrl/⌘ + ratas suurendamiseks, topeltklõps muutmiseks",
+    "zoomIn": "Suurenda",
+    "zoomOut": "Vähenda",
+    "zoomReset": "Sobita diagramm",
+    "modalAria": "Diagrammiredaktor",
+    "modalTitle": "Mermaid-diagramm",
+    "fullscreen": "Ava täisekraanil",
+    "restore": "Välju täisekraanilt",
+    "close": "Sulge",
+    "templates": "Mallid",
+    "replaceConfirm": "Kas asendada praegune kood selle malliga?",
+    "hint": "⌘/Ctrl + Enter — salvesta · Esc — tühista",
+    "cancel": "Tühista",
+    "save": "Salvesta",
+    "deleted": "Diagrammiplokk kustutati — muudatusi ei salvestatud",
+    "changed": "Diagrammiplokk muutus — muudatusi ei salvestatud",
+    "visualLoading": "Visuaalse redaktori laadimine…",
+    "visualFailed": "Visuaalne redaktor ei saanud selle diagrammiga hakkama — muuda koodi vasakul, eelvaade paremal",
+    "connect": "Ühenda",
+    "connectTitle": "Ühendusrežiim: lohista ühelt sõlmelt teisele",
+    "addHint": "(+) lisab ühendatud elemendi, selle kõrval olev käepide lohistab linki; (+) lingil sisestab sellesse",
+    "linkTitle": "Lohista siit teise elemendi juurde, et neid ühendada",
+    "addTitle": "Lisa {{thing}} lõuendile",
+    "addHintFlat": "(+) elemendil lisab veel ühe",
+    "addHintSequence": "(+) eluliinil sisestab sündmuse; lohista see teise osaleja juurde, et neid ühendada",
+    "plus": {
+      "grow": "Lisa {{thing}} ja ühenda see",
+      "split": "Sisesta {{thing}} sellesse ühendusse",
+      "child": "Lisa {{thing}} sisse",
+      "append": "Lisa {{thing}}"
+    },
+    "label": {
+      "node": "Sõlm",
+      "state": "Olek",
+      "class": "Klass",
+      "entity": "Olem",
+      "participant": "Osaleja",
+      "task": "Ülesanne",
+      "slice": "Viil",
+      "period": "Periood",
+      "idea": "Idee",
+      "item": "Üksus"
+    },
+    "thing": {
+      "node": "sõlm",
+      "state": "olek",
+      "class": "klass",
+      "entity": "olem",
+      "participant": "osaleja",
+      "task": "ülesanne",
+      "slice": "viil",
+      "period": "periood",
+      "idea": "idee",
+      "item": "üksus"
+    },
+    "new": {
+      "node": "Uus sõlm",
+      "state": "Uus olek",
+      "class": "UusKlass",
+      "entity": "UUS_OLEM",
+      "participant": "Uus osaleja",
+      "task": "Uus ülesanne",
+      "slice": "Uus viil",
+      "period": "Uus periood : Uus sündmus",
+      "idea": "Uus idee",
+      "item": "Uus üksus"
+    }
+  },
+  "template": {
+    "flowchart": "Vooskeem",
+    "sequence": "Jada",
+    "class": "Klassid",
+    "state": "Olekud",
+    "er": "ER-diagramm",
+    "gantt": "Gantt",
+    "timeline": "Ajajoon",
+    "pie": "Sektordiagramm",
+    "mindmap": "Mõttekaart"
+  },
+  "fence": {
+    "mermaid": "Diagramm koodi asemel"
+  },
+  "templateCode": {
+    "flowchart": "flowchart TD\n  A[Start] --> B{Tingimus?}\n  B -- jah --> C[Tegevus]\n  B -- ei --> D[Muu]\n  C --> E[Lõpp]\n  D --> E",
+    "sequence": "sequenceDiagram\n  participant A as Klient\n  participant S as Server\n  A->>S: Päring\n  S-->>A: Vastus\n  Note over A,S: vahetus lõpetatud",
+    "class": "classDiagram\n  class Leht {\n    +string id\n    +string pealkiri\n    +render()\n  }\n  class Ruum\n  Ruum \"1\" --> \"*\" Leht",
+    "state": "stateDiagram-v2\n  [*] --> Mustand\n  Mustand --> Avaldatud: avalda\n  Avaldatud --> Arhiveeritud: arhiveeri\n  Arhiveeritud --> [*]",
+    "er": "erDiagram\n  RUUM ||--o{ LEHT : sisaldab\n  LEHT ||--o{ VARA : manustab\n  LEHT {\n    string id\n    string pealkiri\n  }",
+    "gantt": "gantt\n  title Tööplaan\n  dateFormat YYYY-MM-DD\n  section 1. etapp\n  Analüüs :a1, 2026-01-05, 7d\n  Arendus :after a1, 14d",
+    "timeline": "timeline\n  title Projekti ajalugu\n  2024 : Idee\n  2025 : Prototüüp : Esimesed kasutajad\n  2026 : Väljalase",
+    "pie": "pie showData\n  title Ajajaotus\n  \"Arendus\" : 45\n  \"Ülevaatus\" : 25\n  \"Koosolekud\" : 30",
+    "mindmap": "mindmap\n  root(({{productName}}))\n    Lehed\n      Markdown\n      Diagrammid\n    Koostöö\n      CRDT\n      Kursoriid"
+  },
+  "slash": {
+    "heading1": {
+      "name": "Pealkiri 1",
+      "description": "Suur jaotise pealkiri"
+    },
+    "heading2": {
+      "name": "Pealkiri 2",
+      "description": "Alapealkiri"
+    },
+    "heading3": {
+      "name": "Pealkiri 3",
+      "description": "Kolmanda taseme pealkiri"
+    },
+    "text": {
+      "name": "Lihttekst",
+      "description": "Lõik ilma vorminduseta"
+    },
+    "list": {
+      "name": "Täpploend",
+      "description": "Üksused täppidega"
+    },
+    "ordered": {
+      "name": "Nummerdatud loend",
+      "description": "Üksused järjekorras"
+    },
+    "task": {
+      "name": "Kontrollnimekiri",
+      "description": "Ülesanded märkeruutudega"
+    },
+    "table": {
+      "name": "Tabel",
+      "description": "Ruudustik, mida muudad otse lehel"
+    },
+    "columns2": {
+      "name": "2 veergu",
+      "description": "Piirideta kaheveeruline lehepaigutus"
+    },
+    "columns3": {
+      "name": "3 veergu",
+      "description": "Piirideta kolmeveeruline lehepaigutus"
+    },
+    "columns4": {
+      "name": "4 veergu",
+      "description": "Piirideta neljaveeruline lehepaigutus"
+    },
+    "columns5": {
+      "name": "5 veergu",
+      "description": "Piirideta viieveeruline lehepaigutus"
+    },
+    "code": {
+      "name": "Koodiplokk",
+      "description": "Püsilaiusega plokk esiletõstuga"
+    },
+    "mermaid": {
+      "name": "Mermaid diagramm",
+      "description": "Tekstist automaatselt joonistatav diagramm",
+      "code": "flowchart TD\nA[Start] --> B[End]"
+    },
+    "image": {
+      "name": "Pilt",
+      "description": "Laadi fail oma arvutist üles"
+    },
+    "link": {
+      "name": "Link",
+      "description": "Mähi valik lingiga"
+    },
+    "imageLink": {
+      "name": "Pilt URL-i järgi",
+      "description": "Sisesta märgend koos teega käsitsi"
+    },
+    "quote": {
+      "name": "Tsitaat",
+      "description": "Eraldiseisev tsitaat"
+    },
+    "note": {
+      "name": "Märkus",
+      "description": "Neutraalse teabega esiletõst"
+    },
+    "tip": {
+      "name": "Nõuanne",
+      "description": "Vihjega esiletõst"
+    },
+    "important": {
+      "name": "Oluline",
+      "description": "Põhipunktiga esiletõst"
+    },
+    "warning": {
+      "name": "Hoiatus",
+      "description": "Riskist teavitav esiletõst"
+    },
+    "expand": {
+      "name": "Laienda",
+      "description": "Plokk, mis peidab üksikasjad",
+      "summary": "Pealkiri"
+    },
+    "emoji": {
+      "name": "Emoji",
+      "description": "Vali paletist sümbol"
+    },
+    "divider": {
+      "name": "Eraldaja",
+      "description": "Horisontaalne eraldusjoon plokkide vahel"
+    },
+    "taskPage": {
+      "name": "Ülesande leht",
+      "description": "Uus leht ülesannetes olekuga 'Tegemata'",
+      "prompt": "Ülesande pealkiri",
+      "modalAria": "Uus ülesande leht",
+      "modalTitle": "Uus ülesanne",
+      "hint": "Enter loob, Esc tühistab",
+      "cancel": "Tühista",
+      "create": "Loo",
+      "close": "Sulge",
+      "createFailed": "Ülesande lehe loomine ebaõnnestus: {{message}}"
+    },
+    "pagetree": {
+      "name": "Lehepuu",
+      "description": "Selle lehe alamlehed loendina"
+    },
+    "status": {
+      "name": "Olek",
+      "description": "Värviline olekumärk, nagu Confluence'i pastill"
+    }
+  },
+  "base": {
+    "editHint": "Baasvaade — muuda selle YAML-i lähtekoodis",
+    "badge": "BAAS"
+  },
+  "pagetree": {
+    "placeholder": "Lehepuu (sügavus {{depth}})",
+    "badge": "PUU",
+    "editHint": "Lehepuu — muuda seda lähtekoodis"
+  },
+  "statusTag": {
+    "edit": "Muuda olekut",
+    "text": "Olekutekst",
+    "color": "Oleku värv",
+    "defaultText": "Olek",
+    "colors": {
+      "grey": "Hall",
+      "blue": "Sinine",
+      "green": "Roheline",
+      "yellow": "Kollane",
+      "red": "Punane",
+      "purple": "Lilla"
+    }
+  }
+}

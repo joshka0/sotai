@@ -1,0 +1,10 @@
+{
+  "search": {
+    "saved": {
+      "onlySpace": "Solo {{space}}"
+    }
+  },
+  "switcher": {
+    "createTaskBoard": "Nuova bacheca attività"
+  }
+}

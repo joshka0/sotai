@@ -16,6 +16,7 @@ function render(markdown: string): string {
     .use(remarkRehype)
     .use(rehypeStringify)
     .processSync(markdown);
+
   return String(file);
 }
 
@@ -33,6 +34,7 @@ describe('remarkGlossaryTerms', () => {
     const html = render(
       ['Plain text.', '*[Octopus]: An eight-armed sea animal', 'And more text.'].join('\n'),
     );
+
     expect(html).toContain('Plain text.');
     expect(html).toContain('And more text.');
     expect(html).not.toContain('*[');
@@ -45,17 +47,19 @@ describe('remarkGlossaryTerms', () => {
         '\n',
       ),
     );
-    expect(html).toContain('<abbr class="folio-glossary-term" title="An eight-armed sea animal">Octopus</abbr>');
-    expect(html).toContain('<abbr class="folio-glossary-term" title="An eight-armed sea animal">octopus</abbr>');
-    expect(html).toContain('<abbr class="folio-glossary-term" title="An eight-armed sea animal">OCTOPUS</abbr>');
+
+    expect(html).toContain('<abbr class="sotai-glossary-term" title="An eight-armed sea animal">Octopus</abbr>');
+    expect(html).toContain('<abbr class="sotai-glossary-term" title="An eight-armed sea animal">octopus</abbr>');
+    expect(html).toContain('<abbr class="sotai-glossary-term" title="An eight-armed sea animal">OCTOPUS</abbr>');
   });
 
   it('matches only on word boundaries — never inside a longer word', () => {
     const html = render(
       ['Octopusoid is not a term, but Cat is a term.', '', '*[Cat]: A domestic animal'].join('\n'),
     );
+
     // "Cat" only lights up as its own word, not e.g. inside "Category" below.
-    expect(html).toContain('<abbr class="folio-glossary-term" title="A domestic animal">Cat</abbr>');
+    expect(html).toContain('<abbr class="sotai-glossary-term" title="A domestic animal">Cat</abbr>');
     const secondHtml = render(['Category — a grouping, not a term.', '', '*[Cat]: A domestic animal'].join('\n'));
     expect(secondHtml).not.toContain('<abbr');
     expect(secondHtml).toContain('Category');
@@ -79,13 +83,14 @@ describe('remarkGlossaryTerms', () => {
         '*[Octopus]: An eight-armed sea animal',
       ].join('\n'),
     );
+
     expect(html).toContain('<h1>Octopus — a heading</h1>');
     expect(html).toContain('<code>Octopus</code>');
     expect(html).toContain('Octopus in a code block');
     expect(html).toContain('<a href="https://example.com">Octopus</a>');
     // Only the one plain-text occurrence becomes an <abbr>.
     expect(html.match(/<abbr /g)?.length).toBe(1);
-    expect(html).toContain('<abbr class="folio-glossary-term" title="An eight-armed sea animal">Octopus</abbr>');
+    expect(html).toContain('<abbr class="sotai-glossary-term" title="An eight-armed sea animal">Octopus</abbr>');
   });
 
   it('prefers the longer term when one is a prefix of another', () => {
@@ -97,12 +102,13 @@ describe('remarkGlossaryTerms', () => {
         '*[Octopus Prime]: An improved version of the octopus',
       ].join('\n'),
     );
+
     expect(html).toContain(
-      '<abbr class="folio-glossary-term" title="An improved version of the octopus">Octopus Prime</abbr>',
+      '<abbr class="sotai-glossary-term" title="An improved version of the octopus">Octopus Prime</abbr>',
     );
-    expect(html).toContain('<abbr class="folio-glossary-term" title="An eight-armed sea animal">Octopus</abbr>');
+    expect(html).toContain('<abbr class="sotai-glossary-term" title="An eight-armed sea animal">Octopus</abbr>');
     // The long match must not ALSO leave a nested/overlapping short match behind.
-    expect(html).not.toContain('<abbr class="folio-glossary-term" title="An eight-armed sea animal">Octopus</abbr> Prime');
+    expect(html).not.toContain('<abbr class="sotai-glossary-term" title="An eight-armed sea animal">Octopus</abbr> Prime');
   });
 
   it('is a no-op when the page declares no terms', () => {
@@ -112,8 +118,8 @@ describe('remarkGlossaryTerms', () => {
 
   it('leaves an undeclared word alone even if it looks similar', () => {
     const html = render(['An Octopod is not an Octopus.', '', '*[Octopus]: An eight-armed sea animal'].join('\n'));
-    expect(html).not.toContain('<abbr class="folio-glossary-term" title="An eight-armed sea animal">Octopod</abbr>');
-    expect(html).toContain('<abbr class="folio-glossary-term" title="An eight-armed sea animal">Octopus</abbr>');
+    expect(html).not.toContain('<abbr class="sotai-glossary-term" title="An eight-armed sea animal">Octopod</abbr>');
+    expect(html).toContain('<abbr class="sotai-glossary-term" title="An eight-armed sea animal">Octopus</abbr>');
   });
 });
 
@@ -123,7 +129,8 @@ describe('renderMarkdownToHtml: glossary terms survive rehype-sanitize', () => {
       ['Our Octopus is the pride of the team.', '', '*[Octopus]: An eight-armed sea animal'].join('\n'),
       opts,
     );
-    expect(html).toContain('<abbr class="folio-glossary-term" title="An eight-armed sea animal">Octopus</abbr>');
+
+    expect(html).toContain('<abbr class="sotai-glossary-term" title="An eight-armed sea animal">Octopus</abbr>');
   });
 
   it('the declaration itself never reaches the sanitized output', () => {
@@ -145,13 +152,13 @@ describe('inflection', () => {
 
   it('catches endings of up to three letters', () => {
     const html = renderMarkdownToHtml(`Octopuses and an Octopusy day.${DECL}`, {} as never);
-    expect(html.match(/folio-glossary-term/g)).toHaveLength(2);
+    expect(html.match(/sotai-glossary-term/g)).toHaveLength(2);
     expect(html).toContain('>Octopuses</abbr>');
   });
 
   it('does not catch a longer root — the ending there is too long', () => {
     const html = renderMarkdownToHtml(`Octopuslike${DECL}`, {} as never);
-    expect(html).not.toContain('folio-glossary-term');
+    expect(html).not.toContain('sotai-glossary-term');
   });
 
   it('the exact form keeps working too', () => {

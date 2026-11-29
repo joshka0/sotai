@@ -1,4 +1,4 @@
-# Folio on Coolify
+# Sotai on Coolify
 
 [Coolify](https://coolify.io/) is a self-hosted PaaS you run on your own server.
 This kit gives Coolify a Docker Compose file; Coolify adds the domain, HTTPS
@@ -14,15 +14,15 @@ and 2 GB of RAM or more on that server.
    **+ New** > **Docker Compose Empty**
    ([how this path works](https://coolify.io/docs/knowledge-base/docker/compose)).
 2. Paste the whole of [`docker-compose.yaml`](docker-compose.yaml) and **Save**.
-3. Open the `folio` service and set **Domains** to the address you want, for
+3. Open the `sotai` service and set **Domains** to the address you want, for
    example `https://wiki.example.com` (Coolify may already have filled one in).
    Point its DNS record at the server.
 4. **Deploy**. The first start pulls the image and takes a few minutes. The
    service turns healthy when `/api/health` answers.
-5. Open the address. The first account you create becomes the administrator.
+5. Open the address. Set `FOLIO_BOOTSTRAP_ADMIN_EMAIL` first; the account you create with that address is the administrator.
 
 Coolify generates `SERVICE_PASSWORD_POSTGRES` and
-`SERVICE_PASSWORD_64_FOLIOSECRET` itself (these are Coolify's
+`SERVICE_PASSWORD_64_SOTAISECRET` itself (these are Coolify's
 [magic variables](https://coolify.io/docs/knowledge-base/docker/compose#coolifys-magic-environment-variables))
 and keeps them across redeploys. `PUBLIC_URL` follows the domain you set.
 
@@ -34,13 +34,12 @@ already listed there.
 | Variable | Default | What it does |
 |---|---|---|
 | `FOLIO_TAG` | `latest` | Image tag. Pin a release such as `v0.1.0` to update only when you choose. |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | empty | Turn on "Sign in with Google". Register `<your address>/api/auth/google/callback`. |
-| `GOOGLE_ALLOWED_DOMAINS` | empty | Email domains allowed to sign in with Google. Empty means nobody. |
+| `FOLIO_BOOTSTRAP_ADMIN_EMAIL` | empty | The address that may create the first account (the administrator). |
+| `ENTRA_TENANT_ID`, `ENTRA_CLIENT_ID`, `ENTRA_CLIENT_SECRET` | empty | Turn on "Sign in with Microsoft". Register `<your address>/api/auth/callback/entra`. `ENTRA_TENANT_ID` lists the allowed tenants. |
 | `CURSOR_API_KEY` | empty | Shared key for the AI assistant. Without it each person adds their own. |
 | `CURSOR_AGENT_MODEL` | `auto` | Model the assistant uses. |
 
-`FOLIO_SECRET` (`SERVICE_PASSWORD_64_FOLIOSECRET`) encrypts saved Git tokens and
-AI keys. Do not change or delete it after people have saved credentials.
+`FOLIO_SECRET` (`SERVICE_PASSWORD_64_SOTAISECRET`) encrypts saved AI keys. Do not change or delete it after people have saved credentials.
 
 ## Update
 
@@ -50,12 +49,12 @@ the app on start. Back up before a big jump.
 
 ## Backup
 
-Two things: the database and the `folio-data` volume. On the Coolify server,
-with the container names from `docker ps | grep folio`:
+Two things: the database and the `sotai-data` volume. On the Coolify server,
+with the container names from `docker ps | grep sotai`:
 
 ```bash
-docker exec <postgres-container> pg_dump -U folio folio > folio-db.sql
-docker exec <folio-container> tar czf - -C /app/data . > folio-data.tgz
+docker exec <postgres-container> pg_dump -U sotai sotai > sotai-db.sql
+docker exec <sotai-container> tar czf - -C /app/data . > sotai-data.tgz
 ```
 
 Coolify can also schedule S3 backups for its own database resources, but not
@@ -66,10 +65,18 @@ the server) or snapshot the server's disk.
 
 - One instance of the app only (the disk is local to the container).
 - Redeploys restart the app; open pages reconnect by themselves.
-- Tested: Folio's own production runs on Coolify. If something differs on
+- Tested: Sotai's own production runs on Coolify. If something differs on
   your instance, please open an issue.
 
 ## The official Coolify catalog
 
 [`catalog/`](catalog/) holds a draft of the template for Coolify's service
 catalog. The catalog requires 1,000 GitHub stars, so it is submitted later.
+
+## Asset storage
+
+This kit uses `ASSET_BACKEND=local` and persists `/app/data/assets` on its
+`/app/data` volume. Text and versions live in Postgres. For S3, set the six
+variables in [the storage reference](../README.md#asset-configuration).
+Keep the volume for the secret and assistant state. Back up Postgres, the
+volume and, for S3, the bucket together. Switching does not migrate blobs.

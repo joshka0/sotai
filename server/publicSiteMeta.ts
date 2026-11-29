@@ -1,3 +1,4 @@
+import { productName } from './theme/index.js';
 /**
  * Server-rendered <head> of a public site's pages (14.10.2026, SEO) — the
  * per-page counterpart of shareMeta.ts. Crawlers and link-preview bots read
@@ -20,7 +21,6 @@
  * `description`, `image` / `cover`, `unlisted`. Never throws: any failure
  * leaves the caller with the plain shell.
  */
-import fs from 'node:fs/promises';
 import path from 'node:path';
 import * as yamlModule from 'js-yaml';
 import { PUBLIC_SITE_PATH_PREFIX } from '../shared/contracts.js';
@@ -55,29 +55,32 @@ export interface PageSeoFields {
   unlisted: boolean;
 }
 
-const fmCache = new Map<string, { mtimeMs: number; size: number; value: PageSeoFields }>();
-const FM_CACHE_MAX = 5000;
 const FRONT_MATTER_RE = /^﻿?---[ \t]*\r?\n([\s\S]*?)\r?\n(?:---|\.\.\.)[ \t]*(?:\r?\n|$)/;
 
 function text(v: unknown, max: number): string | undefined {
   if (typeof v !== 'string') return undefined;
   const t = v.replace(/\s+/g, ' ').trim();
+
   return t ? t.slice(0, max) : undefined;
 }
 
 /** Parses the SEO keys of a front matter block (pure). */
 export function seoFieldsFromMarkdown(raw: string): PageSeoFields {
   const m = FRONT_MATTER_RE.exec(raw);
+
   if (!m) return { unlisted: false };
   let data: unknown;
+
   try {
     data = yaml.load(m[1], { schema: yaml.JSON_SCHEMA });
   } catch {
     return { unlisted: false };
   }
+
   if (!data || typeof data !== 'object' || Array.isArray(data)) return { unlisted: false };
   const d = data as Record<string, unknown>;
   const unlisted = d.unlisted === true || (typeof d.unlisted === 'string' && /^(true|yes)$/i.test(d.unlisted.trim()));
+
   return {
     title: text(d.title, 200),
     description: text(d.description, 500),
@@ -86,18 +89,12 @@ export function seoFieldsFromMarkdown(raw: string): PageSeoFields {
   };
 }
 
-/** The SEO front matter of a doc page (other kinds have none), cached by the file's mtime and size. */
-export async function pageSeoFields(entry: Pick<PageIndexEntry, 'absPath' | 'kind'>): Promise<PageSeoFields> {
+/** The SEO front matter of a doc page (other kinds have none), read from the content row. */
+export async function pageSeoFields(entry: Pick<PageIndexEntry, 'id' | 'kind'>): Promise<PageSeoFields> {
   if (entry.kind !== 'doc') return { unlisted: false };
+
   try {
-    const st = await fs.lstat(entry.absPath);
-    if (!st.isFile()) return { unlisted: false };
-    const hit = fmCache.get(entry.absPath);
-    if (hit && hit.mtimeMs === st.mtimeMs && hit.size === st.size) return hit.value;
-    const value = seoFieldsFromMarkdown(await fs.readFile(entry.absPath, 'utf8'));
-    if (fmCache.size >= FM_CACHE_MAX) fmCache.clear();
-    fmCache.set(entry.absPath, { mtimeMs: st.mtimeMs, size: st.size, value });
-    return value;
+    return seoFieldsFromMarkdown(await storage.readCommittedBody(entry.id));
   } catch {
     return { unlisted: false };
   }
@@ -116,11 +113,16 @@ export interface PublicSiteHead {
 /** An absolute URL for a front matter image: absolute http(s) as is, root-relative on the site origin, relative to the page's folder under /files/. */
 function absoluteImageUrl(raw: string, origin: string, entry: PageIndexEntry): string | undefined {
   const value = raw.trim();
+
   if (/^https?:\/\//i.test(value)) return value;
+
   if (/^[a-z][a-z0-9+.-]*:/i.test(value) || value.startsWith('//')) return undefined;
+
   if (value.startsWith('/')) return `${origin}${value}`;
   const resolved = path.posix.normalize(path.posix.join(entry.dirPath || '', value));
+
   if (resolved.startsWith('..') || resolved.split('/').some((s) => s.startsWith('.'))) return undefined;
+
   return `${origin}/files/${encodeURIComponent(entry.space)}/${resolved.split('/').map(encodeURIComponent).join('/')}`;
 }
 
@@ -131,6 +133,7 @@ const PATH_SITE_RE = new RegExp(`^${PUBLIC_SITE_PATH_PREFIX}/([^/]+)(/.*)?$`);
 function routeOf(rest: string, hostMode: boolean): Route {
   if (rest === '' || rest === '/') return { kind: 'home' };
   const page = /^\/p\/([^/]+)\/?$/.exec(rest);
+
   if (page) {
     try {
       return { kind: 'page', id: decodeURIComponent(page[1]) };
@@ -138,6 +141,7 @@ function routeOf(rest: string, hostMode: boolean): Route {
       return { kind: 'missing' };
     }
   }
+
   // On the site's own host every other path is a client-side redirect (to '/' or the app); under /public/<slug>/ it is a not-found view.
   return hostMode ? { kind: 'other' } : { kind: 'missing' };
 }
@@ -145,7 +149,9 @@ function routeOf(rest: string, hostMode: boolean): Route {
 async function publicEntry(record: PublicSpace, id: string): Promise<PageIndexEntry | undefined> {
   if (!id || id.startsWith('dir:')) return undefined;
   const entry = await storage.getEntry(id).catch(() => undefined);
+
   if (!entry || entry.space !== record.slug) return undefined;
+
   return (await isPublicPage(entry)) ? entry : undefined;
 }
 
@@ -155,13 +161,17 @@ export async function resolvePublicSiteHead(hostname: string | undefined, pathna
     let record: PublicSpace | undefined = await resolvePublicSiteByHost(hostname);
     const hostMode = Boolean(record);
     let rest = pathname;
+
     if (!record) {
       const m = PATH_SITE_RE.exec(pathname);
+
       if (!m) return undefined;
       record = await getPublicSpace(m[1]);
+
       if (!record) return { status: 404 };
       rest = m[2] ?? '';
     }
+
     const route = routeOf(rest, hostMode);
     const site = await readSiteSettings(record.slug).catch(() => ({}) as Awaited<ReturnType<typeof readSiteSettings>>);
     const siteTitle = site.title?.trim() || record.name;
@@ -173,16 +183,20 @@ export async function resolvePublicSiteHead(hostname: string | undefined, pathna
     const assetAbs = async (name: string | undefined): Promise<string | undefined> => {
       if (!name) return undefined;
       const st = await statSiteAsset(record!.slug, name).catch(() => null);
+
       return st ? siteAssetUrl(record!.slug, name, st.version) : undefined;
     };
+
     const favicon = await assetAbs(site.favicon);
     const ogImage = await assetAbs(site.ogImage);
 
     let entry: PageIndexEntry | undefined;
     let status: 200 | 404 = 200;
+
     if (route.kind === 'home') entry = homePageId ? await publicEntry(record, homePageId) : undefined;
     else if (route.kind === 'page') {
       entry = await publicEntry(record, route.id);
+
       if (!entry) status = 404;
     } else if (route.kind === 'missing') status = 404;
 
@@ -190,12 +204,14 @@ export async function resolvePublicSiteHead(hostname: string | undefined, pathna
     const pageTitle = fields.title || entry?.title?.trim();
     // The site root is titled by the site; a page by its own title, then the site's.
     const title = status === 200 && route.kind === 'page' && pageTitle && pageTitle !== siteTitle ? `${pageTitle} · ${siteTitle}` : siteTitle;
+
     const description =
       (status === 200 && fields.description) ||
       site.description ||
-      (status === 200 && entry ? excerptFromMarkdown(entry.body ?? '') : '') ||
+      (status === 200 && entry?.kind === 'doc' ? excerptFromMarkdown(entry.body ?? '') : '') ||
       site.tagline ||
-      `${record.name} — published with Folio`;
+      `${record.name} — published with ${productName()}`;
+
     const pageImage = status === 200 && entry && fields.image ? absoluteImageUrl(fields.image, origin, entry) : undefined;
 
     const seo: PublicPageSeo = {
@@ -208,6 +224,7 @@ export async function resolvePublicSiteHead(hostname: string | undefined, pathna
       favicon,
       noindex: !indexable || fields.unlisted || status === 404,
     };
+
     return { site: { slug: record.slug, name: record.name, hostMode, seo }, status };
   } catch {
     return undefined;

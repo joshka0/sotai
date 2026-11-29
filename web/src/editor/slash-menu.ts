@@ -18,15 +18,15 @@ import { emojiOf, findEmojiTrigger } from './emoji-complete';
 import { findMentionQuery } from './mentions';
 import { findWikilinkQuery } from './wikilink';
 
-interface FolioMeta {
+interface SotaiMeta {
   icon: IconName;
   badge?: string;
   description?: string;
   hint?: string;
 }
 
-interface FolioCompletion extends Completion {
-  folio?: FolioMeta;
+interface SotaiCompletion extends Completion {
+  sotai?: SotaiMeta;
 }
 
 /**
@@ -78,13 +78,13 @@ function applyBlockNewLine(item: BlockItem): Completion['apply'] {
 }
 
 /** Rebuilt on every query: labels are translated, so nothing may be cached. */
-function blockOptions(applyFor: (item: BlockItem) => Completion['apply']): FolioCompletion[] {
+function blockOptions(applyFor: (item: BlockItem) => Completion['apply']): SotaiCompletion[] {
   return BLOCK_ITEMS.map((item, index) => ({
     label: matchText(item),
     displayLabel: t(`slash.${item.id}.name`),
     apply: applyFor(item),
     boost: BLOCK_ITEMS.length - index - (item.demote ?? 0),
-    folio: {
+    sotai: {
       icon: item.icon,
       badge: item.badge,
       description: t(`slash.${item.id}.description`),
@@ -116,15 +116,18 @@ export function slashMenu(context: CompletionContext): CompletionResult | null {
   const line = context.state.doc.lineAt(context.pos);
   const before = line.text.slice(0, context.pos - line.from);
   const match = SLASH_QUERY.exec(before);
+
   if (!match) return null;
   const lead = before.slice(0, before.length - match[0].length);
   const { carry, marker } = lineLead(lead);
   const leadOnly = carry.length + marker.length === lead.length;
 
   let afterText = false;
+
   if (!leadOnly) {
     const precedingChar = lead.slice(-1);
     afterText = (precedingChar === ' ' || precedingChar === '\t') && lead.slice(0, -1).trim().length > 0;
+
     if (!afterText) return null;
   }
 
@@ -157,14 +160,16 @@ export function slashMenu(context: CompletionContext): CompletionResult | null {
 export function rankBlockOptions(
   query: string,
   applyFor: (item: BlockItem) => Completion['apply'] = applyBlock,
-): FolioCompletion[] {
+): SotaiCompletion[] {
   const options = blockOptions(applyFor);
+
   if (!query) return options;
   const needle = query.toLowerCase();
-  const ranked: { option: FolioCompletion; rank: number; index: number }[] = [];
+  const ranked: { option: SotaiCompletion; rank: number; index: number }[] = [];
   options.forEach((option, index) => {
     const haystack = option.label.toLowerCase();
     const wordStart = haystack.split(/\s+/).some((word) => word.startsWith(needle));
+
     if (wordStart) ranked.push({ option, rank: 0, index });
     // A substring hit only counts from two characters on. With one, «n»
     // matches the «n» inside "Heading" and half the menu survives the filter,
@@ -173,31 +178,34 @@ export function rankBlockOptions(
     else if (needle.length > 1 && haystack.includes(needle)) ranked.push({ option, rank: 1, index });
   });
   ranked.sort((a, b) => a.rank - b.rank || a.index - b.index);
+
   return ranked.map((entry) => entry.option);
 }
 
 /** ~150 entries, so this one is cached and rebuilt only on a language switch. */
-let languageOptions: FolioCompletion[] | null = null;
+let languageOptions: SotaiCompletion[] | null = null;
+
 onLanguageChanged(() => {
   languageOptions = null;
 });
 
-function fenceOptions(): FolioCompletion[] {
+function fenceOptions(): SotaiCompletion[] {
   languageOptions ??= [
     {
       label: 'mermaid diagram',
       displayLabel: 'mermaid',
       apply: 'mermaid',
       boost: 99,
-      folio: { icon: 'diagram', description: t('fence.mermaid') },
+      sotai: { icon: 'diagram', description: t('fence.mermaid') },
     },
     ...languages.map((language) => ({
       label: [language.name, ...language.alias].join(' ').toLowerCase(),
       displayLabel: language.name,
       apply: language.name.toLowerCase(),
-      folio: { icon: 'code' as IconName },
+      sotai: { icon: 'code' as IconName },
     })),
   ];
+
   return languageOptions;
 }
 
@@ -206,7 +214,9 @@ export function fenceLanguages(context: CompletionContext): CompletionResult | n
   const line = context.state.doc.lineAt(context.pos);
   const before = line.text.slice(0, context.pos - line.from);
   const match = /^\s*```(\w*)$/.exec(before);
+
   if (!match) return null;
+
   return {
     from: context.pos - match[1].length,
     options: fenceOptions(),
@@ -216,29 +226,34 @@ export function fenceLanguages(context: CompletionContext): CompletionResult | n
 
 /* ------------------------------------------------------------- rendering -- */
 
-const metaOf = (completion: Completion): FolioMeta | undefined =>
-  (completion as FolioCompletion).folio;
+const metaOf = (completion: Completion): SotaiMeta | undefined =>
+  (completion as SotaiCompletion).sotai;
 
-export function folioOptionClass(completion: Completion): string {
-  return metaOf(completion) ? 'cm-folio-option' : '';
+export function sotaiOptionClass(completion: Completion): string {
+  return metaOf(completion) ? 'cm-sotai-option' : '';
 }
 
-export const folioAddToOptions = [
+export const sotaiAddToOptions = [
   {
     position: 20,
     render: (completion: Completion): Node | null => {
       const glyph = emojiOf(completion);
+
       if (glyph) {
         const box = document.createElement('div');
-        box.className = 'cm-folio-icon cm-folio-icon--emoji';
+        box.className = 'cm-sotai-icon cm-sotai-icon--emoji';
         box.textContent = glyph;
+
         return box;
       }
+
       const meta = metaOf(completion);
+
       if (!meta) return null;
       const box = document.createElement('div');
-      box.className = 'cm-folio-icon';
+      box.className = 'cm-sotai-icon';
       box.appendChild(createIcon(meta.icon, meta.badge));
+
       return box;
     },
   },
@@ -246,10 +261,12 @@ export const folioAddToOptions = [
     position: 60,
     render: (completion: Completion): Node | null => {
       const description = metaOf(completion)?.description;
+
       if (!description) return null;
       const box = document.createElement('div');
-      box.className = 'cm-folio-desc';
+      box.className = 'cm-sotai-desc';
       box.textContent = description;
+
       return box;
     },
   },
@@ -257,10 +274,12 @@ export const folioAddToOptions = [
     position: 90,
     render: (completion: Completion): Node | null => {
       const hint = metaOf(completion)?.hint;
+
       if (!hint) return null;
       const box = document.createElement('div');
-      box.className = 'cm-folio-hint';
+      box.className = 'cm-sotai-hint';
       box.textContent = hint;
+
       return box;
     },
   },
@@ -271,7 +290,7 @@ export const folioAddToOptions = [
  * header hint: the page picker should read as a small search palette, not a
  * bare autocomplete strip.
  */
-export function folioTooltipClass(state: EditorState): string {
+export function sotaiTooltipClass(state: EditorState): string {
   const head = state.selection.main.head;
   const line = state.doc.lineAt(head);
   const before = line.text.slice(0, head - line.from);
@@ -282,11 +301,16 @@ export function folioTooltipClass(state: EditorState): string {
   const emoji = findEmojiTrigger(before);
   const mention = findMentionQuery(before);
   const open: { from: number; cls: string }[] = [];
-  if (wiki) open.push({ from: wiki.from, cls: 'cm-folio-pages' });
-  if (emoji) open.push({ from: emoji.from, cls: 'cm-folio-emoji' });
-  if (mention) open.push({ from: mention.at, cls: 'cm-folio-mentions' });
-  if (open.length === 0) return 'cm-folio-completions';
+
+  if (wiki) open.push({ from: wiki.from, cls: 'cm-sotai-pages' });
+
+  if (emoji) open.push({ from: emoji.from, cls: 'cm-sotai-emoji' });
+
+  if (mention) open.push({ from: mention.at, cls: 'cm-sotai-mentions' });
+
+  if (open.length === 0) return 'cm-sotai-completions';
 
   const closest = open.reduce((best, item) => (item.from >= best.from ? item : best));
-  return `cm-folio-completions ${closest.cls}`;
+
+  return `cm-sotai-completions ${closest.cls}`;
 }

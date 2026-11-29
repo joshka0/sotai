@@ -1,0 +1,11 @@
+{
+  "admin": {
+    "removeUser": {
+      "action": "Benutzer entfernen",
+      "title": "{{name}} entfernen?",
+      "warning": "Das Entfernen eines Benutzers kann nicht rückgängig gemacht werden.",
+      "consequence": "Dadurch werden personenbezogene Daten und Zugriff dauerhaft gelöscht. Team-Inhalte und -Verlauf bleiben unter Ehemaliges Mitglied erhalten.",
+      "self": "Sie entfernen Ihr eigenes Konto. Sie werden abgemeldet."
+    }
+  }
+}

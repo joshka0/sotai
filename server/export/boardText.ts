@@ -68,6 +68,7 @@
  * contributes no structure (b). An empty scene is not an error either.
  */
 import * as yamlModule from 'js-yaml';
+
 /**
  * js-yaml is a CJS package, and in ESM its named exports are determined by
  * cjs-module-lexer, whose behavior depends on the Node version. Because of
@@ -79,6 +80,7 @@ import * as yamlModule from 'js-yaml';
  * @fastify/* («this project has no esModuleInterop»).
  */
 const yaml = (yamlModule as unknown as { default?: typeof yamlModule }).default ?? yamlModule;
+
 import { decodeScenePayload, extractScenePayload } from '../confluenceWhiteboard.js';
 
 /**
@@ -116,8 +118,11 @@ function decodeSceneTolerant(base64: string): Scene | null {
     try {
       const raw = Buffer.from(base64, 'base64').toString('utf8');
       const parsed = JSON.parse(raw) as { encoded?: string; elements?: unknown };
+
       if (Array.isArray(parsed.elements)) return parsed as Scene;
+
       if (typeof parsed.encoded === 'string') return JSON.parse(parsed.encoded) as Scene;
+
       return null;
     } catch {
       return null;
@@ -128,14 +133,18 @@ function decodeSceneTolerant(base64: string): Scene | null {
 /** The scene embedded in a `.excalidraw.svg`, or null when there is none / it is unreadable. */
 export function decodeBoardScene(svg: string): Scene | null {
   const payload = extractScenePayload(svg);
+
   if (!payload || payload.trim().length === 0) return null;
+
   return decodeSceneTolerant(payload.trim());
 }
 
 function elementText(el: SceneElement): string | undefined {
   const raw = el.originalText ?? el.text ?? el.label?.text;
+
   if (typeof raw !== 'string') return undefined;
   const trimmed = raw.replace(/\s+$/g, '').replace(/^\s+/g, '');
+
   return trimmed.length > 0 ? trimmed : undefined;
 }
 
@@ -143,11 +152,14 @@ function elementText(el: SceneElement): string | undefined {
 function readingOrder(a: SceneElement, b: SceneElement): number {
   const ay = a.y ?? 0;
   const by = b.y ?? 0;
+
   if (ay !== by) return ay - by;
+
   return (a.x ?? 0) - (b.x ?? 0);
 }
 
 const FRAME_TYPES = new Set(['frame', 'magicframe']);
+
 const ARROW_TYPE = 'arrow';
 
 // ---------------------------------------------------------------------------
@@ -186,14 +198,19 @@ export interface BoardStructure {
 /** The text bound to `el` (a separate text element whose `containerId` is `el.id`), or `el`'s own text for a free-floating text element. */
 function labelFor(el: SceneElement, all: SceneElement[]): string | undefined {
   const own = elementText(el);
+
   if (own !== undefined) return own;
+
   if (!el.id) return undefined;
+
   for (const cand of all) {
     if (cand.containerId === el.id) {
       const bound = elementText(cand);
+
       if (bound !== undefined) return bound;
     }
   }
+
   return undefined;
 }
 
@@ -207,6 +224,7 @@ function labelFor(el: SceneElement, all: SceneElement[]): string | undefined {
 export function extractBoardStructure(svg: string): BoardStructure {
   const scene = decodeBoardScene(svg);
   const all = (scene?.elements ?? []).filter((e) => e && !e.isDeleted);
+
   if (all.length === 0) return { frames: [], nodes: [], edges: [] };
 
   const frames = all.filter((e) => FRAME_TYPES.has(e.type ?? '')).sort(readingOrder);
@@ -222,14 +240,17 @@ export function extractBoardStructure(svg: string): BoardStructure {
   // writer) — it folds into that shape's `text` above and must not also
   // become its own node, or every labelled shape would appear twice.
   const boundTextIds = new Set<string>();
+
   for (const e of all) {
     if (e.containerId && e.id) boundTextIds.add(e.id);
   }
 
   // An arrow endpoint must resolve to SOMETHING, even an unlabelled shape.
   const referencedByEdge = new Set<string>();
+
   for (const a of arrows) {
     if (a.startBinding?.elementId) referencedByEdge.add(a.startBinding.elementId);
+
     if (a.endBinding?.elementId) referencedByEdge.add(a.endBinding.elementId);
   }
 
@@ -239,8 +260,11 @@ export function extractBoardStructure(svg: string): BoardStructure {
   // nothing could bind to an id it doesn't have.
   const candidates = all.filter((e) => {
     if (FRAME_TYPES.has(e.type ?? '')) return false;
+
     if (e.type === ARROW_TYPE) return false;
+
     if (e.id && boundTextIds.has(e.id)) return false;
+
     return labelFor(e, all) !== undefined || (e.id ? referencedByEdge.has(e.id) : false);
   });
 
@@ -257,19 +281,23 @@ export function extractBoardStructure(svg: string): BoardStructure {
   ordered.forEach((e, i) => {
     const shortId = `n${i + 1}`;
     shortIdByNode.set(e, shortId);
+
     if (e.id) shortIdByElementId.set(e.id, shortId);
   });
 
   function toNode(e: SceneElement): BoardStructureNode {
     const text = labelFor(e, all);
+
     return { id: shortIdByNode.get(e)!, type: e.type ?? 'unknown', ...(text !== undefined ? { text } : {}) };
   }
 
   const nodesByFrame = new Map<string, BoardStructureNode[]>();
   const ungrouped: BoardStructureNode[] = [];
+
   for (const e of ordered) {
     const node = toNode(e);
     const frameName = e.frameId ? frameNameById.get(e.frameId) : undefined;
+
     if (frameName) {
       if (!nodesByFrame.has(frameName)) nodesByFrame.set(frameName, []);
       nodesByFrame.get(frameName)!.push(node);
@@ -282,10 +310,12 @@ export function extractBoardStructure(svg: string): BoardStructure {
   // above); a frame that ended up with zero qualifying nodes is dropped —
   // an empty section carries no structure to report.
   const frameList: BoardStructureFrame[] = [];
+
   for (const f of frames) {
     if (!f.id) continue;
     const name = frameNameById.get(f.id)!;
     const nodes = nodesByFrame.get(name);
+
     if (nodes && nodes.length > 0) frameList.push({ name, nodes });
   }
 
@@ -293,6 +323,7 @@ export function extractBoardStructure(svg: string): BoardStructure {
     const fromId = a.startBinding?.elementId;
     const toId = a.endBinding?.elementId;
     const text = labelFor(a, all);
+
     return {
       from: fromId ? (shortIdByElementId.get(fromId) ?? null) : null,
       to: toId ? (shortIdByElementId.get(toId) ?? null) : null,
@@ -312,11 +343,15 @@ export function extractBoardStructure(svg: string): BoardStructure {
  */
 export function boardStructureYaml(svg: string): string | null {
   const structure = extractBoardStructure(svg);
+
   if (structure.frames.length === 0 && structure.nodes.length === 0 && structure.edges.length === 0) return null;
 
   const doc: Record<string, unknown> = {};
+
   if (structure.frames.length > 0) doc.frames = structure.frames;
+
   if (structure.nodes.length > 0) doc.nodes = structure.nodes;
+
   if (structure.edges.length > 0) doc.edges = structure.edges;
 
   // No line-wrapping (long labels must round-trip on one scalar), insertion

@@ -1,8 +1,10 @@
 /** localStorage key for the persisted width — read/written via useLocalStorage in Sidebar.tsx. */
-export const SIDEBAR_WIDTH_KEY = 'folio:sidebar-width';
+export const SIDEBAR_WIDTH_KEY = 'sotai:sidebar-width';
 
 export const SIDEBAR_MIN_WIDTH = 220;
+
 export const SIDEBAR_MAX_WIDTH = 520;
+
 export const SIDEBAR_DEFAULT_WIDTH = 280;
 
 /** Arrow-key step for the keyboard-accessible resize handle. */
@@ -16,6 +18,7 @@ const KEYBOARD_STEP = 16;
  */
 export function clampSidebarWidth(width: number): number {
   if (!Number.isFinite(width)) return SIDEBAR_DEFAULT_WIDTH;
+
   return Math.min(SIDEBAR_MAX_WIDTH, Math.max(SIDEBAR_MIN_WIDTH, width));
 }
 

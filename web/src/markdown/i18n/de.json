@@ -1,0 +1,73 @@
+{
+  "pagetree": {
+    "loading": "Seitenbaum wird geladen…",
+    "empty": "Keine Unterseiten",
+    "fallback": "Seitenbaum"
+  },
+  "base": {
+    "unavailable": "Eine Basis-Ansicht wird nur angemeldeten Lesern in {{productName}} angezeigt"
+  },
+  "form": {
+    "loading": "Formular wird geladen…",
+    "notFound": "Formular nicht gefunden",
+    "fallback": "Formular",
+    "publicUnavailable": "Ein Formular kann nur in {{productName}} ausgefüllt werden"
+  },
+  "alerts": {
+    "note": "Hinweis",
+    "tip": "Tipp",
+    "important": "Wichtig",
+    "warning": "Warnung",
+    "caution": "Vorsicht",
+    "info": "Info",
+    "todo": "Aufgabe",
+    "abstract": "Zusammenfassung",
+    "success": "Erfolg",
+    "question": "Frage",
+    "failure": "Fehler",
+    "danger": "Gefahr",
+    "bug": "Fehler",
+    "example": "Beispiel",
+    "quote": "Zitat"
+  },
+  "table": {
+    "switchToScroll": "Ursprüngliche Spaltenbreiten anzeigen (scrollen)",
+    "switchToFit": "Tabelle an Containerbreite anpassen"
+  },
+  "backlinks": {
+    "title": "Rückverweise"
+  },
+  "collapsible": {
+    "toggleLabel": "Abschnitt einklappen",
+    "hiddenBlocks_one": "{{count}} ausgeblendeter Block",
+    "hiddenBlocks_other": "{{count}} ausgeblendete Blöcke"
+  },
+  "link": {
+    "shareUnavailable": "Diese Seite ist über diesen Link nicht verfügbar",
+    "notFound": "Seite nicht gefunden: {{path}}"
+  },
+  "image": {
+    "viewer": "Bildbetrachter",
+    "zoomOut": "Verkleinern",
+    "zoomIn": "Vergrößern",
+    "resetZoom": "Zoom zurücksetzen",
+    "close": "Schließen"
+  },
+  "embed": {
+    "loading": "„{{title}}“ wird geladen…",
+    "cycle": "„{{title}}“ wird bereits oben angezeigt und daher nicht erneut eingebettet",
+    "depth": "Eingebettete Notizen werden bis zu {{max}} Ebenen tief angezeigt",
+    "missing": "„{{title}}“ wurde nicht gefunden",
+    "fragment": "Der eingebettete Abschnitt von „{{title}}“ wurde nicht gefunden",
+    "forbidden": "Sie haben keinen Zugriff auf „{{title}}“",
+    "unsupported": "„{{title}}“ kann hier nicht eingebettet werden",
+    "failed": "„{{title}}“ konnte nicht geladen werden",
+    "open": "„{{title}}“ öffnen"
+  },
+  "wikilink": {
+    "notFound": "Seite „{{name}}“ existiert nicht",
+    "create": "Seite „{{name}}“ erstellen",
+    "creating": "Wird erstellt…",
+    "createFailed": "Seite konnte nicht erstellt werden"
+  }
+}

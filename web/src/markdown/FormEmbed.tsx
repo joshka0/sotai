@@ -1,3 +1,4 @@
+import { fetchOnce } from '../app/api-transport';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { FormFieldChoices, PageDoc } from '@shared/contracts';
@@ -33,42 +34,50 @@ export function FormEmbed({ pageId }: FormEmbedProps) {
     fetch(`/api/pages/${encodeURIComponent(pageId)}`)
       .then((res) => {
         if (!res.ok) throw new Error(`page ${res.status}`);
+
         return res.json() as Promise<PageDoc>;
       })
       .then((page) => {
         if (cancelled) return;
+
         if (page.kind !== 'form') {
           setState({ status: 'error' });
+
           return;
         }
+
         setState({ status: 'ok', doc: parseFormFile(page.markdown ?? ''), choices: page.formChoices });
       })
       .catch(() => {
         if (!cancelled) setState({ status: 'error' });
       });
+
     return () => {
       cancelled = true;
     };
   }, [pageId]);
 
   if (state.status === 'loading') {
-    return <p className="text-sm text-neutral-400 dark:text-neutral-500">{t('form.loading')}</p>;
+    return <p className="text-sm text-muted dark:text-muted">{t('form.loading')}</p>;
   }
+
   if (state.status === 'error' || isFormParseError(state.doc)) {
-    return <p className="text-sm text-neutral-400 dark:text-neutral-500">{t('form.notFound')}</p>;
+    return <p className="text-sm text-muted dark:text-muted">{t('form.notFound')}</p>;
   }
 
   const form = state.doc;
 
   async function handleSubmit(values: Record<string, unknown>): Promise<FormSubmitOutcome> {
-    const res = await fetch(`/api/forms/${encodeURIComponent(pageId)}/submit`, {
+    const res = await fetchOnce(`/api/forms/${encodeURIComponent(pageId)}/submit`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ values }),
     });
+
     if (res.ok) return { ok: true };
     let message: string | undefined;
     let fieldErrors: Record<string, string> | undefined;
+
     try {
       const body = (await res.json()) as { error?: string; fields?: Record<string, string> };
       message = body.error;
@@ -76,11 +85,12 @@ export function FormEmbed({ pageId }: FormEmbedProps) {
     } catch {
       /* not JSON — generic message falls through */
     }
+
     return { ok: false, message, fieldErrors };
   }
 
   return (
-    <div className="folio-form-embed rounded-lg border border-neutral-200 p-4 dark:border-neutral-800">
+    <div className="sotai-form-embed rounded-lg border border-border p-4 dark:border-border">
       <FormRenderer
         title={form.title}
         description={form.description}

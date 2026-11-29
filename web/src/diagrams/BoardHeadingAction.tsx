@@ -12,9 +12,11 @@ import './i18n/register';
  * which owns the slot straight outside the corner and the popup under it.
  */
 const BUTTON_OFFSET_X_PX = 54;
+
 const BUTTON_OFFSET_Y_PX = 26;
+
 /** Excalidraw's selection colour, so the button reads as part of the selected shape's frame. */
-const SELECTION_COLOR = '#6965db';
+const SELECTION_COLOR = 'var(--theme-focus)';
 
 export interface BoardHeadingActionProps {
   api: ExcalidrawImperativeAPI | null;
@@ -36,6 +38,7 @@ export function BoardHeadingAction({ api, containerRef, canEdit }: BoardHeadingA
 
   useEffect(() => {
     if (!api || typeof api.onChange !== 'function') return;
+
     const schedule = () => {
       if (frameRef.current !== null) return;
       frameRef.current = requestAnimationFrame(() => {
@@ -43,10 +46,13 @@ export function BoardHeadingAction({ api, containerRef, canEdit }: BoardHeadingA
         rerender();
       });
     };
+
     const unsubscribe = api.onChange(schedule);
     schedule();
+
     return () => {
       unsubscribe();
+
       if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
       frameRef.current = null;
     };
@@ -54,17 +60,21 @@ export function BoardHeadingAction({ api, containerRef, canEdit }: BoardHeadingA
 
   if (!canEdit || !api || typeof api.onChange !== 'function' || typeof api.getAppState !== 'function') return null;
   const container = containerRef.current;
+
   if (!container) return null;
 
   const appState = api.getAppState();
   const target = headingTarget(api.getSceneElements(), appState);
+
   if (!target) return null;
 
   const bounds = elementSceneBounds(target);
   const corner = sceneToContainerPoint({ x: bounds.right, y: bounds.bottom }, appState, container.getBoundingClientRect());
+
   if (corner.x < -200 || corner.y < -100 || corner.x > appState.width + 200 || corner.y > appState.height + 100) return null;
 
   const label = t('board.heading.make');
+
   return (
     <div className="pointer-events-none absolute inset-0 z-[3] overflow-hidden" data-board-heading-layer>
       <button
@@ -73,7 +83,7 @@ export function BoardHeadingAction({ api, containerRef, canEdit }: BoardHeadingA
         aria-label={label}
         title={label}
         onClick={() => applyMakeHeading(api, target.id)}
-        className="pointer-events-auto absolute flex h-[22px] w-[22px] items-center justify-center rounded-full border bg-white text-neutral-600 shadow-sm hover:text-neutral-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:text-neutral-100"
+        className="pointer-events-auto absolute flex h-[22px] w-[22px] items-center justify-center rounded-full border bg-surface text-muted shadow-sm hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus dark:bg-surface dark:text-muted dark:hover:text-foreground"
         style={{
           left: corner.x + BUTTON_OFFSET_X_PX - 11,
           top: corner.y + BUTTON_OFFSET_Y_PX - 11,

@@ -22,7 +22,6 @@ import { z } from 'zod';
 import * as session from '../auth/session.js';
 import { parseBody, queryString } from '../validate.js';
 import { assertNotDemoAccount } from '../demo.js';
-import { backfillTrashFromDisk } from './backfill.js';
 import { emptyTrash, getTrashSettings, listTrash, purgeTrashItem, restoreTrashItem, setTrashRetention } from './service.js';
 
 /** PUT /api/trash/settings body. Local to the route (shared/contracts.ts carries only the domain types for this round); null = no auto-purge, ever. */
@@ -34,6 +33,7 @@ export function registerTrashRoutes(app: FastifyInstance): void {
   app.get('/api/trash', async (request) => {
     const limitRaw = queryString(request.query, 'limit');
     const offsetRaw = queryString(request.query, 'offset');
+
     return listTrash(request.authUser!, {
       space: queryString(request.query, 'space') || undefined,
       kind: queryString(request.query, 'kind') || undefined,
@@ -59,12 +59,14 @@ export function registerTrashRoutes(app: FastifyInstance): void {
     session.requireCookieAuth(request);
     session.requireWriteScope(request);
     const body = parseBody(trashSettingsBodySchema, request.body);
+
     return setTrashRetention(request.authUser!, body.retentionDays);
   });
 
   app.post('/api/trash/:id/restore', async (request) => {
     const { id } = request.params as { id: string };
     session.requireWriteScope(request);
+
     return restoreTrashItem(request.authUser!, id);
   });
 
@@ -72,6 +74,7 @@ export function registerTrashRoutes(app: FastifyInstance): void {
     assertNotDemoAccount(request.authUser!, 'Purging the trash');
     const { id } = request.params as { id: string };
     session.requireWriteScope(request);
+
     return purgeTrashItem(request.authUser!, id);
   });
 
@@ -79,11 +82,9 @@ export function registerTrashRoutes(app: FastifyInstance): void {
   app.delete('/api/trash', async (request) => {
     assertNotDemoAccount(request.authUser!, 'Emptying the trash');
     session.requireWriteScope(request);
+
     return emptyTrash(request.authUser!, queryString(request.query, 'space') || undefined);
   });
 
-  void backfillTrashFromDisk().catch((err) => {
-    // eslint-disable-next-line no-console
-    console.error('[trash] boot backfill failed:', err);
-  });
+
 }

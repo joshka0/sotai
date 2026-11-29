@@ -28,6 +28,7 @@ export function rehypeAssignHeadingIds(cursor: HeadingIdCursor | undefined) {
       if (!HEADING_TAGS.has(node.tagName)) return;
       const next = cursor.headings[cursor.index];
       cursor.index += 1;
+
       if (next) node.properties.id = next.slug;
     });
   };

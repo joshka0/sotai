@@ -1,9 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ThumbsDown, ThumbsUp } from 'lucide-react';
 import type { AssistantConversation, AssistantFeedbackRating } from '@shared/contracts';
 import { api } from '../api';
 import { useApiErrorText } from '../errorText';
+import { AnswerAction, AnswerActions, CopyAction } from '../ui/Chat';
 import { useToast } from '../ui/Toast';
 import '../i18n/register';
 
@@ -22,6 +22,7 @@ function patchRating(
   rating: AssistantFeedbackRating | null,
 ): AssistantConversation | undefined {
   if (!data || !data.messages.some((m) => m.id === messageId)) return data;
+
   return { ...data, messages: data.messages.map((m) => (m.id === messageId ? { ...m, feedback: rating } : m)) };
 }
 
@@ -55,54 +56,42 @@ export function useAssistantFeedback(applyLocal: (messageId: string, rating: Ass
   });
 }
 
-export interface AssistantFeedbackButtonsProps {
-  rating: AssistantFeedbackRating | null;
+export interface AssistantAnswerActionsProps {
+  /** The answer's text: what the copy button puts on the clipboard. */
+  text: string;
+  /** The current rating; `undefined` for an answer that cannot be rated (not saved yet), which hides the thumbs. */
+  rating?: AssistantFeedbackRating | null;
   /** Called with the new rating: the clicked one, or `null` when the active one was clicked again. */
-  onRate: (rating: AssistantFeedbackRating | null) => void;
-  /** Keep the row visible without hover (the latest answer). A rated message keeps it visible too. */
-  alwaysVisible?: boolean;
+  onRate?: (rating: AssistantFeedbackRating | null) => void;
 }
 
-/**
- * 👍/👎 under a saved assistant answer. Muted; on a pointer device it appears on
- * hover/focus of the bubble, on touch screens it is always there.
- */
-export function AssistantFeedbackButtons({ rating, onRate, alwaysVisible }: AssistantFeedbackButtonsProps) {
+/** Copy, 👍 and 👎 under an assistant answer. The thumbs are a named group; each is a toggle (`aria-pressed`). */
+export function AssistantAnswerActions({ text, rating, onRate }: AssistantAnswerActionsProps) {
   const { t } = useTranslation('app');
-  const visible = alwaysVisible || rating !== null;
+  const showToast = useToast();
 
-  function button(kind: AssistantFeedbackRating) {
+  function thumb(kind: AssistantFeedbackRating) {
     const active = rating === kind;
-    const label = t(`assistant.chat.feedback.${kind}`);
-    const Icon = kind === 'up' ? ThumbsUp : ThumbsDown;
+
     return (
-      <button
-        type="button"
-        aria-pressed={active}
-        aria-label={label}
-        title={label}
-        onClick={() => onRate(active ? null : kind)}
-        className={`rounded p-1 transition-colors max-md:p-1.5 ${
-          active
-            ? 'bg-neutral-200 text-neutral-900 dark:bg-neutral-700 dark:text-neutral-100'
-            : 'text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 dark:text-neutral-500 dark:hover:bg-neutral-800 dark:hover:text-neutral-300'
-        }`}
-      >
-        <Icon size={13} className={active ? 'fill-current' : ''} aria-hidden="true" />
-      </button>
+      <AnswerAction
+        label={t(`assistant.chat.feedback.${kind}`)}
+        kind={kind === 'up' ? 'thumbs-up' : 'thumbs-down'}
+        pressed={active}
+        onPress={() => onRate?.(active ? null : kind)}
+      />
     );
   }
 
   return (
-    <div
-      role="group"
-      aria-label={t('assistant.chat.feedback.group')}
-      className={`flex items-center gap-0.5 transition-opacity focus-within:opacity-100 group-hover/msg:opacity-100 [@media(hover:none)]:opacity-100 ${
-        visible ? 'opacity-100' : 'opacity-0'
-      }`}
-    >
-      {button('up')}
-      {button('down')}
-    </div>
+    <AnswerActions>
+      <CopyAction label={t('assistant.chat.copy')} text={text} onError={() => showToast(t('assistant.chat.copyFailed'))} />
+      {rating !== undefined && onRate && (
+        <div role="group" aria-label={t('assistant.chat.feedback.group')} className="flex items-center">
+          {thumb('up')}
+          {thumb('down')}
+        </div>
+      )}
+    </AnswerActions>
   );
 }

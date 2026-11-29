@@ -1,5 +1,5 @@
 /**
- * QA-3 finding №1 — where Folio's own board chrome is allowed to sit.
+ * QA-3 finding №1 — where Sotai's own board chrome is allowed to sit.
  *
  * BoardCanvas floats two of its own things over Excalidraw's canvas: the
  * export/mode row in the top-right corner and the save-state chip in the
@@ -239,6 +239,7 @@ function overlapsVertically(top: number, bottom: number, obstacle: EdgeRect): bo
 function isRightEdgeStrip(obstacle: EdgeRect, containerRight: number, anchorHeight: number, gap: number): boolean {
   const pinnedToRightEdge = containerRight - obstacle.right <= gap;
   const muchTallerThanRow = obstacle.bottom - obstacle.top >= anchorHeight * SIDE_STRIP_HEIGHT_RATIO;
+
   return pinnedToRightEdge && muchTallerThanRow;
 }
 
@@ -267,11 +268,14 @@ export function topOffsetClearing(
   // Phase 1: straight down, exactly the original single-axis rule, over the
   // non-strip obstacles only. Ascending `top` — see the module docblock.
   let top = base;
+
   for (const obstacle of [...verticalObstacles].sort((a, b) => a.top - b.top)) {
     if (!overlapsHorizontally(anchor, obstacle)) continue;
+
     if (!overlapsVertically(container.top + top, container.top + top + anchorHeight, obstacle)) continue;
     top = obstacle.bottom - container.top + gap;
   }
+
   const maxTop = Math.max(0, container.bottom - container.top - anchorHeight);
   top = Math.min(top, maxTop);
 
@@ -282,13 +286,17 @@ export function topOffsetClearing(
   let right = base;
   const rowTop = container.top + top;
   const rowBottom = rowTop + anchorHeight;
+
   for (const strip of [...strips].sort((a, b) => b.left - a.left)) {
     const currentRight = container.right - right;
     const currentLeft = currentRight - anchorWidth;
+
     if (!overlapsHorizontally({ left: currentLeft, right: currentRight }, strip)) continue;
+
     if (!overlapsVertically(rowTop, rowBottom, strip)) continue;
     right = container.right - strip.left + gap;
   }
+
   const maxRight = Math.max(0, container.right - container.left - anchorWidth);
   right = Math.min(right, maxRight);
 
@@ -316,12 +324,16 @@ export function bottomOffsetClearing(
   // so the obstacles nearest THAT edge are the ones it can reach first —
   // the mirror image of topOffsetClearing's ascending-`top` order.
   const ordered = [...obstacles].filter(isVisible).sort((a, b) => b.bottom - a.bottom);
+
   for (const obstacle of ordered) {
     if (!overlapsHorizontally(anchor, obstacle)) continue;
+
     if (!overlapsVertically(container.bottom - offset - anchorHeight, container.bottom - offset, obstacle)) continue;
     offset = container.bottom - obstacle.top + gap;
   }
+
   const maxOffset = Math.max(0, container.bottom - container.top - anchorHeight);
+
   return Math.min(offset, maxOffset);
 }
 
@@ -334,11 +346,13 @@ export function bottomOffsetClearing(
  */
 export function collectObstacleRects(container: Element, selectors: readonly string[]): EdgeRect[] {
   const rects: EdgeRect[] = [];
+
   for (const selector of selectors) {
     for (const element of container.querySelectorAll(selector)) {
       const { top, right, bottom, left } = element.getBoundingClientRect();
       rects.push({ top, right, bottom, left });
     }
   }
+
   return rects;
 }

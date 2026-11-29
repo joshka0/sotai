@@ -1,0 +1,15 @@
+5:46:16 PM [vite] (client) [optimizer] bundling dependencies...
+{
+  "writable": true,
+  "dirty": false,
+  "retained": false,
+  "localText": "",
+  "serverText": "Page\n",
+  "frames": {
+    "accepted": 7,
+    "dropped": 0,
+    "probes": 2
+  }
+}
+(node:69819) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)

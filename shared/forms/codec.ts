@@ -8,7 +8,7 @@
  * File shape:
  *
  *   ---
- *   folio: form
+ *   sotai: form
  *   version: 1
  *   id: <ulid>
  *   table: relative/path/to/data.table.md   # space-root-relative, POSIX
@@ -51,6 +51,7 @@
  */
 import * as yamlModule from 'js-yaml';
 import { formFieldSchema, type FormDoc, type FormField } from '../contracts.js';
+import { rewriteLegacyMarkers } from '../legacyMarkers.pure.js';
 
 // js-yaml is CJS; cjs-module-lexer's ESM named-export detection is
 // Node-version-dependent (see shared/tables/yaml.ts's own doc comment for
@@ -92,17 +93,24 @@ function splitFrontmatter(raw: string): { yamlText: string; body: string } {
   const afterOpen = raw.slice(DELIMITER.length);
   const closeMarker = `\n${DELIMITER}`;
   const closeIndex = afterOpen.indexOf(closeMarker);
+
   if (closeIndex === -1) {
     return { yamlText: afterOpen, body: '' };
   }
+
   let body = afterOpen.slice(closeIndex + closeMarker.length);
+
   // Same "eat exactly one line ending" convention gray-matter's own split used.
   if (body.startsWith('\r')) body = body.slice(1);
+
   if (body.startsWith('\n')) body = body.slice(1);
+
   return { yamlText: afterOpen.slice(0, closeIndex), body };
 }
 
-export function parseFormFile(raw: string): FormDoc | FormParseError {
+export function parseFormFile(file: string): FormDoc | FormParseError {
+  const raw = rewriteLegacyMarkers(file);
+
   if (!raw.startsWith(DELIMITER)) {
     return parseError('File does not start with a YAML frontmatter block (`---`)');
   }
@@ -110,33 +118,41 @@ export function parseFormFile(raw: string): FormDoc | FormParseError {
   const { yamlText, body } = splitFrontmatter(raw);
 
   let data: unknown;
+
   try {
     data = yamlText.trim() === '' ? {} : yaml.load(yamlText);
   } catch (err) {
     return parseError('Malformed YAML frontmatter', err);
   }
+
   if (typeof data !== 'object' || data === null) {
     return parseError('Frontmatter did not parse to an object');
   }
+
   const fm = data as Record<string, unknown>;
 
-  if (fm.folio !== 'form') {
-    return parseError("Not a form: frontmatter is missing `folio: form`");
+  if (fm.sotai !== 'form') {
+    return parseError("Not a form: frontmatter is missing `sotai: form`");
   }
+
   if (fm.version !== 1) {
     return parseError(`Unsupported form format version: ${JSON.stringify(fm.version)} (expected 1)`);
   }
+
   if (typeof fm.id !== 'string' || fm.id.length === 0) {
     return parseError('Frontmatter `id` is missing or not a string');
   }
+
   if (typeof fm.table !== 'string' || fm.table.length === 0) {
     return parseError('Frontmatter `table` (path of the paired data table) is missing or not a string');
   }
+
   if (typeof fm.title !== 'string' || fm.title.length === 0) {
     return parseError('Frontmatter `title` is missing or not a string');
   }
 
   const fieldsResult = formFieldSchema.array().safeParse(fm.fields ?? []);
+
   if (!fieldsResult.success) {
     return parseError(`Invalid \`fields\` in frontmatter: ${formatZodIssues(fieldsResult.error.issues)}`, fieldsResult.error);
   }
@@ -163,7 +179,7 @@ export function serializeFormFile(doc: FormDoc): string {
   // throws on those rather than skipping them.
   const frontmatter: Record<string, unknown> = JSON.parse(
     JSON.stringify({
-      folio: 'form',
+      sotai: 'form',
       version: doc.meta.version,
       id: doc.meta.id,
       table: doc.table,
@@ -174,10 +190,12 @@ export function serializeFormFile(doc: FormDoc): string {
       fields: doc.fields,
     }),
   );
+
   // Same shape gray-matter's stringify.js produced: "---\n" + dump().trim() +
   // "\n---\n" + body (each piece newline-terminated exactly once) — kept
   // identical on purpose, see this file's header comment.
   const yamlText = yaml.dump(frontmatter, { lineWidth: -1 }).trim();
+
   return `${DELIMITER}\n${withTrailingNewline(yamlText)}${DELIMITER}\n${withTrailingNewline(doc.body)}`;
 }
 

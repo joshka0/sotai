@@ -25,20 +25,25 @@ function stubFetch(handler: Handler) {
     const url = String(input);
     const answer = handler(url) ?? { status: 404, body: { error: 'not found' } };
     const status = answer.status ?? 200;
+
     return { ok: status >= 200 && status < 300, status, json: async () => answer.body } as Response;
   });
+
   vi.stubGlobal('fetch', fn);
+
   return fn;
 }
 
 function Probe() {
   const location = useLocation();
+
   return <div data-testid="location">{`${location.pathname}${location.hash}`}</div>;
 }
 
 function renderPage(props: Partial<MarkdownProps> & { markdown: string }, entry = '/s/eng/p/HOST') {
   // The backlinks section of a page that has an id runs a react-query hook.
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[entry]}>
@@ -94,11 +99,15 @@ describe('<Markdown> wikilinks', () => {
   it('navigates to the page, with the heading after #, on click', async () => {
     stubFetch((url) => (url === '/api/pages/HOST/meta' ? { body: { links: hostLinks } } : undefined));
     renderPage({ markdown: 'Go to [[Note#Part two|part two]].' });
+
     const anchor = await waitFor(() => {
       const el = document.querySelector<HTMLAnchorElement>('a[data-wikilink-state="page"]');
+
       if (!el) throw new Error('not resolved yet');
+
       return el;
     });
+
     fireEvent.click(anchor);
     expect(screen.getByTestId('location').textContent).toBe('/s/eng/p/P1#part-two');
   });
@@ -107,11 +116,15 @@ describe('<Markdown> wikilinks', () => {
     stubFetch((url) => (url === '/api/pages/HOST/meta' ? { body: { links: hostLinks } } : undefined));
     const onCreatePage = vi.fn(async () => ({ id: 'NEW1', space: 'eng' }));
     renderPage({ markdown: 'A [[Ghost]] link', canCreate: true, onCreatePage });
+
     const ghost = await waitFor(() => {
       const el = document.querySelector<HTMLAnchorElement>('a[data-wikilink-state="unresolved"]');
+
       if (!el) throw new Error('not resolved yet');
+
       return el;
     });
+
     fireEvent.click(ghost);
     const create = await screen.findByRole('button', { name: 'Create page “Ghost”' });
     fireEvent.click(create);
@@ -122,11 +135,15 @@ describe('<Markdown> wikilinks', () => {
   it('only says the page does not exist when the reader may not create pages', async () => {
     stubFetch((url) => (url === '/api/pages/HOST/meta' ? { body: { links: hostLinks } } : undefined));
     renderPage({ markdown: 'A [[Ghost]] link', canCreate: false });
+
     const ghost = await waitFor(() => {
       const el = document.querySelector<HTMLAnchorElement>('a[data-wikilink-state="unresolved"]');
+
       if (!el) throw new Error('not resolved yet');
+
       return el;
     });
+
     fireEvent.click(ghost);
     expect(await screen.findByText('Page “Ghost” does not exist')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Create page/ })).toBeNull();
@@ -137,16 +154,17 @@ describe('<Markdown> wikilinks', () => {
     renderPage({ markdown: 'A [[Note]] link', shareToken: 'tok' });
     await act(async () => {});
     expect(fetchMock.mock.calls.filter(([url]) => String(url).includes('/meta'))).toHaveLength(0);
-    expect(document.querySelector('.folio-wikilink--static')?.textContent).toBe('Note');
+    expect(document.querySelector('.sotai-wikilink--static')?.textContent).toBe('Note');
   });
 
   it('uses the anonymous links route on a public site', async () => {
     const fetchMock = stubFetch((url) =>
       url === '/api/public/spaces/eng/pages/HOST/links' ? { body: { links: [link({ linkPath: 'Note', syntax: 'wikilink', kind: 'page', targetPageId: 'P1' })] } } : undefined,
     );
+
     const publicSite = { space: 'eng', pageUrl: (id: string) => `/public/eng/p/${id}`, homeUrl: '/public/eng', resolvePath: async () => 'x' };
     renderPage({ markdown: '[[Note]]', publicSite });
-    await waitFor(() => expect(document.querySelector('a[data-folio-nav="/public/eng/p/P1"]')).not.toBeNull());
+    await waitFor(() => expect(document.querySelector('a[data-sotai-nav="/public/eng/p/P1"]')).not.toBeNull());
     expect(fetchMock.mock.calls.some(([url]) => String(url) === '/api/public/spaces/eng/pages/HOST/links')).toBe(true);
   });
 
@@ -175,16 +193,19 @@ describe('<Markdown> embeds', () => {
       if (url === '/api/pages/HOST/meta') {
         return { body: { links: [link({ linkPath: 'Other', syntax: 'embed', kind: 'page', targetPageId: 'P2', fragment: 'Part', fragmentKind: 'heading', fragmentResolved: true })] } };
       }
+
       if (url.startsWith('/api/pages/P2/embed')) return { body: embedOf('P2', '## Part\n\nEmbedded **words**', 'Other note') };
+
       return undefined;
     });
+
     renderPage({ markdown: 'Intro\n\n![[Other#Part]]\n\nOutro' });
     expect(await screen.findByText('words')).toBeTruthy();
     const embedCall = fetchMock.mock.calls.map(([url]) => String(url)).find((url) => url.includes('/embed'))!;
     expect(embedCall).toBe('/api/pages/P2/embed?depth=1&fragment=Part');
-    const title = document.querySelector<HTMLAnchorElement>('.folio-embed__title')!;
+    const title = document.querySelector<HTMLAnchorElement>('.sotai-embed__title')!;
     expect(title.textContent).toContain('Other note');
-    expect(title.getAttribute('data-folio-nav')).toBe('/s/eng/p/P2#part');
+    expect(title.getAttribute('data-sotai-nav')).toBe('/s/eng/p/P2#part');
     fireEvent.click(title);
     expect(screen.getByTestId('location').textContent).toBe('/s/eng/p/P2#part');
   });
@@ -192,8 +213,11 @@ describe('<Markdown> embeds', () => {
   it('cuts a cycle: a note that embeds the page it is shown in is not drawn again', async () => {
     stubFetch((url) => {
       if (url === '/api/pages/HOST/meta') return { body: { links: [link({ linkPath: 'Other', syntax: 'embed', kind: 'page', targetPageId: 'P2' })] } };
+
       if (url.startsWith('/api/pages/P2/embed')) return { body: embedOf('P2', 'Other says hi\n\n![[Host]]', 'Other') };
+
       if (url === '/api/pages/P2/meta') return { body: { links: [link({ linkPath: 'Host', syntax: 'embed', kind: 'page', targetPageId: 'HOST' })] } };
+
       return undefined;
     });
     renderPage({ markdown: '![[Other]]' });
@@ -204,14 +228,19 @@ describe('<Markdown> embeds', () => {
   it('stops at the depth limit without asking the server for a fourth level', async () => {
     const pages: Record<string, string> = { P2: 'two\n\n![[Three]]', P3: 'three\n\n![[Four]]', P4: 'four\n\n![[Five]]', P5: 'five' };
     const next: Record<string, [string, string]> = { P2: ['Three', 'P3'], P3: ['Four', 'P4'], P4: ['Five', 'P5'] };
+
     const fetchMock = stubFetch((url) => {
       if (url === '/api/pages/HOST/meta') return { body: { links: [link({ linkPath: 'Two', syntax: 'embed', kind: 'page', targetPageId: 'P2' })] } };
       const meta = /^\/api\/pages\/(P\d)\/meta$/.exec(url);
+
       if (meta && next[meta[1]]) return { body: { links: [link({ linkPath: next[meta[1]][0], syntax: 'embed', kind: 'page', targetPageId: next[meta[1]][1] })] } };
       const embed = /^\/api\/pages\/(P\d)\/embed/.exec(url);
+
       if (embed) return { body: embedOf(embed[1], pages[embed[1]]) };
+
       return undefined;
     });
+
     renderPage({ markdown: '![[Two]]' });
     expect(await screen.findByText('three')).toBeTruthy();
     expect(await screen.findByText('Embedded notes are shown up to 3 levels deep')).toBeTruthy();
@@ -232,9 +261,13 @@ describe('<Markdown> embeds', () => {
           },
         };
       }
+
       if (url.startsWith('/api/pages/G1/embed')) return { status: 404, body: { error: 'page not found' } };
+
       if (url.startsWith('/api/pages/C1/embed')) return { status: 403, body: { error: 'requires viewer+ role on this page' } };
+
       if (url.startsWith('/api/pages/S1/embed')) return { status: 404, body: { error: 'fragment not found' } };
+
       return undefined;
     });
     renderPage({ markdown: '![[Gone]]\n\n![[Closed]]\n\n![[Cut#Nope]]' });
@@ -250,7 +283,7 @@ describe('<Markdown> tags and formulas', () => {
     const listener = vi.fn();
     window.addEventListener(SEARCH_REQUEST_EVENT, listener);
     renderPage({ markdown: 'Planning #q4/launch now', pageId: undefined });
-    fireEvent.click(document.querySelector('a[data-folio-tag]')!);
+    fireEvent.click(document.querySelector('a[data-sotai-tag]')!);
     window.removeEventListener(SEARCH_REQUEST_EVENT, listener);
     expect(listener).toHaveBeenCalledTimes(1);
     expect((listener.mock.calls[0][0] as CustomEvent).detail).toEqual({ query: 'tag:q4/launch' });
@@ -260,6 +293,6 @@ describe('<Markdown> tags and formulas', () => {
     stubFetch(() => undefined);
     renderPage({ markdown: 'Euler $e^{i\\pi}=-1$ and $$\\frac{a}{b}$$ and $\\badmacro{$', pageId: undefined });
     await waitFor(() => expect(document.querySelectorAll('.katex').length).toBeGreaterThanOrEqual(2));
-    expect(document.querySelector('.folio-math-display .katex-display')).not.toBeNull();
+    expect(document.querySelector('.sotai-math-display .katex-display')).not.toBeNull();
   });
 });

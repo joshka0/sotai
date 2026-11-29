@@ -14,13 +14,12 @@
  * can use it too: that module's own docblock explains why it refuses to
  * import from editor/ (editor/ already imports diagrams/, so the reverse
  * edge would be a cycle). app/auth/AuthProvider.tsx's own import chain
- * (api.ts, i18n, roles, SetupScreen, LoginScreen) never reaches editor/ or
+ * (api.ts, i18n, roles, LoginScreen) never reaches editor/ or
  * diagrams/, and editor/ and diagrams/ already import other app/ modules
  * elsewhere — so this adds no cycle in either direction.
  */
-import { useQuery } from '@tanstack/react-query';
 import type { User } from '@shared/contracts';
-import { api } from './api';
+import { useSessionProjection } from './fk/session/projection';
 
 /**
  * Round (page presence): `id` and `username` are ADDITIONS to this shape,
@@ -51,9 +50,11 @@ export interface CollabIdentity {
  */
 function hashToIndex(input: string, modulo: number): number {
   let hash = 5381;
+
   for (let i = 0; i < input.length; i++) {
     hash = (hash * 33) ^ input.charCodeAt(i);
   }
+
   return Math.abs(hash) % modulo;
 }
 
@@ -76,38 +77,15 @@ function hashToIndex(input: string, modulo: number): number {
 export function resolveAuthedIdentity(user: Pick<User, 'id' | 'name' | 'username'>, palette: readonly string[]): CollabIdentity {
   const name = user.name.trim() ? user.name : user.username ? `@${user.username}` : user.name;
   const color = palette[hashToIndex(user.id, palette.length)];
+
   return { id: user.id, name, username: user.username || undefined, color, colorLight: `${color}33` };
 }
 
-/**
- * Fix/share-identity: the signed-in user, resolved directly via
- * GET /api/auth/state — works BOTH inside `<AuthProvider>` (same
- * `['auth', 'state']` query key, so React Query just hands back its already
- * -cached result, no extra fetch) and OUTSIDE it, on a public route like
- * `/share/:token`, where `useAuthOptional()` always reads `null` because
- * `<AuthProvider>` itself never mounts there — see AuthProvider.tsx's own
- * docblock: it renders a hard login wall in place of its children whenever
- * there's no session, which is exactly what a genuinely anonymous share
- * visitor must NOT hit. This hook is the "ask without gating" alternative:
- * a share-link visitor who ALSO happens to be logged in (the common case —
- * a teammate opens a link they were sent while still signed in to Folio)
- * gets their real identity back; a genuine anonymous guest gets `null`,
- * same as `useAuthOptional()?.user` today. QueryClientProvider wraps the
- * whole app including `/share/*` (see App.tsx), so this is safe to call
- * from any collab hook regardless of which side of the AuthProvider gate
- * it renders on.
- *
- * Three-way result — `undefined` is a real, distinct state, not "no user":
- * the query hasn't settled yet, so a caller that needs to choose between
- * "anonymous" and "signed in" (rather than just falling back to anonymous
- * meanwhile, as the identity call sites below do) should wait for it to
- * become `null` or a `User` before deciding. `isError` collapses straight to
- * `null` rather than leaving callers stuck on `undefined` forever if
- * /api/auth/state itself is unreachable — degrading to "treat as anonymous"
- * is the same failure mode an actually-logged-out visitor already produces.
- */
+/** Returns undefined while session identity is unresolved, null for a guest, or the confirmed user. */
 export function useOptionalSessionUser(): User | null | undefined {
-  const { data, isError } = useQuery({ queryKey: ['auth', 'state'], queryFn: api.getAuthState });
-  if (isError) return null;
-  return data?.user;
+  const { model } = useSessionProjection();
+
+  if (model.phase._tag === 'Failed') return null;
+
+  return model.phase._tag === 'Authenticated' || model.phase._tag === 'Guest' ? model.phase.state.user : undefined;
 }

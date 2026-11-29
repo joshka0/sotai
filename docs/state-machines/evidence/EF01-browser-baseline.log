@@ -1,0 +1,37 @@
+(node:71896) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+4:34:01 PM [vite] (client) [optimizer] scanning dependencies...
+4:34:04 PM [vite] (client) [optimizer] bundling dependencies...
+4:34:05 PM [vite] (client) dependencies optimized: @tanstack/react-query, effect, foldkit/schema, lib0/decoding, lib0/encoding, ulidx, y-indexeddb, y-protocols/sync, y-websocket, yjs, zod
+{
+  "writable": false,
+  "dirty": false,
+  "retained": false,
+  "localText": "",
+  "serverText": "# Page\n",
+  "frames": {
+    "accepted": 4,
+    "dropped": 3,
+    "probes": 2
+  }
+}
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: a viewer reply must retain the only offline deletion
+
+false !== true
+
+    at <anonymous> (<repository>/e2e/state-machines/ef01.mjs:66:12)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at process.processImmediate (node:internal/timers:541:9) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.12.0

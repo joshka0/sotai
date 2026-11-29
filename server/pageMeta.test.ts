@@ -16,7 +16,7 @@ const BUILT_INDEX = `<!doctype html>
     <meta property="og:title" content="old" />
     <meta name="twitter:card" content="summary" />
     <meta name="theme-color" content="#ffffff" />
-    <title>Folio</title>
+    <title>Sotai</title>
     <script type="module" crossorigin src="/assets/index-abc.js"></script>
   </head>
   <body><div id="root"></div></body>
@@ -35,6 +35,7 @@ describe('pageMeta.ts — link-preview meta in index.html', () => {
   const clearEnv = () => {
     for (const k of ENV_KEYS) delete process.env[k];
   };
+
   beforeEach(clearEnv);
   afterEach(clearEnv);
 
@@ -43,15 +44,16 @@ describe('pageMeta.ts — link-preview meta in index.html', () => {
     expect(html).toContain(`<title>${DEFAULT_OG_TITLE}</title>`);
     expect(html).toContain(`<meta property="og:title" content="${DEFAULT_OG_TITLE}" />`);
     expect(html).toContain(`<meta name="description" content="${DEFAULT_OG_DESCRIPTION}" />`);
-    expect(html).toContain('<meta property="og:image" content="https://wiki.example.com/og/og-folio.png" />');
+    expect(html).toContain('<meta property="og:image" content="https://wiki.example.com/og/default.png" />');
     expect(html).toContain('<meta property="og:image:width" content="1200" />');
     expect(html).toContain('<meta property="og:image:height" content="630" />');
     expect(html).toContain('<meta property="og:url" content="https://wiki.example.com/" />');
     expect(html).toContain('<meta property="og:type" content="website" />');
-    expect(html).toContain('<meta property="og:site_name" content="Folio" />');
+    expect(html).toContain('<meta property="og:site_name" content="Sotai" />');
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
-    expect(html).toContain('<meta name="twitter:image" content="https://wiki.example.com/og/og-folio.png" />');
+    expect(html).toContain('<meta name="twitter:image" content="https://wiki.example.com/og/default.png" />');
     expect(html).not.toContain('content="old"');
+
     for (const tag of ['og:title', 'og:image"', 'twitter:card', 'name="description"', '<title>']) expect(count(html, tag), tag).toBe(1);
     // the rest of the head is untouched
     expect(html).toContain('<script type="module" crossorigin src="/assets/index-abc.js"></script>');
@@ -59,11 +61,11 @@ describe('pageMeta.ts — link-preview meta in index.html', () => {
 
   it('demo mode switches to the demo text and image; PUBLIC_URL wins over the request origin', () => {
     process.env.FOLIO_DEMO_MODE = '1';
-    process.env.PUBLIC_URL = 'demo.foliowiki.online';
+    process.env.PUBLIC_URL = 'demo.example.com';
     const html = renderIndexHtml(BUILT_INDEX, 'http://internal:4870', '/');
     expect(html).toContain(`<meta property="og:title" content="${DEMO_OG_TITLE}" />`);
     expect(html).toContain(`<meta property="og:description" content="${DEMO_OG_DESCRIPTION}" />`);
-    expect(html).toContain('<meta property="og:image" content="https://demo.foliowiki.online/og/og-demo.png" />');
+    expect(html).toContain('<meta property="og:image" content="https://demo.example.com/og/og-demo.png" />');
     expect(html).not.toContain(DEFAULT_OG_TITLE);
   });
 

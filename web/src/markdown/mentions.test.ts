@@ -7,6 +7,7 @@ const KNOWN: Record<string, string> = {
   ann: 'Ann Lee',
   'bob.smith': 'Bob Smith',
 };
+
 const lookup = (handle: string): string | undefined => KNOWN[handle];
 
 describe('findMentionTokens', () => {
@@ -31,7 +32,7 @@ describe('findMentionTokens', () => {
 
   it('leaves e-mail addresses alone', () => {
     expect(findMentionTokens('contact ann@example.com for help')).toEqual([]);
-    expect(findMentionTokens('team.lead@folio.dev')).toEqual([]);
+    expect(findMentionTokens('team.lead@sotai.dev')).toEqual([]);
     expect(findMentionTokens('x-1@y')).toEqual([]);
   });
 
@@ -66,14 +67,14 @@ describe('splitMentionText', () => {
     expect(splitMentionText('ping @ghost please', lookup)).toBeNull();
   });
 
-  it('wraps a single known handle in a folio-mention span, keeping the surrounding text', () => {
+  it('wraps a single known handle in a sotai-mention span, keeping the surrounding text', () => {
     const parts = splitMentionText('ping @ann please', lookup);
     expect(parts).toEqual([
       { type: 'text', value: 'ping ' },
       {
         type: 'element',
         tagName: 'span',
-        properties: { className: ['folio-mention'], title: 'Ann Lee' },
+        properties: { className: ['sotai-mention'], title: 'Ann Lee' },
         children: [{ type: 'text', value: '@ann' }],
       },
       { type: 'text', value: ' please' },
@@ -87,7 +88,7 @@ describe('splitMentionText', () => {
       {
         type: 'element',
         tagName: 'span',
-        properties: { className: ['folio-mention'], title: 'Ann Lee' },
+        properties: { className: ['sotai-mention'], title: 'Ann Lee' },
         children: [{ type: 'text', value: '@ann' }],
       },
       { type: 'text', value: ' counts' },
@@ -105,7 +106,7 @@ describe('splitMentionText', () => {
       {
         type: 'element',
         tagName: 'span',
-        properties: { className: ['folio-mention'], title: 'Ann Lee' },
+        properties: { className: ['sotai-mention'], title: 'Ann Lee' },
         children: [{ type: 'text', value: '@ann' }],
       },
     ]);
@@ -115,25 +116,32 @@ describe('splitMentionText', () => {
 function text(value: string): Text {
   return { type: 'text', value };
 }
+
 function el(tagName: string, children: Element['children']): Element {
   return { type: 'element', tagName, properties: {}, children };
 }
+
 function root(children: Root['children']): Root {
   return { type: 'root', children };
 }
+
 const pillTitles = (tree: Root): string[] => {
   const out: string[] = [];
+
   const visit = (node: Root | Element): void => {
     for (const child of node.children) {
       if (child.type === 'element') {
-        if (child.tagName === 'span' && Array.isArray(child.properties.className) && child.properties.className.includes('folio-mention')) {
+        if (child.tagName === 'span' && Array.isArray(child.properties.className) && child.properties.className.includes('sotai-mention')) {
           out.push(String(child.properties.title));
         }
+
         visit(child);
       }
     }
   };
+
   visit(tree);
+
   return out;
 };
 

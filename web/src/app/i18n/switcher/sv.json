@@ -1,0 +1,10 @@
+{
+  "search": {
+    "saved": {
+      "onlySpace": "Endast {{space}}"
+    }
+  },
+  "switcher": {
+    "createTaskBoard": "Ny uppgiftstavla"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "pasteProps": {
+    "offer": "Kleebitud tekstil on omadused: {{keys}}.",
+    "add": "Lisa lehele",
+    "added": "Omadused lisati lehele.",
+    "failed": "Omadusi ei saanud lisada: {{message}}",
+    "noRights": "Sa ei saa selle lehe omadusi muuta."
+  }
+}

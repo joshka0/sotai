@@ -38,6 +38,7 @@
  * itself blocks every non-`data:` request at the CDP level. Either layer
  * alone would do; both together mean a regex miss is not a breach.
  */
+import { rewriteLegacyCss } from '../../shared/legacyMarkers.pure.js';
 import { PDF_CHROME_MAX_BYTES, SITE_ASSETS_MAX_TOTAL_BYTES } from '../../shared/contracts.js';
 import { inlineAssetImages, inlineAssetUrlsInCss, readPdfChromeSource } from '../spaceAppearance.js';
 
@@ -45,15 +46,20 @@ import { inlineAssetImages, inlineAssetUrlsInCss, readPdfChromeSource } from '..
 export const MAX_EXPORT_CSS_BYTES = 256 * 1024;
 
 const IMPORT_RE = /@import\b[^;{]*(;|(?=\{))/gi;
+
 const COMMENT_RE = /\/\*[\s\S]*?\*\//g;
+
 const URL_RE = /url\(\s*(['"]?)([^'")]*)\1\s*\)/gi;
 
 /** True for a `url()` target that could reach off-box: any scheme except `data:`, or protocol-relative. */
 function isExternalUrlTarget(raw: string): boolean {
   const target = raw.trim();
+
   if (target.startsWith('//')) return true;
   const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(target);
+
   if (!scheme) return false;
+
   return scheme[1].toLowerCase() !== 'data';
 }
 
@@ -65,7 +71,9 @@ export interface SanitizedCss {
 
 export function sanitizeExportCss(raw: string): SanitizedCss {
   let truncatedBytes = 0;
-  let css = raw;
+  // A stored sheet keeps its old selectors: they are read as the current names.
+  let css = rewriteLegacyCss(raw);
+
   if (Buffer.byteLength(css, 'utf8') > MAX_EXPORT_CSS_BYTES) {
     const buf = Buffer.from(css, 'utf8');
     truncatedBytes = buf.length - MAX_EXPORT_CSS_BYTES;
@@ -81,6 +89,7 @@ export function sanitizeExportCss(raw: string): SanitizedCss {
   let imports = 0;
   css = css.replace(IMPORT_RE, () => {
     imports++;
+
     return '';
   });
 
@@ -88,6 +97,7 @@ export function sanitizeExportCss(raw: string): SanitizedCss {
   css = css.replace(URL_RE, (whole, _q: string, target: string) => {
     if (!isExternalUrlTarget(target)) return whole;
     externalUrls++;
+
     return 'none';
   });
 
@@ -129,6 +139,7 @@ export function sanitizeHeaderFooterHtml(raw: string, maxBytes: number = MAX_HEA
     .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
     .replace(/\s(src|href)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi, (whole, attr: string, dq?: string, sq?: string, bare?: string) => {
       const value = (dq ?? sq ?? bare ?? '').trim();
+
       return /^data:/i.test(value) ? whole : '';
     })
     .slice(0, maxBytes);
@@ -147,12 +158,16 @@ export interface HeaderFooterContext {
  * implement running headers for.
  */
 export function renderHeaderFooterTemplate(template: string, ctx: HeaderFooterContext, maxBytes: number = MAX_HEADER_FOOTER_STORED_BYTES): string {
-  return sanitizeHeaderFooterHtml(template, maxBytes)
-    .replace(/\{\{\s*page\s*\}\}/g, '<span class="pageNumber"></span>')
-    .replace(/\{\{\s*pages\s*\}\}/g, '<span class="totalPages"></span>')
-    .replace(/\{\{\s*title\s*\}\}/g, escapeHtml(ctx.title))
-    .replace(/\{\{\s*space\s*\}\}/g, escapeHtml(ctx.space))
-    .replace(/\{\{\s*date\s*\}\}/g, escapeHtml(ctx.date));
+  return sanitizeHeaderFooterHtml(template, maxBytes).replace(/\{\{\s*(page|pages|title|space|date)\s*\}\}/g, (match, key: string) => {
+    switch (key) {
+      case 'page': return '<span class="pageNumber"></span>';
+      case 'pages': return '<span class="totalPages"></span>';
+      case 'title': return escapeHtml(ctx.title);
+      case 'space': return escapeHtml(ctx.space);
+      case 'date': return escapeHtml(ctx.date);
+      default: return match;
+    }
+  });
 }
 
 export function escapeHtml(s: string): string {
@@ -195,17 +210,21 @@ export interface SpaceExportAssets {
 export async function readSpaceExportAssets(space: string): Promise<SpaceExportAssets> {
   const source = await readPdfChromeSource(space);
   const { css: sanitized, removed } = sanitizeExportCss(source.css ?? '');
-  const css = source.cssSource === 'folio' ? await inlineAssetUrlsInCss(space, sanitized) : sanitized;
+  const css = source.cssSource === 'sotai' ? await inlineAssetUrlsInCss(space, sanitized) : sanitized;
 
-  const fromFolio = async (html: string | undefined, origin: PdfSource): Promise<string | undefined> => {
+  const fromSotai = async (html: string | undefined, origin: PdfSource): Promise<string | undefined> => {
     if (html === undefined || !html.trim()) return undefined;
-    if (origin !== 'folio') return html;
+
+    if (origin !== 'sotai') return html;
+
     return inlineAssetImages(space, html.slice(0, PDF_CHROME_MAX_BYTES));
   };
-  const headerHtml = await fromFolio(source.headerHtml, source.headerSource);
-  const footerHtml = await fromFolio(source.footerHtml, source.footerSource);
-  const anyFolio = source.headerSource === 'folio' || source.footerSource === 'folio';
-  return { css, headerHtml, footerHtml, removed, templateMaxBytes: anyFolio ? MAX_FOLIO_TEMPLATE_RENDER_BYTES : MAX_HEADER_FOOTER_STORED_BYTES };
+
+  const headerHtml = await fromSotai(source.headerHtml, source.headerSource);
+  const footerHtml = await fromSotai(source.footerHtml, source.footerSource);
+  const anySotai = source.headerSource === 'sotai' || source.footerSource === 'sotai';
+
+  return { css, headerHtml, footerHtml, removed, templateMaxBytes: anySotai ? MAX_FOLIO_TEMPLATE_RENDER_BYTES : MAX_HEADER_FOOTER_STORED_BYTES };
 }
 
-type PdfSource = 'folio' | 'legacy' | 'none';
+type PdfSource = 'sotai' | 'legacy' | 'none';

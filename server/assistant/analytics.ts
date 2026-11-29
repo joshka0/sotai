@@ -1,3 +1,4 @@
+import { withPersonalDataWrite } from '../auth/personalData.js';
 /**
  * AI assistant analytics — DB access for db/migrations/032_assistant_feedback.sql:
  * the owner's 👍/👎 on assistant answers, the periodic "did it solve your
@@ -12,7 +13,7 @@ import {
   type AssistantSurveyDue,
   type AssistantUnansweredReason,
 } from '../../shared/contracts.js';
-import { query, queryOne, withTransaction } from '../db/pool.js';
+import { query, queryOne } from '../db/pool.js';
 
 /** The assistant message `messageId` if it exists, is an assistant message and belongs to a conversation of `userId`. */
 export async function findOwnedAssistantMessage(messageId: string, userId: string): Promise<{ id: string; conversationId: string } | null> {
@@ -22,31 +23,40 @@ export async function findOwnedAssistantMessage(messageId: string, userId: strin
       WHERE m.id = $1 AND m.role = 'assistant' AND c.user_id = $2`,
     [messageId, userId],
   );
+
   return row ? { id: row.id, conversationId: row.conversation_id } : null;
 }
 
 /** Upserts the rating; `null` removes it. */
 export async function setFeedback(messageId: string, userId: string, rating: AssistantFeedbackRating | null): Promise<void> {
-  if (rating === null) {
-    await query('DELETE FROM ai_message_feedback WHERE message_id = $1 AND user_id = $2', [messageId, userId]);
-    return;
-  }
-  await query(
-    `INSERT INTO ai_message_feedback (message_id, user_id, rating) VALUES ($1, $2, $3)
-     ON CONFLICT (message_id) DO UPDATE SET rating = EXCLUDED.rating, user_id = EXCLUDED.user_id, updated_at = now()`,
-    [messageId, userId, rating],
-  );
+  return withPersonalDataWrite(userId, async () => {
+    if (rating === null) {
+      await query('DELETE FROM ai_message_feedback WHERE message_id = $1 AND user_id = $2', [messageId, userId]);
+
+      return;
+    }
+
+    await query(
+      `INSERT INTO ai_message_feedback (message_id, user_id, rating) VALUES ($1, $2, $3)
+       ON CONFLICT (message_id) DO UPDATE SET rating = EXCLUDED.rating, user_id = EXCLUDED.user_id, updated_at = now()`,
+      [messageId, userId, rating],
+    );
+  });
 }
 
 /** The owner's ratings for the given messages, by message id. */
 export async function listFeedback(messageIds: string[], userId: string): Promise<Map<string, AssistantFeedbackRating>> {
   const out = new Map<string, AssistantFeedbackRating>();
+
   if (messageIds.length === 0) return out;
+
   const rows = await query<{ message_id: string; rating: AssistantFeedbackRating }>(
     'SELECT message_id, rating FROM ai_message_feedback WHERE message_id = ANY($1::uuid[]) AND user_id = $2',
     [messageIds, userId],
   );
+
   for (const row of rows) out.set(row.message_id, row.rating);
+
   return out;
 }
 
@@ -55,6 +65,7 @@ export async function isAssistantMessageOf(messageId: string, conversationId: st
     `SELECT id FROM ai_messages WHERE id = $1 AND conversation_id = $2 AND role = 'assistant'`,
     [messageId, conversationId],
   );
+
   return Boolean(row);
 }
 
@@ -66,13 +77,15 @@ export async function upsertSurvey(input: {
   answer: AssistantSurveyAnswer;
   comment: string | null;
 }): Promise<void> {
-  await query(
-    `INSERT INTO ai_conversation_surveys (id, conversation_id, user_id, after_message_id, answer, comment)
-     VALUES ($1, $2, $3, $4, $5, $6)
-     ON CONFLICT (conversation_id, after_message_id)
-     DO UPDATE SET answer = EXCLUDED.answer, comment = EXCLUDED.comment, user_id = EXCLUDED.user_id`,
-    [randomUUID(), input.conversationId, input.userId, input.afterMessageId, input.answer, input.comment],
-  );
+  return withPersonalDataWrite(input.userId, async () => {
+    await query(
+      `INSERT INTO ai_conversation_surveys (id, conversation_id, user_id, after_message_id, answer, comment)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       ON CONFLICT (conversation_id, after_message_id)
+       DO UPDATE SET answer = EXCLUDED.answer, comment = EXCLUDED.comment, user_id = EXCLUDED.user_id`,
+      [randomUUID(), input.conversationId, input.userId, input.afterMessageId, input.answer, input.comment],
+    );
+  });
 }
 
 /**
@@ -97,7 +110,9 @@ export async function computeSurveyDue(conversationId: string): Promise<Assistan
             (SELECT id FROM answers ORDER BY pos DESC LIMIT 1) AS last_id`,
     [conversationId],
   );
+
   if (!row || !row.last_id) return null;
+
   return Number(row.since_survey) >= ASSISTANT_SURVEY_EVERY ? { afterMessageId: row.last_id } : null;
 }
 
@@ -129,26 +144,32 @@ export async function insertUnanswered(input: {
   reason: AssistantUnansweredReason;
   missing: string | null;
 }): Promise<InsertUnansweredResult> {
-  return withTransaction(async (client) => {
+  return withPersonalDataWrite(input.userId, async (client) => {
     await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1::text, 0))', [`ai_unanswered:${input.runId}`]);
+
     const existing = await client.query<{ id: string; question: string; missing: string | null }>(
       'SELECT id, question, missing FROM ai_unanswered_questions WHERE run_id = $1::uuid ORDER BY created_at, id',
       [input.runId],
     );
+
     const key = normalizeUnansweredQuestion(input.question);
     const same = existing.rows.find((row) => normalizeUnansweredQuestion(row.question) === key);
+
     if (same) {
       if (input.missing && !same.missing?.trim()) {
         await client.query('UPDATE ai_unanswered_questions SET missing = $2 WHERE id = $1::uuid', [same.id, input.missing]);
       }
+
       return 'duplicate';
     }
+
     if (existing.rows.length >= MAX_UNANSWERED_REPORTS_PER_RUN) return 'capped';
     await client.query(
       `INSERT INTO ai_unanswered_questions (id, conversation_id, run_id, user_id, space, page_id, question, reason, missing)
        VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::text, $6::text, $7::text, $8::text, $9::text)`,
       [randomUUID(), input.conversationId, input.runId, input.userId, input.space, input.pageId, input.question, input.reason, input.missing],
     );
+
     return 'inserted';
   });
 }

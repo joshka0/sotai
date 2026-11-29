@@ -6,7 +6,9 @@ import { link, pinEnglish, ready, render } from './render';
 pinEnglish();
 
 const image = link({ linkPath: 'x.png', syntax: 'image', kind: 'asset', targetPath: 'Attachments/x.png' });
+
 const embed = link({ linkPath: 'y.png', syntax: 'embed', kind: 'asset', targetPath: 'Attachments/y.png' });
+
 const pdf = link({ linkPath: 'doc.pdf', syntax: 'wikilink', kind: 'asset', targetPath: 'Files/doc.pdf' });
 
 describe('attachments resolved by name', () => {
@@ -20,7 +22,7 @@ describe('attachments resolved by name', () => {
 
   it('finds a src with a space by the path as written', () => {
     const spaced = link({ linkPath: 'my pic.png', syntax: 'image', kind: 'asset', targetPath: 'Attachments/my pic.png' });
-    expect(render('![](<my pic.png>)', ready([spaced]))).toContain('/files/eng/Attachments/my pic.png');
+    expect(render('![](<my pic.png>)', ready([spaced]))).toContain('src="/files/eng/Attachments/my%20pic.png"');
   });
 
   it('serves a link to a file and a [[file]] wikilink from the resolved path', () => {

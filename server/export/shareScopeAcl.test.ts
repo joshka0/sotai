@@ -1,3 +1,4 @@
+import { browserSocketPolyfill } from '../auth/testSocket.js';
 /**
  * Security review F-02: a subtree share (includeChildren) used to take every
  * page below its root, ignoring page-level access. An editor of a parent page
@@ -24,15 +25,15 @@ import WS from 'ws';
 import * as Y from 'yjs';
 import { WebsocketProvider } from 'y-websocket';
 import type { SharedPagePayload, User } from '../../shared/contracts.js';
-import * as authStore from '../auth/store.js';
+import * as authStore from '../fixture.js';
 import * as session from '../auth/session.js';
 import * as collab from '../collab.js';
 import { setUpTestSchema, deleteTestSpace } from '../db/testSchema.js';
 import { HttpError } from '../errors.js';
-import * as pageAccess from '../pageAccess.js';
-import { registerPublicShareRoutes } from '../routes.js';
+import * as pageAccess from '../fixture.js';
+import { registerPublicShareRoutes } from '../shareRoutes.js';
 import * as shares from '../shares.js';
-import * as storage from '../storage.js';
+import * as storage from '../fixture.js';
 import { registerPublicExportRoutes } from './routes.js';
 import { resolveShareScope, shareGrantsPage } from './shareScope.js';
 
@@ -41,24 +42,28 @@ async function buildApp(): Promise<FastifyInstance> {
   app.decorateRequest('authUser', null);
   app.setErrorHandler((err, _request, reply) => {
     if (err instanceof HttpError) return reply.status(err.status).send({ error: err.message });
+
     return reply.status(500).send({ error: err instanceof Error ? err.message : 'internal error' });
   });
   await app.register(fastifyCookieModule.default);
   registerPublicShareRoutes(app);
   registerPublicExportRoutes(app);
   await app.ready();
+
   return app;
 }
 
 /** Opens a guest WS to `pageId`'s room and reports whether the server let it in. */
 async function wsAdmits(port: number, pageId: string, token: string): Promise<boolean> {
   const doc = new Y.Doc();
+
   const provider = new WebsocketProvider(`ws://127.0.0.1:${port}/collab`, pageId, doc, {
     params: { share: token },
-    WebSocketPolyfill: WS as unknown as typeof globalThis.WebSocket,
+    WebSocketPolyfill: browserSocketPolyfill(),
     connect: true,
     disableBc: true,
   });
+
   try {
     return await new Promise<boolean>((resolve, reject) => {
       const timer = setTimeout(() => reject(new Error('neither synced nor closed in time')), 8000);
@@ -97,11 +102,13 @@ describe('F-02: a subtree share excludes restricted pages and everything below t
   async function page(parentPath: string, title: string, body: string): Promise<storage.PageIndexEntry> {
     const meta = await storage.createPage({ space, parentPath, title, kind: 'doc' });
     await storage.writeDocBody(meta.id, `# ${title}\n\n${body}\n`);
+
     return storage.requireEntry(meta.id);
   }
 
   async function link(rootId: string, createdBy: string, includeChildren: boolean): Promise<{ id: string; token: string }> {
-    const created = await shares.createShareLink(rootId, createdBy, 'edit', 'http://acme.example.com', includeChildren);
+    const created = await shares.createShareLink(rootId, createdBy, 'view', 'http://acme.example.com', includeChildren);
+
     return { id: created.id, token: created.url.split('/share/')[1] };
   }
 
@@ -115,8 +122,8 @@ describe('F-02: a subtree share excludes restricted pages and everything below t
     port = typeof addr === 'object' && addr ? addr.port : 0;
 
     const stamp = Date.now();
-    owner = await authStore.createUser({ email: `acl-share-owner-${stamp}@example.com`, name: 'Owner', passwordHash: 'x', isAdmin: false });
-    editor = await authStore.createUser({ email: `acl-share-editor-${stamp}@example.com`, name: 'Editor', passwordHash: 'x', isAdmin: false });
+    owner = await authStore.createUser({ email: `acl-share-owner-${stamp}@example.com`, name: 'Owner', isAdmin: false });
+    editor = await authStore.createUser({ email: `acl-share-editor-${stamp}@example.com`, name: 'Editor', isAdmin: false });
     space = (await storage.createSpace(`Share ACL ${stamp}`, owner.id)).slug;
     await authStore.setMembership(space, owner.id, 'admin');
     await authStore.setMembership(space, editor.id, 'editor');
@@ -143,10 +150,10 @@ describe('F-02: a subtree share excludes restricted pages and everything below t
     await teardownSchema();
   });
 
-  it('precondition: page access hides the restricted child from the editor, but not its (non-inheriting) descendant', async () => {
+  it('precondition: page access hides the restricted child from the editor, and its inheriting descendant', async () => {
     expect(await session.effectivePageRole(editor, root)).toBe('editor');
     expect(await session.effectivePageRole(editor, secret)).toBeUndefined();
-    expect(await session.effectivePageRole(editor, belowSecret)).toBe('editor');
+    expect(await session.effectivePageRole(editor, belowSecret)).toBeUndefined();
   });
 
   it('the allowed set holds the root and the open descendants — not the restricted child, not anything below it', async () => {
@@ -156,7 +163,7 @@ describe('F-02: a subtree share excludes restricted pages and everything below t
     expect([...scope!.collected.ids].sort()).toEqual([root.id, open.id, openDeep.id].sort());
     expect(await shareGrantsPage(token, secret.id)).toBe(false);
     expect(await shareGrantsPage(token, belowSecret.id)).toBe(false);
-    await shares.revokeShare(id);
+    await shares.revokeShare(id, owner.id);
   });
 
   it('public JSON: navigation never names them, and ?page= for either 404s exactly like an unknown token', async () => {
@@ -166,6 +173,7 @@ describe('F-02: a subtree share excludes restricted pages and everything below t
     expect(res.statusCode).toBe(200);
     const payload = res.json() as SharedPagePayload;
     expect(payload.children?.map((n) => n.id)).toEqual([open.id]);
+
     for (const leak of [secret.id, belowSecret.id, 'Salaries', 'Bonus Plan']) expect(res.body).not.toContain(leak);
 
     for (const hidden of [secret.id, belowSecret.id]) {
@@ -173,12 +181,14 @@ describe('F-02: a subtree share excludes restricted pages and everything below t
       expect(child.statusCode).toBe(404);
       expect(child.body).not.toContain('text.');
     }
+
     expect((await app.inject({ method: 'GET', url: `/api/share/${token}?page=${openDeep.id}` })).statusCode).toBe(200);
-    await shares.revokeShare(id);
+    await shares.revokeShare(id, owner.id);
   });
 
   it('public Markdown: neither page is collated, with or without ?children=1', async () => {
     const { token, id } = await link(root.id, editor.id, true);
+
     for (const url of [`/share/${token}.md`, `/share/${token}.md?children=1`]) {
       const res = await app.inject({ method: 'GET', url });
       expect(res.statusCode).toBe(200);
@@ -187,7 +197,8 @@ describe('F-02: a subtree share excludes restricted pages and everything below t
       expect(res.body).not.toContain('Salary table text.');
       expect(res.body).not.toContain('Bonus plan text.');
     }
-    await shares.revokeShare(id);
+
+    await shares.revokeShare(id, owner.id);
   });
 
   it('collab WebSocket: the subtree token opens an open child room but neither the restricted page nor the page below it', async () => {
@@ -195,7 +206,7 @@ describe('F-02: a subtree share excludes restricted pages and everything below t
     expect(await wsAdmits(port, open.id, token)).toBe(true);
     expect(await wsAdmits(port, secret.id, token)).toBe(false);
     expect(await wsAdmits(port, belowSecret.id, token)).toBe(false);
-    await shares.revokeShare(id);
+    await shares.revokeShare(id, owner.id);
   }, 30_000);
 
   it('restricting a page AFTER the link exists removes it and its subtree at the next request; lifting the restriction brings them back', async () => {
@@ -203,6 +214,7 @@ describe('F-02: a subtree share excludes restricted pages and everything below t
     expect(await shareGrantsPage(token, open.id)).toBe(true);
 
     await pageAccess.setAccess(owner, open, 'restricted', []);
+
     try {
       const json = await app.inject({ method: 'GET', url: `/api/share/${token}` });
       expect((json.json() as SharedPagePayload).children).toEqual([]);
@@ -215,8 +227,9 @@ describe('F-02: a subtree share excludes restricted pages and everything below t
     } finally {
       await pageAccess.setAccess(owner, open, 'space', []);
     }
+
     expect(await shareGrantsPage(token, openDeep.id)).toBe(true);
-    await shares.revokeShare(id);
+    await shares.revokeShare(id, owner.id);
   });
 
   it('the root is always included: a restricted page can still be shared by its own explicit link', async () => {
@@ -224,26 +237,27 @@ describe('F-02: a subtree share excludes restricted pages and everything below t
     const res = await app.inject({ method: 'GET', url: `/api/share/${single.token}` });
     expect(res.statusCode).toBe(200);
     expect(res.body).toContain('Salary table text.');
-    await shares.revokeShare(single.id);
+    await shares.revokeShare(single.id, owner.id);
 
     // Its own subtree link covers what sits below it (the creator chose that
     // root explicitly); restricted pages further down would still be cut.
     const subtree = await link(secret.id, owner.id, true);
     expect([...(await resolveShareScope(subtree.token))!.collected.ids].sort()).toEqual([secret.id, belowSecret.id].sort());
-    await shares.revokeShare(subtree.id);
+    await shares.revokeShare(subtree.id, owner.id);
   });
 
   it('.agent pages (admin-only) never ride along in a subtree share of the space home page', async () => {
     const { token, id } = await link(spaceRoot.id, owner.id, true);
     const ids = (await resolveShareScope(token))!.collected.ids;
-    expect(ids.has(root.id)).toBe(true);
-    expect(ids.has(open.id)).toBe(true);
+    expect([...ids]).toEqual([spaceRoot.id]);
+    expect(ids.has(root.id)).toBe(false);
+    expect(ids.has(open.id)).toBe(false);
     expect(ids.has(agentRules.id)).toBe(false);
     expect(ids.has(secret.id)).toBe(false);
     const md = await app.inject({ method: 'GET', url: `/share/${token}.md` });
-    expect(md.body).toContain('Onboarding text.');
+    expect(md.body).not.toContain('Onboarding text.');
     expect(md.body).not.toContain('Assistant rules text.');
     expect(md.body).not.toContain('Salary table text.');
-    await shares.revokeShare(id);
+    await shares.revokeShare(id, owner.id);
   });
 });

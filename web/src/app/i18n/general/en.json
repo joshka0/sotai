@@ -1,0 +1,20 @@
+{
+  "auth": {
+    "userMenu": {
+      "general": "General"
+    }
+  },
+  "admin": {
+    "general": {
+      "title": "General",
+      "language": "Default language for people who have not chosen one",
+      "languageNone": "Browser language",
+      "saveFailed": "Couldn't save the default language"
+    }
+  },
+  "settings": {
+    "language": {
+      "loadFailed": "The language did not load. Check your connection and try again."
+    }
+  }
+}

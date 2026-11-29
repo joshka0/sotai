@@ -21,6 +21,7 @@ import { __resetSentryForTests, initSentry, replayOptions } from '.';
 import '../app/i18n/register';
 
 const calls: string[] = [];
+
 const replay = vi.hoisted(() => ({
   mode: 'buffer' as 'buffer' | 'session' | undefined,
   flush: vi.fn(),
@@ -28,6 +29,7 @@ const replay = vi.hoisted(() => ({
   startBuffering: vi.fn(),
   getRecordingMode: vi.fn(),
 }));
+
 const sdk = vi.hoisted(() => ({
   init: vi.fn(),
   addEventProcessor: vi.fn(),
@@ -41,9 +43,11 @@ const sdk = vi.hoisted(() => ({
   replayIntegration: vi.fn((o: unknown) => ({ name: 'Replay', options: o })),
   getReplay: vi.fn(),
 }));
+
 vi.mock('@sentry/react', () => sdk);
 
 const BASE: SentryWebConfig = { dsn: 'https://k@o1.ingest.de.sentry.io/1', environment: 'test', tracesSampleRate: 0.1 };
+
 const WITH_REPLAY: SentryWebConfig = { ...BASE, replay: { enabled: true, sessionSampleRate: 0.1, onErrorSampleRate: 1 } };
 
 beforeEach(async () => {
@@ -67,14 +71,17 @@ beforeEach(async () => {
   sdk.getReplay.mockReturnValue(replay);
   sdk.captureFeedback.mockImplementation(() => {
     calls.push('captureFeedback');
+
     return 'feedback-id';
   });
   await i18next.changeLanguage('en');
 });
+
 afterEach(() => cleanup());
 
 function wrap(ui: React.ReactNode, path = '/s/eng/p/01HPAGE') {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
   return render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={[path]}>
@@ -197,9 +204,11 @@ describe('error screens', () => {
   it('the boundary hands the Sentry event id to its fallback and the button opens the dialog with it', async () => {
     await start(BASE);
     vi.spyOn(console, 'error').mockImplementation(() => {});
+
     const Boom = () => {
       throw new Error('render failed');
     };
+
     wrap(
       <>
         <ReportProblemHost />
@@ -292,9 +301,9 @@ describe("Excalidraw's Help dialog", () => {
     const css = readFileSync(resolve(process.cwd(), 'web/src/styles.css'), 'utf8');
     expect(css).toMatch(/\.HelpDialog__btn\[href\*='plus\.excalidraw\.com'\][^{]*\{\s*display: none/s);
     expect(css).toMatch(/youtube\.com\/@excalidraw/);
-    expect(css).toMatch(/html:not\(\[data-folio-report='on'\]\) \.HelpDialog__btn\[href\*='github\.com\/excalidraw\/excalidraw\/issues'\]/);
-    expect(document.documentElement.dataset.folioReport).toBeUndefined();
+    expect(css).toMatch(/html:not\(\[data-sotai-report='on'\]\) \.HelpDialog__btn\[href\*='github\.com\/excalidraw\/excalidraw\/issues'\]/);
+    expect(document.documentElement.dataset.sotaiReport).toBeUndefined();
     await start(BASE);
-    expect(document.documentElement.dataset.folioReport).toBe('on');
+    expect(document.documentElement.dataset.sotaiReport).toBe('on');
   });
 });

@@ -1,0 +1,170 @@
+/* The editor's chrome-row controls: the connection chip, the command panel toggle, the mode switch (and its
+   phone menu) and the read-only label. Loaded before editor.css, whose phone media queries adjust them. */
+
+/* Round 27: the badge is the dot and nothing else — the wording is the `title`
+   tooltip and the accessible name (index.tsx's ConnectionBadge). Keeps its pill
+   padding so there is still something comfortable to point at, and `flex: none`
+   so it never shrinks: it is 16px wide, and the chrome-start slot is the row's
+   designated shrinker. */
+.sotai-editor__status {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--theme-surface-muted);
+  color: var(--sotai-ed-faint);
+}
+
+/* An SVG now, not a coloured square: the three states differ in *shape* (filled
+   disc / open ring / struck ring) so they survive being read without colour.
+   `currentColor` is why the state colours below sit on the wrapper. */
+.sotai-editor__dot {
+  display: block;
+  width: 10px;
+  height: 10px;
+}
+
+.sotai-editor__status[data-status='connected'] {
+  background: var(--theme-success-muted);
+  color: var(--sotai-ed-ok);
+}
+.sotai-editor__status[data-status='connecting'] {
+  background: var(--theme-warning-muted);
+  color: var(--sotai-ed-warn);
+}
+.sotai-editor__status[data-status='connecting'] .sotai-editor__dot {
+  animation: sotai-editor-pulse 1.2s ease-in-out infinite;
+}
+.sotai-editor__status[data-status='offline'],
+.sotai-editor__status[data-status='unsaved'],
+.sotai-editor__status[data-status='refused'] {
+  background: var(--theme-danger-muted);
+  color: var(--sotai-ed-danger);
+}
+.sotai-editor__status-text {
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.sotai-editor__status[data-status='refused'] {
+  flex: 0 1 28rem;
+  max-width: 28rem;
+  border-radius: 0.5rem;
+}
+.sotai-editor__status[data-status='refused'] .sotai-editor__status-text {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.sotai-editor__status[data-status='refused'] .sotai-editor__dot {
+  flex: none;
+}
+
+@keyframes sotai-editor-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sotai-editor__status[data-status='connecting'] .sotai-editor__dot {
+    animation: none;
+  }
+}
+
+/* Round 27: the command panel's show/hide button, between the badge and the
+   mode switch. Borrows the mode buttons' vocabulary — same pill, same pressed
+   fill — so the two read as one group rather than as a stray icon; `flex: none`
+   for the same reason the badge has it. */
+.sotai-editor__panel-toggle {
+  display: inline-flex;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  appearance: none;
+  /* Transparent rather than absent, so the pressed state's border does not
+     change the button's size and nudge the mode switch sideways. */
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--sotai-ed-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.sotai-editor__panel-toggle svg {
+  width: 15px;
+  height: 15px;
+}
+
+.sotai-editor__panel-toggle:hover {
+  color: var(--sotai-ed-fg);
+}
+
+/* Shown: the button is filled in, the same way the current mode is. */
+.sotai-editor__panel-toggle[aria-pressed='true'] {
+  border-color: var(--sotai-ed-border);
+  background: var(--sotai-ed-surface);
+  color: var(--sotai-ed-fg);
+}
+
+.sotai-editor__panel-toggle:focus-visible {
+  outline: 2px solid var(--sotai-ed-accent);
+  outline-offset: 1px;
+}
+
+/* The desktop mode switch is the kit's ToggleButtonGroup (ModeToggle.tsx); it only has to keep its size in the row. */
+.sotai-editor__modes {
+  flex: none;
+}
+
+/* The phone form of the mode switch (index.tsx's ModeMenu): one button naming
+   the current mode. Same pill as the segmented control it replaces, so the row
+   keeps its look; only desktop renders the three-way version. */
+.sotai-editor__mode-menu {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.2rem;
+  max-width: 11rem;
+  padding: 0.3rem 0.4rem 0.3rem 0.6rem;
+  appearance: none;
+  border: 1px solid var(--sotai-ed-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--sotai-ed-fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.sotai-editor__mode-menu:focus-visible {
+  outline: 2px solid var(--sotai-ed-accent);
+  outline-offset: 1px;
+}
+
+/* "Live edit" is the long one; it may ellipsize rather than wrap the
+   chrome row onto a second line. */
+.sotai-editor__mode-current {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sotai-editor__mode-caret {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  color: var(--sotai-ed-muted);
+}
+
+.sotai-editor__readonly {
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--sotai-ed-border);
+  color: var(--sotai-ed-muted);
+}

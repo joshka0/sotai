@@ -28,13 +28,15 @@ function mount(doc: string, from = 0, to = doc.length): EditorView {
     }),
     parent: document.body,
   });
+
   views.push(view);
+
   return view;
 }
 
 const bar = (): HTMLElement | null =>
-  Array.from(document.querySelectorAll<HTMLElement>('.cm-folio-format')).find(
-    (element) => element.closest('.cm-folio-toolbar') === null,
+  Array.from(document.querySelectorAll<HTMLElement>('.cm-sotai-format')).find(
+    (element) => element.closest('.cm-sotai-toolbar') === null,
   ) ?? null;
 
 afterEach(() => {
@@ -57,6 +59,7 @@ describe('commands', () => {
   const write = (doc: string, run: (view: EditorView) => void, from = 0, to = doc.length) => {
     const view = mount(doc, from, to);
     run(view);
+
     return view.state.doc.toString();
   };
 

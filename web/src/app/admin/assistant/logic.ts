@@ -45,23 +45,28 @@ export function annotateDialog(
 
   const surveysAfter = new Map<string, AdminAssistantSurveyEntry[]>();
   const trailingSurveys: AdminAssistantSurveyEntry[] = [];
+
   for (const entry of surveys) {
     if (!messageIds.has(entry.afterMessageId)) {
       trailingSurveys.push(entry);
       continue;
     }
+
     surveysAfter.set(entry.afterMessageId, [...(surveysAfter.get(entry.afterMessageId) ?? []), entry]);
   }
 
   const unansweredAfter = new Map<string, AdminAssistantUnansweredItem[]>();
   const trailingUnanswered: AdminAssistantUnansweredItem[] = [];
+
   for (const item of [...unanswered].sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt))) {
     const at = Date.parse(item.createdAt);
     const target = assistantMessages.find((m) => m.at >= at);
+
     if (!target) {
       trailingUnanswered.push(item);
       continue;
     }
+
     unansweredAfter.set(target.id, [...(unansweredAfter.get(target.id) ?? []), item]);
   }
 
@@ -71,8 +76,10 @@ export function annotateDialog(
 /** What the person wrote and, when it differs, how the assistant restated it (only a restatement for older reports). */
 export function unansweredQuestionTexts(item: Pick<AdminAssistantUnansweredItem, 'question' | 'userQuestion'>): { primary: string; restated: string | null } {
   const own = item.userQuestion?.trim();
+
   if (!own) return { primary: item.question, restated: null };
   const norm = (v: string) => v.replace(/\s+/g, ' ').trim().toLowerCase();
+
   return { primary: own, restated: norm(own) === norm(item.question) ? null : item.question };
 }
 
@@ -82,7 +89,9 @@ export function unansweredQuestionTexts(item: Pick<AdminAssistantUnansweredItem,
  */
 export function spaceOptionLabels(spaces: AdminAssistantSpaceRef[], deletedMark: string): Map<string, string> {
   const nameCount = new Map<string, number>();
+
   for (const space of spaces) if (space.name) nameCount.set(space.name, (nameCount.get(space.name) ?? 0) + 1);
+
   return new Map(
     spaces.map((space) => [
       space.slug,

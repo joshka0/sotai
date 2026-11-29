@@ -57,9 +57,11 @@ export function OfficeView({ pageId, title, format, version, src }: OfficeViewPr
       try {
         const url = src ?? api.pageFileUrl(pageId, false, version);
         const res = await fetch(url, { credentials: 'include', cache: 'no-store' });
+
         if (!res.ok) throw new Error(`GET ${url} -> ${res.status}`);
         const bytes = await res.arrayBuffer();
         const container = containerRef.current;
+
         if (cancelled || !container) return;
 
         // One dynamic import per format — see the module doc above for why
@@ -67,22 +69,28 @@ export function OfficeView({ pageId, title, format, version, src }: OfficeViewPr
         // `import()`, so only the format actually being viewed is fetched.
         if (format === 'docx') {
           const { DocxScrollViewer } = await import('@silurus/ooxml/docx');
+
           if (cancelled || !containerRef.current) return;
           viewer = new DocxScrollViewer(containerRef.current, { enableTextSelection: true, background: 'transparent' });
         } else if (format === 'xlsx') {
           const { XlsxViewer } = await import('@silurus/ooxml/xlsx');
+
           if (cancelled || !containerRef.current) return;
           viewer = new XlsxViewer(containerRef.current);
         } else {
           const { PptxScrollViewer } = await import('@silurus/ooxml/pptx');
+
           if (cancelled || !containerRef.current) return;
           viewer = new PptxScrollViewer(containerRef.current, { enableTextSelection: true, background: 'transparent' });
         }
+
         await viewer.load(bytes);
+
         if (!cancelled) setState('ready');
       } catch (err) {
         // eslint-disable-next-line no-console
         console.error(`[office] failed to render page ${pageId}:`, err);
+
         if (!cancelled) setState('error');
       }
     })();
@@ -96,9 +104,9 @@ export function OfficeView({ pageId, title, format, version, src }: OfficeViewPr
   }, [pageId, format, version, src]);
 
   return (
-    <div className="relative h-full bg-neutral-100 dark:bg-neutral-950">
+    <div className="relative h-full bg-surface-muted dark:bg-background">
       {state === 'loading' && (
-        <div className="absolute inset-0 z-10 flex items-center justify-center bg-neutral-100 text-sm text-neutral-400 dark:bg-neutral-950">
+        <div className="absolute inset-0 z-10 flex items-center justify-center bg-surface-muted text-sm text-muted dark:bg-background">
           {t('routes.office.loading')}
         </div>
       )}
@@ -107,11 +115,11 @@ export function OfficeView({ pageId, title, format, version, src }: OfficeViewPr
         // page (owner's rule) — a clear message plus the download link, same
         // "at least you can still get the file" fallback a pdf's file
         // actions already offer.
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-neutral-100 p-8 text-center text-sm text-neutral-500 dark:bg-neutral-950 dark:text-neutral-400">
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-surface-muted p-8 text-center text-sm text-muted dark:bg-background dark:text-muted">
           <p>{t('routes.office.renderFailed')}</p>
           <a
             href={src ?? api.pageFileUrl(pageId, true)}
-            className="rounded-md border border-neutral-300 px-3 py-1.5 text-neutral-700 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
+            className="rounded-md border border-border px-3 py-1.5 text-foreground hover:bg-surface-muted dark:border-border dark:text-foreground dark:hover:bg-surface-muted"
           >
             {t('routes.pdf.download')}
           </a>

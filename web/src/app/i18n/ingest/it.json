@@ -1,0 +1,51 @@
+{
+  "ingest": {
+    "markdown": {
+      "menu": "Importa Markdown",
+      "title": "Importa Markdown",
+      "destination": "Spazio di destinazione",
+      "destinationFolder": "Cartella di destinazione",
+      "spaceRoot": "Radice dello spazio",
+      "chooseFolder": "Scegli cartella",
+      "chooseZip": "Scegli zip",
+      "dropHint": "Trascina qui una cartella o un file zip, oppure scegline uno",
+      "dropInvalid": "Trascina una cartella o un file zip.",
+      "selected": "{{name}}, {{size}}",
+      "noInput": "Scegli una cartella o un file zip di note Markdown.",
+      "import": "Importa",
+      "cancel": "Annulla",
+      "importing": "Avvio…",
+      "policy": "Chiunque abbia il link a un allegato importato può leggerlo. Gli allegati vengono conservati a tempo indeterminato e i loro link continuano a funzionare dopo che una pagina è stata limitata o eliminata.",
+      "mapping": "L'importazione crea una nuova cartella, con il nome della tua cartella o zip, nella cartella di destinazione. I file mantengono i loro percorsi relativi. index.md e README.md restano pagine ordinarie; plan.md e una cartella plan/ diventano una pagina con pagine figlie. File nascosti, modelli, cartelle vuote, tabelle, moduli, basi, lavagne e file a cui nessuna pagina fa link vengono saltati ed elencati nel report.",
+      "limitsTitle": "Limiti",
+      "limits": [
+        "File zip: 50 MiB",
+        "Tutti i file insieme: 250 MiB",
+        "Voci, cartelle incluse: 5.000",
+        "Pagine Markdown: 2.000",
+        "Un file Markdown: 1 MiB",
+        "Un allegato: 50 MiB",
+        "Un percorso: 1.024 byte e 32 livelli",
+        "Espansione zip: 100:1"
+      ],
+      "errors": {
+        "invalid_path": "Un percorso nell'input è assoluto, esce dalla cartella selezionata o contiene un carattere non sicuro.",
+        "path_collision": "Due file nell'input hanno lo stesso nome quando si ignorano maiuscole/minuscole e forma Unicode, oppure un file e una cartella condividono un nome.",
+        "invalid_archive": "Il file zip è danneggiato, crittografato, diviso, utilizza un formato non supportato o contiene un link.",
+        "limit_exceeded": "L'input supera i limiti di importazione.",
+        "invalid_manifest": "Il caricamento è stato incompleto. Scegli di nuovo l'input.",
+        "reserved_destination": "Non puoi importare in quella cartella.",
+        "busy": "Un'altra importazione Markdown è in corso. Riprova quando è terminata.",
+        "other": "Impossibile avviare l'importazione.",
+        "invalid_destination": "Scegli la radice dello spazio o una cartella in cui puoi creare pagine.",
+        "destination_missing": "La cartella di destinazione è stata eliminata o spostata in un altro spazio."
+      }
+    }
+  },
+  "importReport": {
+    "skipped": "File saltati",
+    "failed": "Pagine non riuscite",
+    "warnings": "Avvisi",
+    "error": "L'importazione si è interrotta: {{error}}"
+  }
+}

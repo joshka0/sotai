@@ -1,3 +1,5 @@
+import { useInstanceTheme } from '../../theme';
+import { applyForces, type SimNode, type SimLink } from './graphSimulation';
 /**
  * Graph view, the drawing half: a <canvas> (2D) driven by d3-force.
  *
@@ -17,17 +19,11 @@
  * before it navigates. With prefers-reduced-motion the layout is computed in
  * one go and drawn still — nothing animates.
  */
-import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
-import { forceLink, forceManyBody, forceSimulation, forceX, forceY, type Simulation, type SimulationLinkDatum, type SimulationNodeDatum } from 'd3-force';
+import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react';
+import { forceLink, forceSimulation, type Simulation } from 'd3-force';
 import { getColorScheme, subscribeColorScheme, type ColorScheme } from '../../diagrams/colorScheme';
 import { planLabels, type LabelCandidate } from './graphLabels';
 import { neighbourhood, type GraphSettings, type ViewLink, type ViewNode } from './graphModel';
-
-interface SimNode extends SimulationNodeDatum {
-  id: string;
-  view: ViewNode;
-}
-type SimLink = SimulationLinkDatum<SimNode> & { count: number; tree: boolean };
 
 export interface GraphCanvasHandle {
   fit: () => void;
@@ -51,17 +47,18 @@ export interface GraphCanvasProps {
 
 interface Theme {
   link: string;
-  linkFaded: string;
   linkHot: string;
   label: string;
   labelHalo: string;
   ring: string;
 }
 
-const THEMES: Record<ColorScheme, Theme> = {
-  light: { link: 'rgba(100,116,139,0.35)', linkFaded: 'rgba(100,116,139,0.08)', linkHot: 'rgba(79,70,229,0.85)', label: '#262626', labelHalo: 'rgba(255,255,255,0.85)', ring: '#171717' },
-  dark: { link: 'rgba(148,163,184,0.28)', linkFaded: 'rgba(148,163,184,0.06)', linkHot: 'rgba(165,180,252,0.9)', label: '#e5e5e5', labelHalo: 'rgba(10,10,10,0.8)', ring: '#fafafa' },
-};
+function canvasTheme(): Theme {
+  const style = getComputedStyle(document.documentElement);
+  const token = (name: string) => style.getPropertyValue(`--theme-${name}`).trim();
+  return { link: token('border'), linkHot: token('accent'),
+    label: token('foreground'), labelHalo: token('background'), ring: token('focus') };
+}
 
 function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -93,8 +90,10 @@ export function GraphCanvas({ nodes, links, settings, onOpen, onSelect, selected
   const linksRef = useRef(links);
   linksRef.current = links;
   const [scheme, setScheme] = useState<ColorScheme>(() => getColorScheme());
-  const schemeRef = useRef(scheme);
-  schemeRef.current = scheme;
+  const instance = useInstanceTheme();
+  const palette = useMemo(canvasTheme, [scheme, instance]);
+  const themeRef = useRef(palette);
+  themeRef.current = palette;
   const [hoverTitle, setHoverTitle] = useState<{ title: string; x: number; y: number } | null>(null);
   const onOpenRef = useRef(onOpen);
   onOpenRef.current = onOpen;
@@ -113,7 +112,7 @@ export function GraphCanvas({ nodes, links, settings, onOpen, onSelect, selected
     const { w, h, dpr } = sizeRef.current;
     const { k, x, y } = transformRef.current;
     const s = settingsRef.current;
-    const theme = THEMES[schemeRef.current];
+    const theme = themeRef.current;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
     ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * x, dpr * y);
@@ -131,7 +130,7 @@ export function GraphCanvas({ nodes, links, settings, onOpen, onSelect, selected
     // Edges: one path per style.
     const lw = (0.8 * s.linkThickness) / Math.max(0.35, Math.sqrt(k));
     const simLinks = simLinksRef.current;
-    const strokeLinks = (filter: (l: SimLink) => boolean, color: string, width: number, dash?: number[]) => {
+    const strokeLinks = (filter: (l: SimLink) => boolean, color: string, width: number, dash?: number[], alpha = 1) => {
       ctx.beginPath();
       for (const l of simLinks) {
         if (!filter(l)) continue;
@@ -144,14 +143,16 @@ export function GraphCanvas({ nodes, links, settings, onOpen, onSelect, selected
       ctx.strokeStyle = color;
       ctx.lineWidth = width;
       if (dash) ctx.setLineDash(dash);
+      ctx.globalAlpha = alpha;
       ctx.stroke();
+      ctx.globalAlpha = 1;
       if (dash) ctx.setLineDash([]);
     };
     const isHot = (l: SimLink) => !!hot && !!focus && ((l.source as SimNode).id === focus || (l.target as SimNode).id === focus);
     // Tree edges (parent → child, not links): dashed and thinner, under the links.
     const treeDash = [4 / k, 3 / k];
-    strokeLinks((l) => l.tree && !isHot(l), hot ? theme.linkFaded : theme.link, lw * 0.7, treeDash);
-    strokeLinks((l) => !l.tree && !isHot(l), hot ? theme.linkFaded : theme.link, lw);
+    strokeLinks((l) => l.tree && !isHot(l), theme.link, lw * 0.7, treeDash, hot ? 0.08 : 1);
+    strokeLinks((l) => !l.tree && !isHot(l), theme.link, lw, undefined, hot ? 0.08 : 1);
     if (hot) {
       strokeLinks((l) => l.tree && isHot(l), theme.linkHot, lw * 1.1, treeDash);
       strokeLinks((l) => !l.tree && isHot(l), theme.linkHot, lw * 1.6);
@@ -178,8 +179,10 @@ export function GraphCanvas({ nodes, links, settings, onOpen, onSelect, selected
         ctx.lineTo(tipX - ux * size + uy * size * 0.5, tipY - uy * size - ux * size * 0.5);
         ctx.closePath();
       }
-      ctx.fillStyle = hot ? theme.linkHot : theme.link.replace(/0\.\d+\)$/, '0.6)');
+      ctx.fillStyle = hot ? theme.linkHot : theme.link;
+      ctx.globalAlpha = hot ? 1 : 0.6;
       ctx.fill();
+      ctx.globalAlpha = 1;
     }
 
     // Nodes, batched by colour and shape; faded ones first.
@@ -294,7 +297,7 @@ export function GraphCanvas({ nodes, links, settings, onOpen, onSelect, selected
   useEffect(() => {
     hotRef.current = null; // the highlighted neighbourhood follows the selection
     requestDraw();
-  }, [scheme, selectedId, settings.arrows, settings.labelZoom, settings.linkThickness, requestDraw]);
+  }, [palette, selectedId, settings.arrows, settings.labelZoom, settings.linkThickness, requestDraw]);
 
   // ---------- fit / zoom ----------
   const fit = useCallback(() => {
@@ -591,10 +594,10 @@ export function GraphCanvas({ nodes, links, settings, onOpen, onSelect, selected
 
   return (
     <div ref={wrapRef} className="relative h-full w-full overflow-hidden">
-      <canvas ref={canvasRef} role="img" aria-label={ariaLabel} tabIndex={0} className="block touch-none outline-none focus-visible:ring-2 focus-visible:ring-indigo-400" style={{ cursor: 'grab' }} />
+      <canvas ref={canvasRef} role="img" aria-label={ariaLabel} tabIndex={0} className="block touch-none outline-none focus-visible:ring-2 focus-visible:ring-focus" style={{ cursor: 'grab' }} />
       {hoverTitle && (
         <div
-          className="pointer-events-none absolute z-10 max-w-64 truncate rounded bg-neutral-900/90 px-2 py-1 text-xs text-white shadow dark:bg-neutral-100/90 dark:text-neutral-900"
+          className="pointer-events-none absolute z-10 max-w-64 truncate rounded bg-accent px-2 py-1 text-xs text-accent-foreground shadow dark:bg-accent dark:text-accent-foreground"
           style={{ left: Math.min(hoverTitle.x + 12, sizeRef.current.w - 120), top: hoverTitle.y + 12 }}
         >
           {hoverTitle.title}
@@ -602,29 +605,4 @@ export function GraphCanvas({ nodes, links, settings, onOpen, onSelect, selected
       )}
     </div>
   );
-}
-
-/** Settings → forces (Obsidian's four sliders). */
-function applyForces(sim: Simulation<SimNode, SimLink>, s: GraphSettings, count: number): void {
-  const link = sim.force('link') as ReturnType<typeof forceLink<SimNode, SimLink>> | undefined;
-  if (link) {
-    link.distance(s.linkDistance);
-    // d3's default strength, scaled: 1 / min(degree of the two ends).
-    const deg = new Map<string, number>();
-    for (const l of link.links()) {
-      const a = typeof l.source === 'object' ? (l.source as SimNode).id : String(l.source);
-      const b = typeof l.target === 'object' ? (l.target as SimNode).id : String(l.target);
-      deg.set(a, (deg.get(a) ?? 0) + 1);
-      deg.set(b, (deg.get(b) ?? 0) + 1);
-    }
-    link.strength((l) => {
-      const a = (l.source as SimNode).id;
-      const b = (l.target as SimNode).id;
-      return (s.linkForce * 1.6) / Math.min(deg.get(a) ?? 1, deg.get(b) ?? 1);
-    });
-  }
-  sim.force('charge', forceManyBody<SimNode>().strength(-s.repelForce * 20).theta(count > 2000 ? 1.2 : 0.9).distanceMax(count > 2000 ? 600 : 1200));
-  sim.force('x', forceX<SimNode>(0).strength(s.centerForce * 0.15));
-  sim.force('y', forceY<SimNode>(0).strength(s.centerForce * 0.15));
-  sim.alphaDecay(count > 2000 ? 0.04 : 0.0228);
 }

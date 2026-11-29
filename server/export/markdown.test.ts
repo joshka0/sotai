@@ -13,13 +13,13 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { TableDoc } from '../../shared/contracts.js';
 import { encodeScenePayload } from '../confluenceWhiteboard.js';
 import { setUpTestSchema, deleteTestSpace } from '../db/testSchema.js';
-import * as authStore from '../auth/store.js';
-import * as storage from '../storage.js';
+import * as authStore from '../fixture.js';
+import * as storage from '../fixture.js';
 import { collectForExport, collectSubtree, singlePage } from './collect.js';
 import { MAX_EXPORT_BYTES, MAX_EXPORT_PAGES } from './limits.js';
 import { assembleMarkdown, headingPlainText, slugifyHeading } from './markdown.js';
 
-const BASE = 'https://folio.example.com';
+const BASE = 'https://sotai.example.com';
 
 async function entryFor(id: string) {
   return storage.requireEntry(id);
@@ -53,7 +53,7 @@ describe('R23 export — markdown assembly (real PG + real files)', () => {
 
   beforeAll(async () => {
     teardownSchema = await setUpTestSchema();
-    const user = await authStore.createUser({ email: `export-md-${Date.now()}@test.local`, name: 'Exporter', passwordHash: 'x', isAdmin: false });
+    const user = await authStore.createUser({ email: `export-md-${Date.now()}@test.local`, name: 'Exporter', isAdmin: false });
     userId = user.id;
     const created = await storage.createSpace(`Export MD ${Date.now()}`, userId);
     space = created.slug;
@@ -242,7 +242,7 @@ describe('R23 export — markdown assembly (real PG + real files)', () => {
       expect(capped.truncation).toMatchObject({ reason: 'pages', omittedPages: 2 });
 
       const out = await assembleMarkdown(capped, { baseUrl: BASE });
-      expect(out.markdown).toContain('<!-- folio-export: TRUNCATED (pages)');
+      expect(out.markdown).toContain('<!-- sotai-export: TRUNCATED (pages)');
       expect(out.markdown).toContain('2 page(s) omitted');
       expect(out.pageCount).toBe(3);
       expect(out.truncation?.reason).toBe('pages');
@@ -259,7 +259,7 @@ describe('R23 export — markdown assembly (real PG + real files)', () => {
       const out = await assembleMarkdown(await collectSubtree(bigRoot), { baseUrl: BASE, maxBytes: 6000 });
       expect(out.pageCount).toBe(1); // root always goes in whole; the rest didn't fit
       expect(out.truncation).toMatchObject({ reason: 'bytes', omittedPages: 2 });
-      expect(out.markdown).toContain('<!-- folio-export: TRUNCATED (bytes)');
+      expect(out.markdown).toContain('<!-- sotai-export: TRUNCATED (bytes)');
 
       await deletePageTree(bigRoot);
     });
@@ -286,7 +286,7 @@ describe('R23 export — markdown assembly (real PG + real files)', () => {
       const out = await assembleMarkdown(await collectSubtree(boardRoot), { baseUrl: BASE });
       const boardEntry = await entryFor(board.id);
 
-      // A board carries its title in the `folio-title` header comment (it has no
+      // A board carries its title in the `sotai-title` header comment (it has no
       // frontmatter and no H1) — before QA-3 creation never wrote one, so the title
       // fell back to the filename stem and this expected the slug. The section
       // heading and the image alt are both exactly that title.

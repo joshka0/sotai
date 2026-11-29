@@ -688,7 +688,7 @@ function collectBaseFence(doc: DocText, node: SyntaxNode, selection: readonly Sp
 }
 
 /**
- * Round 17: a table's `[//]: # (folio-table: …)` metadata line sits ABOVE the
+ * Round 17: a table's `[//]: # (sotai-table: …)` metadata line sits ABOVE the
  * table (markdown/tableSyntax.ts explains why that placement and no other), so
  * the block the widget replaces has to start there — otherwise the line would
  * hang above the grid as a stray paragraph and the next edit would rewrite the
@@ -739,7 +739,7 @@ function collectTable(doc: DocText, node: SyntaxNode, selection: readonly Span[]
   // A pipe table that markdown does not consider a table at all (lazy
   // continuation of an open callout/blockquote paragraph, owner report) keeps
   // its markdown source too — drawing a grid here is disagreeing with reading
-  // mode, which already marks this text `.folio-stray-table` instead.
+  // mode, which already marks this text `.sotai-stray-table` instead.
   if (isLazyBlockquoteContinuation(doc, node)) return;
   const first = doc.lineAt(node.from);
   const last = doc.lineAt(node.to);
@@ -890,7 +890,7 @@ const OPEN_ATTR = /(?:^|\s)open(?:\s|=|$)/i;
 
 /**
  * `<details>…</details>` without markdown blocks inside is left by CommonMark
- * as a single HTMLBlock. For Folio it is still an Expand, so it has to go
+ * as a single HTMLBlock. For Sotai it is still an Expand, so it has to go
  * through the same compact DetailsWidget, not the big universal HTML preview.
  */
 export function parseSelfContainedDetails(text: string): Omit<DetailsBlock, 'from' | 'to'> | null {

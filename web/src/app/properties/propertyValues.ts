@@ -1,4 +1,5 @@
 import type { PagePropertiesResponse, PageStatus, PropertyType } from '@shared/contracts';
+import { personUsernames } from '@shared/person';
 
 /**
  * Pure helpers behind the properties panel: which editor a value gets, how a value is
@@ -6,13 +7,13 @@ import type { PagePropertiesResponse, PageStatus, PropertyType } from '@shared/c
  * shows (the `labels:` synonym of `tags:`). No React, no I/O — unit-tested on their own.
  */
 
-export const PROPERTY_TYPES: readonly PropertyType[] = ['text', 'number', 'checkbox', 'date', 'datetime', 'list', 'tags', 'aliases'];
+export const PROPERTY_TYPES: readonly PropertyType[] = ['text', 'number', 'checkbox', 'date', 'datetime', 'list', 'tags', 'aliases', 'person'];
 
-/** The values `status:` takes when Folio writes it (pageStatusSchema); anything else is a "foreign value" the server reports. */
+/** The values `status:` takes when Sotai writes it (pageStatusSchema); anything else is a "foreign value" the server reports. */
 export const STATUS_VALUES: readonly PageStatus[] = ['draft', 'published', 'archived'];
 
 /** What the row renders for a value: one of the editors, or a read-only view. */
-export type EditorKind = 'text' | 'number' | 'checkbox' | 'date' | 'datetime' | 'chips' | 'status' | 'readonly';
+export type EditorKind = 'text' | 'number' | 'checkbox' | 'date' | 'datetime' | 'chips' | 'person' | 'status' | 'readonly';
 
 export type Properties = Record<string, unknown>;
 
@@ -34,22 +35,28 @@ export function isFlatList(value: unknown): value is (string | number | boolean)
  * fits it; a value that does not (a string under a `number` type, say) falls back to what
  * the value actually is, so nothing is ever coerced behind the user's back. Nested maps and
  * lists of maps stay read-only: the panel shows them as JSON and never rewrites them.
- * `status` gets Folio's draft / published / archived picker only where it is Folio's key
- * (`folioStatus`, from the server's `folioKeys`); in a vault it is edited like any other key.
+ * `status` gets Sotai's draft / published / archived picker only where it is Sotai's key
+ * (`sotaiStatus`, from the server's `sotaiKeys`); in a vault it is edited like any other key.
  */
-export function editorKindFor(key: string, type: PropertyType | undefined, value: unknown, folioStatus = true): EditorKind {
+export function editorKindFor(key: string, type: PropertyType | undefined, value: unknown, sotaiStatus = true): EditorKind {
   if (isPlainObject(value)) return 'readonly';
+
   if (Array.isArray(value) && !isFlatList(value)) return 'readonly';
-  // `folioStatus` false: a light-footprint space (a vault), where `status` is an ordinary property (server folioKeys).
-  if (folioStatus && key === 'status' && (value === undefined || value === null || (typeof value === 'string' && (STATUS_VALUES as readonly string[]).includes(value)))) {
+
+  // `sotaiStatus` false: a light-footprint space (a vault), where `status` is an ordinary property (server sotaiKeys).
+  if (sotaiStatus && key === 'status' && (value === undefined || value === null || (typeof value === 'string' && (STATUS_VALUES as readonly string[]).includes(value)))) {
     return 'status';
   }
+
   switch (type) {
     case 'list':
     case 'tags':
     case 'aliases':
       // A comma-separated string under a list type (`tags: a, b`) is what Obsidian accepts too.
       if (Array.isArray(value) || typeof value === 'string' || value === null || value === undefined) return 'chips';
+      break;
+    case 'person':
+      if (Array.isArray(value) || typeof value === 'string' || value === null || value === undefined) return 'person';
       break;
     case 'checkbox':
       if (typeof value === 'boolean') return 'checkbox';
@@ -66,19 +73,26 @@ export function editorKindFor(key: string, type: PropertyType | undefined, value
     default:
       break;
   }
+
   if (Array.isArray(value)) return 'chips';
+
   if (typeof value === 'boolean') return 'checkbox';
+
   if (typeof value === 'number') return 'number';
+
   return 'text';
 }
 
 /** The chips a list-like value shows: an array as is, a string split on commas, nothing for null. */
 export function chipsOf(value: unknown, type?: PropertyType): string[] {
   if (Array.isArray(value)) return value.filter(isPrimitive).map((item) => String(item));
+
   if (typeof value === 'string') {
     const parts = type === 'tags' ? value.split(/[\s,]+/) : value.split(',');
+
     return parts.map((part) => part.trim()).filter(Boolean);
   }
+
   return [];
 }
 
@@ -90,14 +104,25 @@ const TAG_CHARS = /^[\p{L}\p{N}\p{M}_\-/]+$/u;
  */
 export function normalizeTagInput(raw: string): string | null {
   const tag = raw.trim().replace(/^#+/, '').trim().replace(/\/{2,}/g, '/').replace(/^\/+|\/+$/g, '').toLowerCase();
+
   if (!tag || !/\p{L}/u.test(tag) || !TAG_CHARS.test(tag)) return null;
+
   return tag;
 }
 
 /** A chip typed into a list-like property, normalized for its type; null when it is empty or not valid there. */
 export function normalizeChip(raw: string, type: PropertyType | undefined): string | null {
   if (type === 'tags') return normalizeTagInput(raw);
+
+  // A person is written `@username`; typed with or without the `@`.
+  if (type === 'person') {
+    const [username] = personUsernames(`@${raw.trim().replace(/^@+/, '')}`);
+
+    return username === undefined ? null : `@${username}`;
+  }
+
   const value = raw.trim();
+
   return value ? value : null;
 }
 
@@ -105,10 +130,13 @@ export function normalizeChip(raw: string, type: PropertyType | undefined): stri
 export function addChips(current: string[], raw: string, type: PropertyType | undefined): string[] {
   const separator = type === 'tags' ? /[\s,]+/ : /,/;
   const next = [...current];
+
   for (const piece of raw.split(separator)) {
     const chip = normalizeChip(piece, type);
+
     if (chip && !next.includes(chip)) next.push(chip);
   }
+
   return next;
 }
 
@@ -118,6 +146,7 @@ export function emptyValueFor(type: PropertyType): unknown {
     case 'list':
     case 'tags':
     case 'aliases':
+    case 'person':
       return [];
     case 'checkbox':
       return false;
@@ -133,8 +162,10 @@ export function emptyValueFor(type: PropertyType): unknown {
 /** A number input's text as the number to store; null for an empty or non-numeric field. */
 export function parseNumberInput(raw: string): number | null {
   const text = raw.trim();
+
   if (!text) return null;
   const value = Number(text);
+
   return Number.isFinite(value) ? value : null;
 }
 
@@ -142,6 +173,7 @@ export function parseNumberInput(raw: string): number | null {
 export function dateInputValue(value: unknown): string {
   if (typeof value !== 'string') return '';
   const match = /^(\d{4}-\d{2}-\d{2})(?:$|[T ])/.exec(value.trim());
+
   return match ? match[1] : '';
 }
 
@@ -149,17 +181,22 @@ export function dateInputValue(value: unknown): string {
 export function datetimeInputValue(value: unknown): string {
   if (typeof value !== 'string') return '';
   const match = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})/.exec(value.trim());
+
   return match ? `${match[1]}T${match[2]}` : '';
 }
 
 /** Structural equality for the JSON-ish values front matter holds. */
 export function sameValue(a: unknown, b: unknown): boolean {
   if (a === b) return true;
+
   if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((item, index) => sameValue(item, b[index]));
+
   if (isPlainObject(a) && isPlainObject(b)) {
     const keys = Object.keys(a);
+
     return keys.length === Object.keys(b).length && keys.every((key) => key in b && sameValue(a[key], b[key]));
   }
+
   return false;
 }
 
@@ -169,13 +206,14 @@ export function countProperties(properties: Properties, readOnly: readonly strin
 }
 
 /**
- * The map the panel shows. Folio only ever WRITES `tags:`; a page that still has the
+ * The map the panel shows. Sotai only ever WRITES `tags:`; a page that still has the
  * Obsidian synonym `labels:` and no `tags:` shows those labels as its `tags` row, so the
  * owner sees one tag list however the file spells it.
  */
 export function toDisplayProperties(properties: Properties): Properties {
   if ('tags' in properties || !('labels' in properties)) return properties;
   const { labels, ...rest } = properties;
+
   return { ...rest, tags: labels };
 }
 
@@ -188,8 +226,10 @@ export function toDisplayProperties(properties: Properties): Properties {
  */
 export function toWireProperties(display: Properties, original: Properties): Properties {
   if ('tags' in original || !('labels' in original) || !('tags' in display)) return display;
+
   if (!sameValue(display.tags, original.labels)) return display;
   const { tags: _tags, ...rest } = display;
+
   return { ...rest, labels: original.labels };
 }
 
@@ -201,16 +241,23 @@ export function editableProperties(wire: Properties, readOnly: readonly string[]
 /** The type a key shows with: the server's effective type, or the shape of the value when it has none. */
 export function effectiveType(key: string, value: unknown, types: PagePropertiesResponse['types']): PropertyType {
   const known = types[key];
+
   if (known) return known;
+
   if (Array.isArray(value)) return key === 'tags' ? 'tags' : 'list';
+
   if (typeof value === 'boolean') return 'checkbox';
+
   if (typeof value === 'number') return 'number';
+
   return 'text';
 }
 
 /** A property key someone typed: trimmed, 1–100 characters, no newline. */
 export function normalizeKeyInput(raw: string): string | null {
   const key = raw.trim();
+
   if (!key || key.length > 100 || /[\r\n]/.test(key)) return null;
+
   return key;
 }

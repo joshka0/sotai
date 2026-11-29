@@ -81,6 +81,7 @@ describe('boardOps.ts: applyBoardOps', () => {
     for (const el of laidOut.elements) {
       if (!el.containerId) continue;
       const container = byId.get(el.containerId)!;
+
       if (container.type === 'arrow') continue;
       expect(el.x).toBeGreaterThanOrEqual(container.x - 0.5);
       expect(el.y).toBeGreaterThanOrEqual(container.y - 0.5);
@@ -99,5 +100,6 @@ function onBoxEdge(pt: [number, number], box: ExcalidrawElement): boolean {
   const onBottom = Math.abs(pt[1] - (box.y + box.height)) < eps;
   const withinX = pt[0] >= box.x - eps && pt[0] <= box.x + box.width + eps;
   const withinY = pt[1] >= box.y - eps && pt[1] <= box.y + box.height + eps;
+
   return ((onLeft || onRight) && withinY) || ((onTop || onBottom) && withinX);
 }

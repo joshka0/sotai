@@ -2,11 +2,12 @@ import { CompletionContext, type Completion } from '@codemirror/autocomplete';
 import { EditorState, type Transaction, type TransactionSpec } from '@codemirror/state';
 import type { EditorView } from '@codemirror/view';
 import i18next from 'i18next';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { UI_LANGUAGES } from '../i18n/languages';
+import { loadLanguage } from '../i18n/load';
 import { NS } from './i18n';
 import { markdownEditorExtensions } from './markdown-setup';
-import { folioTooltipClass, rankBlockOptions, slashMenu } from './slash-menu';
+import { sotaiTooltipClass, rankBlockOptions, slashMenu } from './slash-menu';
 
 /** The «/» menu as it is offered at the end of `doc`. */
 function menuAt(doc: string) {
@@ -15,15 +16,20 @@ function menuAt(doc: string) {
     selection: { anchor: doc.length },
     extensions: [markdownEditorExtensions()],
   });
+
   const result = slashMenu(new CompletionContext(state, doc.length, false));
+
   if (!result) throw new Error(`no slash menu for ${JSON.stringify(doc)}`);
+
   return { state, result };
 }
 
 function optionNamed(doc: string, displayLabel: string) {
   const { state, result } = menuAt(doc);
   const option = result.options.find((item) => item.displayLabel === displayLabel);
+
   if (!option) throw new Error(`no entry labelled ${displayLabel}`);
+
   return { state, option, from: result.from, to: state.doc.length };
 }
 
@@ -35,6 +41,7 @@ function optionNamed(doc: string, displayLabel: string) {
 function apply(doc: string, displayLabel: string): EditorState {
   const { state, option, from, to } = optionNamed(doc, displayLabel);
   let applied = state;
+
   const view = {
     get state() {
       return applied;
@@ -50,13 +57,18 @@ function apply(doc: string, displayLabel: string): EditorState {
     from: number,
     to: number,
   ) => void;
+
   run(view, option, from, to);
+
   return applied;
 }
 
 afterEach(async () => {
   await i18next.changeLanguage('en');
 });
+
+// Every language is under test, and only English ships in the entry bundle.
+beforeAll(() => Promise.all(UI_LANGUAGES.map(loadLanguage)));
 
 describe('/expand', () => {
   const NAME = 'Expand';
@@ -81,6 +93,7 @@ describe('/expand', () => {
 
   it('translates the summary with the interface language', async () => {
     expect(apply('/exp', 'Expand').doc.toString()).toContain('<summary>Title</summary>');
+
     for (const lang of UI_LANGUAGES.filter((code) => code !== 'en')) {
       await i18next.changeLanguage(lang);
       const summary = i18next.t(`${NS}:slash.expand.summary`);
@@ -95,6 +108,7 @@ describe('/expand', () => {
     const { result } = menuAt('/e');
     const entry = result.options.find((option) => option.displayLabel === NAME);
     const names = UI_LANGUAGES.map((lng) => i18next.t(`${NS}:slash.expand.name`, { lng }));
+
     for (const word of [...names, NAME, 'details', 'collapse']) {
       expect(entry?.label).toContain(word);
     }
@@ -102,8 +116,8 @@ describe('/expand', () => {
 
   it('shows the markup it produces as the row hint', () => {
     const { option } = optionNamed('/e', NAME);
-    expect((option as { folio?: { hint?: string } }).folio?.hint).toBe('<details>');
-    expect((option as { folio?: { description?: string } }).folio?.description).toBe(
+    expect((option as { sotai?: { hint?: string } }).sotai?.hint).toBe('<details>');
+    expect((option as { sotai?: { description?: string } }).sotai?.description).toBe(
       i18next.t(`${NS}:slash.expand.description`),
     );
   });
@@ -126,6 +140,7 @@ describe('/link', () => {
     const { result } = menuAt('/l');
     const entry = result.options.find((option) => option.displayLabel === NAME);
     const names = UI_LANGUAGES.map((lng) => i18next.t(`${NS}:slash.link.name`, { lng }));
+
     for (const word of [...names, NAME, 'url', 'href']) {
       expect(entry?.label).toContain(word);
     }
@@ -137,33 +152,33 @@ describe('/columns', () => {
     for (const count of [2, 3, 4, 5]) {
       const state = apply(`/${count}`, `${count} columns`);
       const source = state.doc.toString();
-      expect(source).toContain('[//]: # (folio-table: layout=columns)');
+      expect(source).toContain('[//]: # (sotai-table: layout=columns)');
       const rows = source.split('\n').filter((line) => line.startsWith('|'));
       expect(rows[0].split('|').length - 2).toBe(count);
     }
   });
 });
 
-describe('folioTooltipClass', () => {
+describe('sotaiTooltipClass', () => {
   const classAt = (doc: string): string =>
-    folioTooltipClass(EditorState.create({ doc, selection: { anchor: doc.length } }));
+    sotaiTooltipClass(EditorState.create({ doc, selection: { anchor: doc.length } }));
 
   it('marks the mention palette', () => {
-    expect(classAt('ping @an')).toBe('cm-folio-completions cm-folio-mentions');
+    expect(classAt('ping @an')).toBe('cm-sotai-completions cm-sotai-mentions');
   });
 
   it('still marks the page and emoji palettes', () => {
-    expect(classAt('see [[dat')).toBe('cm-folio-completions cm-folio-pages');
-    expect(classAt('((sm')).toBe('cm-folio-completions cm-folio-emoji');
+    expect(classAt('see [[dat')).toBe('cm-sotai-completions cm-sotai-pages');
+    expect(classAt('((sm')).toBe('cm-sotai-completions cm-sotai-emoji');
   });
 
   it('answers the trigger closest to the caret', () => {
-    expect(classAt('[[page @an')).toBe('cm-folio-completions cm-folio-mentions');
-    expect(classAt('@ann [[dat')).toBe('cm-folio-completions cm-folio-pages');
+    expect(classAt('[[page @an')).toBe('cm-sotai-completions cm-sotai-mentions');
+    expect(classAt('@ann [[dat')).toBe('cm-sotai-completions cm-sotai-pages');
   });
 
   it('leaves a plain block menu unqualified', () => {
-    expect(classAt('/tab')).toBe('cm-folio-completions');
+    expect(classAt('/tab')).toBe('cm-sotai-completions');
   });
 });
 

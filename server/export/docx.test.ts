@@ -10,20 +10,21 @@
 import JSZip from 'jszip';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { encodeScenePayload } from '../confluenceWhiteboard.js';
-import * as authStore from '../auth/store.js';
+import * as authStore from '../fixture.js';
 import { setUpTestSchema, deleteTestSpace } from '../db/testSchema.js';
-import * as storage from '../storage.js';
+import * as storage from '../fixture.js';
 import { singlePage } from './collect.js';
 import { renderDocx } from './docx.js';
 import { assembleMarkdown } from './markdown.js';
 import { closeBrowser, findChromium } from './pdf.js';
 
-const BASE = 'https://folio.example.com';
+const BASE = 'https://sotai.example.com';
 
 async function openDocx(buf: Buffer): Promise<{ documentXml: string; mediaFiles: string[] }> {
   const zip = await JSZip.loadAsync(buf);
   const documentXml = await zip.file('word/document.xml')!.async('string');
   const mediaFiles = Object.keys(zip.files).filter((n) => n.startsWith('word/media/'));
+
   return { documentXml, mediaFiles };
 }
 
@@ -34,7 +35,7 @@ describe('R23 export — DOCX', () => {
 
   beforeAll(async () => {
     teardownSchema = await setUpTestSchema();
-    const user = await authStore.createUser({ email: `export-docx-${Date.now()}@test.local`, name: 'Docx', passwordHash: 'x', isAdmin: false });
+    const user = await authStore.createUser({ email: `export-docx-${Date.now()}@test.local`, name: 'Docx', isAdmin: false });
     const created = await storage.createSpace(`Export DOCX ${Date.now()}`, user.id);
     space = created.slug;
     chromium = await findChromium();
@@ -124,10 +125,12 @@ describe('R23 export — DOCX', () => {
     if (!chromium) {
       // eslint-disable-next-line no-console
       console.warn('[R23] no system chromium — the DOCX board-rasterization test is skipped (set CHROMIUM_PATH to run it)');
+
       return ctx.skip();
     }
 
     const board = await storage.createPage({ space, parentPath: '', title: `Docx Board ${Date.now()}`, kind: 'board' });
+
     const scene = {
       type: 'excalidraw',
       version: 2,
@@ -136,6 +139,7 @@ describe('R23 export — DOCX', () => {
       appState: {},
       files: {},
     };
+
     await storage.writeBoardSvg(
       board.id,
       `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="60" viewBox="0 0 120 60"><metadata><!-- payload-start -->${encodeScenePayload(

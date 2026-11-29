@@ -1,6 +1,6 @@
 /**
  * Writing a base's `.base` file (Obsidian Bases, 16.10.2026) — the one write path of PUT /api/pages/:id/base
- * (bases/routes.ts) and of the MCP save_base tool: the etag check, the size cap and the validity check run under the
+ * (bases/routes.ts) and of the MCP sotai_save_base tool: the etag check, the size cap and the validity check run under the
  * space lock, in the same transform, so a file that does not parse is never written.
  */
 import { createHash } from 'node:crypto';
@@ -25,6 +25,7 @@ export class BaseConflictError extends HttpError {
 
 export function sourceResponse(text: string, canEdit: boolean): BaseSourceResponse {
   const parsed = parseBaseConfig(text);
+
   return { source: text, etag: baseEtag(text), config: parsed.config, ...(parsed.error ? { error: parsed.error } : {}), canEdit };
 }
 
@@ -45,9 +46,12 @@ export async function writeBase(
   return storage.writeBaseRaw(id, (current) => {
     if (body.etag !== undefined && body.etag !== baseEtag(current)) throw new BaseConflictError(sourceResponse(current, true));
     const next = body.config ? updateBaseSource(current, body.config) : (body.source as string);
+
     if (next.length > BASE_MAX_BYTES) throw badRequest('the base file would be too large');
     const check = parseBaseConfig(next);
+
     if (check.error) throw badRequest(`not a valid base: ${baseErrorText(check.error)}`);
+
     return next;
   });
 }

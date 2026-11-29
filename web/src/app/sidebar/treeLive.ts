@@ -4,7 +4,7 @@ import type { QueryClient } from '@tanstack/react-query';
  * The client half of the live "tree changed" signal (server/treeSignal.ts
  * explains the whole mechanism). The server sends a bare
  * `{ type: 'tree', space, v }` frame over the `/events` socket that
- * NotificationsHost already keeps open; this file turns it into a refetch of
+ * the session subscription keeps open; this file turns it into a refetch of
  * the `['tree', space]` query — the same cache entry the sidebar, breadcrumbs,
  * starred list, quick switcher and move/copy dialogs share, so they all catch
  * up from one request.
@@ -45,16 +45,20 @@ const pendingByClient = new Map<QueryClient, Map<string, ReturnType<typeof setTi
 /** Refetch the tree of `space` soon (not now), once, however many signals arrive in the meantime. */
 export function requestTreeRefresh(queryClient: QueryClient, space: string): void {
   let pending = pendingByClient.get(queryClient);
+
   if (!pending) {
     pending = new Map();
     pendingByClient.set(queryClient, pending);
   }
+
   const waits = pending;
+
   if (waits.has(space)) return;
   waits.set(
     space,
     setTimeout(() => {
       waits.delete(space);
+
       if (waits.size === 0) pendingByClient.delete(queryClient);
       void queryClient.invalidateQueries({ queryKey: ['tree', space] });
     }, Math.random() * TREE_REFRESH_JITTER_MS),
@@ -69,14 +73,20 @@ export function requestTreeRefresh(queryClient: QueryClient, space: string): voi
  */
 export function requestAllTreeRefresh(queryClient: QueryClient): void {
   void queryClient.invalidateQueries({ queryKey: ['tree'], refetchType: 'none' });
+
   for (const query of queryClient.getQueryCache().findAll({ queryKey: ['tree'], type: 'active' })) {
     const space = query.queryKey[1];
+
     if (typeof space === 'string') requestTreeRefresh(queryClient, space);
   }
 }
 
-/** Forget every wait that has not fired yet — the host unmounting, and tests. */
-export function cancelPendingTreeRefreshes(): void {
-  for (const waits of pendingByClient.values()) for (const timer of waits.values()) clearTimeout(timer);
-  pendingByClient.clear();
+/** Forget one client's waits on unmount, or every wait when resetting the store. */
+export function cancelPendingTreeRefreshes(client?: QueryClient): void {
+  const clients = client ? [client] : [...pendingByClient.keys()];
+
+  for (const target of clients) {
+    for (const timer of pendingByClient.get(target)?.values() ?? []) clearTimeout(timer);
+    pendingByClient.delete(target);
+  }
 }

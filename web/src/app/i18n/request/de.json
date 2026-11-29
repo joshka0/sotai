@@ -1,0 +1,18 @@
+{
+  "errors": {
+    "writeOutcomeUnknown": "Die Server-Antwort ging verloren. Die Änderung wurde möglicherweise übernommen. Überprüfen Sie den aktuellen Stand, bevor Sie es erneut versuchen.",
+    "expectedPrincipal": "Ihre Anmeldung hat sich geändert. Diese Anfrage wurde nicht ausgeführt. Laden Sie die Seite neu, um fortzufahren."
+  },
+  "auth": {
+    "principalChanged": "Ihre Anmeldung hat sich geändert. Laden Sie die Seite neu, um fortzufahren.",
+    "reload": "Neu laden"
+  },
+  "offlineOwnership": {
+    "retained": "Offline-Arbeit bleibt erhalten",
+    "foreign": "Offline-Arbeit eines anderen Kontos bleibt auf diesem Gerät erhalten (Datensätze: {{count}}). Melden Sie sich mit diesem Konto an, um sie zu synchronisieren.",
+    "unowned": "Ältere Offline-Arbeit ist keinem Konto zugeordnet (Datensätze: {{count}}). Sie bleibt auf diesem Gerät erhalten und wird nicht automatisch synchronisiert.",
+    "legacy": "Ältere Editor-Daten bleiben auf diesem Gerät erhalten (Datenbanken: {{count}}). Sie werden nicht automatisch geladen oder synchronisiert.",
+    "unavailable": "Der aufbewahrte Offline-Speicher konnte nicht geprüft werden. Ältere Arbeit wurde weder geladen noch gesendet.",
+    "signedOut": "Sie haben nicht synchronisierte Arbeit aus dem Konto, von dem Sie sich abgemeldet haben (Datensätze: {{count}}). Sie bleibt in diesem Tab. Die Anmeldung öffnet eine neue Seite und kann Arbeit verwerfen, die nur im Arbeitsspeicher liegt."
+  }
+}

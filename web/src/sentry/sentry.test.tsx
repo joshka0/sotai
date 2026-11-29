@@ -11,11 +11,31 @@ import i18next from 'i18next';
 import type { SentryWebConfig, User } from '@shared/contracts';
 import { SettingsProvider } from '../app/settings';
 import { ToastProvider } from '../app/ui/Toast';
-import { AuthProvider } from '../app/auth/AuthProvider';
-import { UserMenu } from '../app/auth/UserMenu';
 import { ReportProblemDialog } from '../app/feedback/ReportProblemDialog';
 import { ErrorBoundary } from '../app/ui/ErrorBoundary';
-import { SentryHost } from './SentryHost';
+import { useEffect } from 'react';
+import { startApplication } from '../app/fk/root/program';
+import { signedInFixture } from '../app/fk/root/acceptance.steps';
+import { jsonResponse as serverResponse } from '../app/fk/network.steps';
+import { startWorld } from '../app/spaceHome/page/world.steps';
+import { openUserMenu } from '../app/sidebar/page/language.steps';
+import { installDialogShim } from '../app/folder/page/runtime.steps';
+
+const rootDisposals: Promise<void>[] = [];
+
+function RootSession() {
+  useEffect(() => {
+    window.history.replaceState(null, '', '/import/job-a');
+    const wrapper = document.createElement('div');
+    const host = document.createElement('div'); host.id = 'sentry-root-fixture'; wrapper.append(host); document.body.append(wrapper);
+    const application = startApplication(host);
+
+    return () => { rootDisposals.push(application.dispose().finally(() => wrapper.remove())); };
+  }, []);
+
+  return null;
+}
+
 import { __resetSentryForTests, browserName, captureError, describePath, initSentry, isSentryEnabled, lastSentryEventId, sendFeedback } from '.';
 import '../app/i18n/register';
 
@@ -29,10 +49,12 @@ const sdk = vi.hoisted(() => ({
   breadcrumbsIntegration: vi.fn(() => ({ name: 'Breadcrumbs' })),
   browserTracingIntegration: vi.fn(() => ({ name: 'BrowserTracing' })),
 }));
+
 vi.mock('@sentry/react', () => sdk);
 
 const CONFIG: SentryWebConfig = { dsn: 'https://k@o1.ingest.de.sentry.io/1', environment: 'test', release: 'abc1234', tracesSampleRate: 0.1 };
-const USER: User = { id: 'u1', email: 'ann@folio.local', name: 'Anna Lee', isAdmin: false, createdAt: '2024-01-01T00:00:00.000Z', username: 'ann' };
+
+const USER: User = { id: 'u1', email: 'ann@sotai.local', name: 'Anna Lee', isAdmin: false, createdAt: '2024-01-01T00:00:00.000Z', username: 'ann' };
 
 beforeEach(async () => {
   __resetSentryForTests();
@@ -40,8 +62,10 @@ beforeEach(async () => {
   sdk.lastEventId.mockReturnValue('evt-123');
   await i18next.changeLanguage('en');
 });
-afterEach(() => {
+
+afterEach(async () => {
   cleanup();
+  await Promise.all(rootDisposals.splice(0));
   vi.unstubAllGlobals();
 });
 
@@ -53,8 +77,10 @@ function stubFetch(sentry?: SentryWebConfig) {
   vi.stubGlobal(
     'fetch',
     vi.fn((url: string) => {
-      if (url === '/api/auth/state') return Promise.resolve(jsonResponse({ needsSetup: false, user: USER, memberships: {}, google: false, ...(sentry ? { sentry } : {}) }));
+      if (url === '/api/auth/state') return Promise.resolve(jsonResponse({ signIn: { microsoft: false, bootstrap: false }, user: USER, memberships: {}, ...(sentry ? { sentry } : {}) }));
+
       if (url === '/api/me/stars') return Promise.resolve(jsonResponse({ spaces: [], pages: [], emojis: [] }));
+
       return Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve({ error: 'x' }) });
     }),
   );
@@ -62,6 +88,7 @@ function stubFetch(sentry?: SentryWebConfig) {
 
 function wrap(ui: React.ReactNode, path = '/') {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
   return render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={[path]}>
@@ -104,9 +131,11 @@ describe('initSentry', () => {
     await waitFor(() => expect(sdk.init).toHaveBeenCalled());
     await waitFor(() => expect(sdk.addEventProcessor).toHaveBeenCalled());
     vi.spyOn(console, 'error').mockImplementation(() => {});
+
     const Boom = () => {
       throw new Error('render failed');
     };
+
     render(
       <ErrorBoundary fallback={() => <p>crashed</p>}>
         <Boom />
@@ -117,10 +146,10 @@ describe('initSentry', () => {
   });
 });
 
-describe('SentryHost', () => {
+describe('Foldkit root reporting', () => {
   it('stays off when the server sends no sentry config', async () => {
     stubFetch(undefined);
-    wrap(<SentryHost />);
+    wrap(<RootSession />);
     await waitFor(() => expect((fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.length).toBeGreaterThan(0));
     await Promise.resolve();
     expect(sdk.init).not.toHaveBeenCalled();
@@ -129,38 +158,37 @@ describe('SentryHost', () => {
 
   it('starts from the auth state and tags the user by id only', async () => {
     stubFetch(CONFIG);
-    wrap(<SentryHost />);
+    wrap(<RootSession />);
     await waitFor(() => expect(sdk.init).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(sdk.setUser).toHaveBeenCalledWith({ id: 'u1' }));
   });
 });
 
 describe('the user menu', () => {
-  async function openMenu() {
-    fireEvent.click(await screen.findByRole('button', { name: 'User menu' }));
-    await screen.findByRole('menuitem', { name: 'Settings' });
-  }
-  const menu = () =>
-    wrap(
-      <AuthProvider>
-        <UserMenu />
-      </AuthProvider>,
-    );
+  /** The shipped root on a fake server that sends the signed-in user and, when given, the Sentry config. */
+  const world = (sentry?: SentryWebConfig) => startWorld({ handlers: { 'GET /api/auth/state': () => serverResponse({ ...signedInFixture, user: USER, memberships: { eng: 'editor' }, ...(sentry ? { sentry } : {}) }) } });
 
   it('has no "Report a problem" without a DSN', async () => {
-    stubFetch(undefined);
-    menu();
-    await openMenu();
-    expect(screen.queryByRole('menuitem', { name: 'Report a problem' })).toBeNull();
+    const app = world(undefined);
+
+    try {
+      const items = await openUserMenu();
+      expect(items).toContain('Settings');
+      expect(items).not.toContain('Report a problem');
+    } finally { await app.dispose(); }
   });
 
   it('offers it when error reporting is on, and opens the dialog', async () => {
-    stubFetch(CONFIG);
     initSentry(CONFIG);
-    menu();
-    await openMenu();
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Report a problem' }));
-    expect(await screen.findByRole('dialog', { name: 'Report a problem' })).toBeTruthy();
+    await waitFor(() => expect(sdk.init).toHaveBeenCalled());
+    installDialogShim();
+    const app = world(CONFIG);
+
+    try {
+      expect(await openUserMenu()).toContain('Report a problem');
+      fireEvent.click(await screen.findByRole('menuitem', { name: 'Report a problem' }));
+      expect(await screen.findByRole('dialog', { name: 'Report a problem' })).toBeTruthy();
+    } finally { await app.dispose(); }
   });
 });
 
@@ -179,7 +207,7 @@ describe('the report dialog', () => {
     expect(params).toMatchObject({
       message: 'The table does not save',
       associatedEventId: 'evt-123',
-      source: 'folio-report-problem',
+      source: 'sotai-report-problem',
       tags: { page_kind: 'page', page_id: '01HPAGE', space: 'eng', release: 'abc1234' },
     });
     expect(params.url).toMatch(/\/s\/eng\/p\/01HPAGE$/);

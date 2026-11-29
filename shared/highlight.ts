@@ -56,6 +56,7 @@ export function isHighlightColor(value: string): value is HighlightColor {
  */
 export function resolveHighlightColor(token: string | null | undefined): HighlightColor {
   if (token && isHighlightColor(token)) return token;
+
   return DEFAULT_HIGHLIGHT_COLOR;
 }
 
@@ -63,12 +64,12 @@ export function resolveHighlightColor(token: string | null | undefined): Highlig
  * The class names a highlight span renders as, everywhere: reading mode,
  * and (kept here for the editor to reuse later, so the two sides never
  * invent different class names) any live-preview surface. Always both
- * `folio-hl` (the shared base — hover affordances, print rules, … can hang
- * off just this one) and `folio-hl-<token>` (the actual colour), even for
- * the default: `folio-hl folio-hl-yellow`, never a bare `folio-hl`.
+ * `sotai-hl` (the shared base — hover affordances, print rules, … can hang
+ * off just this one) and `sotai-hl-<token>` (the actual colour), even for
+ * the default: `sotai-hl sotai-hl-yellow`, never a bare `sotai-hl`.
  */
 export function highlightClass(token: string | null | undefined): string {
-  return `folio-hl folio-hl-${resolveHighlightColor(token)}`;
+  return `sotai-hl sotai-hl-${resolveHighlightColor(token)}`;
 }
 
 /* --------------------------------------------------------------- regex pieces */
@@ -114,7 +115,7 @@ export const HIGHLIGHT_RE = /(?<!=)==(?!=)(\S(?:[^\n]*?\S)?|\S)(?<!=)==(?!=)(?:\
 
 /** A resolved highlight span: its content, and the colour it renders as. */
 export interface HighlightGroup<TNode> {
-  readonly kind: 'folio-highlight-group';
+  readonly kind: 'sotai-highlight-group';
   readonly token: HighlightColor;
   readonly children: readonly HighlightItem<TNode>[];
 }
@@ -123,7 +124,7 @@ export interface HighlightGroup<TNode> {
 export type HighlightItem<TNode> = TNode | HighlightGroup<TNode>;
 
 export function isHighlightGroup<TNode>(item: HighlightItem<TNode>): item is HighlightGroup<TNode> {
-  return typeof item === 'object' && item !== null && (item as { kind?: unknown }).kind === 'folio-highlight-group';
+  return typeof item === 'object' && item !== null && (item as { kind?: unknown }).kind === 'sotai-highlight-group';
 }
 
 /** How `splitHighlightMarkers` reads/builds the one node type it actually understands: plain text. Everything else is an opaque atom to it. */
@@ -163,12 +164,15 @@ export function splitHighlightMarkers<TNode extends { type: string }>(
   type Atom = { kind: 'text'; value: string } | { kind: 'marker' } | { kind: 'node'; item: HighlightItem<TNode> };
 
   const atoms: Atom[] = [];
+
   for (const item of nodes) {
     const text = isHighlightGroup(item) ? undefined : adapter.getText(item);
+
     if (text === undefined) {
       atoms.push({ kind: 'node', item });
       continue;
     }
+
     for (const piece of text.split(HIGHLIGHT_MARKER_SPLIT_RE)) {
       if (piece === '') continue;
       atoms.push(piece === '==' ? { kind: 'marker' } : { kind: 'text', value: piece });
@@ -177,12 +181,17 @@ export function splitHighlightMarkers<TNode extends { type: string }>(
 
   const canOpen = (m: number): boolean => {
     const next = atoms[m + 1];
+
     if (!next) return false;
+
     return next.kind === 'text' ? next.value.length > 0 && !/^\s/.test(next.value) : true;
   };
+
   const canClose = (m: number): boolean => {
     const prev = atoms[m - 1];
+
     if (!prev) return false;
+
     return prev.kind === 'text' ? prev.value.length > 0 && !/\s$/.test(prev.value) : true;
   };
 
@@ -193,20 +202,25 @@ export function splitHighlightMarkers<TNode extends { type: string }>(
     tokenStripAtomIdx?: number;
     tokenStripLen?: number;
   }
+
   const spans: Span[] = [];
   let openIdx: number | null = null;
+
   for (let m = 0; m < atoms.length; m++) {
     if (atoms[m].kind !== 'marker') continue;
+
     if (openIdx === null) {
       if (canOpen(m)) openIdx = m;
       continue;
     }
+
     if (m === openIdx + 1) {
       // Adjacent markers: zero-width content can't be a span. Drop the
       // earlier opener and see whether this one can open instead.
       openIdx = canOpen(m) ? m : null;
       continue;
     }
+
     if (!canClose(m)) continue; // trailing-whitespace content: stays open, this "==" is just literal content
     const next = atoms[m + 1];
     const annotationSource = next && next.kind === 'text' ? next.value : undefined;
@@ -226,40 +240,51 @@ export function splitHighlightMarkers<TNode extends { type: string }>(
   for (const span of spans) {
     if (span.tokenStripAtomIdx === undefined) continue;
     const atom = atoms[span.tokenStripAtomIdx];
+
     if (atom.kind === 'text') atom.value = atom.value.slice(span.tokenStripLen ?? 0);
   }
 
   const spanByOpen = new Map(spans.map((s) => [s.openIdx, s]));
   const out: HighlightItem<TNode>[] = [];
+
   const pushText = (list: HighlightItem<TNode>[], value: string): void => {
     if (value === '') return;
     const last = list[list.length - 1];
     const lastText = last !== undefined && !isHighlightGroup(last) ? adapter.getText(last) : undefined;
+
     if (lastText !== undefined) list[list.length - 1] = adapter.makeText(lastText + value);
     else list.push(adapter.makeText(value));
   };
 
   let i = 0;
+
   while (i < atoms.length) {
     const span = spanByOpen.get(i);
+
     if (span) {
       const children: HighlightItem<TNode>[] = [];
+
       for (let j = span.openIdx + 1; j < span.closeIdx; j++) {
         const atom = atoms[j];
+
         if (atom.kind === 'marker') pushText(children, '=='); // a failed inner close/open: literal content
         else if (atom.kind === 'text') pushText(children, atom.value);
         else children.push(atom.item);
       }
-      out.push({ kind: 'folio-highlight-group', token: span.token, children });
+
+      out.push({ kind: 'sotai-highlight-group', token: span.token, children });
       i = span.closeIdx + 1;
       continue;
     }
+
     const atom = atoms[i];
+
     if (atom.kind === 'marker') pushText(out, '==');
     else if (atom.kind === 'text') pushText(out, atom.value);
     else out.push(atom.item);
     i++;
   }
+
   return out;
 }
 
@@ -291,27 +316,35 @@ export function groupLegacyMarkupSpans<TNode extends { type: string }>(
   const out: HighlightItem<TNode>[] = [];
   let inSpan = false;
   let buffer: TNode[] = [];
+
   for (const node of nodes) {
     const tag = isMarkTag(node);
+
     if (tag === 'open') {
       if (!inSpan) {
         inSpan = true;
         buffer = [];
       } // a nested/duplicate opener before any close: stays part of the current span rather than starting a new one
+
       continue;
     }
+
     if (tag === 'close') {
       if (inSpan) {
-        out.push({ kind: 'folio-highlight-group', token: DEFAULT_HIGHLIGHT_COLOR, children: buffer });
+        out.push({ kind: 'sotai-highlight-group', token: DEFAULT_HIGHLIGHT_COLOR, children: buffer });
         inSpan = false;
         buffer = [];
       }
+
       continue;
     }
+
     if (inSpan) buffer.push(node);
     else out.push(node);
   }
+
   if (inSpan) out.push(...buffer); // unmatched opener: nothing to wrap it in, so its content still renders plain
+
   return out;
 }
 
@@ -343,27 +376,31 @@ function buildMarkElement(token: HighlightColor, children: ElementContent[]): El
 /** Bottom-up: turns the generic `HighlightItem` list back into real hast children, building one `mark` Element per resolved group. */
 function realizeHast(items: readonly HighlightItem<RootContent>[]): RootContent[] {
   const out: RootContent[] = [];
+
   for (const item of items) {
     if (isHighlightGroup(item)) out.push(buildMarkElement(item.token, realizeHast(item.children) as ElementContent[]));
     else out.push(item);
   }
+
   return out;
 }
 
 /** Depth-first, in place — same "rebuild this children array" shape used throughout web/src/markdown (mentions.ts's `walk`, collapsibleSections.ts's `groupSiblings`): precise control over how many nodes replace how many others, which a plain visit-and-mutate can't do when several siblings collapse into one. */
 function walkHast(children: RootContent[]): RootContent[] {
   const realized = realizeHast(splitHighlightMarkers(children, hastTextAdapter));
+
   for (const node of realized) {
     if (node.type === 'element' && !HAST_SKIP_TAGS.has(node.tagName)) {
       node.children = walkHast(node.children as RootContent[]) as ElementContent[];
     }
   }
+
   return realized;
 }
 
 /**
  * Rehype plugin: turns `==text==` / `==text=={.token}` into
- * `<mark class="folio-hl folio-hl-<token>">text</mark>` (default token
+ * `<mark class="sotai-hl sotai-hl-<token>">text</mark>` (default token
  * `yellow` when no `{.token}` is written). Existing `<mark>` elements —
  * legacy pages, already-parsed by rehype-raw by the time this runs — are
  * left completely untouched, both the element itself and its contents.

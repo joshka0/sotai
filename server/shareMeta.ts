@@ -1,3 +1,4 @@
+import { productName } from './theme/index.js';
 /**
  * Per-share-link Open Graph/title injection into the SPA's index.html — see
  * OWNER ASK 22.09.2026 (SEO extension: no per-page preview on shared links).
@@ -13,7 +14,7 @@
  *
  * The generic tags this builds on (title, description, og:*, twitter:*,
  * og:image) are written by pageMeta.ts into every index.html response; this
- * module then overrides the per-page ones. `lang="uk"` in web/index.html
+ * module then overrides the per-page ones. `lang="en"` in web/index.html
  * matches the app's own DEFAULT_LANG (web/src/i18n/index.ts); the runtime
  * sets documentElement.lang correctly, but a preview bot reads the raw HTML.
  *
@@ -37,7 +38,9 @@ const SHARE_ROUTE_RE = /^\/share\/([^/]+)(?:\/p\/([^/]+))?\/?$/;
 /** Matches only the two client routes App.tsx's AppRoutes mounts for a share visitor. */
 export function matchShareRoute(pathname: string): ShareRouteMatch | undefined {
   const m = SHARE_ROUTE_RE.exec(pathname);
+
   if (!m) return undefined;
+
   return { token: decodeURIComponent(m[1]), pageId: m[2] ? decodeURIComponent(m[2]) : undefined };
 }
 
@@ -70,16 +73,18 @@ export function excerptFromMarkdown(markdown: string, maxLen = 180): string {
     .replace(/[*_~]{1,3}/g, '') // emphasis/strikethrough markers
     .replace(/\s+/g, ' ')
     .trim();
+
   if (text.length <= maxLen) return text;
   const cut = text.slice(0, maxLen);
   const lastSpace = cut.lastIndexOf(' ');
   const trimmed = lastSpace > maxLen * 0.6 ? cut.slice(0, lastSpace) : cut;
+
   return `${trimmed.trim()}…`;
 }
 
 /** Replaces the first match of `re` in `html` with `replacement`, or appends nothing if absent. */
 function replaceTag(html: string, re: RegExp, replacement: string): string {
-  return re.test(html) ? html.replace(re, replacement) : html;
+  return re.test(html) ? html.replace(re, () => replacement) : html;
 }
 
 function injectShareMeta(html: string, title: string, description: string, url: string): string {
@@ -92,9 +97,10 @@ function injectShareMeta(html: string, title: string, description: string, url: 
   // property/name first) — regexes keyed on the attribute, never on the
   // content they currently hold, so this stays correct if that copy changes.
   let out = html;
-  out = replaceTag(out, /<title>[^<]*<\/title>/, `<title>${escTitle} · Folio</title>`);
+  out = replaceTag(out, /<title>[^<]*<\/title>/, `<title>${escTitle} · ${escapeHtmlAttr(productName())}</title>`);
   out = replaceTag(out, /<meta\s+property="og:title"[^>]*\/>/, `<meta property="og:title" content="${escTitle}" />`);
   out = replaceTag(out, /<meta\s+name="twitter:title"[^>]*\/>/, `<meta name="twitter:title" content="${escTitle}" />`);
+
   // Only when there IS an excerpt: a board indexes as unsearchable (storage's
   // rowToEntry maps `body` from `plain_text`, null for boards), and an empty
   // excerpt would otherwise overwrite the site-level description with
@@ -112,14 +118,18 @@ function injectShareMeta(html: string, title: string, description: string, url: 
       `<meta name="twitter:description" content="${escDescription}" />`,
     );
   }
+
   // A shared page has no preview image of its own, so the instance image stays
   // as a small thumbnail ("summary") instead of a large banner.
   out = replaceTag(out, /<meta\s+name="twitter:card"[^>]*\/>/, `<meta name="twitter:card" content="summary" />`);
 
   const ogUrlTag = `<meta property="og:url" content="${escUrl}" />`;
-  if (/<meta\s+property="og:url"[^>]*\/>/.test(out)) return out.replace(/<meta\s+property="og:url"[^>]*\/>/, ogUrlTag);
+
+  if (/<meta\s+property="og:url"[^>]*\/>/.test(out)) return out.replace(/<meta\s+property="og:url"[^>]*\/>/, () => ogUrlTag);
   const headClose = out.indexOf('</head>');
+
   if (headClose === -1) return out; // no recognizable <head> — nothing sane to inject into
+
   return `${out.slice(0, headClose)}    ${ogUrlTag}\n  ${out.slice(headClose)}`;
 }
 
@@ -135,19 +145,26 @@ function injectShareMeta(html: string, title: string, description: string, url: 
  */
 export async function renderShareIndexHtml(originalHtml: string, pathname: string, absoluteUrl: string): Promise<string> {
   const match = matchShareRoute(pathname);
+
   if (!match) return originalHtml;
+
   try {
     const scope = await resolveShareScope(match.token);
+
     if (!scope) return originalHtml;
     let entry = scope.root;
+
     if (match.pageId && match.pageId !== scope.root.id) {
       if (!scope.collected.ids.has(match.pageId)) return originalHtml;
       const child = await storage.getEntry(match.pageId);
+
       if (!child) return originalHtml;
       entry = child;
     }
-    const title = entry.title?.trim() || 'Folio';
-    const description = excerptFromMarkdown(entry.body ?? '');
+
+    const title = entry.title?.trim() || productName();
+    const description = entry.kind === 'doc' ? excerptFromMarkdown(entry.body ?? '') : '';
+
     return injectShareMeta(originalHtml, title, description, absoluteUrl);
   } catch {
     return originalHtml;

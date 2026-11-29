@@ -52,11 +52,11 @@ export function NoAccess({ space, page = false }: NoAccessProps) {
 
   return (
     <div className="flex h-full min-h-[60vh] flex-col items-center justify-center gap-3 p-8 text-center">
-      <Lock size={44} className="text-neutral-300 dark:text-neutral-700" aria-hidden="true" />
-      <h1 className="text-xl font-semibold text-neutral-700 dark:text-neutral-300">{t('routes.noAccess.title')}</h1>
-      <p className="max-w-sm text-sm text-neutral-500 dark:text-neutral-400">{message}</p>
+      <Lock size={44} className="text-muted dark:text-muted" aria-hidden="true" />
+      <h1 className="text-xl font-semibold text-foreground dark:text-muted">{t('routes.noAccess.title')}</h1>
+      <p className="max-w-sm text-sm text-muted dark:text-muted">{message}</p>
       {canRequest && space && <RequestAccessButton space={space} />}
-      <Link to="/" className="text-sm text-blue-600 underline underline-offset-2 dark:text-blue-400">
+      <Link to="/" className="text-sm text-accent underline underline-offset-2 dark:text-accent">
         {t('admin.backHome')}
       </Link>
     </div>

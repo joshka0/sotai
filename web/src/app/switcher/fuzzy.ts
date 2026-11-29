@@ -22,6 +22,7 @@ export interface FuzzyMatch {
 export function fuzzyMatch(query: string, target: string): FuzzyMatch {
   const q = query.trim().toLowerCase();
   const t = target.toLowerCase();
+
   if (q.length === 0) return { matched: true, score: 0 };
 
   let score = 0;
@@ -33,15 +34,18 @@ export function fuzzyMatch(query: string, target: string): FuzzyMatch {
     if (q[qi] !== t[ti]) continue;
 
     score += 1;
+
     if (prevMatchedTi === ti - 1) {
       consecutiveRun += 1;
       score += consecutiveRun * 3;
     } else {
       consecutiveRun = 0;
     }
+
     if (ti === 0 || /[\s\-_/]/.test(t[ti - 1]!)) {
       score += 5;
     }
+
     prevMatchedTi = ti;
     qi += 1;
   }
@@ -50,6 +54,7 @@ export function fuzzyMatch(query: string, target: string): FuzzyMatch {
 
   // Slight preference for shorter targets, all else equal — a tighter match.
   score += Math.max(0, 20 - t.length) * 0.1;
+
   return { matched: true, score };
 }
 
@@ -61,6 +66,7 @@ export function fuzzyMatch(query: string, target: string): FuzzyMatch {
  */
 export function fuzzyFilter<T>(query: string, items: readonly T[], getText: (item: T) => string): T[] {
   if (query.trim().length === 0) return [...items];
+
   return items
     .map((item, index) => ({ item, index, match: fuzzyMatch(query, getText(item)) }))
     .filter((entry) => entry.match.matched)

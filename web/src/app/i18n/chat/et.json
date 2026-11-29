@@ -1,0 +1,28 @@
+{
+  "assistant": {
+    "chat": {
+      "copy": "Kopeeri vastus",
+      "copyFailed": "Vastust ei saanud kopeerida.",
+      "scrollToBottom": "Keri viimase sõnumini",
+      "currentConversation": "Praegune vestlus",
+      "steps": {
+        "input": "Sisend",
+        "result": "Tulemus",
+        "error": "Viga",
+        "truncated": "Lühendatud: täisväärtus oli pikem.",
+        "reasoning": "Põhjendus",
+        "reasoningRunning": "Põhjendamine…"
+      },
+      "interactive": {
+        "label": "Interaktiivne vastus · liivakastis, see ei saa teie seanssi lugeda",
+        "stop": "Peata",
+        "stopped": "Interaktiivne vastus peatati.",
+        "building": "Loon interaktiivset vastust…",
+        "linkConfirm": "Kas avada see aadress uuel vahelehel?",
+        "linkRefused": "Keelatud: avanevad ainult http- ja https-lingid.",
+        "linkOpen": "Ava",
+        "linkCancel": "Loobu"
+      }
+    }
+  }
+}

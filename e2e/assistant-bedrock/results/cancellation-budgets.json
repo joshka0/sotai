@@ -1,0 +1,164 @@
+{
+  "results": [
+    {
+      "id": "R01",
+      "name": "immediate Stop before a provider response prevents later work",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "R02",
+      "name": "Stop during streamed text closes the SDK request without a retry",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "R03",
+      "name": "Stop before complete tool message suppresses dispatch and next request",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "R04",
+      "name": "Stop detaches a blocked real read_page and ignores its late result",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "R05",
+      "name": "completion, Stop and Off race to exactly one durable terminal state",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "R06",
+      "name": "owned Stop is idempotent; another owner and unknown run get 404",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "R08",
+      "name": "disabled user cannot start a later read_page/model step",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "R09",
+      "name": "subscriber pings cannot keep an idle provider alive",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "R14",
+      "name": "terminal cleanup releases active slot and prevents late provider work",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "R15",
+      "name": "two starts in one conversation have 409 exclusivity",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "R12.first",
+      "name": "oversized first agent rule refuses the first outbound request",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "R11.requests-24",
+      "name": "model request boundary is 24 with no automatic retry",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "R11.requests-25",
+      "name": "model request boundary is 24 with no automatic retry",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "R11.tools-64",
+      "name": "read_page tool-call boundary is 64",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "R11.tools-65",
+      "name": "read_page tool-call boundary is 64",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "R11.output",
+      "name": "reported usage cannot exceed the 4096-token request cap",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "R12",
+      "name": "serialized next request over one MiB is refused before send",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "R13.missing",
+      "name": "invalid usage cannot grant unlimited output reservations",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "R13.duplicate",
+      "name": "invalid usage cannot grant unlimited output reservations",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    },
+    {
+      "id": "R13.contradictory",
+      "name": "invalid usage cannot grant unlimited output reservations",
+      "status": "PASS",
+      "attempts": 1,
+      "receipt": "artifacts/1793161588894-41922/results.json",
+      "source": "88d6c71a3159e41fe5f3be648495530049b6fbc3"
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import { useApiErrorText } from '../errorText';
 import { Modal } from '../ui/Modal';
 import { LabeledInput } from '../ui/LabeledInput';
 import '../i18n/register';
+import { Checkbox } from '../ui/Checkbox';
 
 const FORM_ID = 'edit-user-form';
 
@@ -52,7 +53,7 @@ export function EditUserDialog({ user, onClose }: EditUserDialogProps) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md px-3 py-1.5 text-sm hover:bg-neutral-100 dark:hover:bg-neutral-800"
+            className="rounded-md px-3 py-1.5 text-sm hover:bg-surface-muted dark:hover:bg-surface-muted"
           >
             {t('ui.cancel')}
           </button>
@@ -60,7 +61,7 @@ export function EditUserDialog({ user, onClose }: EditUserDialogProps) {
             type="submit"
             form={FORM_ID}
             disabled={update.isPending || !name.trim()}
-            className="rounded-md bg-neutral-900 px-3 py-1.5 text-sm text-white disabled:opacity-50 dark:bg-white dark:text-neutral-900"
+            className="rounded-md bg-accent px-3 py-1.5 text-sm text-accent-foreground disabled:opacity-50 dark:bg-accent dark:text-accent-foreground"
           >
             {update.isPending ? t('admin.editUser.saving') : t('admin.editUser.save')}
           </button>
@@ -75,7 +76,7 @@ export function EditUserDialog({ user, onClose }: EditUserDialogProps) {
           update.mutate();
         }}
       >
-        <p className="text-neutral-500 dark:text-neutral-400">{user.email}</p>
+        <p className="text-muted dark:text-muted">{user.email}</p>
         <LabeledInput label={t('auth.name')} required autoFocus value={name} onChange={(e) => setName(e.target.value)} />
         <LabeledInput
           label={t('settings.username.label')}
@@ -86,7 +87,7 @@ export function EditUserDialog({ user, onClose }: EditUserDialogProps) {
           onChange={(e) => setUsername(e.target.value)}
         />
         {username.trim() !== '' && normalizeUsername(username) !== username.trim() && (
-          <p className="-mt-2 text-xs text-neutral-500 dark:text-neutral-400">
+          <p className="-mt-2 text-xs text-muted dark:text-muted">
             {t('settings.username.willBeSaved', { username: normalizeUsername(username) })}
           </p>
         )}
@@ -98,16 +99,10 @@ export function EditUserDialog({ user, onClose }: EditUserDialogProps) {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
-        <label className="flex items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300">
-          <input type="checkbox" checked={isAdmin} onChange={(e) => setIsAdmin(e.target.checked)} />
-          {t('admin.isAdmin')}
-        </label>
-        <label className="flex items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300">
-          <input type="checkbox" checked={disabled} onChange={(e) => setDisabled(e.target.checked)} />
-          {t('admin.editUser.disabled')}
-        </label>
+        <Checkbox checked={isAdmin} onChange={setIsAdmin} label={t('admin.isAdmin')} />
+        <Checkbox checked={disabled} onChange={setDisabled} label={t('admin.editUser.disabled')} />
         {update.isError && (
-          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+          <p role="alert" className="text-sm text-danger dark:text-danger">
             {errorText(update.error, 'admin.editUser.failed')}
           </p>
         )}

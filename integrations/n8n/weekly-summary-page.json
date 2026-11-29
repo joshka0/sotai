@@ -1,6 +1,6 @@
 {
-  "id": "FolioWeeklySum1",
-  "name": "Folio: weekly summary page",
+  "id": "SotaiWeeklySum1",
+  "name": "Sotai: weekly summary page",
   "nodes": [
     {
       "parameters": {
@@ -65,11 +65,11 @@
     {
       "parameters": {
         "serverTransport": "httpStreamable",
-        "endpointUrl": "https://your-folio.example.com/mcp",
+        "endpointUrl": "https://your-sotai.example.com/mcp",
         "authentication": "bearerAuth",
         "tool": {
           "__rl": true,
-          "value": "folio_table_query",
+          "value": "sotai_table_query",
           "mode": "id"
         },
         "inputMode": "json",
@@ -87,10 +87,10 @@
       "credentials": {
         "httpBearerAuth": {
           "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
-          "name": "Folio token"
+          "name": "Sotai token"
         }
       },
-      "notes": "Reads the rows whose \"opened\" column falls in the last 7 days. Needs a Folio token; read is enough here.",
+      "notes": "Reads the rows whose \"opened\" column falls in the last 7 days. Needs a Sotai token; read is enough here.",
       "notesInFlow": false
     },
     {
@@ -111,11 +111,11 @@
     {
       "parameters": {
         "serverTransport": "httpStreamable",
-        "endpointUrl": "https://your-folio.example.com/mcp",
+        "endpointUrl": "https://your-sotai.example.com/mcp",
         "authentication": "bearerAuth",
         "tool": {
           "__rl": true,
-          "value": "create_page",
+          "value": "sotai_create_page",
           "mode": "id"
         },
         "inputMode": "json",
@@ -129,14 +129,14 @@
         0
       ],
       "id": "ab7a1e01-e17e-40ec-bbf8-607c9591c4e5",
-      "name": "Create the page in Folio",
+      "name": "Create the page in Sotai",
       "credentials": {
         "httpBearerAuth": {
           "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
-          "name": "Folio token"
+          "name": "Sotai token"
         }
       },
-      "notes": "Needs a Folio token with the write scope. Creates a new page each week; the reply holds its id and link.",
+      "notes": "Needs a Sotai token with the write scope. Creates a new page each week; the reply holds its id and link.",
       "notesInFlow": false
     }
   ],
@@ -178,7 +178,7 @@
       "main": [
         [
           {
-            "node": "Create the page in Folio",
+            "node": "Create the page in Sotai",
             "type": "main",
             "index": 0
           }

@@ -28,6 +28,7 @@ export function fuzzyScore(query: string, text: string): number | null {
   for (const char of needle) {
     if (char === ' ') continue;
     const at = hay.indexOf(char, cursor);
+
     if (at < 0) return null;
 
     if (at === previous + 1) {
@@ -37,6 +38,7 @@ export function fuzzyScore(query: string, text: string): number | null {
       run = 0;
       score += 1;
     }
+
     if (at === 0) score += 12;
     else if (isWordStart(hay, at)) score += 6;
     score -= Math.min(at - cursor, 8);
@@ -44,5 +46,6 @@ export function fuzzyScore(query: string, text: string): number | null {
     previous = at;
     cursor = at + char.length;
   }
+
   return score;
 }

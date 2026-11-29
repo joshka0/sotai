@@ -9,6 +9,7 @@ function run(overrides: Partial<AssistantRunInfo> = {}): AssistantRunInfo {
     runMode: 'ask',
     status: 'running',
     step: null,
+    steps: [],
     text: '',
     seq: 3,
     error: null,

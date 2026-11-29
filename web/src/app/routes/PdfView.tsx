@@ -11,7 +11,7 @@ export interface PdfViewProps {
 
 /**
  * Read-only pdf page view. No editor, no live-edit toggle, no outline/notes
- * panel — a pdf is content Folio streams from the repo, never edits (see
+ * panel — a pdf is content Sotai streams from the repo, never edits (see
  * server/storage.ts's "PDF pages").
  *
  * Just the file, full height: «open in a new tab» and «download» live in the
@@ -26,8 +26,8 @@ export interface PdfViewProps {
  */
 export function PdfView({ pageId, title, version, src }: PdfViewProps) {
   return (
-    <div className="h-full bg-neutral-100 dark:bg-neutral-950">
-      <iframe src={src ?? api.pageFileUrl(pageId, false, version)} title={title} className="h-full w-full border-0 bg-white" />
+    <div className="h-full bg-surface-muted dark:bg-background">
+      <iframe src={src ?? api.pageFileUrl(pageId, false, version)} title={title} className="h-full w-full border-0 bg-surface" />
     </div>
   );
 }

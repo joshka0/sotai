@@ -1,0 +1,9 @@
+{
+  "pasteProps": {
+    "offer": "Der eingefügte Text hat Eigenschaften: {{keys}}.",
+    "add": "Zur Seite hinzufügen",
+    "added": "Eigenschaften zur Seite hinzugefügt.",
+    "failed": "Eigenschaften konnten nicht hinzugefügt werden: {{message}}",
+    "noRights": "Sie können die Eigenschaften dieser Seite nicht bearbeiten."
+  }
+}

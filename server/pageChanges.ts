@@ -1,3 +1,7 @@
+import * as resources from './authorization/resources.js';
+import * as authorization from './authorization/store.js';
+import { actorFor } from './authorization/identity.js';
+import type { Actor } from './authz/types.js';
 /**
  * A personal history of structural changes to pages, and undoing them safely.
  *
@@ -7,13 +11,13 @@
  * undo cannot silently overwrite a newer change by another user or by a sync.
  */
 import path from 'node:path';
-import type { PageChangeAction, PageChangeInfo, PageChangeState, PageMeta, User } from '../shared/contracts.js';
+import type { CreatePageBody, PageChangeAction, PageChangeInfo, PageChangeState, PageMeta, SavedPageMeta, User } from '../shared/contracts.js';
+import { createdMeta, savedMeta } from './content/savedPage.js';
 import { officeFormat } from '../shared/contracts.js';
 import * as storage from './storage.js';
 import type { PageIndexEntry } from './storage.js';
 import * as collab from './collab.js';
 import * as forms from './forms/service.js';
-import * as gitSync from './gitSync.js';
 import * as session from './auth/session.js';
 import * as trash from './trash/service.js';
 import { query, queryOne } from './db/pool.js';
@@ -35,8 +39,8 @@ function cleanDir(value: string): string {
 }
 
 function slugOf(entry: PageIndexEntry): string {
-  if (entry.isIndex) return path.posix.basename(entry.dirPath);
   const basename = path.posix.basename(entry.relPath);
+
   const extension =
     entry.kind === 'board'
       ? '.excalidraw.svg'
@@ -48,11 +52,10 @@ function slugOf(entry: PageIndexEntry): string {
             ? '.pdf'
             : entry.kind === 'office'
               ? `.${officeFormat(entry.relPath)}`
-              : entry.kind === 'canvas'
-                ? '.canvas'
               : entry.kind === 'base'
                 ? '.base'
                 : '.md';
+
   return basename.endsWith(extension) ? basename.slice(0, -extension.length) : basename;
 }
 
@@ -61,7 +64,7 @@ export function snapshotPageChange(entry: PageIndexEntry): PageChangeState {
   return {
     title: entry.title,
     path: entry.relPath,
-    parentPath: entry.isIndex ? cleanDir(path.posix.dirname(entry.dirPath)) : entry.dirPath,
+    parentPath: entry.dirPath,
     slug: slugOf(entry),
     updatedAt: entry.updatedAt,
   };
@@ -76,7 +79,9 @@ function toInfo(row: PageChangeRow): PageChangeInfo {
     after: row.after_state,
     at: new Date(row.created_at).toISOString(),
   };
+
   if (row.before_state) info.before = row.before_state;
+
   return info;
 }
 
@@ -114,12 +119,14 @@ export async function findTrashItemId(pageId: string): Promise<string | undefine
     `SELECT id::text FROM trash_items WHERE page_id = $1 ORDER BY deleted_at DESC LIMIT 1`,
     [pageId],
   );
+
   return row?.id;
 }
 
 /** The latest actions of the current user in the current space that have not been undone yet. */
 export async function listPageChanges(actorId: string, space: string, limit = 10): Promise<PageChangeInfo[]> {
   const safeLimit = Math.max(1, Math.min(20, Math.trunc(limit)));
+
   const rows = await query<PageChangeRow>(
     `SELECT id::text, actor_id, space_slug, page_id, action, before_state, after_state, created_at
        FROM page_change_history
@@ -128,30 +135,42 @@ export async function listPageChanges(actorId: string, space: string, limit = 10
       LIMIT $3`,
     [actorId, space, safeLimit],
   );
+
   return rows.map(toInfo);
 }
 
-async function renamePage(entry: PageIndexEntry, title: string): Promise<PageMeta> {
+async function renamePage(entry: PageIndexEntry, title: string, principal: Actor): Promise<void> {
   if (entry.kind === 'doc') {
-    return (await collab.applyH1Rename(entry.id, title))
-      ? storage.toPageMeta(await storage.requireEntry(entry.id))
-      : storage.renameDocDirect(entry.id, title);
-  }
-  if (entry.kind === 'table') {
-    return (await collab.applyH1Rename(entry.id, title))
-      ? storage.toPageMeta(await storage.requireEntry(entry.id))
-      : storage.renameTableFile(entry.id, title);
-  }
-  if (entry.kind === 'form') {
-    const result = await storage.renameFormDirect(entry.id, title);
-    // Undo must behave like the forward rename: the paired table's title
-    // follows too — best-effort, see forms.renamePairedTableBestEffort's
-    // doc comment.
+    if (!(await collab.applyH1Rename(entry.id, title))) await storage.renameDocDirect(entry.id, title);
+  } else if (entry.kind === 'table') {
+    if (!(await collab.applyH1Rename(entry.id, title))) await storage.renameTableFile(entry.id, title);
+  } else if (entry.kind === 'form') {
+    await storage.renameFormDirect(entry.id, title);
+    // Apply the same paired-table permission check as the forward rename.
     const formDoc = await storage.readFreshFormDoc(entry.id);
-    await forms.renamePairedTableBestEffort(entry, formDoc.table, title.trim());
-    return result;
+    await forms.renamePairedTableBestEffort(entry, formDoc.table, title.trim(), principal);
+  } else {
+    await storage.setBoardTitle(entry.id, title);
   }
-  return storage.setBoardTitle(entry.id, title);
+}
+
+/**
+ * POST /api/pages: the create and its `page.create` change commit in one authorization transaction. A new page is
+ * answered as its index shows it once that transaction indexed it (ADR 0025 R6); a replay answers as it did first.
+ */
+export async function createPageRecorded(principal: Actor, actorId: string, body: CreatePageBody, language: string | undefined): Promise<{ meta: SavedPageMeta; repeated: boolean }> {
+  const created = await authorization.transaction(async () => {
+    const page = await resources.createPage(principal, body, language);
+
+    if (!page.repeated) {
+      const after = snapshotPageChange(await storage.requireEntry(page.meta.id));
+      await recordPageChange(actorId, 'page.create', page.meta.id, page.meta.space, undefined, after);
+    }
+
+    return page;
+  });
+
+  return { meta: await createdMeta(created.meta, created.repeated), repeated: created.repeated };
 }
 
 function requireSame(actual: string, expected: string): void {
@@ -168,17 +187,19 @@ function requireSame(actual: string, expected: string): void {
  * most frequent case quickly and gives a clearer refusal to a user who has
  * no right to edit at all.
  */
-async function undoPageDelete(actor: User, space: string, row: PageChangeRow): Promise<{ undone: PageChangeInfo; page?: PageMeta }> {
+async function undoPageDelete(actor: User, space: string, row: PageChangeRow): Promise<Undone> {
   const role = await session.effectiveRole(actor, space);
+
   if (!session.roleAtLeast(role, 'editor')) throw forbidden('requires editor+ role on this space');
 
   const trashItemId = row.after_state.trashItemId;
+
   if (!trashItemId) throw conflict('this change cannot be undone');
 
   const author = { name: actor.name, email: actor.email };
-  gitSync.recordEditor(space, author);
 
   let restored;
+
   try {
     restored = await trash.restoreTrashItem(actor, trashItemId);
   } catch (error) {
@@ -188,12 +209,15 @@ async function undoPageDelete(actor: User, space: string, row: PageChangeRow): P
     throw error;
   }
 
-  const restoredEntry = await storage.requireEntry(restored.pageId);
-  const page = storage.toPageMeta(restoredEntry);
-
   await query('UPDATE page_change_history SET undone_at = now() WHERE id = $1 AND actor_id = $2 AND undone_at IS NULL', [row.id, actor.id]);
-  gitSync.noteActivity(space);
-  return { undone: toInfo(row), page };
+
+  return { undone: toInfo(row), page: storage.toPageMeta(await storage.requireEntry(restored.pageId)) };
+}
+
+/** An undo inside its transaction: the change, and the page as the transaction left it (answered after its index). */
+interface Undone {
+  undone: PageChangeInfo;
+  page?: PageMeta;
 }
 
 /**
@@ -202,53 +226,68 @@ async function undoPageDelete(actor: User, space: string, row: PageChangeRow): P
  * or stale one is stopped anyway by the check of the relevant field of the
  * current state.
  */
-export async function undoPageChange(actor: User, space: string, id: string): Promise<{ undone: PageChangeInfo; page?: PageMeta }> {
+export async function undoPageChange(actor: User, space: string, id: string, kernelActor?: Actor): Promise<{ undone: PageChangeInfo; page?: SavedPageMeta }> {
+  const { undone, page } = await undoInTransaction(actor, space, id, kernelActor);
+
+  // Read after the transaction, which indexed the pages it changed (ADR 0025 R6).
+  return page === undefined ? { undone } : { undone, page: await savedMeta(page.id, page) };
+}
+
+function undoInTransaction(actor: User, space: string, id: string, kernelActor?: Actor): Promise<Undone> {
+  return authorization.transaction(async () => {
+  const principal = kernelActor ?? await actorFor(actor);
+
   const row = await queryOne<PageChangeRow>(
     `SELECT id::text, actor_id, space_slug, page_id, action, before_state, after_state, created_at
        FROM page_change_history
       WHERE id = $1 AND actor_id = $2 AND space_slug = $3 AND undone_at IS NULL`,
     [id, actor.id, space],
   );
+
   if (!row) throw notFound('page change');
 
   if (row.action === 'page.delete') return undoPageDelete(actor, space, row);
 
   const entry = await storage.requireEntry(row.page_id);
   const role = await session.effectivePageRole(actor, entry);
+
   if (!session.roleAtLeast(role, 'editor')) throw forbidden('requires editor+ role on this page');
 
   const current = snapshotPageChange(entry);
   const author = { name: actor.name, email: actor.email };
-  gitSync.recordEditor(space, author);
-  let page: PageMeta | undefined;
+  let pageId: string | undefined;
 
   switch (row.action) {
     case 'page.rename':
       if (!row.before_state) throw conflict('this change cannot be undone');
       requireSame(current.title, row.after_state.title);
-      page = await renamePage(entry, row.before_state.title);
+      await renamePage(entry, row.before_state.title, principal);
+      pageId = entry.id;
       break;
     case 'page.move':
       if (!row.before_state) throw conflict('this change cannot be undone');
       requireSame(current.path, row.after_state.path);
-      page = await collab.movePage(entry.id, row.before_state.parentPath, author);
+      await resources.moveToParentPath(principal, entry.id, row.before_state.parentPath, actor);
+      pageId = entry.id;
       break;
     case 'page.slug':
       if (!row.before_state) throw conflict('this change cannot be undone');
       requireSame(current.path, row.after_state.path);
-      page = await collab.renamePageSlug(entry.id, row.before_state.slug, author);
+      await collab.renamePageSlug(entry.id, row.before_state.slug);
+      pageId = entry.id;
       break;
     case 'page.create':
     case 'page.copy':
       requireSame(current.path, row.after_state.path);
       requireSame(current.title, row.after_state.title);
       requireSame(current.updatedAt, row.after_state.updatedAt);
-      await storage.deletePage(entry.id, actor.id);
+      await resources.remove(principal, entry.id, actor);
       break;
   }
 
   await query('UPDATE page_change_history SET undone_at = now() WHERE id = $1 AND actor_id = $2 AND undone_at IS NULL', [row.id, actor.id]);
-  gitSync.noteActivity(space);
   const undone = toInfo(row);
-  return page ? { undone, page } : { undone };
+
+  return pageId === undefined ? { undone } : { undone, page: storage.toPageMeta(await storage.requireEntry(pageId)) };
+  });
 }

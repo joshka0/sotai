@@ -10,7 +10,7 @@ services:
     ports:
       - "127.0.0.1:5490:5432"
     volumes:
-      - folio-pg:/var/lib/postgresql/data
+      - sotai-pg:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U folio"]
       interval: 3s
@@ -25,17 +25,19 @@ services:
       - "127.0.0.1:6390:6379"
 
   minio:
-    image: minio/minio
+    profiles: [s3]
+    image: cgr.dev/chainguard/minio:latest
     command: server /data --console-address ":9101"
     environment:
-      MINIO_ROOT_USER: folio
-      MINIO_ROOT_PASSWORD: folio-minio-dev
+      MINIO_ROOT_USER: sotai
+      MINIO_ROOT_PASSWORD: sotai-minio-dev
     ports:
       - "127.0.0.1:9100:9000"
       - "127.0.0.1:9101:9101"
     volumes:
-      - folio-minio:/data
+      - sotai-minio:/data
+
 
 volumes:
-  folio-pg:
-  folio-minio:
+  sotai-pg:
+  sotai-minio:

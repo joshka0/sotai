@@ -30,12 +30,13 @@ import { ensureMentionIndex, mentionIndex, mentionName, onMentionsLoaded } from 
 
 /** Handle length bounds, mirroring `usernameSchema` in shared/contracts.ts. */
 export const MIN_HANDLE = 2;
+
 export const MAX_HANDLE = 32;
 
 /**
  * What may *not* sit in front of an `@` for it to open a mention: letters and
  * digits (mid-word), and the characters an e-mail address is made of — with
- * `a@b`, `team.lead@folio.dev` and `x-1@y` all landing on the same rule. Line
+ * `a@b`, `team.lead@sotai.dev` and `x-1@y` all landing on the same rule. Line
  * start, a space or ordinary punctuation (`(@ann)`, `«@ann»`) all pass.
  */
 const BLOCKED_BEFORE = /[\p{L}\p{N}_@.+-]/u;
@@ -67,13 +68,17 @@ export interface MentionToken {
 export function findMentionTokens(text: string): MentionToken[] {
   const tokens: MentionToken[] = [];
   HANDLE_IN_TEXT.lastIndex = 0;
+
   for (let match = HANDLE_IN_TEXT.exec(text); match; match = HANDLE_IN_TEXT.exec(text)) {
     const at = match.index;
+
     if (at > 0 && BLOCKED_BEFORE.test(text[at - 1])) continue;
     const handle = match[1].replace(TRAILING_PUNCTUATION, '');
+
     if (handle.length < MIN_HANDLE || handle.length > MAX_HANDLE) continue;
     tokens.push({ from: at, to: at + 1 + handle.length, handle: handle.toLowerCase() });
   }
+
   return tokens;
 }
 
@@ -120,9 +125,11 @@ function codeRanges(tree: Tree, from: number, to: number): Span[] {
     enter: (node) => {
       if (!CODE_NODES.has(node.name)) return true;
       spans.push({ from: node.from, to: node.to });
+
       return false;
     },
   });
+
   return spans;
 }
 
@@ -142,14 +149,19 @@ export function computeMentionSpecs({ doc, tree, ranges, lookup }: MentionScan):
     const skip = codeRanges(tree, range.from, range.to);
     const first = doc.lineAt(range.from).number;
     const last = doc.lineAt(range.to).number;
+
     for (let n = first; n <= last; n++) {
       const line = doc.line(n);
+
       for (const token of findMentionTokens(line.text)) {
         const from = line.from + token.from;
         const to = line.from + token.to;
+
         if (seen.has(from)) continue;
+
         if (overlaps(skip, from, to)) continue;
         const name = lookup(token.handle);
+
         if (name === undefined) continue; // unknown handle: plain text, as stored
         seen.add(from);
         specs.push({ from, to, handle: token.handle, name });
@@ -175,15 +187,19 @@ export function rankMentions(
   limit = 20,
 ): RankedMention[] {
   const ranked: RankedMention[] = [];
+
   for (const user of users) {
     const byName = fuzzyScore(query, user.name);
     const byHandle = byName === null ? fuzzyScore(query, user.username) : null;
     const score = byName ?? (byHandle === null ? null : byHandle - HANDLE_PENALTY);
+
     if (score !== null) ranked.push({ ...user, score });
   }
+
   ranked.sort(
     (a, b) => b.score - a.score || a.name.length - b.name.length || a.name.localeCompare(b.name),
   );
+
   return ranked.slice(0, limit);
 }
 
@@ -202,11 +218,16 @@ export interface MentionQuery {
  */
 export function findMentionQuery(before: string): MentionQuery | null {
   const at = before.lastIndexOf('@');
+
   if (at < 0) return null;
+
   if (at > 0 && BLOCKED_BEFORE.test(before[at - 1])) return null;
   const query = before.slice(at + 1);
+
   if (query.length > MAX_HANDLE) return null;
+
   if (!QUERY_CHARS.test(query)) return null;
+
   return { at, query };
 }
 
@@ -216,7 +237,7 @@ export function mentionText(user: Pick<MentionableUser, 'username'>): string {
 }
 
 interface MentionCompletion extends Completion {
-  folio?: { icon: IconName; description?: string };
+  sotai?: { icon: IconName; description?: string };
 }
 
 /** Typing `@` offers the people this space can mention. */
@@ -225,10 +246,13 @@ export async function mentionCompletions(
 ): Promise<CompletionResult | null> {
   const line = context.state.doc.lineAt(context.pos);
   const found = findMentionQuery(line.text.slice(0, context.pos - line.from));
+
   if (!found) return null;
 
   const { space, shareToken } = context.state.facet(pageContextFacet);
+
   if (!space) return null;
+
   // A share-link guest has no session, and GET /api/spaces/:space/mentionable
   // needs viewer+ — offering the palette would just 401. Same reasoning (and
   // same signal: shareToken's presence IS "no session here") as the skip in
@@ -237,15 +261,18 @@ export async function mentionCompletions(
 
   // Usually a cache hit; only the first `@` in a session waits for the request.
   let users = mentionIndex(space);
+
   if (users.length === 0) users = await ensureMentionIndex(space);
+
   if (context.aborted || users.length === 0) return null;
 
   const options: MentionCompletion[] = rankMentions(found.query, users).map((user) => ({
     label: user.username,
     displayLabel: user.name || mentionText(user),
     apply: mentionText(user),
-    folio: { icon: 'user', description: mentionText(user) },
+    sotai: { icon: 'user', description: mentionText(user) },
   }));
+
   if (options.length === 0) return null;
 
   return {
@@ -265,6 +292,7 @@ export const mentionsLoadedEffect = StateEffect.define<string>();
 
 function buildMentionDecorations(view: EditorView): DecorationSet {
   const { space } = view.state.facet(pageContextFacet);
+
   if (!space) return Decoration.none;
 
   const specs = computeMentionSpecs({
@@ -273,9 +301,10 @@ function buildMentionDecorations(view: EditorView): DecorationSet {
     ranges: view.visibleRanges,
     lookup: (handle) => mentionName(space, handle),
   });
+
   return Decoration.set(
     specs.map((spec) =>
-      Decoration.mark({ class: 'folio-mention', attributes: { title: spec.name } }).range(
+      Decoration.mark({ class: 'sotai-mention', attributes: { title: spec.name } }).range(
         spec.from,
         spec.to,
       ),
@@ -287,6 +316,7 @@ function buildMentionDecorations(view: EditorView): DecorationSet {
 /** Loads the list for whatever space the editor is showing now. */
 function ensureLoaded(view: EditorView): void {
   const { space, shareToken } = view.state.facet(pageContextFacet);
+
   if (space && !shareToken) void ensureMentionIndex(space);
 }
 

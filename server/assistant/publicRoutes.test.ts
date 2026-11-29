@@ -1,5 +1,5 @@
 /**
- * "Ask Folio AI" on a public site (publicRoutes.ts): an anonymous visitor asks
+ * "Ask Sotai AI" on a public site (publicRoutes.ts): an anonymous visitor asks
  * questions about ONE published space, as the built-in "Public visitor" system
  * user. The two things that must hold: the visitor never reads anything outside
  * the public page set of that one space, and never burns the admin's key
@@ -22,10 +22,12 @@
 import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import Fastify, { type FastifyInstance } from 'fastify';
-import * as fastifyCookieModule from '@fastify/cookie';
+import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PublicAssistantConversation, PublicAssistantRunStarted, User } from '../../shared/contracts.js';
+import { createPersonalToken } from '../auth/tokens.js';
+import { createTestSession } from '../auth/testSessions.js';
+import { RunWrites } from '../db/runWrites.js';
 
 // --- Mocks (hoisted above the imports below) ---------------------------------
 
@@ -35,25 +37,31 @@ const sdkMock = vi.hoisted(() => {
     wait: async () => ({ status: 'finished', result: 'Stub reply' }),
     cancel: async () => {},
   };
+
   const prompts: string[] = [];
   const agentKeys: string[] = [];
+
   const agent = {
     reload: async () => {},
     send: vi.fn(async (prompt: string) => {
       prompts.push(prompt);
+
       return run;
     }),
     close: async () => {},
   };
+
   return {
     prompts,
     agentKeys,
     resume: vi.fn(async (_id: string, options: { apiKey: string }) => {
       agentKeys.push(options.apiKey);
+
       return agent;
     }),
     create: vi.fn(async (options: { apiKey: string }) => {
       agentKeys.push(options.apiKey);
+
       return agent;
     }),
     configure: vi.fn(),
@@ -65,79 +73,77 @@ vi.mock('@cursor/sdk', () => ({
   JsonlLocalAgentStore: class {},
   Agent: { resume: sdkMock.resume, create: sdkMock.create },
 }));
+
 // Writes ~/.cursor/cli-config.json — must never run from a test.
 vi.mock('./cursorCliConfig.js', () => ({ ensureAssistantCursorPermissions: vi.fn() }));
 
 // cursorRuntime.ts gates on Node >= 22.13; the SDK is mocked, so fake the version on an older Node.
 const realNodeVersions = process.versions;
+
 {
   const [major = 0, minor = 0] = process.versions.node.split('.').map(Number);
+
   if (major < 22 || (major === 22 && minor < 13)) {
     Object.defineProperty(process, 'versions', { value: { ...process.versions, node: '22.13.0' }, configurable: true });
   }
 }
 
-const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'folio-public-assistant-ws-'));
-const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), 'folio-public-assistant-state-'));
+const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'sotai-public-assistant-ws-'));
+
+const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), 'sotai-public-assistant-state-'));
+
 process.env.CURSOR_AGENT_WORKSPACE_ROOT = workspaceRoot;
+
 process.env.CURSOR_AGENT_STATE_DIR = stateDir;
+
 const { loadEnv } = await import('../env.js');
+
 loadEnv();
+
 const saved = {
   secret: process.env.FOLIO_SECRET,
   cursorKey: process.env.CURSOR_API_KEY,
   perIp: process.env.PUBLIC_ASSISTANT_RUNS_PER_HOUR,
   perSpace: process.env.PUBLIC_ASSISTANT_SPACE_RUNS_PER_HOUR,
 };
-process.env.FOLIO_SECRET = 'public-assistant-test-secret';
+
+process.env.FOLIO_SECRET = 'public-assistant-test-secret-0123456789abcdef';
+
 delete process.env.CURSOR_API_KEY;
+
 delete process.env.PUBLIC_ASSISTANT_RUNS_PER_HOUR;
+
 delete process.env.PUBLIC_ASSISTANT_SPACE_RUNS_PER_HOUR;
 
 const { setUpTestSchema, deleteTestSpace } = await import('../db/testSchema.js');
-const authStore = await import('../auth/store.js');
+
+const authStore = await import('../fixture.js');
+
 const session = await import('../auth/session.js');
-const storage = await import('../storage.js');
-const pageAccess = await import('../pageAccess.js');
-const { HttpError } = await import('../errors.js');
+
+const storage = await import('../fixture.js');
+
+const pageAccess = await import('../fixture.js');
+
 const { __resetRateLimitsForTests } = await import('../rateLimit.js');
+
 const { setSpacePublicSettings } = await import('../publicSites.js');
-const { registerPublicAuthRoutes } = await import('../auth/routes.js');
+
 const sharedKeys = await import('./sharedKeys.js');
+
 const runs = await import('./runs.js');
-const { buildAssistantTools } = await import('./tools.js');
-const { registerPublicAssistantRoutes } = await import('./publicRoutes.js');
+
+const { buildAssistantTools } = await import('./cursorTools.js');
+
+const { buildApp, waitUntil } = await import('./publicRoutes.testApp.js');
 
 type Tools = Awaited<ReturnType<typeof buildAssistantTools>>;
-
-async function buildApp(): Promise<FastifyInstance> {
-  const app = Fastify();
-  app.decorateRequest('authUser', null);
-  app.setErrorHandler((err, _request, reply) => {
-    if (err instanceof HttpError) return reply.status(err.status).send({ error: err.message });
-    return reply.status(500).send({ error: err instanceof Error ? err.message : 'internal error' });
-  });
-  await app.register(fastifyCookieModule.default);
-  registerPublicAuthRoutes(app);
-  registerPublicAssistantRoutes(app); // public scope, exactly as server/index.ts registers it
-  await app.ready();
-  return app;
-}
-
-async function waitUntil(predicate: () => boolean, timeoutMs = 5000): Promise<void> {
-  const start = Date.now();
-  while (!predicate()) {
-    if (Date.now() - start > timeoutMs) throw new Error('waitUntil: condition not met in time');
-    await new Promise((resolve) => setTimeout(resolve, 10));
-  }
-}
 
 describe('public-site assistant (real PG, fastify inject, mocked Cursor SDK)', () => {
   let teardownSchema: () => Promise<void>;
   let app: FastifyInstance;
   const stamp = Date.now();
   const marker = `quokka${stamp}`;
-  let freshInstanceNeedsSetup = false;
 
   let admin: User;
   let visitor: User;
@@ -152,12 +158,14 @@ describe('public-site assistant (real PG, fastify inject, mocked Cursor SDK)', (
 
   const post = (url: string, payload: Record<string, unknown>, ip = '203.0.113.1') =>
     app.inject({ method: 'POST', url, payload, remoteAddress: ip });
+
   const get = (url: string) => app.inject({ method: 'GET', url });
   const startRun = (space: string, payload: Record<string, unknown>, ip?: string) => post(`/api/public/spaces/${space}/assistant/runs`, payload, ip);
 
   async function doc(space: string, parentPath: string, title: string, body: string): Promise<string> {
     const meta = await storage.createPage({ space, parentPath, title, kind: 'doc' });
     await storage.writeDocBody(meta.id, `# ${title}\n\n${body}\n`);
+
     return meta.id;
   }
 
@@ -169,19 +177,22 @@ describe('public-site assistant (real PG, fastify inject, mocked Cursor SDK)', (
   /** Calls one assistant tool and returns its answer as text, whether it succeeded or not. */
   async function call(handle: Tools, name: string, args: Record<string, unknown> = {}): Promise<{ text: string; isError: boolean }> {
     const tool = handle.tools[name];
+
     if (!tool) throw new Error(`tool ${name} is not offered`);
     const result = (await tool.execute(args as never, {} as never)) as unknown;
+
     if (typeof result === 'string') return { text: result, isError: false };
     const r = result as { content?: Array<{ text?: string }>; isError?: boolean };
+
     return { text: (r.content ?? []).map((c) => c.text ?? '').join('\n'), isError: !!r.isError };
   }
 
   beforeAll(async () => {
     teardownSchema = await setUpTestSchema();
-    // Migration 039 inserted the system user; a fresh instance must still ask for its first-run setup.
-    freshInstanceNeedsSetup = !(await authStore.hasAnyUsers());
 
-    admin = await authStore.createUser({ email: `pubai-admin-${stamp}@test.local`, name: 'Admin', passwordHash: 'x', isAdmin: true });
+    admin = await authStore.createUser({ email: `pubai-admin-${stamp}@test.local`, name: 'Admin', isAdmin: true });
+    // Every instance starts with the assistant off (ADR 0016); these are Cursor runs.
+    await (await import('./runtimePolicy.js')).savePolicy({ runtime: 'cursor' }, admin.id);
     visitor = (await authStore.findUserById(authStore.PUBLIC_VISITOR_USER_ID))!;
 
     pub = (await storage.createSpace(`Pub AI ${stamp}`, admin.id)).slug;
@@ -190,6 +201,7 @@ describe('public-site assistant (real PG, fastify inject, mocked Cursor SDK)', (
     priv = (await storage.createSpace(`Pub AI Private ${stamp}`, admin.id)).slug;
     inst = (await storage.createSpace(`Pub AI Instance ${stamp}`, admin.id)).slug;
     createdSpaces.push(pub, other, quiet, priv, inst);
+
     for (const slug of createdSpaces) await authStore.setMembership(slug, admin.id, 'admin');
 
     ids.guide = await doc(pub, '', 'Guide', `The ${marker} guide.`);
@@ -218,6 +230,7 @@ describe('public-site assistant (real PG, fastify inject, mocked Cursor SDK)', (
   afterAll(async () => {
     for (const handle of openTools) await handle.close();
     await app?.close();
+
     for (const slug of createdSpaces) await deleteTestSpace(slug).catch(() => {});
     await teardownSchema();
     const restore = (name: string, value: string | undefined) => (value === undefined ? delete process.env[name] : (process.env[name] = value));
@@ -238,17 +251,18 @@ describe('public-site assistant (real PG, fastify inject, mocked Cursor SDK)', (
       expect((await get(`/api/public/spaces/${slug}/assistant/conversations/00000000-0000-4000-8000-000000000001?guestToken=x`)).statusCode).toBe(404);
       expect((await get(`/api/public/spaces/${slug}/assistant/runs/00000000-0000-4000-8000-000000000001/events?guestToken=x`)).statusCode).toBe(404);
     }
+
     expect(sdkMock.create).not.toHaveBeenCalled();
   });
 
   it('409 when no key exists for the site (no space key, no instance key, no CURSOR_API_KEY); nothing is created', async () => {
     const res = await startRun(other, { message: 'hello' });
     expect(res.statusCode).toBe(409);
-    expect(res.json().error).toBe('Folio AI is not configured for this site');
+    expect(res.json().error).toBe('Sotai AI is not configured for this site');
     expect(sdkMock.agentKeys).toEqual([]);
   });
 
-  it('202 with the space key: Ask-only run as the public visitor, confined to the space, with the visitor notice and the .agent rules', async () => {
+  it('202 with the space key: Ask-only run as the public visitor, confined to the space, with the visitor notice and without the .agent rules', async () => {
     const res = await startRun(pub, { message: 'What is in the guide?', pageId: ids.guide });
     expect(res.statusCode).toBe(202);
     const started = res.json<PublicAssistantRunStarted>();
@@ -259,7 +273,7 @@ describe('public-site assistant (real PG, fastify inject, mocked Cursor SDK)', (
     expect(runs.peek(started.runId)?.userId).toBe(authStore.PUBLIC_VISITOR_USER_ID);
     const prompt = sdkMock.prompts.join('\n');
     expect(prompt).toContain('anonymous visitor of the public website');
-    expect(prompt).toContain(`Agent rule ${marker}`); // the space's .agent rules are injected as usual
+    expect(prompt).not.toContain(`Agent rule ${marker}`); // a public run never gets the space's .agent rules (operator decision 2026-10-29)
     expect(prompt).toContain(ids.guide); // the open page is the navigation context
     expect(prompt).toContain('Mode of this run: ASK');
 
@@ -312,6 +326,7 @@ describe('public-site assistant (real PG, fastify inject, mocked Cursor SDK)', (
   it('rate limits apply before any work: per IP, then per space, with Retry-After', async () => {
     process.env.PUBLIC_ASSISTANT_RUNS_PER_HOUR = '2';
     process.env.PUBLIC_ASSISTANT_SPACE_RUNS_PER_HOUR = '3';
+
     try {
       // `other` has no key: the first two get as far as the key check (409); the third never gets there.
       expect((await startRun(other, { message: 'a' }, '198.51.100.7')).statusCode).toBe(409);
@@ -329,42 +344,45 @@ describe('public-site assistant (real PG, fastify inject, mocked Cursor SDK)', (
     }
   });
 
-  it('the public MCP actor sees one space and only its public pages: list_spaces, read_page, search_pages, list_tree, folio_table_list, history', async () => {
-    const handle = await buildAssistantTools(visitor, 'ask', { runId: 'r', conversationId: 'c', space: pub, pageId: null, publicSpace: pub });
+  it('the public MCP actor sees one space and only its public pages: sotai_list_spaces, sotai_read_page, sotai_search_pages, sotai_list_tree, sotai_table_list, history', async () => {
+    const handle = await buildAssistantTools(visitor, 'ask', { writes: new RunWrites(), runId: 'r', conversationId: 'c', space: pub, pageId: null, publicSpace: pub, signal: new AbortController().signal });
     openTools.push(handle);
 
     // No write tool and no history is even offered.
-    for (const name of ['create_page', 'update_page', 'create_board', 'update_board', 'board_ops', 'folio_table_insert', 'page_history', 'page_at_sha']) {
+    for (const name of ['sotai_create_page', 'sotai_update_page', 'sotai_create_board', 'sotai_update_board', 'sotai_board_ops', 'sotai_table_insert', 'sotai_page_history', 'sotai_page_at_sha']) {
       expect(handle.tools[name], name).toBeUndefined();
     }
 
-    const spaces = JSON.parse((await call(handle, 'list_spaces')).text) as Array<{ slug: string }>;
+    const spaces = JSON.parse((await call(handle, 'sotai_list_spaces')).text) as Array<{ slug: string }>;
     expect(spaces.map((s) => s.slug)).toEqual([pub]);
 
-    expect((await call(handle, 'read_page', { id: ids.guide })).text).toContain(`The ${marker} guide.`);
+    expect((await call(handle, 'sotai_read_page', { id: ids.guide })).text).toContain(`The ${marker} guide.`);
+
     for (const id of [ids.secret, ids.rules, ids.template, ids.otherPage]) {
-      const res = await call(handle, 'read_page', { id });
+      const res = await call(handle, 'sotai_read_page', { id });
       expect(res, id).toEqual({ text: 'page not found', isError: true });
     }
 
     // Search: only the public page of `pub`, whatever `space` is asked for.
     for (const args of [{ query: marker }, { query: marker, space: other }]) {
-      const text = (await call(handle, 'search_pages', args)).text;
+      const text = (await call(handle, 'sotai_search_pages', args)).text;
       expect(text).toContain(ids.guide);
+
       for (const hidden of [ids.secret, ids.rules, ids.template, ids.otherPage, other]) expect(text).not.toContain(hidden);
     }
 
-    expect(await call(handle, 'list_tree', { space: other })).toEqual({ text: 'space not found', isError: true });
-    expect(await call(handle, 'list_tree', { space: inst })).toEqual({ text: 'space not found', isError: true });
-    const tree = (await call(handle, 'list_tree', { space: pub })).text;
+    expect(await call(handle, 'sotai_list_tree', { space: other })).toEqual({ text: 'space not found', isError: true });
+    expect(await call(handle, 'sotai_list_tree', { space: inst })).toEqual({ text: 'space not found', isError: true });
+    const tree = (await call(handle, 'sotai_list_tree', { space: pub })).text;
     expect(tree).toContain(ids.guide);
+
     for (const hidden of [ids.secret, ids.rules, ids.template]) expect(tree).not.toContain(hidden);
-    expect((await call(handle, 'folio_table_list', { space: other })).text).not.toContain(other);
+    expect((await call(handle, 'sotai_table_list', { space: other })).text).not.toContain(other);
   });
 
   it('a public run is Ask-only, and the system user never runs unconfined', async () => {
-    await expect(buildAssistantTools(visitor, 'agent', { runId: 'r', conversationId: 'c', space: pub, pageId: null, publicSpace: pub })).rejects.toThrow(/Ask-only/);
-    await expect(buildAssistantTools(visitor, 'ask', { runId: 'r', conversationId: 'c', space: null, pageId: null })).rejects.toThrow(/confined/);
+    await expect(buildAssistantTools(visitor, 'agent', { writes: new RunWrites(), runId: 'r', conversationId: 'c', space: pub, pageId: null, publicSpace: pub, signal: new AbortController().signal })).rejects.toThrow(/Ask-only/);
+    await expect(buildAssistantTools(visitor, 'ask', { writes: new RunWrites(), runId: 'r', conversationId: 'c', space: null, pageId: null, signal: new AbortController().signal })).rejects.toThrow(/confined/);
   });
 
   it('the system user: viewer of public spaces only (never instance/private), never admin; never signs in, never listed as a person', async () => {
@@ -374,11 +392,10 @@ describe('public-site assistant (real PG, fastify inject, mocked Cursor SDK)', (
     expect(await session.effectiveRole(visitor, pub)).toBe('viewer');
     expect(await session.canAdministerSpace(visitor, pub)).toBe(false);
 
-    const login = await app.inject({ method: 'POST', url: '/api/auth/login', payload: { email: 'public-visitor@folio.local', password: 'anything' } });
+    const login = await app.inject({ method: 'POST', url: '/api/auth/sign-in/email', payload: { email: 'public-visitor@sotai.local', password: 'anything' } });
     expect(login.statusCode).toBe(401);
-    await expect(authStore.createSession(authStore.PUBLIC_VISITOR_USER_ID)).rejects.toThrow(/system account/);
-    await expect(authStore.createApiToken(authStore.PUBLIC_VISITOR_USER_ID, 't', ['read'])).rejects.toThrow(/system account/);
+    await expect(createTestSession(authStore.PUBLIC_VISITOR_USER_ID)).rejects.toThrow(/system account/);
+    await expect(createPersonalToken(authStore.PUBLIC_VISITOR_USER_ID, 't', ['read'])).rejects.toMatchObject({ status: 403 });
     expect((await authStore.listUsers()).map((u) => u.id)).not.toContain(authStore.PUBLIC_VISITOR_USER_ID);
-    expect(freshInstanceNeedsSetup).toBe(true);
   });
 });

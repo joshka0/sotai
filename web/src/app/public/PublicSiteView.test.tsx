@@ -6,12 +6,11 @@
  * and nothing asks the visitor to sign in. The heavy leaf renderers (markdown pipeline, table
  * grid) have their own suites; <Markdown> is replaced by a stub that exposes what it was given.
  */
+import { renderSite } from './PublicSiteView.testSupport';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter, Route, Routes, useParams } from 'react-router';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18next from 'i18next';
-import type { PublicPagePayload, PublicSiteInfo, SearchHit, TreeNode } from '@shared/contracts';
+import type { PublicPagePayload, PublicSiteInfo, TreeNode } from '@shared/contracts';
 
 vi.mock('../../markdown', () => ({
   Markdown: ({ markdown, publicSite }: { markdown: string; publicSite?: { space: string; pageUrl: (id: string) => string } }) => (
@@ -21,7 +20,6 @@ vi.mock('../../markdown', () => ({
   ),
 }));
 
-const { PublicSiteView } = await import('./PublicSiteView');
 const { PublicSiteLoader } = await import('./PublicSiteRoutes');
 
 beforeAll(async () => {
@@ -41,14 +39,14 @@ const SITE: PublicSiteInfo = {
   allowAssistant: false,
   mode: 'path',
   homePageId: 'p1',
-  instanceUrl: 'https://folio.example.com',
+  instanceUrl: 'https://sotai.example.com',
   title: null,
   tagline: null,
   lang: null,
   logoUrl: null,
   faviconUrl: null,
   cssUrl: null,
-  canonicalBase: 'https://folio.example.com/public/docs',
+  canonicalBase: 'https://sotai.example.com/public/docs',
   indexing: true,
 };
 
@@ -76,40 +74,24 @@ function stubFetch(extra: Record<string, unknown> = {}) {
   const fetchMock = vi.fn((input: unknown) => {
     const url = String(input);
     let body: unknown;
+
     if (url === '/api/public/spaces/docs/tree') body = { tree: TREE };
     else if (url in extra) body = extra[url];
     else {
       const match = /^\/api\/public\/spaces\/docs\/pages\/([^/?]+)$/.exec(url);
       body = match ? PAGES[match[1]] : undefined;
     }
+
     if (body === undefined) {
       return Promise.resolve({ ok: false, status: 404, statusText: '', json: () => Promise.resolve({ error: 'not found' }) });
     }
+
     return Promise.resolve({ ok: true, status: 200, statusText: '', headers: new Headers(), json: () => Promise.resolve(body) });
   });
+
   vi.stubGlobal('fetch', fetchMock);
+
   return fetchMock;
-}
-
-function renderSite(site: PublicSiteInfo, initialPath: string) {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const basePath = site.mode === 'host' ? '' : '/public/docs';
-  return render(
-    <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={[initialPath]}>
-        <Routes>
-          <Route path={basePath || '/'} element={<PublicSiteView site={site} />} />
-          <Route path={`${basePath}/p/:id`} element={<RoutedView site={site} />} />
-        </Routes>
-      </MemoryRouter>
-    </QueryClientProvider>,
-  );
-}
-
-/** The page route: the id comes from the URL, as in PublicSiteRoutes. */
-function RoutedView({ site }: { site: PublicSiteInfo }) {
-  const { id } = useParams();
-  return <PublicSiteView site={site} pageId={id} />;
 }
 
 /** The left column. */
@@ -129,6 +111,7 @@ function header() {
 
 function treeLinks() {
   const nav = screen.getByRole('navigation', { name: 'Pages' });
+
   return Array.from(nav.querySelectorAll('a'));
 }
 
@@ -158,20 +141,22 @@ describe('PublicSiteView', () => {
     // Sidebar footer: the way into the app for people who have an account (`signin=1` so the app does not bounce them back here)
     // and the product credit, which points at the product site (not this instance) and is a plain link — no nofollow.
     const footer = sidebarFooter();
-    expect(within(footer).getByRole('link', { name: 'Sign in' }).getAttribute('href')).toBe('https://folio.example.com/s/docs/p/p1?signin=1');
-    const poweredBy = within(footer).getByRole('link', { name: 'Powered by Folio' });
-    expect(poweredBy.getAttribute('href')).toBe('https://foliowiki.online');
+    expect(within(footer).getByRole('link', { name: 'Sign in' }).getAttribute('href')).toBe('https://sotai.example.com/s/docs/p/p1?signin=1');
+    const poweredBy = within(footer).getByRole('link', { name: 'Powered by Sotai' });
+    expect(poweredBy.getAttribute('href')).toBe('https://github.com/joshka0/sotai');
     expect(poweredBy.getAttribute('target')).toBe('_blank');
     expect(poweredBy.getAttribute('rel')).toContain('noopener');
     expect(poweredBy.getAttribute('rel') ?? '').not.toContain('nofollow');
     // They live in the left column only: nothing is left under the main area.
     expect(screen.getAllByRole('link', { name: 'Sign in' })).toHaveLength(1);
-    expect(screen.getAllByRole('link', { name: 'Powered by Folio' })).toHaveLength(1);
+    expect(screen.getAllByRole('link', { name: 'Powered by Sotai' })).toHaveLength(1);
     expect(document.querySelector('footer')).toBeNull();
 
     // Nothing here is a login wall, and no request went to a session route.
-    expect(screen.queryByText('Log in to Folio')).toBeNull();
+    expect(screen.queryByText('Sign in to Sotai')).toBeNull();
+    expect(screen.queryByRole('heading', { name: /^Sign in to / })).toBeNull();
     expect(screen.queryByLabelText('Email')).toBeNull();
+
     for (const [url] of fetchMock.mock.calls) expect(String(url).startsWith('/api/public/')).toBe(true);
   });
 
@@ -244,7 +229,7 @@ describe('PublicSiteView', () => {
     expect(screen.queryByRole('dialog', { name: 'Ask AI' })).toBeNull();
   });
 
-  it('keeps the left column\'s footer inside it, so the phone menu carries "Sign in" and "Powered by Folio"', async () => {
+  it('keeps the left column\'s footer inside it, so the phone menu carries "Sign in" and "Powered by Sotai"', async () => {
     stubFetch();
     renderSite(SITE, '/public/docs');
     await waitFor(() => expect(treeLinks().length).toBeGreaterThan(0));
@@ -252,7 +237,7 @@ describe('PublicSiteView', () => {
     // The menu button is in the header; the aside is the collapsible column that holds the footer.
     expect(within(header()).getByRole('button', { name: 'Open the page menu' })).toBeTruthy();
     expect(sidebar().contains(screen.getByRole('link', { name: 'Sign in' }))).toBe(true);
-    expect(sidebar().contains(screen.getByRole('link', { name: 'Powered by Folio' }))).toBe(true);
+    expect(sidebar().contains(screen.getByRole('link', { name: 'Powered by Sotai' }))).toBe(true);
     // The footer is the last thing in the column, after the tree.
     const footer = sidebarFooter();
     expect(footer.contains(screen.getByRole('link', { name: 'Sign in' }))).toBe(true);
@@ -298,6 +283,7 @@ describe('PublicSiteView', () => {
 
   it('applies the site appearance: the stylesheet link, <html lang>, the title and logo, and the stable hooks for CSS', async () => {
     stubFetch();
+
     const site: PublicSiteInfo = {
       ...SITE,
       title: 'Acme Docs',
@@ -305,6 +291,7 @@ describe('PublicSiteView', () => {
       logoUrl: '/api/public/spaces/docs/site-assets/logo.png?v=1',
       cssUrl: '/api/public/spaces/docs/site.css?v=abc',
     };
+
     const { unmount } = renderSite(site, '/public/docs');
     await waitFor(() => expect(screen.getByTestId('markdown-body')).toBeTruthy());
 
@@ -319,9 +306,10 @@ describe('PublicSiteView', () => {
     expect(document.title).toBe('Guide · Acme Docs');
 
     // Hooks a site stylesheet can rely on.
-    expect(document.querySelector('.folio-site')).not.toBeNull();
+    expect(document.querySelector('.sotai-site')).not.toBeNull();
+
     for (const part of ['header', 'sidebar', 'main', 'footer', 'page']) {
-      expect(document.querySelector(`[data-folio-site-part="${part}"]`), part).not.toBeNull();
+      expect(document.querySelector(`[data-sotai-site-part="${part}"]`), part).not.toBeNull();
     }
 
     // Leaving the site takes the stylesheet and the language with it.
@@ -347,101 +335,5 @@ describe('PublicSiteView', () => {
 
     renderSite({ ...SITE, allowDownload: true }, '/public/docs');
     expect(await screen.findByRole('button', { name: 'Download' })).toBeTruthy();
-  });
-
-  it('searches this space only, debounced, from a dialog the header button opens, and links hits to the site', async () => {
-    const hit: SearchHit = { id: 'p2', space: 'docs', path: 'guide/install.md', title: 'Install', snippet: 'Run the installer' };
-    const fetchMock = stubFetch({ '/api/public/spaces/docs/search?q=inst': { hits: [hit] } });
-    renderSite(SITE, '/public/docs');
-    await waitFor(() => expect(treeLinks().length).toBeGreaterThan(0));
-
-    fireEvent.click(within(header()).getByRole('button', { name: 'Search this site' }));
-    const input = screen.getByRole('searchbox');
-    expect(screen.getByRole('dialog', { name: 'Search this site' })).toBeTruthy();
-    expect(document.activeElement).toBe(input);
-
-    fireEvent.change(input, { target: { value: 'inst' } });
-    const result = await screen.findByRole('link', { name: /Install\s*Run the installer/ });
-    expect(result.getAttribute('href')).toBe('/public/docs/p/p2');
-    expect(fetchMock).toHaveBeenCalledWith('/api/public/spaces/docs/search?q=inst', expect.anything());
-    // The tree stays where it is; the results are in the dialog, not in the left column.
-    expect(screen.getByRole('navigation', { name: 'Pages' })).toBeTruthy();
-    expect(sidebar().contains(result)).toBe(false);
-
-    // Following a hit closes the dialog and forgets the query.
-    fireEvent.click(result);
-    await waitFor(() => expect(screen.queryByRole('searchbox')).toBeNull());
-    expect(screen.queryByRole('dialog', { name: 'Search this site' })).toBeNull();
-    fireEvent.click(within(header()).getByRole('button', { name: 'Search this site' }));
-    expect((screen.getByRole('searchbox') as HTMLInputElement).value).toBe('');
-  });
-
-  it('opens the search with Ctrl+K, takes Enter on the highlighted hit and closes on Escape', async () => {
-    const hits: SearchHit[] = [
-      { id: 'p2', space: 'docs', path: 'guide/install.md', title: 'Install', snippet: 'Run the installer' },
-      { id: 'p3', space: 'docs', path: 'p3.md', title: 'Reference', snippet: 'Install options' },
-    ];
-    stubFetch({ '/api/public/spaces/docs/search?q=inst': { hits } });
-    renderSite(SITE, '/public/docs');
-    await waitFor(() => expect(treeLinks().length).toBeGreaterThan(0));
-
-    fireEvent.keyDown(document, { key: 'k', ctrlKey: true });
-    const input = screen.getByRole('searchbox');
-    fireEvent.change(input, { target: { value: 'inst' } });
-    await screen.findByRole('link', { name: /Reference\s*Install options/ }); // the tree has a plain "Reference" row too
-
-    // ArrowDown moves to the second hit; Enter opens it.
-    fireEvent.keyDown(input, { key: 'ArrowDown' });
-    fireEvent.keyDown(input, { key: 'Enter' });
-    await waitFor(() => expect(screen.getByTestId('markdown-body').textContent).toContain('All the options.'));
-    expect(screen.queryByRole('searchbox')).toBeNull();
-
-    fireEvent.keyDown(document, { key: 'k', metaKey: true });
-    fireEvent.keyDown(screen.getByRole('searchbox'), { key: 'Escape' });
-    expect(screen.queryByRole('searchbox')).toBeNull();
-  });
-
-  it('says what happened when nothing matches', async () => {
-    stubFetch({ '/api/public/spaces/docs/search?q=zzz': { hits: [] } });
-    renderSite(SITE, '/public/docs');
-    fireEvent.click(await within(header()).findByRole('button', { name: 'Search this site' }));
-    expect(screen.getByText('Type to search the pages of this site.')).toBeTruthy();
-
-    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'zzz' } });
-    expect(await screen.findByText('Nothing found for “zzz”')).toBeTruthy();
-  });
-});
-
-describe('PublicSiteLoader', () => {
-  function renderLoader(mode: 'path' | 'host') {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    return render(
-      <QueryClientProvider client={queryClient}>
-        <MemoryRouter>
-          <PublicSiteLoader mode={mode} slug="docs" />
-        </MemoryRouter>
-      </QueryClientProvider>,
-    );
-  }
-
-  it('shows "this space is not public" with a sign-in link when the server says 404', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(() => Promise.resolve({ ok: false, status: 404, statusText: '', json: () => Promise.resolve({ error: 'not a public site' }) })),
-    );
-    renderLoader('path');
-
-    expect(await screen.findByRole('heading', { name: 'This space is not public' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Sign in' }).getAttribute('href')).toBe('/s/docs?signin=1');
-  });
-
-  it('asks the Host-resolved route in host mode and the slug route in path mode', async () => {
-    const fetchMock = stubFetch({ '/api/public/site': SITE, '/api/public/spaces/docs': SITE });
-    renderLoader('host');
-    await waitFor(() => expect(screen.getByTestId('markdown-body')).toBeTruthy());
-    expect(fetchMock).toHaveBeenCalledWith('/api/public/site', expect.anything());
-    // The route knows it is on the site's own host, whatever the payload says.
-    await waitFor(() => expect(treeLinks().length).toBeGreaterThan(0));
-    expect(treeLinks().map((a) => a.getAttribute('href'))).toContain('/p/p1');
   });
 });

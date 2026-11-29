@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { AssistantRunStep } from '@shared/contracts';
+import type { AssistantRunStep, AssistantStep } from '@shared/contracts';
 import { ApiError } from '../api';
 import { subscribeAssistantRun, type AssistantEventsSource } from '../assistant/stream';
-import { createDeltaBatcher, createRunEventHandler } from '../assistant/runStream';
+import { createDeltaBatcher, createRunEventHandler, withStep } from '../assistant/runStream';
 import { messagesFromConversation, type PublicAskAdapter, type PublicAskMessage } from './publicAsk';
 
 /** How often a tracked run is checked against the server's own record, independent of the stream's health (see the heartbeat effect). */
@@ -13,6 +13,8 @@ export interface PublicAskState {
   /** The answer so far, while a run streams. */
   streamText: string;
   step: AssistantRunStep | null;
+  /** The answer's tool calls so far. */
+  steps: AssistantStep[];
   /** A question is being sent or answered. */
   isRunning: boolean;
   /** The stream dropped and is backing off before it retries. */
@@ -46,6 +48,7 @@ export function usePublicAsk(adapter: PublicAskAdapter, pageId: string | undefin
   const [messages, setMessages] = useState<PublicAskMessage[]>([]);
   const [streamText, setStreamText] = useState('');
   const [step, setStep] = useState<AssistantRunStep | null>(null);
+  const [steps, setSteps] = useState<AssistantStep[]>([]);
   const [runId, setRunId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [reconnecting, setReconnecting] = useState(false);
@@ -65,6 +68,7 @@ export function usePublicAsk(adapter: PublicAskAdapter, pageId: string | undefin
   const attachRef = useRef<(runId: string, since: number) => void>(() => {});
 
   const source = useMemo<AssistantEventsSource>(() => ({ url: adapter.events, anonymous: true }), [adapter]);
+
   const batcher = useMemo(
     () =>
       createDeltaBatcher((chunk) => {
@@ -73,7 +77,8 @@ export function usePublicAsk(adapter: PublicAskAdapter, pageId: string | undefin
       }),
     [],
   );
-  const handleRunEvent = useMemo(() => createRunEventHandler({ onStep: setStep, onDelta: batcher.push }), [batcher]);
+
+  const handleRunEvent = useMemo(() => createRunEventHandler({ onStep: setStep, onDelta: batcher.push, onRunStep: (next) => setSteps((current) => withStep(current, next)) }), [batcher]);
 
   /** Ends the tracked run's live state (not the messages). */
   const finishRun = useCallback(() => {
@@ -84,6 +89,7 @@ export function usePublicAsk(adapter: PublicAskAdapter, pageId: string | undefin
     setRunId(null);
     setStreamText('');
     setStep(null);
+    setSteps([]);
     setReconnecting(false);
   }, [batcher]);
 
@@ -100,17 +106,22 @@ export function usePublicAsk(adapter: PublicAskAdapter, pageId: string | undefin
     async (id: string, mayReattach: boolean) => {
       try {
         const conversation = await adapter.load();
+
         if (trackedRunRef.current !== id) return; // superseded meanwhile (stop / new question / unmount)
+
         if (mayReattach && conversation?.activeRunId === id) {
           attachRef.current(id, lastSeqRef.current);
+
           return;
         }
+
         if (conversation) setMessages(messagesFromConversation(conversation));
         else setError(new Error('conversation unavailable'));
       } catch (failure) {
         if (trackedRunRef.current !== id) return;
         setError(failure);
       }
+
       finishRun();
     },
     [adapter, finishRun],
@@ -141,17 +152,20 @@ export function usePublicAsk(adapter: PublicAskAdapter, pageId: string | undefin
       })
         .then((terminal) => {
           if (trackedRunRef.current !== id) return;
+
           if (terminal.type === 'complete') {
-            appendMessage({ id: terminal.message.id, role: 'assistant', content: terminal.message.content });
+            appendMessage({ id: terminal.message.id, role: 'assistant', content: terminal.message.content, ...(terminal.message.steps ? { steps: terminal.message.steps } : {}) });
           } else if (terminal.type === 'error') {
             setError(new Error(terminal.code));
           }
+
           // 'stopped' is silent: stop() already kept the partial text it had.
           finishRun();
         })
         .catch((failure: unknown) => {
           if (trackedRunRef.current !== id) return;
           abortRef.current = null;
+
           if (failure instanceof DOMException && failure.name === 'AbortError') return;
           setReconnecting(false);
           // A 4xx from the events route means the server will not show this run to us (unknown run, wrong token): asking again cannot help.
@@ -160,6 +174,7 @@ export function usePublicAsk(adapter: PublicAskAdapter, pageId: string | undefin
     },
     [appendMessage, finishRun, handleRunEvent, resync, source],
   );
+
   useEffect(() => {
     attachRef.current = attach;
   }, [attach]);
@@ -170,6 +185,7 @@ export function usePublicAsk(adapter: PublicAskAdapter, pageId: string | undefin
       textRef.current = '';
       setStreamText('');
       setStep(null);
+      setSteps([]);
       setRunId(id);
       attach(id, since);
     },
@@ -179,6 +195,7 @@ export function usePublicAsk(adapter: PublicAskAdapter, pageId: string | undefin
   const hydrate = useCallback(() => {
     if (hydratedRef.current) return;
     hydratedRef.current = true;
+
     if (!adapter.hasSession()) return;
     setLoading(true);
     adapter
@@ -187,6 +204,7 @@ export function usePublicAsk(adapter: PublicAskAdapter, pageId: string | undefin
         if (!conversation) return;
         // Questions asked while this was loading are already on screen; the server's list is authoritative and includes them.
         setMessages(messagesFromConversation(conversation));
+
         // A reload during an answer: the run's events replay from the start, rebuilding the text so far.
         if (conversation.activeRunId && !trackedRunRef.current) startTracking(conversation.activeRunId, 0);
       })
@@ -197,20 +215,24 @@ export function usePublicAsk(adapter: PublicAskAdapter, pageId: string | undefin
   const send = useCallback(
     async (text: string): Promise<boolean> => {
       const message = text.trim();
+
       if (!message || submittingRef.current || trackedRunRef.current) return false;
       submittingRef.current = true;
       setSubmitting(true);
       setError(null);
       const optimistic: PublicAskMessage = { id: `optimistic-${Date.now()}`, role: 'user', content: message };
       setMessages((current) => [...current, optimistic]);
+
       try {
         const started = await adapter.start(message, pageIdRef.current);
         startTracking(started.runId, 0);
+
         return true;
       } catch (failure) {
         // The run never started server-side: the question was not sent, so its bubble goes (the caller puts the text back in the input).
         setMessages((current) => current.filter((m) => m.id !== optimistic.id));
         setError(failure);
+
         return false;
       } finally {
         submittingRef.current = false;
@@ -222,11 +244,14 @@ export function usePublicAsk(adapter: PublicAskAdapter, pageId: string | undefin
 
   const stop = useCallback(async () => {
     const id = trackedRunRef.current;
+
     if (!id) return;
     const partial = textRef.current;
     abortRef.current?.abort();
+
     if (partial.trim()) appendMessage({ id: `stopped-${Date.now()}`, role: 'assistant', content: partial });
     finishRun();
+
     try {
       await adapter.stop(id);
     } catch {
@@ -248,6 +273,7 @@ export function usePublicAsk(adapter: PublicAskAdapter, pageId: string | undefin
   // server on a timer; the moment it disagrees, show what it stored.
   useEffect(() => {
     if (!runId) return;
+
     const timer = setInterval(() => {
       if (trackedRunRef.current !== runId) return;
       adapter
@@ -260,6 +286,7 @@ export function usePublicAsk(adapter: PublicAskAdapter, pageId: string | undefin
         })
         .catch(() => undefined); // a failed check just tries again next tick
     }, HEARTBEAT_MS);
+
     return () => clearInterval(timer);
   }, [adapter, finishRun, runId]);
 
@@ -277,6 +304,7 @@ export function usePublicAsk(adapter: PublicAskAdapter, pageId: string | undefin
     messages,
     streamText,
     step,
+    steps,
     isRunning: runId !== null || submitting,
     reconnecting,
     loading,

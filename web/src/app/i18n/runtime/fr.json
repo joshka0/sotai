@@ -1,0 +1,23 @@
+{
+  "assistant": {
+    "runtime": {
+      "legend": "Exécution de l'assistant",
+      "off": "Désactivé",
+      "cursor": "Cursor",
+      "bedrock": "Amazon Bedrock",
+      "model": "Modèle",
+      "save": "Enregistrer",
+      "saved": "Exécution de l'assistant enregistrée.",
+      "saveFailed": "Impossible d'enregistrer l'exécution de l'assistant.",
+      "shutdownIncomplete": "L'exécution est enregistrée, mais certaines réponses en cours ne se sont pas arrêtées à temps.",
+      "loadFailed": "Impossible de charger l'exécution de l'assistant.",
+      "isOff": "L'assistant est désactivé sur cette instance.",
+      "credentials": "Accès AWS",
+      "readiness": {
+        "unchecked": "Pas encore vérifié",
+        "ready": "Prêt",
+        "unavailable": "Indisponible"
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "auth": {
+    "login": {
+      "subtitle": "Inicia sesión para continuar.",
+      "failed": "No se pudo iniciar sesión",
+      "signingIn": "Iniciando sesión…",
+      "submit": "Iniciar sesión",
+      "microsoft": "Iniciar sesión con Microsoft",
+      "emailToggle": "Iniciar sesión con correo y contraseña",
+      "continuing": "Continuando…",
+      "firstAccount": "Crear la primera cuenta",
+      "ssoError": {
+        "generic": "No se pudo iniciar sesión con Microsoft. Inténtalo de nuevo.",
+        "code": "Código de error: {{code}}",
+        "cancelled": "El inicio de sesión de Microsoft se canceló o no aprobaste la solicitud. Inténtalo de nuevo y aprueba la solicitud.",
+        "consent": "Microsoft necesita aprobación antes de que puedas iniciar sesión. Pide a un administrador de tu organización que apruebe {{productName}} en Microsoft y luego inténtalo de nuevo.",
+        "interaction": "Microsoft te pidió que inicies sesión de nuevo antes de continuar. Inténtalo de nuevo.",
+        "unavailable": "Microsoft no está disponible en este momento. Espera un minuto e inténtalo de nuevo.",
+        "setup": "El inicio de sesión de Microsoft no está configurado correctamente para este {{productName}}. Pide a un administrador que lo revise.",
+        "expired": "El inicio de sesión de Microsoft no finalizó o tardó demasiado. Comienza de nuevo desde esta página.",
+        "profile": "Microsoft no devolvió tu perfil. Inténtalo de nuevo. Si sigue fallando, pide ayuda a un administrador.",
+        "noEmail": "Microsoft no proporcionó una dirección de correo verificada para tu cuenta. Pide a un administrador de tu organización que agregue o verifique una.",
+        "accountExists": "Ya existe una cuenta con este correo y no está vinculada a Microsoft. Inicia sesión con tu correo y contraseña en su lugar.",
+        "noAccount": "No hay una cuenta para este inicio de sesión de Microsoft. Las cuentas se crean solo por invitación: pide a un administrador una invitación.",
+        "disabled": "Esta cuenta está deshabilitada. Pide a un administrador que la active.",
+        "systemAccount": "Esta es una cuenta de sistema. No puede iniciar sesión.",
+        "failure": "{{productName}} no pudo finalizar el inicio de sesión. Inténtalo de nuevo. Si sigue fallando, proporciona a un administrador este código: {{code}}"
+      }
+    }
+  }
+}

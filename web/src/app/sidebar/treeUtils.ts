@@ -4,21 +4,29 @@ import type { TreeResponse } from '../api';
 /** Directory containing a node's file (space-root files -> ""). Duplicated from markdown/resolvePath's dirOf to keep app/ and markdown/ independent modules. */
 export function dirname(path: string): string {
   const idx = path.lastIndexOf('/');
+
   return idx === -1 ? '' : path.slice(0, idx);
 }
 
 function filenameStem(node: TreeNode): string {
   const base = node.path.split('/').pop() ?? '';
+
   if (node.kind === 'board' && base.endsWith('.excalidraw.svg')) return base.slice(0, -'.excalidraw.svg'.length);
+
   if (node.kind === 'table' && base.endsWith('.table.md')) return base.slice(0, -'.table.md'.length);
+
   if (node.kind === 'form' && base.endsWith('.form.md')) return base.slice(0, -'.form.md'.length);
+
   if (node.kind === 'pdf' && base.endsWith('.pdf')) return base.slice(0, -'.pdf'.length);
-  if (node.kind === 'canvas' && base.toLowerCase().endsWith('.canvas')) return base.slice(0, -'.canvas'.length);
+
   if (node.kind === 'base' && base.toLowerCase().endsWith('.base')) return base.slice(0, -'.base'.length);
+
   if (node.kind === 'office') {
     const fmt = officeFormat(base);
+
     if (fmt) return base.slice(0, -(fmt.length + 1));
   }
+
   return base.replace(/\.md$/i, '');
 }
 
@@ -26,9 +34,16 @@ function filenameStem(node: TreeNode): string {
 export function treeNodeDisplayTitle(node: TreeNode, siblings: TreeNode[]): string {
   const normalized = node.title.trim().toLocaleLowerCase();
   const duplicate = siblings.some((other) => other.id !== node.id && other.title.trim().toLocaleLowerCase() === normalized);
+
   if (!duplicate) return node.title;
   const stem = filenameStem(node);
+
   return stem && stem.toLocaleLowerCase() !== 'index' && stem.toLocaleLowerCase() !== 'readme' ? stem : node.title;
+}
+
+/** The row label: `treeNodeDisplayTitle`, and the file name for a page whose title is empty. */
+export function treeNodeLabel(node: TreeNode, siblings: TreeNode[]): string {
+  return treeNodeDisplayTitle(node, siblings).trim() || filenameStem(node) || node.path;
 }
 
 /**
@@ -44,10 +59,8 @@ export function getTopLevelNodes({ tree }: TreeResponse): TreeNode[] {
   if (tree.length === 1 && tree[0].kind === 'folder' && tree[0].path === '') {
     return tree[0].children;
   }
-  if (tree.length === 1 && tree[0].path === 'index.md' && tree[0].children.length > 0) {
-    return tree[0].children;
-  }
-  return tree.filter((n) => n.path !== 'index.md');
+
+  return tree;
 }
 
 /**
@@ -79,8 +92,8 @@ export function childDirOf(node: TreeNode): string {
   if (node.kind === 'folder') return node.path;
   const dir = dirname(node.path);
   const base = dir ? node.path.slice(dir.length + 1) : node.path;
-  if (base === 'index.md' || base === 'README.md') return dir;
   const officeFmt = node.kind === 'office' ? officeFormat(base) : undefined;
+
   const stem =
     node.kind === 'board' && base.endsWith('.excalidraw.svg')
       ? base.slice(0, -'.excalidraw.svg'.length)
@@ -90,13 +103,12 @@ export function childDirOf(node: TreeNode): string {
           ? base.slice(0, -'.form.md'.length)
           : node.kind === 'pdf' && base.endsWith('.pdf')
             ? base.slice(0, -'.pdf'.length)
-            : node.kind === 'canvas' && base.toLowerCase().endsWith('.canvas')
-              ? base.slice(0, -'.canvas'.length)
               : node.kind === 'base' && base.toLowerCase().endsWith('.base')
               ? base.slice(0, -'.base'.length)
               : officeFmt
               ? base.slice(0, -(officeFmt.length + 1))
               : base.replace(/\.md$/, '');
+
   return dir ? `${dir}/${stem}` : stem;
 }
 
@@ -118,7 +130,8 @@ export function childDirOf(node: TreeNode): string {
  */
 export function findSpaceRootPage({ tree, home }: TreeResponse): TreeNode | undefined {
   if (home && home.kind !== 'folder') return home;
-  return tree.find((node) => node.kind !== 'folder' && (node.path === 'index.md' || node.path === 'README.md'));
+
+  return getTopLevelNodes({tree}).find((node) => node.kind !== 'folder' && (node.path === 'index.md' || node.path === 'README.md'));
 }
 
 /** Recursively finds a node by id. */
@@ -126,8 +139,10 @@ export function findNode(nodes: TreeNode[], id: string): TreeNode | undefined {
   for (const node of nodes) {
     if (node.id === id) return node;
     const found = findNode(node.children, id);
+
     if (found) return found;
   }
+
   return undefined;
 }
 
@@ -143,8 +158,10 @@ export function findNodeByPath(nodes: TreeNode[], path: string): TreeNode | unde
   for (const node of nodes) {
     if (node.path === path) return node;
     const found = findNodeByPath(node.children, path);
+
     if (found) return found;
   }
+
   return undefined;
 }
 
@@ -191,20 +208,25 @@ export function findAgentFolderNode(nodes: TreeNode[]): TreeNode | undefined {
  */
 export function getTemplatePages(nodes: TreeNode[]): TreeNode[] {
   const folder = nodes.find((n) => n.path === TEMPLATES_FOLDER);
+
   if (!folder) return [];
+
   return folder.children.filter((n) => n.kind === 'doc');
 }
 
 /** All directories that currently contain at least one page, for the move dialog's parent picker (always includes "" for the space root). */
 export function collectDirectories(nodes: TreeNode[]): string[] {
   const dirs = new Set<string>(['']);
+
   const walk = (list: TreeNode[]) => {
     for (const node of list) {
       dirs.add(dirname(node.path));
       walk(node.children);
     }
   };
+
   walk(nodes);
+
   return Array.from(dirs).sort((a, b) => a.localeCompare(b));
 }
 
@@ -230,7 +252,7 @@ export function collectDirectories(nodes: TreeNode[]): string[] {
  * could apply to.)
  */
 export function isContainerNode(node: TreeNode): boolean {
-  return node.kind === 'folder' || childDirOf(node) === dirname(node.path);
+  return node.kind === 'folder' || node.children.length > 0;
 }
 
 /**
@@ -241,6 +263,7 @@ export function isContainerNode(node: TreeNode): boolean {
  */
 export function plusTargetDirFor(node: TreeNode | undefined): string {
   if (!node) return '';
+
   return isContainerNode(node) ? childDirOf(node) : dirname(node.path);
 }
 
@@ -272,15 +295,19 @@ export function resolvePlusTargetDir(
 ): string {
   if (activeFolderPath !== undefined) {
     const node = findNodeByPath(tree, activeFolderPath);
+
     // A folder path with no matching node (shouldn't happen for a real,
     // still-open route) degrades to itself rather than silently falling
     // back to the root.
     return node ? plusTargetDirFor(node) : activeFolderPath;
   }
+
   if (activeId !== undefined) {
     const node = findNode(tree, activeId);
+
     return plusTargetDirFor(node);
   }
+
   return '';
 }
 
@@ -299,9 +326,12 @@ export function siblingsAtDir(data: TreeResponse, dirPath: string): TreeNode[] {
     for (const node of nodes) {
       if (childDirOf(node) === dirPath) return node.children;
       const found = find(node.children);
+
       if (found) return found;
     }
+
     return undefined;
   }
+
   return find(data.tree) ?? (dirPath === '' ? getTopLevelNodes(data) : []);
 }

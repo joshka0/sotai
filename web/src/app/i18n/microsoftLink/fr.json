@@ -1,0 +1,21 @@
+{
+  "settings": {
+    "microsoft": {
+      "label": "Compte Microsoft",
+      "loading": "Vérification…",
+      "link": "Associer un compte Microsoft",
+      "starting": "Ouverture de Microsoft…",
+      "linked": "Votre compte Microsoft est associé",
+      "error": {
+        "emailMismatch": "Ce compte Microsoft a une autre adresse e-mail. Connectez-vous à Microsoft avec la même adresse que ce compte.",
+        "tenant": "Les comptes Microsoft de votre organisation ne peuvent pas être associés ici.",
+        "linkedElsewhere": "Ce compte Microsoft est déjà associé à un autre utilisateur.",
+        "alreadyLinked": "Un autre compte Microsoft est déjà associé à ce compte.",
+        "notAllowed": "Ce compte ne peut pas associer de compte Microsoft.",
+        "cancelled": "L'association a été annulée.",
+        "expired": "La tentative d'association a expiré. Réessayez.",
+        "failed": "Impossible d'associer le compte Microsoft (code : {{code}})."
+      }
+    }
+  }
+}

@@ -1,6 +1,7 @@
+import { textPage } from './content/fixture.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { setUpTestSchema } from './db/testSchema.js';
-import * as storage from './storage.js';
+import * as storage from './fixture.js';
 import * as links from './links.js';
 import { query } from './db/pool.js';
 
@@ -16,6 +17,7 @@ describe('links / backlinks (real PG)', () => {
 
   afterAll(async () => {
     const root = (await storage.listEntries(spaceSlug)).find((e) => e.dirPath === '' && e.isIndex);
+
     if (root) await storage.deletePage(root.id).catch(() => {});
     await teardownSchema();
   });
@@ -45,6 +47,7 @@ describe('links / backlinks (real PG)', () => {
     const rows = await query<{ kind: string; target_page_id: string | null }>('SELECT kind, target_page_id FROM links WHERE source_page_id = $1', [
       source.id,
     ]);
+
     expect(rows.some((r) => r.kind === 'external')).toBe(true);
     expect(rows.some((r) => r.kind === 'broken')).toBe(true);
     expect(rows.some((r) => r.kind === 'page' && r.target_page_id === target.id)).toBe(true);
@@ -53,21 +56,20 @@ describe('links / backlinks (real PG)', () => {
   it('a percent-encoded or extensionless link to an existing page is a page link, and resolve() opens it', async () => {
     const fs = await import('node:fs/promises');
     const path = await import('node:path');
-    const dir = storage.getSpaceDir(spaceSlug);
-    await fs.mkdir(path.join(dir, 'guide'), { recursive: true });
-    await fs.writeFile(path.join(dir, 'guide', 'Getting Started.md'), '# Getting Started\n', 'utf8');
-    await fs.writeFile(path.join(dir, 'guide', 'install.md'), '# Install\n', 'utf8');
-    await storage.scanSpace(spaceSlug);
+    await textPage(spaceSlug,'guide/Getting Started.md','# Getting Started\n');
+    await textPage(spaceSlug,'guide/install.md','# Install\n');
     const started = (await storage.getEntryIdByExactPath(spaceSlug, 'guide/Getting Started.md'))!;
     const install = (await storage.getEntryIdByExactPath(spaceSlug, 'guide/install.md'))!;
     expect(started && install).toBeTruthy();
 
     const source = await storage.createPage({ space: spaceSlug, parentPath: '', title: 'Tolerant Links', kind: 'doc' });
     await storage.writeDocBody(source.id, '# Tolerant Links\n\n[a](guide/Getting%20Started.md) [b](./guide/install) [c](guide/missing)\n');
+
     const rows = await query<{ kind: string; target_page_id: string | null; target_path: string }>(
       'SELECT kind, target_page_id, target_path FROM links WHERE source_page_id = $1 ORDER BY target_path',
       [source.id],
     );
+
     expect(rows.filter((r) => r.kind === 'page').map((r) => r.target_page_id).sort()).toEqual([started, install].sort());
     // Wave 3: a non-page target that is no file of the space (and no folder) is unresolved, not an asset.
     expect(rows.find((r) => r.target_path === 'guide/missing')?.kind).toBe('broken');
@@ -91,18 +93,7 @@ describe('links / backlinks (real PG)', () => {
     expect((await links.getBacklinks(target.id)).map((b) => b.id)).not.toContain(source.id);
   });
 
-  it('a fresh boot-style scanSpace also (re)indexes links from scratch', async () => {
-    const target = await storage.createPage({ space: spaceSlug, parentPath: '', title: 'Scan Target', kind: 'doc' });
-    const source = await storage.createPage({ space: spaceSlug, parentPath: '', title: 'Scan Source', kind: 'doc' });
-    await storage.writeDocBody(source.id, `# Scan Source\n\n[link](./${target.path})\n`);
 
-    // Simulate a boot rescan wiping and rebuilding the derived index from disk alone.
-    await query('DELETE FROM links WHERE source_page_id = $1', [source.id]);
-    expect((await links.getBacklinks(target.id)).map((b) => b.id)).not.toContain(source.id);
-
-    await storage.scanSpace(spaceSlug);
-    expect((await links.getBacklinks(target.id)).map((b) => b.id)).toContain(source.id);
-  });
 });
 
 describe('rewriteRelativeLinks (round 22 slug-rename link rewriter, pure — no DB)', () => {
@@ -167,6 +158,7 @@ describe('rebaseRelativeLinks (move link rewriter, pure — no DB)', () => {
       ['a/one.md', 'z/one.md'],
       ['a/two.md', 'z/two.md'],
     ]);
+
     const body = '[two](./two.md) [two2](two.md#h "T")\n';
     expect(links.rebaseRelativeLinks(body, 'a', 'z', files)).toBe(body);
   });
@@ -183,6 +175,7 @@ describe('rebaseRelativeLinks (move link rewriter, pure — no DB)', () => {
       ['a/src.md', 'b/src.md'],
       ['a/other.md', 'b/other.md'],
     ]);
+
     const body = '[o](other.md) [u](../unmoved.md)\n';
     expect(links.rebaseRelativeLinks(body, 'a', 'b', files)).toBe(body);
     // the moved page links to a page that moved elsewhere

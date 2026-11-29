@@ -18,9 +18,9 @@ import type { CopyScope, PageIndexEntry } from './storage.js';
  */
 export async function resolveCopyScope(user: User, source: PageIndexEntry, withChildren: boolean): Promise<CopyScope> {
   const canAdminister = await session.canAdministerSpace(user, source.space);
-  const hidden = await pageAccess.hiddenPages(user.id, source.space, canAdminister);
+  const hidden = await pageAccess.hiddenPages(user, source.space, canAdminister);
+
   return {
-    actorId: user.id,
     hiddenPageIds: new Set(hidden.map((page) => page.id)),
     privateFiles: withChildren ? await filesOfHiddenPagesOnly(source.space, hidden) : new Set(),
     skipAgentFolder: !canAdminister,

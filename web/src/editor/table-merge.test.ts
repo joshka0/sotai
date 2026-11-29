@@ -1,6 +1,6 @@
 /**
  * Round 17 — the table model's second layer: merged cells and the
- * `[//]: # (folio-table: …)` metadata line.
+ * `[//]: # (sotai-table: …)` metadata line.
  *
  * Everything here is about what lands in the FILE. The compatibility side of
  * that (a plain remark-gfm still sees an ordinary table) is proven in
@@ -147,7 +147,7 @@ describe('merge and unmerge', () => {
 
 describe('the metadata line', () => {
   const WITH_ATTRS = [
-    '[//]: # (folio-table: bg=HA:yellow,A1:green; w=1:30%,2:70%)',
+    '[//]: # (sotai-table: bg=HA:yellow,A1:green; w=1:30%,2:70%)',
     '',
     ...GRID,
   ];
@@ -164,7 +164,7 @@ describe('the metadata line', () => {
 
   it('is written above the table, with a blank line after it', () => {
     const written = serializeGfmTable(parse(WITH_ATTRS)).split('\n');
-    expect(written[0]).toBe('[//]: # (folio-table: bg=HA:yellow,A1:green; w=1:30%,2:70%)');
+    expect(written[0]).toBe('[//]: # (sotai-table: bg=HA:yellow,A1:green; w=1:30%,2:70%)');
     expect(written[1]).toBe('');
     expect(written[2]).toBe('| a   | b   | c   |');
   });
@@ -173,13 +173,14 @@ describe('the metadata line', () => {
     const legacy = [
       '| a | b | c |',
       '| --- | --- | --- |',
-      '[//]: # (folio-table: bg=A1:blue)',
+      '[//]: # (sotai-table: bg=A1:blue)',
       '| 1 | 2 | 3 |',
     ];
+
     const table = parse(legacy);
     expect(table.rows).toHaveLength(1);
     expect(cellBg(table, 0, 0)).toBe('blue');
-    expect(serializeGfmTable(table).split('\n')[0]).toBe('[//]: # (folio-table: bg=A1:blue)');
+    expect(serializeGfmTable(table).split('\n')[0]).toBe('[//]: # (sotai-table: bg=A1:blue)');
   });
 
   it('disappears entirely once nothing is painted', () => {
@@ -190,7 +191,7 @@ describe('the metadata line', () => {
   });
 
   it('degrades to an ordinary table when it is damaged', () => {
-    const table = parse(['[//]: # (folio-table: bg=??; w=)', '', ...GRID]);
+    const table = parse(['[//]: # (sotai-table: bg=??; w=)', '', ...GRID]);
     expect(table.attrs).toBeUndefined();
     expect(table.rows).toHaveLength(2);
   });
@@ -267,11 +268,12 @@ describe('column widths', () => {
         [1, '120px'],
       ]),
     );
-    expect(serializeGfmTable(table).split('\n')[0]).toBe('[//]: # (folio-table: w=1:30%,2:120px)');
+
+    expect(serializeGfmTable(table).split('\n')[0]).toBe('[//]: # (sotai-table: w=1:30%,2:120px)');
   });
 
   it('drops nonsense on the way back in', () => {
-    const table = parse(['[//]: # (folio-table: w=1:200%,2:9rem,3:40%)', '', ...GRID]);
+    const table = parse(['[//]: # (sotai-table: w=1:200%,2:9rem,3:40%)', '', ...GRID]);
     expect([...columnWidths(table)]).toEqual([[2, '40%']]);
   });
 });

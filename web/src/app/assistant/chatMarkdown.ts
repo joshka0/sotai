@@ -56,5 +56,6 @@ export function renderChatMarkdown(markdown: string, options: { allLinksNewTab?:
     .use(rehypeChatLinkTargets, { allLinksNewTab: options.allLinksNewTab })
     .use(rehypeStringify)
     .processSync(markdown);
+
   return String(file);
 }

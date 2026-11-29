@@ -2,7 +2,7 @@
 /**
  * <Markdown> on a public site (the `publicSite` option): an anonymous reader, so nothing may
  * call a session route, but links must still work — relative `.md` links resolve through the
- * anonymous route and land on the site's URL, Folio URLs pointing at this very space become the
+ * anonymous route and land on the site's URL, Sotai URLs pointing at this very space become the
  * site's URLs, and images/files come from the public `/files/…` route without any token.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -20,7 +20,7 @@ function makeSite(overrides: Partial<MarkdownPublicSite> = {}): MarkdownPublicSi
     pageUrl: (id) => `/public/eng/p/${id}`,
     homeUrl: '/public/eng',
     resolvePath: () => Promise.reject(new Error('not found')),
-    instanceUrl: 'https://folio.example.com',
+    instanceUrl: 'https://sotai.example.com',
     ...overrides,
   };
 }
@@ -31,6 +31,7 @@ function LocationProbe() {
 
 function renderMarkdown(markdown: string, publicSite: MarkdownPublicSite) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={['/public/eng']}>
@@ -58,7 +59,7 @@ describe('<Markdown publicSite>', () => {
     const resolvePath = vi.fn().mockResolvedValue('abc');
     const { container, getByTestId } = renderMarkdown('[Install](install.md)', makeSite({ resolvePath }));
 
-    fireEvent.click(container.querySelector<HTMLAnchorElement>('a[data-folio-link]')!);
+    fireEvent.click(container.querySelector<HTMLAnchorElement>('a[data-sotai-link]')!);
 
     await waitFor(() => expect(getByTestId('location').textContent).toBe('/public/eng/p/abc'));
     // The path handed over is already resolved against the page (guide/a.md -> guide/install.md).
@@ -70,21 +71,21 @@ describe('<Markdown publicSite>', () => {
   it('shows the not-found hint when the link does not resolve', async () => {
     vi.stubGlobal('fetch', vi.fn());
     const { container, getByText } = renderMarkdown('[Gone](gone.md)', makeSite());
-    fireEvent.click(container.querySelector<HTMLAnchorElement>('a[data-folio-link]')!);
+    fireEvent.click(container.querySelector<HTMLAnchorElement>('a[data-sotai-link]')!);
     await waitFor(() => expect(getByText('Page not found: guide/gone.md')).toBeTruthy());
   });
 
-  it('rewrites a Folio URL of this space to the site URL, and sends another space to the instance when the site is on another host', async () => {
+  it('rewrites a Sotai URL of this space to the site URL, and sends another space to the instance when the site is on another host', async () => {
     vi.stubGlobal('fetch', vi.fn());
-    const md = ['[same](/s/eng/p/abc)', '[home](/s/eng)', '[other](/s/ops/p/zzz)', '[instance](https://folio.example.com/s/eng/p/def)'].join('\n\n');
+    const md = ['[same](/s/eng/p/abc)', '[home](/s/eng)', '[other](/s/ops/p/zzz)', '[instance](https://sotai.example.com/s/eng/p/def)'].join('\n\n');
     // The page is served from jsdom's own origin while the instance lives elsewhere: a site on its own host.
     const { container, getByTestId } = renderMarkdown(md, makeSite());
 
     const hrefs = Array.from(container.querySelectorAll('a')).map((a) => a.getAttribute('href'));
-    expect(hrefs).toEqual(['/public/eng/p/abc', '/public/eng', 'https://folio.example.com/s/ops/p/zzz', '/public/eng/p/def']);
+    expect(hrefs).toEqual(['/public/eng/p/abc', '/public/eng', 'https://sotai.example.com/s/ops/p/zzz', '/public/eng/p/def']);
 
     // A rewritten link navigates inside the SPA instead of reloading.
-    fireEvent.click(container.querySelector<HTMLAnchorElement>('a[data-folio-nav="/public/eng/p/abc"]')!);
+    fireEvent.click(container.querySelector<HTMLAnchorElement>('a[data-sotai-nav="/public/eng/p/abc"]')!);
     await waitFor(() => expect(getByTestId('location').textContent).toBe('/public/eng/p/abc'));
   });
 
@@ -105,7 +106,7 @@ describe('<Markdown publicSite>', () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
     const { container } = renderMarkdown('::form{id=f1}', makeSite());
-    expect(container.querySelector('.folio-form-embed-segment')!.textContent).toBe('A form can be filled in inside Folio only');
+    expect(container.querySelector('.sotai-form-embed-segment')!.textContent).toBe('A form can be filled in inside Sotai only');
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });

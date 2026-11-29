@@ -6,7 +6,11 @@
  * syncEngine.ts.
  */
 export * from './localPages';
+
 export * from './dirtyDocs';
+
 export * from './ydocPersistence';
+
 export * from './events';
+
 export * from './openSessions';

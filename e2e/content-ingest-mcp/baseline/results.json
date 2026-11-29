@@ -1,0 +1,929 @@
+{
+  "source": "9bba5bb9e75175aaa33fd8493be7b564a6ae8b08",
+  "design": "575fe4288a4a06b4cfe59116982d677e556185a5",
+  "command": "npm run gate:content-ingest-mcp -- --source main --image ingest-mcp-gate:9bba5bb --out e2e/content-ingest-mcp/artifacts/resolved-baseline",
+  "started": "2026-10-27T13:19:59.038Z",
+  "cleanupDone": true,
+  "totals": {
+    "PASS": 0,
+    "RED": 2,
+    "PREREQUISITE-RED": 128,
+    "HARNESS_ERROR": 0
+  },
+  "reasons": {
+    "R1": "begin_asset_upload is absent from tools/list",
+    "R2": "missing transfer tools: begin_asset_upload, write_asset_upload_chunk, get_asset_upload, complete_asset_upload, cancel_asset_upload"
+  },
+  "results": [
+    {
+      "id": "CONTRACT",
+      "backend": "local",
+      "status": "RED",
+      "reason": "R1",
+      "ms": 0
+    },
+    {
+      "id": "MT01",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT02",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT03",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT04",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT05",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT06",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT07",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT08",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT09",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT10",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT11",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT12",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT13",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT14",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT15",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT16",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT17",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT18",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT19",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 1
+    },
+    {
+      "id": "MT20",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT21",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT22",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT23",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT24",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT25",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT26",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT27",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT28",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT29",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT30",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT31",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT32",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT33",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT34",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT35",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT36",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT37",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT38",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT39",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT40",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT41",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT42",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT43",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT44",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT45",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT46",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT47",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT48",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT49",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT50",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT51",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT52",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT53",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT54",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT55",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT56",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT57",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT58",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT59",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 1
+    },
+    {
+      "id": "MT60",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT61",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT62",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT63",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT64",
+      "backend": "local",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "CONTRACT",
+      "backend": "s3",
+      "status": "RED",
+      "reason": "R1",
+      "ms": 0
+    },
+    {
+      "id": "MT01",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT02",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT03",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT04",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT05",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT06",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT07",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT08",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT09",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT10",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT11",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT12",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT13",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT14",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT15",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT16",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT17",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT18",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT19",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT20",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT21",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT22",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT23",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT24",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT25",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT26",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT27",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT28",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT29",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT30",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT31",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT32",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT33",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT34",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT35",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT36",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT37",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT38",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT39",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT40",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT41",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT42",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT43",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT44",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT45",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT46",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT47",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT48",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 1
+    },
+    {
+      "id": "MT49",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT50",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 1
+    },
+    {
+      "id": "MT51",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT52",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT53",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT54",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT55",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT56",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT57",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT58",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT59",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT60",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT61",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT62",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT63",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    },
+    {
+      "id": "MT64",
+      "backend": "s3",
+      "status": "PREREQUISITE-RED",
+      "reason": "R2",
+      "ms": 0
+    }
+  ]
+}

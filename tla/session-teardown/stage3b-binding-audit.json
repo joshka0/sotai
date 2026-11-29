@@ -1,0 +1,83 @@
+{
+  "last_accepted_product": "020a8b6504b75dabfadd6f716661df03efe37eea",
+  "reviewed_product": "2e9f89a7a0869cd11c2e9c8a88e1208432f57949",
+  "status": "BLOCKED_NATIVE_SHELL_WITHDRAWAL",
+  "source_sync_advanced": false,
+  "accepted_binding_count": 45,
+  "unchanged_anchor_count": 40,
+  "moved_candidates": [
+    {
+      "binding": "GENERATION_CAPTURE_SITE",
+      "last_accepted": "web/src/app/api.ts:159",
+      "candidate": "web/src/app/api.ts:153",
+      "promoted": false
+    },
+    {
+      "binding": "ISLAND_WITHDRAW_AND_RELEASE_SITE",
+      "last_accepted": "web/src/app/fk/root/bridge.ts:185",
+      "candidate": "web/src/app/fk/root/bridge.ts:239",
+      "promoted": false
+    },
+    {
+      "binding": "RETIREMENT_FAILURE_VIEW_SITE",
+      "last_accepted": "web/src/app/fk/root/ReactIsland.tsx:78",
+      "candidate": "web/src/app/fk/root/ReactIsland.tsx:92",
+      "promoted": false
+    },
+    {
+      "binding": "ROOT_LOGOUT_LATCH_SITE",
+      "last_accepted": "web/src/app/fk/root/ReactIsland.tsx:133",
+      "candidate": "web/src/app/fk/root/ReactIsland.tsx:147",
+      "promoted": false
+    },
+    {
+      "binding": "INVITE_MATCH_SITE",
+      "last_accepted": "web/src/app/fk/root/bridge.ts:16",
+      "candidate": "web/src/app/fk/root/bridge.ts:18",
+      "promoted": false
+    }
+  ],
+  "blocked_obligation": "PrivateIslandsAreCurrent",
+  "unchanged_anchors": [
+    "SESSION_TRANSITION_SITE",
+    "SUBSCRIPTION_RELEASE_SITE",
+    "QUERY_CLIENT_DISPOSAL_SITE",
+    "CALLBACK_GENERATION_GUARD_SITE",
+    "SIGNOUT_AND_AUTH_READ_SITE",
+    "EVENTS_OWNER_SITE",
+    "OFFLINE_STOP_AND_JOIN_SITE",
+    "OFFLINE_START_GUARD_SITE",
+    "DURABLE_PENDING_EDIT_SITE",
+    "RETIREMENT_OBSERVER_SITE",
+    "RETIREMENT_FAILURE_AND_RETRY_SITE",
+    "EDITOR_READINESS_SITE",
+    "PERSISTENCE_LOAD_BEFORE_CLOSE_SITE",
+    "PERSISTENCE_RECOVERY_SITE",
+    "PERSISTENCE_JOIN_SITE",
+    "HEADLESS_DOC_FINALIZER_SITE",
+    "WIDGET_DEFERRED_RELEASE_SITE",
+    "WIDGET_JOIN_SITE",
+    "WIDGET_RELOAD_RETENTION_SITE",
+    "MODULE_CACHE_REGISTRY_SITE",
+    "MODULE_EMBED_SITE",
+    "MODULE_WIKILINKS_SITE",
+    "MODULE_FOLIO_LINK_INDEX_SITE",
+    "MODULE_MENTION_INDEX_SITE",
+    "MODULE_PAGE_INDEX_SITE",
+    "MODULE_LIVE_DOC_SITE",
+    "MODULE_LIVE_DOC_PUBLISHER_SITE",
+    "OFFLINE_UI_JOIN_SITE",
+    "OFFLINE_CREATE_SITE",
+    "OFFLINE_DISCARD_SITE",
+    "OFFLINE_MANUAL_RETRY_SITE",
+    "ROOT_REMOUNT_BARRIER_SITE",
+    "ROOT_REMOUNT_AUTH_WAIT_SITE",
+    "INVITE_EFFECT_GUARD_SITE",
+    "REQUEST_TRANSPORT_SITE",
+    "MARKDOWN_IMPORT_WORK_SITE",
+    "EDITOR_UPLOAD_WORK_SITE",
+    "ATTACHMENT_UPLOAD_ORIGIN_SITE",
+    "ATTACHMENT_COMPLETION_GUARD_SITE",
+    "RICH_PASTE_GUARD_SITE"
+  ]
+}

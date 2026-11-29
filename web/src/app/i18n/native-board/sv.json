@@ -1,0 +1,121 @@
+{
+  "routes": {
+    "nativeBoard": {
+      "preview": "Förhandsvisning av tavla",
+      "newBoardHint": "Ny tavla — börja rita",
+      "loading": "Läser in tavla…",
+      "fontsLoading": "Läser in typsnitt för tavla…",
+      "failed": "Denna förhandsvisning av tavlan kunde inte öppnas.",
+      "retry": "Försök igen",
+      "openEditor": "Öppna tavlans redigerare",
+      "canvas": "Förhandsvisning av tavla",
+      "canvasKeys": "Tryck på Enter för att skapa den valda formen, linjen, pilen, ramen eller texten i mitten. Använd piltangenterna för att flytta det valda elementet.",
+      "view": "Visa",
+      "edit": "Redigera",
+      "tools": "Tavlans verktyg",
+      "help": {
+        "title": "Hjälp för tavla",
+        "shortcuts": "Kortkommandon",
+        "documentation": "Dokumentation",
+        "pan": "Panorera",
+        "panKeys": "Mellanslag + dra",
+        "move": "Flytta markerat element",
+        "create": "Skapa form, linje, pil, ram eller text",
+        "cancel": "Avbryt ritning",
+        "finishText": "Avsluta textredigering",
+        "open": "Öppna hjälp för tavla"
+      },
+      "sticky": {
+        "label": "Klisterlappar",
+        "yellow": "Gul klisterlapp",
+        "pink": "Rosa klisterlapp",
+        "blue": "Blå klisterlapp",
+        "green": "Grön klisterlapp",
+        "violet": "Lila klisterlapp",
+        "orange": "Orange klisterlapp"
+      },
+      "elements": {
+        "label": "Element",
+        "empty": "Denna tavla har inga element.",
+        "locked": "låst",
+        "openLink": "Öppna länk för {{name}}",
+        "connect": "Anslut",
+        "connectTo": "Anslut till {{name}}",
+        "cancelConnection": "Avbryt anslutning",
+        "kinds": {
+          "rectangle": "Rektangel",
+          "diamond": "Diamant",
+          "ellipse": "Ellips",
+          "line": "Linje",
+          "arrow": "Pil",
+          "freedraw": "Ritning",
+          "text": "Text",
+          "image": "Bild",
+          "frame": "Ram",
+          "magicframe": "Ram",
+          "iframe": "Inbäddning",
+          "embeddable": "Inbäddning",
+          "other": "Element"
+        }
+      },
+      "select": "Markera",
+      "laser": "Laser",
+      "hand": "Hand",
+      "eraser": "Radergummi",
+      "rectangle": "Rektangel",
+      "diamond": "Diamant",
+      "ellipse": "Ellips",
+      "delete": "Ta bort",
+      "duplicate": "Duplicera",
+      "undo": "Ångra",
+      "redo": "Gör om",
+      "permissionUnavailable": "Redigering är inte tillgänglig förrän sidans behörighet kan kontrolleras.",
+      "connection": {
+        "connecting": "Ansluter…",
+        "connected": "Live",
+        "offline": "Ingen anslutning"
+      },
+      "export": {
+        "svg": "Ladda ner SVG",
+        "excalidraw": "Ladda ner Excalidraw",
+        "png": "Ladda ner PNG",
+        "pending": "Exporterar tavla…"
+      },
+      "notice": {
+        "retiredConflict": "En tavlaändring kunde inte tillämpas eftersom tavlan ändrades.",
+        "exportFailed": "Tavlan kunde inte exporteras.",
+        "missingGlyphs": "Exporterad med saknade tecken: {{characters}}.",
+        "conflict": "Vissa element återställdes inte eftersom någon annan ändrade dem.",
+        "unsupported": "Denna ändring kan inte tillämpas på elementet.",
+        "linkNotFound": "Det länkade tavlelementet hittades inte.",
+        "failed": "Tavlaändringen kunde inte tillämpas.",
+        "imageFailed": "Bilder kunde inte läggas till.",
+        "imageTooLarge": "Bilden är större än 4 MiB.",
+        "imageBusy": "Vänta tills den aktuella bildimporten är klar."
+      },
+      "image": {
+        "pending": "Lägger till bilder…",
+        "pick": "Lägg till bilder"
+      },
+      "line": "Linje",
+      "arrow": "Pil",
+      "freedraw": "Rita",
+      "frame": "Ram",
+      "text": "Text",
+      "textEditor": {
+        "label": "Tavlatext",
+        "done": "Klar",
+        "retry": "Försök igen",
+        "failed": "Texten kunde inte sparas. Försök igen.",
+        "composition": "Avsluta textkompositionen och försök igen."
+      },
+      "camera": {
+        "label": "Tavlans zoom",
+        "zoomOut": "Zooma ut",
+        "zoomIn": "Zooma in",
+        "resetZoom": "Återställ zoom",
+        "fit": "Anpassa till skärm"
+      }
+    }
+  }
+}

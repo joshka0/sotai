@@ -1,0 +1,12 @@
+{
+  "auth": {
+    "retirementFailed": "El cierre de sesión no pudo finalizar de forma segura.",
+    "retirementReload": "La sesión anterior no pudo cerrarse. Recarga para continuar.",
+    "retirementVolatile": "El cierre de sesión no pudo finalizar de forma segura. Los cambios no sincronizados solo están en esta pestaña.",
+    "retirementUncertain": "Es posible que el servidor haya recibido estos cambios. Los cambios no sincronizados pueden estar solo en esta pestaña. Reintenta para finalizar el cierre de sesión.",
+    "retirementDiscard": "Descartar y cerrar sesión",
+    "retirementDiscardConfirm_one": "Los cambios sin sincronizar en {{count}} página solo están en esta pestaña. ¿Descartarlos y cerrar sesión?",
+    "retirementDiscardConfirm_many": "Los cambios sin sincronizar en {{count}} páginas solo están en esta pestaña. ¿Descartarlos y cerrar sesión?",
+    "retirementDiscardConfirm_other": "Los cambios sin sincronizar en {{count}} páginas solo están en esta pestaña. ¿Descartarlos y cerrar sesión?"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "settings": {
+    "microsoft": {
+      "label": "Microsoft-Konto",
+      "loading": "Wird geprüft…",
+      "link": "Microsoft-Konto verknüpfen",
+      "starting": "Microsoft wird geöffnet…",
+      "linked": "Dein Microsoft-Konto ist verknüpft",
+      "error": {
+        "emailMismatch": "Dieses Microsoft-Konto hat eine andere E-Mail-Adresse. Melde dich bei Microsoft mit derselben Adresse wie bei diesem Konto an.",
+        "tenant": "Microsoft-Konten deiner Organisation können hier nicht verknüpft werden.",
+        "linkedElsewhere": "Dieses Microsoft-Konto ist bereits mit einem anderen Benutzer verknüpft.",
+        "alreadyLinked": "Mit diesem Konto ist bereits ein anderes Microsoft-Konto verknüpft.",
+        "notAllowed": "Dieses Konto kann kein Microsoft-Konto verknüpfen.",
+        "cancelled": "Die Verknüpfung wurde abgebrochen.",
+        "expired": "Der Verknüpfungsversuch ist abgelaufen. Versuche es erneut.",
+        "failed": "Das Microsoft-Konto konnte nicht verknüpft werden (Code: {{code}})."
+      }
+    }
+  }
+}

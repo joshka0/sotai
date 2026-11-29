@@ -1,0 +1,22 @@
+{
+  "walLimitBytes": 268435456,
+  "hostDiskFill": false,
+  "fill": {
+    "exit": 1,
+    "enospc": true
+  },
+  "databaseFault": {
+    "exit": 2,
+    "enospc": true,
+    "logSha256": "22eb42a1ffb914713f964c468e5209a3d7547d64d2ef63a3e83d42f07233a92d"
+  },
+  "operation": {
+    "writeRefused": true
+  },
+  "postgres": {
+    "running": false,
+    "exit": 1,
+    "oomKilled": false
+  },
+  "recovered": true
+}

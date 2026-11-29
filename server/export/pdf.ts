@@ -33,6 +33,7 @@ const LINUX_CANDIDATES = [
   '/usr/bin/google-chrome',
   '/snap/bin/chromium',
 ];
+
 const MAC_CANDIDATES = [
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   '/Applications/Chromium.app/Contents/MacOS/Chromium',
@@ -42,6 +43,7 @@ const MAC_CANDIDATES = [
 async function exists(p: string): Promise<boolean> {
   try {
     await fs.access(p);
+
     return true;
   } catch {
     return false;
@@ -51,10 +53,13 @@ async function exists(p: string): Promise<boolean> {
 /** `CHROMIUM_PATH` wins; otherwise the first system location that exists. undefined when this box has no chromium. */
 export async function findChromium(): Promise<string | undefined> {
   const fromEnv = process.env.CHROMIUM_PATH?.trim();
+
   if (fromEnv) return (await exists(fromEnv)) ? fromEnv : undefined;
+
   for (const candidate of [...LINUX_CANDIDATES, ...MAC_CANDIDATES]) {
     if (await exists(candidate)) return candidate;
   }
+
   return undefined;
 }
 
@@ -71,13 +76,17 @@ let browserPromise: Promise<Browser> | null = null;
 async function getBrowser(): Promise<Browser> {
   if (browserPromise) {
     const existing = await browserPromise.catch(() => null);
+
     if (existing && existing.connected) return existing;
     browserPromise = null;
   }
+
   browserPromise = (async () => {
     const executablePath = await findChromium();
+
     if (!executablePath) throw new HttpError(503, 'PDF export is unavailable: no chromium executable found (set CHROMIUM_PATH)');
     const { launch } = await import('puppeteer-core');
+
     const browser = await launch({
       executablePath,
       headless: true,
@@ -86,11 +95,14 @@ async function getBrowser(): Promise<Browser> {
       // network, so the sandbox is not the boundary that matters here.
       args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--font-render-hinting=none'],
     });
+
     browser.once('disconnected', () => {
       browserPromise = null;
     });
+
     return browser;
   })();
+
   return browserPromise;
 }
 
@@ -98,6 +110,7 @@ async function getBrowser(): Promise<Browser> {
 export async function closeBrowser(): Promise<void> {
   const current = browserPromise;
   browserPromise = null;
+
   if (!current) return;
   await current.then((b) => b.close()).catch(() => {});
 }
@@ -107,8 +120,11 @@ export async function closeBrowser(): Promise<void> {
 // ---------------------------------------------------------------------------
 
 const MAX_CONCURRENT = Number(process.env.EXPORT_PDF_CONCURRENCY ?? 2);
+
 const QUEUE_LIMIT = Number(process.env.EXPORT_PDF_QUEUE_LIMIT ?? 20);
+
 let active = 0;
+
 const waiting: (() => void)[] = [];
 
 async function acquire(): Promise<() => void> {
@@ -116,8 +132,10 @@ async function acquire(): Promise<() => void> {
     if (waiting.length >= QUEUE_LIMIT) throw new HttpError(503, 'export queue is full, try again shortly');
     await new Promise<void>((resolve) => waiting.push(resolve));
   }
+
   active++;
   let released = false;
+
   return () => {
     if (released) return;
     released = true;
@@ -131,6 +149,7 @@ async function acquire(): Promise<() => void> {
 // ---------------------------------------------------------------------------
 
 const RENDER_TIMEOUT_MS = Number(process.env.EXPORT_PDF_TIMEOUT_MS ?? 60_000);
+
 // Read per call, not once at import: the value never changes in production, and a test can then set it.
 const allowRemoteAssets = (): boolean => process.env.EXPORT_ALLOW_REMOTE_ASSETS === '1';
 
@@ -141,6 +160,7 @@ const allowRemoteAssets = (): boolean => process.env.EXPORT_ALLOW_REMOTE_ASSETS 
  * Markup spliced into the body cannot undo a policy that precedes it in <head>.
  */
 const LOCKED_PAGE_CSP = "default-src data:; style-src 'unsafe-inline' data:";
+
 const LOCKED_PAGE_CSP_META = `<meta http-equiv="Content-Security-Policy" content="${LOCKED_PAGE_CSP}">`;
 
 /** Puts the policy first in <head>. Every document this module loads is generated here and has one. */
@@ -191,10 +211,12 @@ interface LockedPage {
 async function openLockedPage(browser: Browser, opts: { allowRemote: boolean }): Promise<LockedPage> {
   const context = opts.allowRemote ? null : await browser.createBrowserContext({ proxyServer: BLOCKED_PROXY, proxyBypassList: ['<-loopback>'] });
   let page: Page | undefined;
+
   const close = async (): Promise<void> => {
     await page?.close().catch(() => {});
     await context?.close().catch(() => {});
   };
+
   try {
     page = await (context ?? browser).newPage();
     // Nothing on these pages needs to run, and a document that CAN run code
@@ -211,7 +233,9 @@ async function openLockedPage(browser: Browser, opts: { allowRemote: boolean }):
         void (url.startsWith('data:') || url === 'about:blank' ? req.continue() : req.abort()).catch(() => {});
       });
     }
+
     const target = page;
+
     return {
       page: target,
       setHtml: (html) => target.setContent(opts.allowRemote ? html : withLockedPolicy(html), { waitUntil: 'load', timeout: RENDER_TIMEOUT_MS }),
@@ -233,11 +257,14 @@ export interface RenderPdfOptions {
 export async function renderPdf(opts: RenderPdfOptions): Promise<Buffer> {
   const doc = await buildPrintDocument(opts);
   const release = await acquire();
+
   try {
     const browser = await getBrowser();
     const { page, setHtml, close } = await openLockedPage(browser, { allowRemote: allowRemoteAssets() });
+
     try {
       await setHtml(doc.html);
+
       const pdf = await page.pdf({
         format: 'A4',
         landscape: opts.landscape ?? false,
@@ -248,6 +275,7 @@ export async function renderPdf(opts: RenderPdfOptions): Promise<Buffer> {
         margin: { top: '20mm', bottom: '18mm', left: '16mm', right: '16mm' },
         timeout: RENDER_TIMEOUT_MS,
       });
+
       return Buffer.from(pdf);
     } finally {
       await close();
@@ -266,18 +294,22 @@ export async function renderPdf(opts: RenderPdfOptions): Promise<Buffer> {
 export async function rasterizeSvg(svg: string, width = 1000): Promise<Buffer | null> {
   if (!(await isChromiumAvailable())) return null;
   const release = await acquire();
+
   try {
     const browser = await getBrowser();
     // Always locked, whatever EXPORT_ALLOW_REMOTE_ASSETS says: the SVG is author-controlled, and the
     // PNG goes straight back to whoever asked for the export.
     const { page, setHtml, close } = await openLockedPage(browser, { allowRemote: false });
+
     try {
       await page.setViewport({ width, height: 600, deviceScaleFactor: 2 });
       const html = `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:#fff}#w{display:inline-block}#w svg{max-width:${width}px;height:auto;display:block}</style></head><body><div id="w">${svg}</div></body></html>`;
       await setHtml(html);
       const el = await page.$('#w');
+
       if (!el) return null;
       const shot = await el.screenshot({ type: 'png' });
+
       return Buffer.from(shot);
     } finally {
       await close();

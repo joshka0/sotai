@@ -1,10 +1,11 @@
+import { useAssistantEnabled } from '../onboarding/useAssistantEnabled';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { track } from '../../analytics';
 import { AssistantRunProvider } from './runState';
 import { AssistantPanel } from './AssistantPanel';
 
 /**
- * App-level home of the Folio AI panel (05.09.2026, owner: "I move from page
+ * App-level home of the Sotai AI panel (05.09.2026, owner: "I move from page
  * to page — do not interrupt the agent and do not close the window").
  *
  * Mounted once inside AuthProvider, ABOVE the route tree: neither switching
@@ -14,7 +15,7 @@ import { AssistantPanel } from './AssistantPanel';
  * is also persisted in sessionStorage so F5 brings the panel back as it was.
  */
 
-const OPEN_STORAGE_KEY = 'folio:assistant-open';
+const OPEN_STORAGE_KEY = 'sotai:assistant-open';
 
 interface AssistantUi {
   open: boolean;
@@ -26,7 +27,9 @@ const AssistantUiContext = createContext<AssistantUi | null>(null);
 
 export function useAssistantUi(): AssistantUi {
   const value = useContext(AssistantUiContext);
+
   if (!value) throw new Error('useAssistantUi must be used inside <AssistantHost>');
+
   return value;
 }
 
@@ -39,6 +42,7 @@ function readStoredOpen(): boolean {
 }
 
 export function AssistantHost({ children }: { children: ReactNode }) {
+  const enabled = useAssistantEnabled();
   const [open, setOpenState] = useState<boolean>(readStoredOpen);
 
   // Optional analytics: the panel being opened by the person (not restored on load).
@@ -50,6 +54,7 @@ export function AssistantHost({ children }: { children: ReactNode }) {
 
   const setOpen = useCallback((next: boolean) => {
     setOpenState(next);
+
     try {
       sessionStorage.setItem(OPEN_STORAGE_KEY, next ? '1' : '0');
     } catch {
@@ -60,11 +65,13 @@ export function AssistantHost({ children }: { children: ReactNode }) {
   const toggle = useCallback(() => {
     setOpenState((current) => {
       const next = !current;
+
       try {
         sessionStorage.setItem(OPEN_STORAGE_KEY, next ? '1' : '0');
       } catch {
         // see setOpen
       }
+
       return next;
     });
   }, []);
@@ -76,7 +83,7 @@ export function AssistantHost({ children }: { children: ReactNode }) {
       <AssistantUiContext.Provider value={value}>
         {children}
         {/* Always mounted, above the routes: navigation never unmounts it. */}
-        <AssistantPanel open={open} onClose={() => setOpen(false)} />
+        <AssistantPanel open={open && enabled} onClose={() => setOpen(false)} />
       </AssistantUiContext.Provider>
     </AssistantRunProvider>
   );

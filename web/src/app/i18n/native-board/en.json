@@ -1,0 +1,78 @@
+{
+  "routes": {
+    "nativeBoard": {
+      "preview": "Board preview",
+      "newBoardHint": "New board — start drawing",
+      "loading": "Loading board…",
+      "fontsLoading": "Loading board fonts…",
+      "failed": "This board preview could not be opened.",
+      "retry": "Try again",
+      "openEditor": "Open board editor",
+      "canvas": "Board preview",
+      "canvasKeys": "Press Enter to create the selected shape, line, arrow, frame, or text at the center. Use arrow keys to move the selected element.",
+      "view": "View",
+      "edit": "Edit",
+      "tools": "Board tools",
+      "help": { "title": "Board help", "shortcuts": "Keyboard shortcuts", "documentation": "Documentation", "pan": "Pan", "panKeys": "Space + drag", "move": "Move selected element", "create": "Create shape, line, arrow, frame or text", "cancel": "Cancel drawing", "finishText": "Finish editing text", "open": "Open board help" },
+      "sticky": {"label": "Sticky notes", "yellow": "Yellow sticky note", "pink": "Pink sticky note", "blue": "Blue sticky note", "green": "Green sticky note", "violet": "Violet sticky note", "orange": "Orange sticky note"},
+      "elements": {
+        "label": "Elements",
+        "empty": "This board has no elements.",
+        "locked": "locked",
+        "openLink": "Open link for {{name}}",
+        "connect": "Connect",
+        "connectTo": "Connect to {{name}}",
+        "cancelConnection": "Cancel connection",
+        "kinds": { "rectangle": "Rectangle", "diamond": "Diamond", "ellipse": "Ellipse", "line": "Line", "arrow": "Arrow", "freedraw": "Drawing", "text": "Text", "image": "Image", "frame": "Frame", "magicframe": "Frame", "iframe": "Embed", "embeddable": "Embed", "other": "Element" }
+      },
+      "select": "Select",
+      "laser": "Laser",
+      "hand": "Hand",
+      "eraser": "Eraser",
+      "rectangle": "Rectangle",
+      "diamond": "Diamond",
+      "ellipse": "Ellipse",
+      "delete": "Delete",
+      "duplicate": "Duplicate",
+      "undo": "Undo",
+      "redo": "Redo",
+      "permissionUnavailable": "Editing is unavailable until the page permission can be checked.",
+      "connection": { "connecting": "Connecting…", "connected": "Live", "offline": "No connection" },
+      "export": {
+        "svg": "Download SVG",
+        "excalidraw": "Download Excalidraw",
+        "png": "Download PNG",
+        "pending": "Exporting board…"
+      },
+      "notice": {
+        "retiredConflict": "A board change could not be applied because the board changed.",
+        "exportFailed": "The board could not be exported.",
+        "missingGlyphs": "Exported with missing characters: {{characters}}.",
+        "conflict": "Some elements were not restored because someone else changed them.",
+        "unsupported": "This change cannot be applied to the element.",
+        "linkNotFound": "The linked board element was not found.",
+        "failed": "The board change could not be applied.",
+        "imageFailed": "Images could not be added.",
+        "imageTooLarge": "The image is larger than 4 MiB.",
+        "imageBusy": "Wait for the current image import to finish."
+      },
+      "image": {
+        "pending": "Adding images…",
+        "pick": "Add images"
+      },
+      "line": "Line",
+      "arrow": "Arrow",
+      "freedraw": "Draw",
+      "frame": "Frame",
+      "text": "Text",
+      "textEditor": {"label": "Board text", "done": "Done", "retry": "Try again", "failed": "The text could not be saved. Try again.", "composition": "Finish composing the text, then try again."},
+      "camera": {
+        "label": "Board zoom",
+        "zoomOut": "Zoom out",
+        "zoomIn": "Zoom in",
+        "resetZoom": "Reset zoom",
+        "fit": "Fit to screen"
+      }
+    }
+  }
+}

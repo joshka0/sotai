@@ -22,7 +22,7 @@ export interface ExportFilenameSource {
   title?: string;
 }
 
-export type ExportExtension = 'png' | 'svg';
+export type ExportExtension = 'png' | 'svg' | 'excalidraw';
 
 /** Extensions a board's on-disk `path` may end in — stripped to recover the bare slug. Longest-first so `.excalidraw.svg` wins over the plain `.svg` it also ends with. */
 const BOARD_PATH_SUFFIXES = ['.excalidraw.svg', '.svg', '.md'] as const;
@@ -42,13 +42,16 @@ function sanitizeForFilename(value: string): string {
 /** Last path segment with a known board/doc extension stripped, or null if `path` has no usable basename at all. */
 function slugFromPath(path: string): string | null {
   const segment = path.split('/').pop() ?? '';
+
   if (!segment) return null;
   const lower = segment.toLowerCase();
+
   for (const suffix of BOARD_PATH_SUFFIXES) {
     if (lower.endsWith(suffix)) {
       return segment.slice(0, segment.length - suffix.length);
     }
   }
+
   return segment;
 }
 
@@ -56,15 +59,20 @@ function slugFromPath(path: string): string | null {
 export function deriveExportBasename(source: ExportFilenameSource): string {
   if (source.path) {
     const fromPath = slugFromPath(source.path);
+
     if (fromPath) {
       const sanitized = sanitizeForFilename(fromPath);
+
       if (sanitized) return sanitized;
     }
   }
+
   if (source.title) {
     const sanitized = sanitizeForFilename(source.title);
+
     if (sanitized) return sanitized;
   }
+
   return FALLBACK_BASENAME;
 }
 

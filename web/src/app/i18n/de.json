@@ -1,0 +1,1978 @@
+{
+  "_language": "Deutsch",
+  "newVersion": {
+    "reload": "Neu laden",
+    "dismiss": "Schließen"
+  },
+  "auth": {
+    "loading": "Wird geladen…",
+    "retry": "Wiederholen",
+    "name": "Name",
+    "password": "Passwort",
+    "demo": {
+      "heading": "Öffentliche Demo — anmelden als…",
+      "hint": "Wähle ein Konto aus, um dich mit einem Klick anzumelden.",
+      "note_one": "Daten werden stündlich zurückgesetzt; speichere keine privaten Inhalte.",
+      "note_other": "Daten werden alle {{count}} Stunden zurückgesetzt; speichere keine privaten Inhalte.",
+      "noteNoInterval": "Daten werden regelmäßig zurückgesetzt; speichere keine privaten Inhalte.",
+      "signInAs": "Als {{name}} anmelden",
+      "banner_one": "Öffentliche Demo · gemeinsamer Login · Daten werden stündlich zurückgesetzt · keine persönlichen Daten oder API-Schlüssel eingeben",
+      "banner_other": "Öffentliche Demo · gemeinsamer Login · Daten werden alle {{count}} Stunden zurückgesetzt · keine persönlichen Daten oder API-Schlüssel eingeben",
+      "bannerNoInterval": "Öffentliche Demo · gemeinsamer Login · Daten werden regelmäßig zurückgesetzt · keine persönlichen Daten oder API-Schlüssel eingeben"
+    },
+    "setup": {
+      "title": "Erstes Konto erstellen",
+      "passwordLabel": "Passwort (mindestens 8 Zeichen)",
+      "failed": "Konto konnte nicht erstellt werden",
+      "creating": "Wird erstellt…",
+      "submit": "Erstellen und anmelden",
+      "back": "Zurück zur Anmeldung"
+    },
+    "userMenu": {
+      "label": "Benutzermenü",
+      "settings": "Einstellungen",
+      "users": "Benutzer",
+      "spaces": "Spaces",
+      "assistantAnalytics": "Assistant-Analyse",
+      "help": "Tipps",
+      "signOut": "Abmelden",
+      "reportProblem": "Problem melden",
+      "sections": {
+        "tools": "Werkzeuge",
+        "admin": "Administration"
+      }
+    }
+  },
+  "settings": {
+    "title": "Persönliche Einstellungen",
+    "name": {
+      "label": "Name",
+      "placeholder": "dein Name",
+      "required": "Name darf nicht leer sein",
+      "saveFailed": "Name konnte nicht gespeichert werden"
+    },
+    "width": {
+      "label": "Breite",
+      "narrow": "Schmal",
+      "wide": "Breit"
+    },
+    "theme": {
+      "label": "Design",
+      "light": "Hell",
+      "dark": "Dunkel",
+      "system": "System"
+    },
+    "language": {
+      "label": "Sprache"
+    },
+    "username": {
+      "label": "Benutzername (@…)",
+      "placeholder": "Benutzername",
+      "taken": "Dieser Benutzername ist bereits vergeben",
+      "saveFailed": "Benutzername konnte nicht gespeichert werden",
+      "willBeSaved": "Wird als @{{username}} gespeichert"
+    }
+  },
+  "history": {
+    "justNow": "gerade eben",
+    "minutesAgo_one": "vor {{count}} Minute",
+    "minutesAgo_other": "vor {{count}} Minuten",
+    "hoursAgo_one": "vor {{count}} Stunde",
+    "hoursAgo_other": "vor {{count}} Stunden",
+    "daysAgo_one": "vor {{count}} Tag",
+    "daysAgo_other": "vor {{count}} Tagen",
+    "panel": {
+      "title": "Seitenverlauf",
+      "loadFailed": "Verlauf konnte nicht geladen werden.",
+      "empty": "Noch kein Verlauf.",
+      "selectVersion": "Wähle links eine Version aus.",
+      "selectVersionRight": "Wähle rechts eine Version aus.",
+      "showDiff": "Änderungen anzeigen",
+      "hideDiff": "Änderungen ausblenden",
+      "loadingDiff": "Versionen werden verglichen…",
+      "restored": "Version wiederhergestellt",
+      "restoreFailed": "Version konnte nicht wiederhergestellt werden",
+      "versionFrom": "Version vom {{date}}",
+      "restoreThisVersion": "Diese Version wiederherstellen",
+      "loadingVersion": "Version wird geladen …",
+      "contentLoadFailed": "Inhalt der Version konnte nicht geladen werden.",
+      "versionEmpty": "Diese Version ist leer.",
+      "restoreConfirmTitle": "Diese Version wiederherstellen?",
+      "restoreConfirmAction": "Wiederherstellen",
+      "restoreConfirmBody": "Der aktuelle Inhalt der Seite wird durch die Version vom {{date}} ersetzt. Dies wird ein neuer Bearbeitungsschritt (im Live-Dokument), kein Zurücksetzen des Verlaufs.",
+      "boardVersionAlt": "Board-Version",
+      "fileName": "Dateiname zu diesem Zeitpunkt: {{name}}",
+      "fileSize": "Dateigröße: {{size}}",
+      "downloadVersion": "Diese Version herunterladen",
+      "restoreConfirmBodyFile": "Die Datei der Seite wird durch die Version vom {{date}} ersetzt. Dies wird eine neue Version im Verlauf, und die aktuelle Datei bleibt ebenfalls im Verlauf.",
+      "revision": "Revision {{rev}}"
+    }
+  },
+  "header": {
+    "showSidebar": "Seitenleiste anzeigen",
+    "hideSidebar": "Seitenleiste ausblenden",
+    "history": "Verlauf",
+    "moreActions": "Weitere Aktionen",
+    "searchAndGo": "Suchen und springen zu …",
+    "breadcrumbs": {
+      "label": "Breadcrumbs",
+      "navigateFailed": "Navigation fehlgeschlagen",
+      "renameFailed": "Seite konnte nicht umbenannt werden",
+      "rename": "Umbenennen"
+    },
+    "presence": {
+      "you": "Sie",
+      "summary": "{{count}} Personen gerade hier: {{names}}"
+    }
+  },
+  "pageAccess": {
+    "button": "Seitenzugriff",
+    "title": "Seitenzugriff",
+    "description": "Wählen Sie, welche tatsächlichen Space-Mitglieder diese Seite sehen und bearbeiten dürfen.",
+    "spaceWide": "Für alle Space-Mitglieder verfügbar",
+    "restricted": "Zugriff ist eingeschränkt",
+    "everyone": "Alle Space-Mitglieder",
+    "everyoneHint": "Berechtigungen werden vom Space übernommen.",
+    "onlyMe": "Nur ich",
+    "onlyMeHint": "Nur Sie können diese Seite sehen.",
+    "custom": "Ausgewählte Personen",
+    "customHint": "Geben Sie bestimmten Personen Lese- oder Bearbeitungszugriff.",
+    "owner": "Besitzer",
+    "roleFor": "Rolle für {{name}}",
+    "noAccess": "Kein Zugriff",
+    "viewer": "Kann ansehen",
+    "editor": "Kann bearbeiten",
+    "save": "Speichern",
+    "saving": "Wird gespeichert …",
+    "saved": "Seitenzugriff aktualisiert",
+    "saveFailed": "Seitenzugriff konnte nicht aktualisiert werden"
+  },
+  "star": {
+    "noun": {
+      "space": "Space",
+      "page": "Seite"
+    },
+    "add": "Diesen {{noun}} als Favorit markieren",
+    "remove": "Favorit für diesen {{noun}} entfernen"
+  },
+  "roles": {
+    "viewer": "Betrachter",
+    "editor": "Bearbeiter",
+    "admin": "Administrator"
+  },
+  "errors": {
+    "invalidCredentials": "Falsche E-Mail oder falsches Passwort.",
+    "authRequired": "Bitte melden Sie sich an – Ihre Sitzung ist abgelaufen.",
+    "tooManyAttempts": "Zu viele Versuche. Versuchen Sie es in einer Minute erneut.",
+    "requiresRole": "Erfordert die Rolle „{{role}}“ oder höher in diesem Space.",
+    "requiresRolePage": "Erfordert die Rolle „{{role}}“ oder höher im Space dieser Seite.",
+    "requiresSpaceAdmin": "Erfordert die Administrator-Rolle in diesem Space.",
+    "tokenWriteScope": "Dieses Zugriffstoken ist schreibgeschützt.",
+    "demoDisabled": "In der öffentlichen Demo deaktiviert.",
+    "notViaToken": "Diese Aktion ist für ein API-Token nicht verfügbar – melde dich in der App an.",
+    "onlyCreator": "Nur der Ersteller oder ein Space-Administrator kann dies ändern oder widerrufen.",
+    "spaceNotFound": "Kein solcher Space.",
+    "pageNotFound": "Keine solche Seite.",
+    "formTableNotFound": "Die mit diesem Formular verknüpfte Tabelle wurde nicht gefunden (gesucht wurde der Pfad „{{path}}“).",
+    "userNotFound": "Kein solcher Benutzer.",
+    "shareNotFound": "Freigabelink nicht gefunden – er wurde möglicherweise widerrufen.",
+    "inviteNotFound": "Einladung nicht gefunden.",
+    "revisionNotFound": "Diese Version ist nicht mehr im Verlauf.",
+    "assetNotFound": "Datei nicht gefunden.",
+    "trashItemNotFound": "Dieses Element ist nicht mehr im Papierkorb.",
+    "inviteInvalid": "Diese Einladung ist nicht mehr gültig – aufgebraucht, widerrufen oder abgelaufen.",
+    "lastSpaceAdmin": "Das ist der letzte Administrator dieses Spaces – ernenne zuerst einen anderen.",
+    "pageSlugTaken": "Eine Seite mit dieser Adresse existiert bereits in diesem Ordner.",
+    "pageExistsAtDestination": "Der Zielordner enthält bereits eine Seite mit diesem Namen.",
+    "emailTaken": "Ein Benutzer mit dieser E-Mail existiert bereits.",
+    "usernameTaken": "Dieser Benutzername ist bereits vergeben.",
+    "spaceSlugTaken": "Ein Space mit dieser Adresse existiert bereits.",
+    "undoUnsafe": "Die Seite wurde nach dieser Aktion geändert. Automatisches Rückgängig könnte neuere Änderungen löschen.",
+    "undoUnavailable": "Diese Änderung kann nicht mehr sicher rückgängig gemacht werden.",
+    "invalidRepoUrl": "Ungültige Repository-URL.",
+    "repoUrlRequired": "Gib eine Repository-URL ein.",
+    "titleRequired": "Gib einen Titel ein.",
+    "spaceNameRequired": "Gib einen Space-Namen ein.",
+    "invalidSlug": "Ungültige Adresse: nur lateinische Buchstaben, Ziffern und Bindestriche.",
+    "pathEscapes": "Der Pfad zeigt aus dem Space heraus.",
+    "notAPageId": "Das ist ein Ordner, keine Seite – diese Aktion gilt dafür nicht.",
+    "unavailable": "Der Server ist vorübergehend nicht verfügbar (möglicherweise wird er aktualisiert). Versuche es in einer Minute erneut.",
+    "status": {
+      "badRequest": "Der Server hat die Anfrage abgelehnt: {{detail}}",
+      "unauthorized": "Bitte melde dich an – deine Sitzung ist beendet.",
+      "forbidden": "Du hast keine Berechtigung dafür.",
+      "notFound": "Nicht gefunden.",
+      "conflict": "Das kann nicht ausgeführt werden – es steht im Konflikt mit dem aktuellen Zustand.",
+      "gone": "Dieser Link ist nicht mehr gültig.",
+      "tooLarge": "Die Datei ist zu groß.",
+      "tooManyRequests": "Zu viele Anfragen. Warte einen Moment und versuche es erneut.",
+      "server": "Serverfehler: {{detail}}",
+      "unknown": "Etwas ist schiefgelaufen."
+    },
+    "gitBranchesFailed": "Die Branches des Repositorys konnten nicht aufgelistet werden – überprüfe die URL und deinen Zugriff.",
+    "gitDirsFailed": "Die Ordner konnten nicht aufgelistet werden – überprüfe den Branch und deinen Zugriff.",
+    "spaceAlreadyConnected": "Dieser Space ist bereits mit einem Git-Repository verbunden.",
+    "repoNotEmpty": "Das Repository ist nicht leer. Der Space hat bereits eigenen Inhalt und Git-Verlauf, und zwei Verläufe können nicht automatisch zusammengeführt werden. Erstelle stattdessen einen neuen Space aus diesem Repository.",
+    "emptyBoardOverwrite": "Eine leere Szene kann kein nicht-leeres Board ersetzen. Lade das Board neu.",
+    "subdomainTaken": "Diese Subdomain ist bereits vergeben – wähle eine andere.",
+    "domainInUse": "Diese Domain wird bereits von einem anderen Space verwendet.",
+    "notPublicSite": "Dies ist keine öffentliche Website.",
+    "invitationRequired": "Konten werden nur auf Einladung erstellt."
+  },
+  "admin": {
+    "noAccess": "Du hast keinen Zugriff auf diese Seite.",
+    "backHome": "Zur Startseite",
+    "role": "Rolle",
+    "isAdmin": "Administrator",
+    "editUser": {
+      "title": "Benutzer: {{name}}",
+      "saving": "Wird gespeichert…",
+      "save": "Speichern",
+      "newPassword": "Neues Passwort",
+      "newPasswordPlaceholder": "Leer lassen, um es unverändert zu lassen",
+      "disabled": "Deaktiviert",
+      "failed": "Änderungen konnten nicht gespeichert werden"
+    },
+    "spaces": {
+      "notLive": "Der Server wurde noch nicht aktualisiert – der Bereich Spaces folgt in Kürze.",
+      "empty": "Noch keine Spaces.",
+      "name": "Name",
+      "slug": "Slug",
+      "pages": "Seiten",
+      "git": "Git-Repository",
+      "local": "Lokaler Space",
+      "actions": "Space-Aktionen",
+      "exportZip": "ZIP",
+      "syncNow": "Jetzt synchronisieren",
+      "syncComplete": "Git-Synchronisierung abgeschlossen",
+      "syncFailed": "Synchronisierung mit Git fehlgeschlagen",
+      "rename": "Umbenennen",
+      "renameTitle": "„{{name}}“ umbenennen",
+      "renameLabel": "Neuer Space-Name",
+      "renamed": "Space umbenannt",
+      "renameFailed": "Space konnte nicht umbenannt werden",
+      "delete": "Space löschen",
+      "deleteTitle": "„{{name}}“ löschen?",
+      "deleteBody": "Der Space und seine {{count}} Seiten werden in den Papierkorb verschoben und können wiederhergestellt werden.",
+      "deleted": "Space in den Papierkorb verschoben",
+      "deleteFailed": "Space konnte nicht gelöscht werden",
+      "lastSync": "{{date}} · {{name}}",
+      "neverSynced": "Noch nicht synchronisiert",
+      "members_one": "{{count}} Mitglied",
+      "members_other": "{{count}} Mitglieder"
+    }
+  },
+  "routes": {
+    "notFound": {
+      "generic": "Diese Seite existiert nicht.",
+      "title": "Nicht gefunden",
+      "pageNotFound": "Seite nicht gefunden."
+    },
+    "noAccess": {
+      "title": "Kein Zugriff",
+      "space": "Du hast keinen Zugriff auf den Space „{{space}}“.",
+      "restrictedPage": "Diese Seite ist auf bestimmte Personen beschränkt. Bitte den Seitenbesitzer oder einen Space-Administrator, dich hinzuzufügen.",
+      "generic": "Du hast keinen Zugriff auf diese Seite."
+    },
+    "root": {
+      "noSpacesYet": "Noch keine Spaces. Erstelle den ersten, um dein Wiki zu starten – von Grund auf oder aus einem bestehenden Git-Repository.",
+      "createSpace": "Space erstellen"
+    },
+    "spaceHome": {
+      "loading": "Space wird geladen …",
+      "notFound": "Space „{{space}}“ nicht gefunden.",
+      "openFailed": "Space konnte nicht geöffnet werden"
+    },
+    "board": {
+      "empty": "Dieses Board ist vorerst leer.",
+      "readOnly": "Nur Ansicht – du hast keine Berechtigung, dieses Board zu bearbeiten."
+    },
+    "pdf": {
+      "openInNewTab": "In neuem Tab öffnen",
+      "download": "Herunterladen"
+    },
+    "office": {
+      "loading": "Dokument wird geladen …",
+      "renderFailed": "Diese Datei konnte nicht im Browser angezeigt werden."
+    },
+    "table": {
+      "connecting": "Verbindung zur Tabelle wird hergestellt …"
+    },
+    "form": {
+      "invalid": "Diese Formulardatei konnte nicht gelesen werden: {{message}}",
+      "createFromTable": "Formular erstellen",
+      "createFromTableFailed": "Formular konnte nicht erstellt werden: {{message}}",
+      "viewTable": "Tabelle anzeigen",
+      "editDefinition": "Formular bearbeiten",
+      "fieldTitle": "Formulartitel",
+      "fieldDescription": "Beschreibung",
+      "fieldSubmitButton": "Text der Senden-Schaltfläche",
+      "submitButtonPlaceholder": "Senden",
+      "fieldPublic": "Anonyme Antworten über einen Teilen-Link erlauben",
+      "publicHint": "Funktioniert zusammen mit dem „Teilen“-Link dieser Seite – aktiviere beide, damit das Formular Antworten ohne Anmeldung akzeptiert.",
+      "fieldsHeading": "Felder",
+      "fieldHelpPlaceholder": "Hilfetext (optional)",
+      "fieldRequired": "Pflichtfeld",
+      "addField": "Feld hinzufügen",
+      "newFieldNamePlaceholder": "Feldname",
+      "deleteField": "Feld löschen",
+      "deleteFieldHint": "Entfernt das Feld nur aus dem Formular – die Spalte und bereits gesammelte Antworten bleiben in der Tabelle.",
+      "tableNotReady": "Warten auf die verknüpfte Tabelle – versuche es gleich noch einmal.",
+      "tableNotFound": "Konnte nicht speichern: {{message}}",
+      "save": "Speichern",
+      "saving": "Speichern…",
+      "draftBanner": "Es gibt einen ungespeicherten Entwurf dieses Formulars von {{time}}.",
+      "draftStale": "Das Formular wurde geändert, nachdem dieser Entwurf begonnen wurde – Wiederherstellen überschreibt diese Änderungen.",
+      "draftRestore": "Wiederherstellen",
+      "draftDiscard": "Verwerfen",
+      "draftSaved": "Entwurf auf diesem Gerät gespeichert",
+      "closeTitle": "Änderungen verwerfen?",
+      "closeBody": "Du hast ungespeicherte Änderungen an diesem Formular. Sie werden als Entwurf auf diesem Gerät behalten, bis du sie speicherst oder verwirfst.",
+      "closeKeepEditing": "Weiter bearbeiten",
+      "closeKeepDraft": "Schließen, Entwurf behalten",
+      "closeDiscard": "Änderungen verwerfen"
+    },
+    "folder": {
+      "loadFailed": "Konnte den Ordner nicht laden.",
+      "notFound": "Kein solcher Ordner – er könnte jetzt eine index.md/README.md haben und eine normale Seite sein.",
+      "empty": "Seiten und Ordner in diesem Space erscheinen hier."
+    },
+    "page": {
+      "crashed": "Diese Seite konnte nicht angezeigt werden.",
+      "chunkFailed": "Ein Teil der App konnte nicht geladen werden. Lade die Seite neu.",
+      "loading": "Seite wird geladen…",
+      "notFound": "Diese Seite wurde nicht gefunden – sie könnte gelöscht oder verschoben worden sein.",
+      "loadFailed": "Konnte die Seite nicht laden"
+    }
+  },
+  "outline": {
+    "show": "Gliederung anzeigen",
+    "hide": "Gliederung ausblenden",
+    "label": "Gliederung"
+  },
+  "notes": {
+    "label": "Notizen",
+    "hide": "Notizen ausblenden",
+    "show": "Notizen anzeigen",
+    "tasksDone": "{{done}} von {{total}} abgehakt"
+  },
+  "pageChrome": {
+    "saveFailed": "Konnte nicht speichern",
+    "uploadFailed": "Konnte das Bild nicht hochladen",
+    "change": "Ändern",
+    "remove": "Entfernen",
+    "icon": "Seitensymbol",
+    "favoritesFailed": "Konnte einige deiner Favoriten-Emoji nicht speichern",
+    "addCover": "Titelbild hinzufügen",
+    "emojiPicker": {
+      "search": "Emoji suchen…",
+      "favorites": "Favoriten",
+      "nothingFound": "Nichts gefunden",
+      "custom": "Eigenes Symbol (Emoji)…",
+      "clear": "Symbol entfernen",
+      "addFavorite": "{{emoji}} zu Favoriten hinzufügen",
+      "removeFavorite": "{{emoji}} aus Favoriten entfernen",
+      "categories": {
+        "business": "Business",
+        "smileys": "Smileys & Emotionen",
+        "people": "Menschen & Gesten",
+        "nature": "Tiere & Natur",
+        "food": "Essen & Trinken",
+        "activity": "Aktivitäten",
+        "travel": "Reisen & Orte",
+        "symbols": "Symbole"
+      }
+    }
+  },
+  "help": {
+    "title": "Editor-Befehle",
+    "shortcuts": {
+      "slash": {
+        "trigger": "/",
+        "desc": "Block-Einfügemenü (Tabelle, Mermaid-Diagramm, Bild, Callout …)"
+      },
+      "pageLink": {
+        "trigger": "[[",
+        "desc": "Link zu einer Seite (Suche nach Titel)"
+      },
+      "emojiPicker": {
+        "trigger": "((",
+        "desc": "Schnelles Emoji-Einfügen (Favoriten zuerst)"
+      },
+      "emojiName": {
+        "trigger": ":name",
+        "desc": "Emoji nach Name (z. B. :plus)"
+      },
+      "quickSwitcher": {
+        "trigger": "⌘K",
+        "desc": "Suchen und springen zu"
+      },
+      "pageSearch": {
+        "trigger": "⌘F",
+        "desc": "Innerhalb der Seite suchen"
+      },
+      "sidebarToggle": {
+        "trigger": "⌘B / Ctrl+B · ⌥T / Alt+T",
+        "desc": "Seitenleiste ein- oder ausblenden"
+      },
+      "dragDrop": {
+        "trigger": "Datei in den Text ziehen",
+        "desc": "Hochladen und einfügen"
+      },
+      "diagram": {
+        "trigger": "Diagramm anklicken",
+        "desc": "Quelle + Vorschau; \"Bearbeiten\" öffnet den vollständigen Editor"
+      },
+      "toolbar": {
+        "trigger": "⌥⇧P / Alt+Shift+P",
+        "desc": "Befehlsleiste ein- oder ausblenden"
+      },
+      "tableMerge": {
+        "trigger": "||| und ^^",
+        "desc": "Zellen verbinden: ||| überspannt Spalten, ^^ übernimmt die Zelle darüber (github zeigt leere Zellen und wörtliches ^^)"
+      },
+      "tableMeta": {
+        "trigger": "[//]: # (sotai-table: …)",
+        "desc": "Unsichtbare Tabellen-Metadaten: Zellhintergründe und Spaltenbreiten"
+      }
+    }
+  },
+  "switcher": {
+    "createPage": "Seite erstellen",
+    "createTable": "Datentabelle erstellen",
+    "createForm": "Formular erstellen",
+    "createBase": "Neue Basis",
+    "saveAsBase": "Als Basis speichern…",
+    "cycleTheme": "Design umschalten (aktuell: {{theme}})",
+    "syncSpace": "Space synchronisieren",
+    "label": "Schnellwechsler",
+    "placeholder": "Seitenname oder Aktion…",
+    "recent": "Zuletzt",
+    "searching": "Suche läuft…",
+    "searchResults": "Suchergebnisse",
+    "noResults": "Keine Seiten entsprechen Ihrer Suche.",
+    "actions": "Aktionen",
+    "emptyHint": "Tippen Sie, um eine Seite oder Aktion zu finden."
+  },
+  "share": {
+    "button": "Teilen",
+    "mode": {
+      "view": "Ansicht",
+      "edit": "Bearbeiten"
+    },
+    "linkCopied": "Link kopiert",
+    "linkCreatedNoCopy": "Link erstellt — aus der Liste kopieren",
+    "createFailed": "Link konnte nicht erstellt werden",
+    "revokeFailed": "Link konnte nicht widerrufen werden",
+    "revokeConfirmTitle": "Diesen Link widerrufen?",
+    "revokeConfirmBody": "Der Link \"{{mode}}\" funktioniert sofort nicht mehr — jeder, der ihn bereits geöffnet hat, verliert den Zugriff.",
+    "copyLink": "Link kopieren",
+    "revokeLink": "Link widerrufen",
+    "creating": "Wird erstellt…",
+    "createLink": "Link erstellen",
+    "public": {
+      "pill": "Über Link geöffnet · {{mode}}",
+      "editMode": "Bearbeiten",
+      "viewMode": "Nur Ansicht",
+      "invalid": "Dieser Link ist ungültig — er wurde widerrufen oder existierte nie.",
+      "loadFailed": "Seite konnte über diesen Link nicht geladen werden.",
+      "navLabel": "Seiten",
+      "navRoot": "Stammseite"
+    },
+    "mdCopied": "MD-Link kopiert",
+    "mdCopyFailed": "MD-Link konnte nicht kopiert werden — manuell kopieren",
+    "copyFailed": "Konnte nicht kopieren — Link manuell kopieren",
+    "includeChildren": "Unterseiten einschließen",
+    "includeChildrenHint": "Der Link zeigt auch die Unterseiten, und in Exporten und dem MD-Link werden sie zu einem einzigen Dokument zusammengeführt.",
+    "asMarkdown": "Markdown für einen Agenten",
+    "asMarkdownHint": "Zeigt und kopiert einen Link zum Roh-Markdown dieser Seite – um ihn mit einem Befehl an einen KI-Agenten oder ein Skript zu übergeben."
+  },
+  "export": {
+    "button": "Exportieren",
+    "exporting": "Exportiere…",
+    "format": {
+      "md": "Markdown (.md)",
+      "pdf": "PDF (.pdf)",
+      "docx": "Word (.docx)",
+      "yaml": "YAML (.yaml)"
+    },
+    "includeChildren": "Unterseiten einbeziehen",
+    "includeChildrenHint": "Die Seite und alle ihre Nachkommen werden in einem einzigen Dokument zusammengefasst.",
+    "failed": "Seite konnte nicht exportiert werden",
+    "pdfUnavailable": "PDF-Export nicht verfügbar: Der Server hat kein Chromium. Frage einen Administrator – Markdown und DOCX funktionieren weiterhin.",
+    "truncated": {
+      "pages": "Das Dokument wurde gekürzt: Das Seitenlimit wurde überschritten. Gespeicherte Seiten: {{pages}}.",
+      "bytes": "Das Dokument wurde gekürzt: Das Größenlimit wurde überschritten. Gespeicherte Seiten: {{pages}}.",
+      "rows": "Das Dokument wurde gekürzt: Eine Tabelle hatte zu viele Zeilen. Gespeicherte Seiten: {{pages}}.",
+      "generic": "Das Dokument wurde durch die Zusammenstellungslimits gekürzt. Gespeicherte Seiten: {{pages}}."
+    },
+    "tableView": "Tabellenansicht"
+  },
+  "members": {
+    "menuLabel": "Mitglieder",
+    "setRoleFailed": "Rolle konnte nicht geändert werden",
+    "removeFailed": "Mitglied konnte nicht entfernt werden",
+    "title": "Mitglieder von \"{{space}}\"",
+    "loadFailed": "Mitglieder konnten nicht geladen werden.",
+    "empty": "Noch keine Mitglieder in diesem Space.",
+    "removeNamed": "{{name}} entfernen",
+    "removeConfirmTitle": "Dieses Mitglied entfernen?",
+    "removeConfirmBody": "\"{{name}}\" verliert den Zugriff auf \"{{space}}\".",
+    "user": "Benutzer",
+    "noCandidates": "Keine verfügbaren Benutzer",
+    "selectUser": "Auswählen…",
+    "add": "Hinzufügen",
+    "instanceAdminAccess": "Instanz-Administrator-Zugriff",
+    "accessLogLink": "Zugriffsänderungen",
+    "visibility": {
+      "label": "Sichtbarkeit",
+      "changed": "Space-Sichtbarkeit aktualisiert.",
+      "confirmInstanceTitle": "„{{space}}“ für die gesamte Instanz sichtbar machen?",
+      "confirmPrivateTitle": "„{{space}}“ privat machen?",
+      "confirmPrivateBody": "Nur die oben aufgeführten expliziten Mitlgieder werden den Space sehen.",
+      "confirmPublicTitle": "„{{space}}“ im Internet veröffentlichen?",
+      "confirmPublicBody": "Jeder im Internet kann diesen Space ohne Anmeldung lesen. Eingeschränkte Seiten und .agent-Regeln bleiben verborgen."
+    }
+  },
+  "invites": {
+    "title": "Einladungen teilen",
+    "notLive": "Der Server wurde noch nicht aktualisiert – Einladungen kommen bald.",
+    "accept": {
+      "continue": "Fortfahren",
+      "continuing": "Fahre fort…",
+      "continueFailed": "Einladung konnte für dieses Konto nicht angenommen werden",
+      "signingOut": "Melde ab…",
+      "loadFailed": "Einladung konnte nicht geladen werden.",
+      "reasonExpired": "Dieser Einladungslink ist abgelaufen.",
+      "reasonRevoked": "Dieser Einladungslink wurde widerrufen.",
+      "reasonExhausted": "Dieser Einladungslink wurde bereits verwendet.",
+      "reasonNotFound": "Diese Einladung wurde nicht gefunden.",
+      "title": "{{name}} hat dich eingeladen",
+      "spacesIntro": "zu:",
+      "subtitle": "Erstelle ein Konto, um die Einladung anzunehmen.",
+      "emailPinnedHint": "Diese E-Mail ist an die Einladung gebunden",
+      "failed": "Einladung konnte nicht angenommen werden",
+      "accepting": "Nehme an…"
+    },
+    "empty": "Noch keine aktiven Einladungen.",
+    "createLink": "Per Link einladen",
+    "linkCreated": "Der Link wurde erstellt und bereits in die Zwischenablage kopiert.",
+    "linkCopied": "Link kopiert",
+    "revokeFailed": "Einladung konnte nicht widerrufen werden",
+    "revokeConfirmTitle": "Diese Einladung widerrufen?",
+    "revokeConfirmBody": "Der Link funktioniert sofort nicht mehr – wer ihn bereits angenommen hat, behält den Zugriff; dies kann nicht rückgängig gemacht werden.",
+    "instanceAdmin": "Instanz-Administrator",
+    "expiresAt": "bis {{date}}",
+    "presetSpace": "Space \"{{space}}\", Rolle:",
+    "grantInstanceAdmin": "Instanz-Administrator gewähren",
+    "expiresInDays": "Läuft ab in, Tage",
+    "createFailed": "Einladung konnte nicht erstellt werden",
+    "creating": "Wird erstellt…",
+    "email": "E-Mail (nur diese Adresse kann die Einladung annehmen)",
+    "accepted": "angenommen"
+  },
+  "import": {
+    "title": "Aus Confluence importieren",
+    "pageUrl": "Confluence-Seiten-URL",
+    "authKind": {
+      "label": "Autorisierungstyp",
+      "pat": "On-prem (PAT)",
+      "basic": "Cloud (E-Mail + Token)"
+    },
+    "email": "E-Mail",
+    "pat": "Persönlicher Zugriffstoken",
+    "apiToken": "API-Token",
+    "target": {
+      "label": "Importieren in",
+      "new": "Neuen Space",
+      "existing": "Bestehenden Space"
+    },
+    "newSpaceName": "Name des neuen Space",
+    "existingSpace": "Space",
+    "targetPath": "Pfad innerhalb des Space",
+    "includeChildren": "Unterseiten einbeziehen",
+    "start": "Import starten",
+    "starting": "Wird gestartet…",
+    "progress": "{{done}} von {{total}} importiert",
+    "doneCount_one": "{{count}} Seite importiert",
+    "doneCount_other": "{{count}} Seiten importiert",
+    "openSpace": "Space öffnen",
+    "runInBackground": "Im Hintergrund weiterlaufen lassen",
+    "savedCredential": {
+      "using": "Gespeicherten Token verwenden ({{label}})",
+      "useManual": "Anderen eingeben"
+    },
+    "saveForNextTime": "Für zukünftige Importe speichern",
+    "errors": {
+      "requiredUrl": "Gib einen Confluence-Seiten-Link ein",
+      "required": "Gib die Seiten-URL und den Zugriffstoken ein",
+      "spaceName": "Gib einen Namen für den neuen Space ein",
+      "generic": "Der Import ist fehlgeschlagen",
+      "confluence": {
+        "unauthorized": "Der Token ist ungültig oder abgelaufen",
+        "forbidden": "Der Token ist gültig, hat aber keinen Zugriff auf diese Seite oder diesen Space",
+        "notFound": "Seite nicht gefunden – überprüfe den Link (Confluence verbirgt eine fehlende Seite und fehlenden Zugriff auf dieselbe Weise)",
+        "rateLimited": "Zu viele Anfragen an Confluence – versuche es später erneut",
+        "unavailable": "Confluence ist derzeit nicht verfügbar"
+      }
+    }
+  },
+  "git": {
+    "repos": {
+      "errors": {
+        "tokenInvalid": "Der gespeicherte Token für {{host}} wurde abgelehnt: er ist ungültig oder abgelaufen. Speichere einen neuen Token und versuche es erneut.",
+        "rateLimited": "{{host}} begrenzt Anfragen von diesem Token. Warte einige Minuten und versuche es erneut.",
+        "ssoRequired": "Die Organisation hinter einigen Repositories erfordert SAML Single Sign-On. Autorisiere den Token für diese Organisation in deinen {{host}}-Token-Einstellungen und versuche es dann erneut.",
+        "forbidden": "{{host}} hat die Anfrage abgelehnt. Dem Token fehlt möglicherweise die Berechtigung, Repositories aufzulisten.",
+        "unreachable": "{{host}} konnte nicht erreicht werden. Überprüfe die Adresse und dein Netzwerk und versuche es dann erneut.",
+        "failed": "{{host}} hat eine unerwartete Antwort zurückgegeben."
+      }
+    },
+    "conflictBanner": {
+      "intro": "Dieser Space hat ungelöste Git-Konflikte – öffne die Seiten mit",
+      "outro": "Markierungen und löse sie als Klartext auf.",
+      "affectedPages": "Betroffene Seiten:"
+    },
+    "status": {
+      "local": "lokal",
+      "synced": "Synchronisiert",
+      "syncing": "Wird synchronisiert…",
+      "pendingChanges": "Es gibt nicht gepushte/nicht gepullte Änderungen",
+      "conflict": "Konflikt",
+      "syncError": "Synchronisierungsfehler"
+    },
+    "resetToRemote": {
+      "menuLabel": "Version aus Git übernehmen",
+      "confirmTitle": "Version aus Git übernehmen?",
+      "confirmBody": "Lokale Änderungen, die noch nicht in Git sind, werden durch die Git-Version ersetzt. Eine Sicherung des aktuellen Stands wird auf dem Server aufbewahrt.",
+      "confirmButton": "Version aus Git übernehmen",
+      "success": "Version aus Git übernommen — geänderte Dateien: {{count}}",
+      "failed": "Version aus Git konnte nicht übernommen werden"
+    },
+    "pageConflictBanner": {
+      "text": "Diese Seite hat einen ungelösten Git-Merge-Konflikt."
+    },
+    "confluenceCredentials": {
+      "intro": "Gespeicherte Confluence-Token werden automatisch eingetragen, wenn der Host des Links übereinstimmt.",
+      "notLive": "Diese Funktion ist noch nicht verfügbar.",
+      "empty": "Noch keine gespeicherten Confluence-Anmeldedaten.",
+      "deleteNamed": "Anmeldedaten \"{{name}}\" löschen",
+      "deleteFailed": "Anmeldedaten konnten nicht gelöscht werden",
+      "deleteConfirmTitle": "Anmeldedaten löschen?",
+      "deleteConfirmBody": "Der nächste Import von diesem Host muss manuell autorisiert werden.",
+      "kind": {
+        "pat": "On-prem (PAT)",
+        "cloud": "Cloud (E-Mail + Token)"
+      }
+    },
+    "credentials": {
+      "title": "Git-Zugriff",
+      "intro": "Gespeicherte Token werden automatisch verwendet, wenn ein Space aus einem Repository auf demselben Host erstellt wird – keine erneute Eingabe nötig.",
+      "loadFailed": "Gespeicherte Anmeldedaten konnten nicht geladen werden.",
+      "empty": "Noch keine gespeicherten Anmeldedaten.",
+      "deleteFailed": "Anmeldedaten konnten nicht gelöscht werden",
+      "deleteNamed": "Anmeldedaten \"{{name}}\" löschen",
+      "saved": "Anmeldedaten gespeichert",
+      "connectPrompt": "GitLab/GitHub verbinden",
+      "deleteConfirmTitle": "Diese Anmeldedaten löschen?",
+      "deleteConfirmBody": "Bereits damit erstellte Spaces funktionieren weiter – für einen neuen muss das Token manuell eingegeben werden.",
+      "provider": "Anbieter",
+      "host": "Host",
+      "token": "Access-Token (PAT)",
+      "label": "Bezeichnung",
+      "labelPlaceholder": "optional, z. B. \"persönlich\"",
+      "saveFailed": "Anmeldedaten konnten nicht gespeichert werden",
+      "connecting": "Verbinden…",
+      "connect": "Verbinden",
+      "github": {
+        "oauthBadge": "OAuth",
+        "oauthBadgeTitle": "Mit GitHub verbunden als @{{login}}"
+      },
+      "tokenHelp": {
+        "github": "GitHub: Ein klassisches Token benötigt den repo-Scope; ein feingranulares Token benötigt Contents (Lesen und Schreiben) und Metadata (Lesen).",
+        "gitlab": "GitLab: Das Token benötigt die Scopes read_api und write_repository.",
+        "createLink": "Token erstellen"
+      }
+    }
+  },
+  "sidebar": {
+    "graphHint": "Eine Karte dieses Spaces: Seiten als Punkte, Links zwischen ihnen als Linien. Klicke auf einen Punkt, um die Seite zu öffnen. Nur Seiten, die du öffnen kannst, werden angezeigt.",
+    "branchField": {
+      "emptyRepo": "Das Repository ist leer – ein main-Branch wird erstellt",
+      "fetchError": "Branches konnten nicht abgerufen werden – gib einen manuell ein"
+    },
+    "templates": {
+      "createFailed": "Seite aus der Vorlage konnte nicht erstellt werden"
+    },
+    "resizeHandle": {
+      "label": "Seitenleiste in der Größe ändern",
+      "title": "Ziehen zum Ändern der Größe – Doppelklick zum Zurücksetzen"
+    },
+    "changes": {
+      "title": "Meine letzten Änderungen",
+      "undoLatest": "Rückgängig",
+      "undoing": "Wird rückgängig gemacht…",
+      "undoThis": "Diese Änderung rückgängig machen",
+      "undoNewerFirst": "Neuere Änderungen zuerst rückgängig machen",
+      "loading": "Änderungen werden geladen…",
+      "empty": "Noch keine strukturellen Änderungen zum Rückgängigmachen.",
+      "undone": "Letzte Änderung rückgängig gemacht",
+      "undoFailed": "Änderung konnte nicht rückgängig gemacht werden",
+      "rename": "{{before}} → {{after}}",
+      "move": "Verschoben: {{before}} → {{after}}",
+      "slug": "Adresse: {{before}} → {{after}}",
+      "create": "Seite erstellt",
+      "copy": "Seitenkopie erstellt",
+      "delete": "\"{{title}}\" gelöscht"
+    },
+    "newTable": "Neue Datentabelle",
+    "newForm": "Neues Formular",
+    "newBase": "Neue Basis",
+    "newPage": "Neue Seite",
+    "uploadFile": "Datei hochladen",
+    "createPageFailed": "Seite konnte nicht erstellt werden",
+    "uploadPdfFailed": "Datei konnte nicht hochgeladen werden",
+    "syncFailed": "Space konnte nicht synchronisiert werden",
+    "fromTemplate": "Aus Vorlage: \"{{title}}\"",
+    "spaceHome": "Space-Startseite",
+    "scanSettings": {
+      "title": "Indizierung & Dateien",
+      "ignoreLabel": "Nicht indizieren",
+      "defaultsLabel": "Immer übersprungen:",
+      "ignorePlaceholder": "Vorlagen/\nentwurf-*",
+      "invalid": "Kein gültiger Eintrag: {{entry}}. Verwenden Sie den Namen einer Datei oder eines Ordners auf oberster Ebene, ohne \"..\" oder \"/\" darin.",
+      "tooMany": "Höchstens {{max}} Einträge.",
+      "lightLabel": "Leichter Fußabdruck (keine IDs in Dateien)",
+      "lightAlways": "Ein Space, der an einen Unterordner eines Repository gebunden ist, ist immer leicht.",
+      "rescanNote": "Der Space wird beim Speichern neu indiziert.",
+      "save": "Speichern",
+      "saving": "Wird gespeichert…",
+      "saveFailed": "Einstellungen konnten nicht gespeichert werden"
+    },
+    "imageStorage": {
+      "title": "Bildspeicherung",
+      "label": "Bilder aus dem Seitenbaum verlinken",
+      "hint": "Neue Bilder erhalten einen relativen Pfad unter assets/. Bestehende Bildlinks bleiben unverändert.",
+      "save": "Speichern",
+      "saving": "Wird gespeichert…",
+      "saveFailed": "Einstellung konnte nicht gespeichert werden"
+    },
+    "spaceMenu": {
+      "label": "Space-Menü",
+      "sync": "Synchronisieren",
+      "siteSettings": "Website- & PDF-Einstellungen…",
+      "imageStorage": "Bildspeicherung",
+      "scanSettings": "Indizierung & Dateien…",
+      "openRepo": "Repository öffnen",
+      "connectGit": "Git verbinden",
+      "publish": "Als Website veröffentlichen"
+    },
+    "newPageMenu": {
+      "label": "Neue Seite im Space-Stammverzeichnis"
+    },
+    "spaceSwitcher": {
+      "label": "Space wechseln",
+      "searchLabel": "Spaces durchsuchen",
+      "searchPlaceholder": "Spaces durchsuchen…",
+      "noMatches": "Keine passenden Spaces",
+      "noSpaces": "Keine Spaces",
+      "newSpace": "Neuer Space",
+      "personal": "Persönlich"
+    },
+    "starred": {
+      "title": "Favoriten",
+      "unavailable": "Nicht verfügbar",
+      "deleted": "Seite gelöscht",
+      "deletedHint": "Diese Seite ist nicht mehr vorhanden. Falls sie gelöscht wurde, kann sie aus dem Papierkorb wiederhergestellt werden.",
+      "noAccess": "Kein Zugriff",
+      "noAccessHint": "Die Seite existiert, aber Sie haben keinen Zugriff auf ihren Space.",
+      "remove": "Aus Favoriten entfernen"
+    },
+    "tree": {
+      "loading": "Baum wird geladen…",
+      "loadFailed": "Seitenbaum konnte nicht geladen werden.",
+      "empty": "Noch keine anderen Seiten in diesem Space.",
+      "label": "Seitenbaum",
+      "collapse": "Einklappen",
+      "expand": "Ausklappen",
+      "addPage": "Seite hinzufügen",
+      "conflictMarker": "Diese Seite hat einen ungelösten Git-Merge-Konflikt",
+      "moreActions": "Weitere Aktionen",
+      "copyLink": "Link kopieren",
+      "linkCopied": "Link kopiert",
+      "move": "Verschieben",
+      "copyTo": "Kopieren nach…",
+      "duplicate": "Duplizieren",
+      "duplicateTitle": "{{title}} (Kopie)",
+      "duplicateFailed": "Die Seite konnte nicht dupliziert werden",
+      "moveUp": "Nach oben verschieben",
+      "moveDown": "Nach unten verschieben",
+      "reorderFailed": "Die Seiten konnten nicht neu angeordnet werden",
+      "deleteFailed": "Die Seite konnte nicht gelöscht werden",
+      "deleteConfirmTitle": "Diese Seite löschen?",
+      "deleteConfirmBody": "\"{{title}}\" wird verschoben in",
+      "deleteConfirmBodyWithChildren": "\"{{title}}\" und alle Unterseiten werden verschoben in"
+    },
+    "agent": {
+      "empty": "Noch keine Regelseiten — füge die erste mit «+» hinzu.",
+      "about": "Diese Seiten werden bei jeder Anfrage in diesem Space in den Kontext des KI-Assistenten aufgenommen. Nur für Administratoren sichtbar.",
+      "hint": "Regeln für den KI-Assistenten dieses Spaces: werden zum Kontext jeder Anfrage hinzugefügt. Nur Administratoren.",
+      "demoNote": "Geteilte Demo: Jeder kann diese Regeln bearbeiten; sie werden täglich zurückgesetzt."
+    },
+    "move": {
+      "failed": "Die Seite konnte nicht verschoben werden",
+      "title": "\"{{title}}\" verschieben",
+      "moving": "Wird verschoben…",
+      "action": "Verschieben",
+      "subtitle": "Wähle ein neues Verzeichnis in \"{{space}}\".",
+      "spaceRoot": "Space-Wurzel",
+      "current": "aktuell"
+    },
+    "copy": {
+      "failed": "Die Seite konnte nicht kopiert werden",
+      "title": "„{{title}}“ kopieren",
+      "copying": "Wird kopiert…",
+      "action": "Kopieren",
+      "space": "Space",
+      "destination": "Ziel",
+      "spaceRoot": "Space-Wurzel",
+      "includeChildren": "Unterseiten ebenfalls kopieren",
+      "hint": "Wähle eine Seite, unter der die Kopie erstellt werden soll."
+    },
+    "slug": {
+      "menuLabel": "Slug ändern",
+      "title": "Slug ändern — \"{{title}}\"",
+      "current": "Aktueller Slug: {{slug}}",
+      "label": "Neuer Slug",
+      "hint": "Kleinbuchstaben, Ziffern, Bindestrich",
+      "invalid": "Nur lateinische Kleinbuchstaben, Ziffern und Bindestriche sind erlaubt (kein führender Bindestrich)",
+      "preview": "Neuer Pfad: {{path}}",
+      "warning": "Eingehende Links werden automatisch aktualisiert",
+      "conflict": "Dieser Slug ist bereits vergeben",
+      "notLive": "Der Server wurde noch nicht aktualisiert — das Ändern des Slugs folgt in Kürze",
+      "failed": "Der Slug konnte nicht geändert werden",
+      "changing": "Wird geändert…",
+      "action": "Ändern",
+      "renameTitle": "Umbenennen — \"{{title}}\"",
+      "currentName": "Aktueller Name: {{name}}",
+      "nameLabel": "Neuer Name",
+      "nameHint": "Beliebige Buchstaben, Ziffern und Leerzeichen; die Erweiterung {{ext}} bleibt erhalten",
+      "nameInvalid": "Der Name darf nicht leer sein, nicht mit einem Punkt beginnen oder enden und keine der Zeichen / \\ : * ? \" < > | enthalten",
+      "nameConflict": "Eine Datei mit diesem Namen existiert bereits in diesem Ordner",
+      "nameFailed": "Die Datei konnte nicht umbenannt werden",
+      "renameWarning": "Links dazu in Notizen und Canvases werden automatisch aktualisiert"
+    },
+    "createSpace": {
+      "title": "Neuer Space",
+      "creating": "Wird erstellt…",
+      "tabEmpty": "Leerer Space",
+      "tabGit": "Aus einem Git-Repository",
+      "name": "Name",
+      "credential": "Anmeldedaten",
+      "repository": "Repository",
+      "loadingRepos": "Repositories werden geladen …",
+      "reposFailed": "Liste konnte nicht abgerufen werden – URL unten manuell eingeben",
+      "selectRepo": "Repository auswählen …",
+      "noRepos": "Keine Repositories gefunden",
+      "repoUrl": "Repository-URL",
+      "branch": "Branch",
+      "rootPath": "Root-Pfad innerhalb des Repositorys",
+      "rootPathPlaceholder": "leer = Repository-Root",
+      "rootPathHint": "Leer lassen, um das gesamte Repository zu nutzen. Einen Unterordner angeben, wenn ein Repository mehrere Spaces enthält.",
+      "rootPathTreeLabel": "Oder aus dem Ordnerbaum des Repositorys auswählen:",
+      "rootPathTreeRoot": "Repository-Root",
+      "rootPathTreeToggle": "Ordner ein-/ausblenden",
+      "rootPathTreeEmpty": "Keine Unterordner",
+      "usingSavedToken": "Gespeicherter Token wird verwendet",
+      "enterManually": "Manuell eingeben",
+      "tokenPlaceholder": "für private HTTPS-Repositories",
+      "multiSpaceHint": "Mehrere Spaces können mit unterschiedlichen Roots auf dasselbe Repository verweisen.",
+      "lightFootprint": "Geringer Footprint (keine IDs in Dateien)",
+      "failed": "Space konnte nicht erstellt werden",
+      "progress": {
+        "preparing": "Import wird vorbereitet …",
+        "checking": "Repository wird überprüft …",
+        "cloning": "Repository wird heruntergeladen …",
+        "scanning": "Seiten werden indiziert …",
+        "finalizing": "Einrichtung wird abgeschlossen …",
+        "done": "Import abgeschlossen",
+        "error": "Import fehlgeschlagen",
+        "files": "{{done}} von {{total}} Dateien",
+        "waiting": "Dateien werden gezählt …"
+      }
+    },
+    "connectGit": {
+      "title": "Git-Repository verbinden",
+      "description": "Dieser Space hat bereits eigene Dateien und eine eigene Git-Historie. Verbinden ist nur mit einem LEEREN Repository möglich – der gesamte bestehende Inhalt des Spaces wird als initialer Commit dorthin gepusht.",
+      "connecting": "Wird verbunden …",
+      "action": "Verbinden",
+      "notEmptyWarning": "Dieses Repository ist nicht leer – Verbinden würde einen Konflikt zwischen zwei nicht verwandten Historien erzeugen. Erstellen Sie stattdessen einen neuen Space aus diesem Repository, anstatt diesen zu verbinden.",
+      "tokenPlaceholder": "für ein privates HTTPS-Repository",
+      "savedTokenHint": "Wenn bereits ein Token für diesen Host gespeichert ist, können Sie dieses Feld leer lassen.",
+      "failed": "Repository konnte nicht verbunden werden",
+      "probeFailed": "Konnte nicht überprüfen, ob dieses Repository leer ist. Sie können trotzdem versuchen zu verbinden – der Server überprüft es erneut und lehnt ab, wenn es bereits eine eigene Historie hat."
+    },
+    "layout": {
+      "menu": "Seitenleiste anpassen",
+      "title": "Layout der Seitenleiste",
+      "done": "Fertig",
+      "reset": "Zurücksetzen",
+      "moveUp": "{{section}} nach oben verschieben",
+      "moveDown": "{{section}} nach unten verschieben",
+      "show": "{{section}} anzeigen",
+      "hide": "{{section}} ausblenden",
+      "pinned": "{{section}} wird immer angezeigt",
+      "density": "Zeilenabstand",
+      "comfortable": "Komfortabel",
+      "compact": "Kompakt",
+      "sections": {
+        "starred": "Markiert",
+        "tree": "Seiten",
+        "agent": ".agent",
+        "tags": "Tags",
+        "graph": "Graph"
+      }
+    }
+  },
+  "tokens": {
+    "title": "API-Tokens",
+    "notLive": "Der Server wurde noch nicht aktualisiert – der Bereich API-Tokens folgt in Kürze.",
+    "empty": "Noch keine Tokens.",
+    "createToken": "Token erstellen",
+    "revealOnce": "Jetzt kopieren – wir zeigen ihn nicht erneut an.",
+    "copiedDismiss": "Ich habe ihn kopiert, ausblenden",
+    "createdAt": "erstellt {{date}}",
+    "lastUsedAt": "verwendet {{date}}",
+    "neverUsed": "nie verwendet",
+    "revokeNamed": "{{name}} widerrufen",
+    "revoke": "Widerrufen",
+    "name": "Name",
+    "namePlaceholder": "z. B. MCP auf meinem Laptop",
+    "creating": "Wird erstellt …",
+    "createFailed": "Token konnte nicht erstellt werden",
+    "revokeFailed": "Token konnte nicht widerrufen werden",
+    "revokeConfirmTitle": "Diesen Token widerrufen?",
+    "revokeConfirmBody": "Der Token \"{{name}}\" wird sofort ungültig – dies kann nicht rückgängig gemacht werden.",
+    "scope": {
+      "read": "Lesen",
+      "write": "Schreiben"
+    },
+    "connected": {
+      "title": "Verbunde Apps",
+      "disconnect": "Trennen",
+      "disconnectNamed": "{{name}} trennen",
+      "confirmTitle": "Diese App trennen?",
+      "failed": "Die App konnte nicht getrennt werden",
+      "from": "über {{host}}",
+      "demoNote": "Geteiltes Demo-Konto: Verbindungen anderer Besucher sind hier sichtbar und werden täglich zurückgesetzt."
+    },
+    "tokenPlaceholder": "<Ihr Token>",
+    "mcp": {
+      "title": "MCP verbinden",
+      "tabOther": "Andere",
+      "cursorHint": "In ~/.cursor/mcp.json einfügen",
+      "replaceHint": "Ersetzen Sie den Token-Platzhalter durch einen echten – erstellen Sie oben einen neuen oder fügen Sie einen vorhandenen ein."
+    }
+  },
+  "feedback": {
+    "title": "Problem melden",
+    "messageLabel": "Was ist schiefgelaufen?",
+    "messagePlaceholder": "Beschreiben Sie, was Sie getan haben und was stattdessen passiert ist. Sie können hier einen Screenshot einfügen.",
+    "attach": "Screenshot anhängen",
+    "removeImage": "Screenshot entfernen",
+    "tooLarge": "Das Bild ist größer als 5 MB.",
+    "send": "Senden",
+    "sending": "Wird gesendet…",
+    "thanks": "Vielen Dank, der Bericht wurde gesendet.",
+    "failed": "Der Bericht konnte nicht gesendet werden. Versuchen Sie es in einem Moment erneut.",
+    "attachReplay": "Aufzeichnung der letzten Aktionen anhängen (Text ausgeblendet)",
+    "replayWhat": "Was wird aufgezeichnet?",
+    "replayInfo": "Ungefähr die letzte Minute Ihrer Aktionen in diesem Tab: Klicks, Scrollen und welche Bildschirme geöffnet wurden. Alle Texte, Formularfelder und Bilder werden durch Platzhalter ersetzt und Board-Zeichnungen werden nicht aufgezeichnet, sodass das, was Sie geschrieben und gelesen haben, auf Ihrem Gerät bleibt. Deaktivieren Sie diese Option, um den Bericht ohne Aufzeichnung zu senden.",
+    "forError": "Der Bericht ist mit dem gerade aufgetretenen Fehler verknüpft.",
+    "reportCrash": "Problem melden"
+  },
+  "oauth": {
+    "consent": {
+      "title": "Zugriff erlauben",
+      "signedInAs": "Angemeldet als {{name}} ({{email}}).",
+      "scopesIntro": "Die App bittet um:",
+      "scope": {
+        "read": "Lesen der Seiten, die Sie lesen können",
+        "write": "Erstellen und Ändern der Seiten, die Sie bearbeiten können",
+        "offlineAccess": "Verbindung aufrechterhalten, bis Sie sie trennen"
+      },
+      "revokeHint": "Sie können die App jederzeit unter API-Token → Verbundene Apps trennen.",
+      "allow": "Erlauben",
+      "deny": "Verweigern",
+      "failed": "Ihre Antwort konnte nicht gespeichert werden",
+      "invalid": "Dieser Autorisierungslink ist ungültig. Starten Sie die Verbindung erneut aus der App."
+    }
+  },
+  "ui": {
+    "clear": "Löschen",
+    "cancel": "Abbrechen",
+    "confirm": "Bestätigen",
+    "pleaseWait": "Bitte warten…",
+    "close": "Schließen",
+    "loading": "Wird geladen…",
+    "pagination": {
+      "range": "{{from}}–{{to}} von {{total}}",
+      "prev": "Zurück",
+      "next": "Weiter"
+    },
+    "create": "Erstellen",
+    "copy": "Kopieren",
+    "delete": "Löschen",
+    "back": "Zurück",
+    "revoke": "Widerrufen",
+    "remove": "Entfernen"
+  },
+  "access": {
+    "title": "Zugriff",
+    "loadFailed": "Die Zugriffsmatrix konnte nicht geladen werden.",
+    "tabs": {
+      "people": "Personen",
+      "matrix": "Matrix",
+      "spaces": "Spaces"
+    },
+    "addPerson": {
+      "title": "Person hinzufügen",
+      "save": "Speichern",
+      "failed": "Die Person konnte nicht gespeichert werden",
+      "adminWarning": "Verwaltet Benutzer und Zugriff; erhält keinen Zugriff auf die Inhalte eines Spaces."
+    },
+    "block": {
+      "title": "Zugriff",
+      "spaceLabel": "Space",
+      "roleLabel": "Rolle",
+      "selectSpace": "Space auswählen …",
+      "addSpace": "Space hinzufügen",
+      "copyFrom": "Zugriff kopieren von",
+      "selectUser": "Person auswählen …",
+      "copyApply": "Kopieren"
+    },
+    "people": {
+      "searchPlaceholder": "Nach Name oder E-Mail suchen …",
+      "filterAll": "Alle",
+      "filterNoAccess": "Kein Zugriff",
+      "filterAdmins": "Instanz-Administratoren",
+      "filterDisabled": "Deaktiviert",
+      "empty": "Keine passenden Personen.",
+      "toggleNamed": "Zugriff von {{name}} umschalten",
+      "editAccount": "Konto bearbeiten",
+      "noMemberships": "Noch kein expliziter Zugriff.",
+      "addSpace": "Hinzufügen",
+      "recentChanges": "Letzte Änderungen",
+      "changeFailed": "Zugriff konnte nicht geändert werden",
+      "person": "Person",
+      "access": "Zugriff",
+      "status": "Status",
+      "actions": "Aktionen",
+      "active": "Aktiv",
+      "disabled": "Deaktiviert",
+      "activate": "Aktivieren",
+      "deactivate": "Deaktivieren",
+      "deactivateTitle": "{{name}} deaktivieren?",
+      "deactivateBody": "Die Person wird abgemeldet und kann sich erst nach Reaktivierung wieder anmelden."
+    },
+    "matrix": {
+      "searchUsers": "Personen suchen …",
+      "searchSpaces": "Spaces suchen …",
+      "person": "Person",
+      "implicitViewer": "Betrachter (alle)",
+      "selectedCount": "{{count}} ausgewählt",
+      "revoke": "— entziehen —",
+      "applyBulk": "Rolle festlegen",
+      "undo": "Rückgängig",
+      "undone": "Zurückgesetzt",
+      "bulkApplied": "Zugriff für {{count}} Personen geändert",
+      "bulkPartialFailure": "{{count}} Änderungen fehlgeschlagen — siehe Zeilen",
+      "changeFailed": "Zugriff konnte nicht geändert werden",
+      "spaceActions": "Aktionen für „{{name}}“",
+      "goToSpace": "Space öffnen",
+      "copyMembersFrom": "Alle Mitglieder hinzufügen aus …"
+    },
+    "spaces": {
+      "visibility": "Sichtbarkeit",
+      "visibilityPrivate": "Privat",
+      "visibilityInstance": "Instanzweit",
+      "members": "Mitglieder",
+      "addMember": "Mitglied hinzufügen",
+      "oneAdminWarning": "Dieser Space hat nur einen Administrator",
+      "toggleLog": "Zugriffsprotokoll für „{{name}}“",
+      "logTitle": "Zugriffsänderungen",
+      "logEmpty": "Noch keine Zugriffsänderungen.",
+      "logFailed": "Zugriffsprotokoll konnte nicht geladen werden.",
+      "visibilityFailed": "Sichtbarkeit konnte nicht geändert werden",
+      "makePrivate": "Privat machen",
+      "makeInstance": "Instanzweit machen",
+      "visibilityPublic": "Öffentlich",
+      "makePublic": "Öffentlich machen"
+    },
+    "visibility": {
+      "toInstanceTitle": "„{{space}}“ instanzweit machen?",
+      "toInstanceBody": "\"{{space}}\" wird für alle {{count}} Benutzer der Instanz als schreibgeschützte Betrachter sichtbar.",
+      "toPrivateTitle": "\"{{space}}\" privat machen?",
+      "toPrivateBody": "\"{{space}}\" ist nur noch für seine expliziten Mitglieder sichtbar. Diese Personen verlieren den Zugriff:",
+      "toPrivateNoneLost": "Niemand verliert den Zugriff – alle, die diesen Space sehen können, sind bereits explizite Mitglieder.",
+      "toPublicTitle": "\"{{space}}\" im Internet veröffentlichen?",
+      "toPublicBody": "Jeder im Internet kann diesen Space ohne Anmeldung lesen. Eingeschränkte Seiten und .agent-Regeln bleiben verborgen.",
+      "toInstanceFromPublicBody": "\"{{space}}\" ist nicht mehr öffentlich. Er bleibt für alle {{count}} Benutzer der Instanz als schreibgeschützte Betrachter sichtbar."
+    },
+    "log": {
+      "access_grant": "Zugriff gewährt",
+      "access_revoke": "Zugriff entzogen",
+      "access_self_grant": "sich selbst Zugriff gewährt",
+      "space_visibility": "Sichtbarkeit geändert",
+      "space_public_settings": "Veröffentlichungseinstellungen geändert",
+      "settingOn": "ein",
+      "settingOff": "aus",
+      "settingDownload": "Download: {{state}}",
+      "settingAssistant": "Assistent: {{state}}",
+      "settingSubdomain": "Subdomain: {{value}}",
+      "settingDomain": "Domain: {{value}}"
+    }
+  },
+  "trash": {
+    "title": "Papierkorb",
+    "empty": "Gelöschte Seiten erscheinen hier, bis du sie wiederherstellst oder endgültig entfernst.",
+    "loadFailed": "Laden des Papierkorbs fehlgeschlagen.",
+    "columns": {
+      "what": "Was",
+      "kind": "Typ",
+      "where": "Ursprünglicher Ort",
+      "who": "Gelöscht von",
+      "when": "Wann"
+    },
+    "kinds": {
+      "doc": "Seite",
+      "table": "Tabelle",
+      "pdf": "PDF",
+      "office": "Office-Datei",
+      "form": "Formular",
+      "canvas": "Canvas",
+      "base": "Base",
+      "folder": "Ordner",
+      "space": "Space"
+    },
+    "childrenCount": "+{{count}} Seiten",
+    "unknownUser": "unbekannt",
+    "filters": {
+      "space": "Space",
+      "kind": "Typ",
+      "dates": "Datum",
+      "allSpaces": "Alle Spaces",
+      "allKinds": "Alle Typen"
+    },
+    "restore": "Wiederherstellen",
+    "restoreFailed": "Wiederherstellen fehlgeschlagen.",
+    "restored": "Wiederhergestellt: {{path}}",
+    "restoredConflict": "Der Pfad war belegt – daneben wiederhergestellt als: {{path}}",
+    "restoredSpace": "Space wiederhergestellt: {{space}}",
+    "restrictedItem": "Eingeschränkte Seite",
+    "restoredRestricted": "Wiederhergestellt. Die Seite bleibt für dieselben Personen eingeschränkt.",
+    "open": "Öffnen",
+    "deleteForever": "Endgültig löschen",
+    "deleteForeverTitle": "Endgültig löschen?",
+    "deleteForeverText": "\"{{title}}\" wird dauerhaft gelöscht und kann nicht wiederhergestellt werden.",
+    "deleteFailed": "Löschen fehlgeschlagen.",
+    "emptyTrash": "Papierkorb leeren",
+    "emptyTrashTitle": "Papierkorb leeren?",
+    "emptyTrashText": "Jedes Element im Papierkorb wird dauerhaft gelöscht.",
+    "emptyTrashTextSpace": "Jedes Element im Papierkorb des Spaces \"{{space}}\" wird dauerhaft gelöscht.",
+    "emptied": "Papierkorb geleert: {{count}}",
+    "retention": {
+      "label": "Gelöschte Elemente aufbewahren (Tage)",
+      "hint": "Leer lassen für keine automatische Löschung: Standardmäßig wird der Papierkorb nie automatisch geleert.",
+      "save": "Speichern",
+      "saved": "Einstellung gespeichert.",
+      "failed": "Einstellung konnte nicht gespeichert werden."
+    }
+  },
+  "assistant": {
+    "settings": {
+      "source": "Schlüsselquelle",
+      "sources": {
+        "personal": "Mein Schlüssel",
+        "space": "Geteilter Schlüssel dieses Spaces",
+        "instance": "Geteilter Schlüssel dieser Instanz",
+        "environment": "Serverschlüssel",
+        "none": "Nicht konfiguriert"
+      },
+      "keyName": "Schlüsselname",
+      "connected": "Verbunden",
+      "personalIgnored": "Dein gespeicherter persönlicher Schlüssel wird ignoriert: Persönliche Schlüssel sind auf dieser Instanz deaktiviert.",
+      "sharedInUse": "Ein geteilter Schlüssel wird verwendet. Ein Schlüssel, den du hier verbindest, hat Vorrang davor.",
+      "runtimeUnavailable": "Cursor SDK benötigt Node.js 22.13 oder neuer. Aktualisiere die Server-Laufzeitumgebung.",
+      "encryptionUnavailable": "FOLIO_SECRET ist auf dem Server nicht konfiguriert, daher kann ein persönlicher Schlüssel nicht sicher gespeichert werden.",
+      "keyLabel": "Cursor API-Schlüssel",
+      "keyPlaceholder": "Cursor API-Schlüssel einfügen",
+      "keyHint": "Der Schlüssel wird gegen Cursor geprüft und verschlüsselt gespeichert.",
+      "save": "Prüfen & verbinden",
+      "savedAs": "Schlüssel verbunden: {{name}}",
+      "check": "Gespeicherten Schlüssel prüfen",
+      "checkOk": "Cursor hat den Schlüssel bestätigt: {{name}}",
+      "checkFailed": "Cursor hat den Schlüssel nicht bestätigt. Überprüfe ihn oder erstelle einen neuen.",
+      "saveFailed": "Schlüssel konnte nicht geprüft und gespeichert werden.",
+      "disconnect": "Meinen Schlüssel vergessen",
+      "forgetConfirmBody": "Der Schlüssel wird vom Server entfernt. Fortfahren?",
+      "forgetFailed": "Schlüssel konnte nicht entfernt werden.",
+      "model": "Modell",
+      "autoModel": "Auto",
+      "modelHint": "Cursor wählt das Modell automatisch. Diese Einstellung gilt für neue Threads.",
+      "modelsFailed": "Cursor-Modellkatalog nicht verfügbar",
+      "modelSaveFailed": "Modell konnte nicht gespeichert werden."
+    },
+    "sharedKey": {
+      "introInstance": "Ein Cursor-Schlüssel für die gesamte Instanz. Er wird verwendet, wenn ein Mitglied keinen persönlichen Schlüssel hat und der Space keinen eigenen Schlüssel besitzt.",
+      "introSpace": "Ein Cursor-Schlüssel für diesen Space. Mitglieder, die hier mit dem Assistenten chatten, verwenden ihn, sofern sie keinen persönlichen Schlüssel verbunden haben.",
+      "connected": "Verbunden: {{name}}",
+      "account": "Cursor-Konto: {{email}}",
+      "updatedBy": "Gesetzt von {{name}} am {{date}}",
+      "updatedAt": "Gesetzt am {{date}}",
+      "notConfigured": "Noch kein geteilter Schlüssel. Füge unten einen Cursor API-Schlüssel ein, um den Assistenten zu aktivieren.",
+      "replaceLabel": "Durch einen neuen Cursor API-Schlüssel ersetzen",
+      "saved": "Geteilter Schlüssel verbunden: {{name}}",
+      "remove": "Schlüssel entfernen",
+      "removeTitle": "Geteilten Schlüssel entfernen?",
+      "removeConfirmBody": "Der Schlüssel wird vom Server entfernt. Der Assistent funktioniert für alle, die darauf angewiesen sind, nicht mehr, bis ein neuer Schlüssel gesetzt wird. Fortfahren?",
+      "removeFailed": "Schlüssel konnte nicht entfernt werden.",
+      "encryptionUnavailable": "FOLIO_SECRET ist auf dem Server nicht konfiguriert, daher kann der Schlüssel nicht sicher gespeichert werden.",
+      "policyLabel": "Mitgliedern erlauben, eigene persönliche Schlüssel zu verwenden",
+      "policyHint": "Wenn deaktiviert, wird der geteilte Schlüssel für alle verwendet und persönliche Schlüssel werden ignoriert.",
+      "policyNoKey": "Persönliche Schlüssel sind deaktiviert, aber es ist kein geteilter Schlüssel gesetzt. Der Assistent funktioniert für Mitglieder erst, wenn du einen hinzufügst.",
+      "policyFailed": "Richtlinie konnte nicht geändert werden.",
+      "loadFailed": "Geteilter Schlüssel konnte nicht geladen werden."
+    },
+    "chat": {
+      "shortTitle": "KI fragen",
+      "close": "Chat schließen",
+      "minimize": "Minimieren",
+      "expand": "Erweitern",
+      "new": "Neuer Thread",
+      "history": "Verlauf",
+      "noHistory": "Noch keine Threads.",
+      "untitled": "Unbenannter Thread",
+      "notConfiguredTitle": "Cursor zuerst verbinden",
+      "notConfiguredDescription": "Der Agent benötigt deinen Cursor API-Schlüssel und eine kompatible Server-Laufzeitumgebung.",
+      "openSettings": "Einstellungen öffnen",
+      "emptyTitle": "Wie kann ich helfen?",
+      "status": {
+        "starting": "Agent wird gestartet …",
+        "thinking": "Der Agent analysiert die Anfrage …",
+        "tool": "Arbeitet mit {{tool}} …",
+        "writing": "Der Agent schreibt eine Antwort …"
+      },
+      "stop": "Stopp",
+      "finished": "Agent fertig",
+      "reconnecting": "Verbindung wird wiederhergestellt …",
+      "sendFailed": "Nachricht konnte nicht gesendet werden. Versuche es erneut oder überprüfe deinen Cursor-Schlüssel in den Einstellungen.",
+      "send": "Senden",
+      "modes": {
+        "ask": "Fragen",
+        "agent": "Agent"
+      },
+      "modeHints": {
+        "ask": "Schreibgeschützt",
+        "agent": "Kann erlaubte Änderungen vornehmen"
+      },
+      "agentRules": ".agent-Regeln ({{count}})",
+      "agentRulesHint": "Regeln für den KI-Assistenten in diesem Space – Administratoren pflegen sie.",
+      "privacyNote": "Administratoren können Threads mit dem Assistenten einsehen.",
+      "feedback": {
+        "group": "Diese Antwort bewerten",
+        "up": "Hilfreiche Antwort",
+        "down": "Nicht hilfreich",
+        "failed": "Bewertung konnte nicht gespeichert werden."
+      },
+      "survey": {
+        "question": "Hat der Assistent deine Frage gelöst?",
+        "solved": "Ja",
+        "partly": "Teilweise",
+        "notSolved": "Nein",
+        "skip": "Jetzt nicht",
+        "commentPlaceholder": "Was hat gefehlt? (optional)",
+        "send": "Senden",
+        "skipComment": "Kommentar überspringen",
+        "thanks": "Danke für dein Feedback!",
+        "failed": "Antwort konnte nicht gespeichert werden."
+      },
+      "errors": {
+        "keyRequired": "Verbinde zuerst deinen Cursor-Schlüssel in den Einstellungen.",
+        "busy": "Bitte warten, die vorherige Anfrage wird noch ausgeführt.",
+        "generic": "Keine Antwort erhalten. Bitte versuche es erneut."
+      }
+    }
+  },
+  "assistantAdmin": {
+    "title": "Assistent-Analyse",
+    "loadFailed": "Assistent-Analyse konnte nicht geladen werden.",
+    "scopeNote": "Du siehst Threads aus den Spaces, die du verwaltest: {{spaces}}.",
+    "empty": "Noch keine Threads.",
+    "emptyUnanswered": "Keine unbeantworteten Fragen.",
+    "restatedByAssistant": "Formulierung des Assistenten",
+    "spaceDeleted": "gelöscht",
+    "spaceDeletedHint": "Space „{{slug}}“ existiert nicht mehr",
+    "openConversation": "Thread öffnen",
+    "likes": "Hilfreiche Antworten (👍)",
+    "dislikes": "Nicht hilfreiche Antworten (👎)",
+    "tabs": {
+      "conversations": "Threads",
+      "unanswered": "Fragen ohne Antwort",
+      "key": "Laufzeitumgebung"
+    },
+    "filters": {
+      "space": "Space",
+      "allSpaces": "Alle Spaces",
+      "user": "Benutzer",
+      "allUsers": "Alle Benutzer",
+      "reason": "Grund",
+      "allReasons": "Beliebiger Grund",
+      "dates": "Datum"
+    },
+    "columns": {
+      "date": "Datum",
+      "user": "Benutzer",
+      "space": "Space",
+      "firstQuestion": "Erste Frage",
+      "questions": "Fragen",
+      "ratings": "Bewertungen",
+      "survey": "Umfrage",
+      "unanswered": "Unbeantwortet",
+      "question": "Frage",
+      "reason": "Grund",
+      "missing": "Was fehlt"
+    },
+    "reasons": {
+      "no_answer": "Keine Antwort",
+      "low_confidence": "Nicht sicher"
+    },
+    "surveyShort": {
+      "solved": "Gelöst",
+      "partly": "Teilweise",
+      "notSolved": "Nicht gelöst"
+    },
+    "surveyAnswers": {
+      "solved": "Gelöst",
+      "partly": "Teilweise gelöst",
+      "not_solved": "Nicht gelöst",
+      "skipped": "Übersprungen"
+    },
+    "conversation": {
+      "back": "Zurück",
+      "notFound": "Dieser Thread wurde nicht gefunden.",
+      "started": "Gestartet",
+      "updated": "Letzte Aktivität",
+      "title": "Titel",
+      "survey": "Umfrage: {{answer}}",
+      "unanswered": "Frage ohne Antwort",
+      "missing": "Fehlt",
+      "ratedUp": "Hilfreich",
+      "ratedDown": "Nicht hilfreich",
+      "hiddenMessages_one": "{{count}} Nachricht außerhalb deiner Spaces ist ausgeblendet.",
+      "hiddenMessages_other": "{{count}} Nachrichten außerhalb deiner Spaces sind ausgeblendet.",
+      "views": {
+        "title": "Wer diesen Thread geöffnet hat",
+        "hint": "Jedes Öffnen eines Threads wird in der Analyse aufgezeichnet.",
+        "empty": "Noch keine Öffnungen aufgezeichnet.",
+        "loadFailed": "Die Liste der Öffnungen konnte nicht geladen werden.",
+        "deletedUser": "Gelöschter Benutzer",
+        "earlier_one": "und {{count}} frühere Öffnung",
+        "earlier_other": "und {{count}} frühere Öffnungen"
+      }
+    }
+  },
+  "timer": {
+    "button": "Timer",
+    "buttonTitle": "Timer – für alle auf dieser Seite sichtbar",
+    "buttonTitleSpace": "Timer – für alle sichtbar, die einen Ordner dieses Spaces anzeigen",
+    "title": "Timer",
+    "sharedPage": "Jeder, der diese Seite geöffnet hat, sieht und hört ihn.",
+    "sharedSpace": "Jeder, der einen Ordner dieses Spaces ansieht, sieht und hört ihn.",
+    "presets": "Voreinstellungen",
+    "minutesShort": "{{count}} Min.",
+    "custom": "Benutzerdefiniert",
+    "minutes": "Minuten",
+    "seconds": "Sekunden",
+    "start": "Start",
+    "invalid": "Gib eine Zeit zwischen 1 Sekunde und 3 Stunden ein.",
+    "pause": "Pause",
+    "resume": "Fortsetzen",
+    "addMinute": "+1 Min.",
+    "reset": "Zurücksetzen",
+    "paused": "Pausiert, noch {{time}}",
+    "finished": "Zeit abgelaufen",
+    "timeUp": "Zeit abgelaufen",
+    "startedBy": "Gestartet von {{name}}",
+    "pill": "Timer: {{time}}",
+    "pillPaused": "Timer pausiert: {{time}}",
+    "pillFinished": "Timer: Zeit abgelaufen",
+    "muteLabel": "Ton abspielen, wenn die Zeit abgelaufen ist",
+    "soundLocked": "Ton wird vom Browser blockiert — klicke irgendwo auf die Seite, um ihn zu aktivieren.",
+    "enableSound": "Ton aktivieren",
+    "soundLockedToast": "Klicke irgendwo, um den Ton zu aktivieren.",
+    "failed": "Timer konnte nicht geändert werden"
+  },
+  "notifications": {
+    "bell": "Benachrichtigungen",
+    "bellUnread": "Benachrichtigungen ({{count}} ungelesen)",
+    "empty": "Noch keine Benachrichtigungen.",
+    "decideFailed": "Entscheidung konnte nicht gespeichert werden",
+    "request": {
+      "asks": "{{name}} bittet um Zugriff auf „{{space}}“",
+      "roleLabel": "Rolle",
+      "approve": "Zugriff gewähren",
+      "deny": "Ablehnen",
+      "someone": "Ein Administrator",
+      "approvedBy": "{{name}} hat Zugriff gewährt — {{role}}",
+      "deniedBy": "{{name}} hat die Anfrage abgelehnt"
+    },
+    "decision": {
+      "approved": "Zugriff auf „{{space}}“ gewährt — {{role}}",
+      "denied": "Zugriff auf „{{space}}“ wurde abgelehnt"
+    },
+    "requestAccess": {
+      "action": "Zugriff anfordern",
+      "sending": "Wird gesendet…",
+      "sent": "Anfrage gesendet — die Space-Administratoren werden sie sehen.",
+      "already": "Du hast bereits Zugriff auf diesen Space — versuche, die Seite neu zu laden.",
+      "failed": "Anfrage konnte nicht gesendet werden"
+    }
+  },
+  "onboarding": {
+    "title": "Richte deinen Workspace ein",
+    "choice": {
+      "import": "Aus Confluence importieren",
+      "blank": "Leer starten",
+      "starter": "Vorlage verwenden"
+    },
+    "continue": "Weiter",
+    "back": "Zurück",
+    "spaceName": "Space-Name",
+    "spaceNameDefault": "Team-Wiki",
+    "createSpace": "Space erstellen",
+    "pageUrl": "Confluence-Seiten-URL",
+    "token": "Persönlicher Zugriffstoken",
+    "startImport": "Import starten",
+    "working": "Wird ausgeführt…",
+    "template": {
+      "home": "Startseite",
+      "work": "Wie wir arbeiten",
+      "runbooks": "Runbooks",
+      "meeting": "Meeting-Notizen"
+    },
+    "noSpace": {
+      "title": "Bitte deinen Admin um Zugriff",
+      "body": "Dein Admin kann dir Zugriff auf einen Space geben."
+    },
+    "report": {
+      "title": "Importbericht",
+      "imported": "Importiert",
+      "skipped": "Übersprungen",
+      "failed": "Fehlgeschlagen",
+      "back": "Zurück zum Workspace"
+    },
+    "dismiss": "Tipp ausblenden",
+    "hint": {
+      "ask-ai": "Stelle eine Frage zu deinen Seiten, um Antworten mit Quellen zu finden.",
+      "graph": "Folge einer Verbindung, um verwandte Seiten zu erkunden.",
+      "table": "Nutze Spalten, um deine Datensätze zu organisieren, und Ansichten, um sie zu erkunden."
+    }
+  },
+  "files": {
+    "replace": {
+      "action": "Durch neue Version ersetzen…",
+      "done": "Datei ersetzt.",
+      "undo": "Rückgängig",
+      "same": "Die neue Datei ist identisch mit der aktuellen, nichts geändert.",
+      "undone": "Vorherige Version wiederhergestellt",
+      "failed": "Datei konnte nicht ersetzt werden",
+      "undoFailed": "Vorherige Version konnte nicht wiederhergestellt werden",
+      "unsupportedType": "Nur .pdf-, .docx-, .xlsx- und .pptx-Dateien können die Datei dieser Seite ersetzen.",
+      "dropOne": "Eine einzelne Datei ablegen, um die Datei der Seite zu ersetzen.",
+      "dropHint": "Zum Ersetzen der Datei ablegen",
+      "dropTitle": "Durch „{{name}}“ ersetzen?",
+      "dropConfirm": "Ersetzen",
+      "dropBody": "Die Datei dieser Seite wird durch die neue Version ersetzt. Die Seite behält ihren Link, Platz im Baum und Zugriff; die alte Version bleibt im Seitenverlauf.",
+      "dropBodyExt": "Der Dateityp ändert sich von {{from}} zu {{to}}: der Dateiname ändert sich ebenfalls, und Links darauf von anderen Seiten werden aktualisiert."
+    }
+  },
+  "offline": {
+    "pageUnavailable": "Diese Seite ist nicht offline verfügbar: Sie wurde auf diesem Gerät noch nicht geöffnet. Sie lädt von selbst, sobald die Verbindung wieder besteht.",
+    "status": {
+      "offline": "Offline",
+      "degraded": "Schlechte Verbindung",
+      "syncing": "Synchronisierung läuft…",
+      "pending": "Nicht synchronisiert: {{count}}"
+    },
+    "title": {
+      "offline": "Der Server ist nicht erreichbar. Neue Seiten und Bearbeitungen werden auf diesem Gerät gespeichert und gesendet, sobald die Verbindung wieder besteht.",
+      "degraded": "Die Verbindung ist langsam oder instabil. Speichern kann verzögert sein; nichts geht verloren."
+    },
+    "panel": {
+      "heading": "Warten auf Synchronisierung",
+      "empty": "Alles ist synchronisiert.",
+      "unsyncedEdits": "Seiten mit ungesendeten Bearbeitungen: {{count}}",
+      "syncNow": "Jetzt synchronisieren",
+      "retry": "Wiederholen",
+      "state": {
+        "pending": "Warten auf eine Verbindung",
+        "syncing": "Senden",
+        "failed": "Vom Server abgelehnt"
+      }
+    },
+    "toast": {
+      "offline": "Sie sind offline. Änderungen werden auf diesem Gerät gespeichert.",
+      "online": "Verbindung wiederhergestellt.",
+      "synced": "Mit dem Server synchronisiert: {{count}}"
+    },
+    "createdLocally": "Auf diesem Gerät erstellt. Es erreicht den Server, sobald die Verbindung wieder besteht.",
+    "unsupportedKind": "Nur Seiten und Boards können ohne Verbindung erstellt werden.",
+    "tree": {
+      "localMarker": "Noch nicht mit dem Server synchronisiert",
+      "discard": "Entwurf verwerfen",
+      "discardConfirmTitle": "Diesen Entwurf verwerfen?",
+      "discardConfirmBody": "„{{title}}“ existiert nur auf diesem Gerät. Einmal verworfen, kann es nicht wiederhergestellt werden."
+    }
+  },
+  "publicSite": {
+    "loadFailed": "Diese Seite konnte nicht geladen werden.",
+    "treeFailed": "Die Seitenliste konnte nicht geladen werden.",
+    "pageNotFound": "Diese Seite existiert auf dieser Site nicht.",
+    "backHome": "Zurück zur Startseite",
+    "empty": "Diese Site hat noch keine Seiten.",
+    "openMenu": "Seitenmenü öffnen",
+    "closeMenu": "Menü schließen",
+    "breadcrumbs": "Breadcrumbs",
+    "signIn": "Anmelden",
+    "notPublic": {
+      "title": "Dieser Space ist nicht öffentlich"
+    },
+    "nav": {
+      "home": "Space-Startseite"
+    },
+    "tree": {
+      "label": "Seiten",
+      "expand": "„{{title}}“ erweitern",
+      "collapse": "„{{title}}“ einklappen"
+    },
+    "index": {
+      "label": "Alle Seiten"
+    },
+    "search": {
+      "placeholder": "Diese Site durchsuchen…",
+      "label": "Diese Site durchsuchen",
+      "button": "Suche",
+      "hint": "Tippen, um die Seiten dieser Site zu durchsuchen.",
+      "clear": "Suche löschen",
+      "searching": "Suche läuft…",
+      "noResults": "Nichts gefunden für „{{query}}“",
+      "failed": "Suche fehlgeschlagen. Erneut versuchen."
+    },
+    "download": {
+      "button": "Herunterladen",
+      "disabled": "Downloads sind für diese Seite deaktiviert.",
+      "pdfUnavailable": "PDF-Download ist derzeit nicht verfügbar. Markdown und DOCX funktionieren weiterhin.",
+      "truncated": "Die Datei wurde gekürzt, weil die Seite zu groß ist."
+    },
+    "ask": {
+      "button": "KI zu diesem Space befragen",
+      "buttonShort": "KI befragen",
+      "title": "KI befragen",
+      "intro": "Antworten stammen ausschließlich aus den Seiten von {{space}}.",
+      "placeholder": "Frage zu dieser Seite stellen…",
+      "send": "Senden",
+      "stop": "Stopp",
+      "newConversation": "Neuer Thread",
+      "rateLimited": "Zu viele Fragen im Moment, versuche es in ein paar Minuten erneut.",
+      "rateLimitedIn_one": "Zu viele Fragen im Moment, versuche es in {{count}} Minute erneut.",
+      "rateLimitedIn_other": "Zu viele Fragen im Moment, versuche es in {{count}} Minuten erneut."
+    }
+  },
+  "publish": {
+    "indexing": "Suchmaschinen erlauben, diese Seite zu indexieren",
+    "indexingHint": "Wenn deaktiviert, wird jede Seite mit noindex versehen und robots.txt verbietet die Seite.",
+    "primaryHost": "Primäre Adresse",
+    "primaryHostHint": "Die kanonische Adresse, auf die Suchmaschinen verwiesen werden.",
+    "primaryHostSubdomain": "Subdomain",
+    "primaryHostDomain": "Benutzerdefinierte Domain",
+    "appearanceLink": "Erscheinungsbild, SEO und CSS der Seite →",
+    "title": "„{{space}}“ als Website veröffentlichen",
+    "save": "Speichern",
+    "saved": "Seiteneinstellungen gespeichert.",
+    "saveFailed": "Seiteneinstellungen konnten nicht gespeichert werden",
+    "loadFailed": "Seiteneinstellungen konnten nicht geladen werden",
+    "visibility": {
+      "heading": "Wer diesen Space lesen kann",
+      "privateHint": "Nur die Personen, die du als Mitglieder hinzufügst.",
+      "publicHint": "Jeder im Internet kann ihn als Website lesen, ohne sich anzumelden. Eingeschränkte Seiten und .agent-Regeln bleiben verborgen."
+    },
+    "site": {
+      "heading": "Website",
+      "needsPublic": "Mache den Space öffentlich, um die Website zu aktivieren.",
+      "subdomain": "Subdomain",
+      "subdomainPlaceholder": "meine-docs",
+      "subdomainInvalid": "Kleinbuchstaben, Ziffern und Bindestriche (nicht am Anfang oder Ende).",
+      "domain": "Benutzerdefinierte Domain",
+      "domainInvalid": "Gib einen Hostnamen wie docs.beispiel.de ein.",
+      "allowDownload": "Besuchern erlauben, Seiten herunterzuladen (Markdown, PDF, DOCX)"
+    }
+  },
+  "spaceSettings": {
+    "title": "Website- & PDF-Einstellungen",
+    "noAccess": "Nur Space-Administratoren können die Website- und PDF-Einstellungen ändern.",
+    "backToSpace": "Zurück zum Space",
+    "loadFailed": "Einstellungen konnten nicht geladen werden",
+    "filesForbidden": "Nur Space-Administratoren können Website- und PDF-Einstellungen bearbeiten.",
+    "tabs": {
+      "site": "Website",
+      "appearance": "Website-Erscheinungsbild",
+      "pdf": "PDF"
+    },
+    "unsaved": "Ungespeicherte Änderungen",
+    "save": "Speichern",
+    "saved": "Einstellungen gespeichert",
+    "saveFailed": "Einstellungen konnten nicht gespeichert werden",
+    "repoFile": {
+      "open": "Im Repository öffnen",
+      "notCreated": "Noch nicht im Repository – wird beim Speichern erstellt",
+      "legacy": "Veralteter Speicherort, wird beim Speichern nach .folio/ verschoben"
+    },
+    "conflict": {
+      "title": "Andernorts geändert",
+      "body": "{{files}} wurde geändert, nachdem du diese Seite geöffnet hast. Dein Entwurf bleibt erhalten.",
+      "reload": "Neu laden",
+      "showDiff": "Diff anzeigen",
+      "hideDiff": "Diff ausblenden",
+      "keepMine": "Meine behalten",
+      "noDiff": "Die gespeicherte Version ist hier nicht verfügbar. Verwenden Sie Neu laden.",
+      "diffLabel": "Unterschiede",
+      "legend": "- gespeicherte Version   + Ihr Entwurf",
+      "unchanged": "… {{count}} unveränderte Zeilen …"
+    },
+    "publication": {
+      "title": "Veröffentlichung",
+      "change": "Ändern…",
+      "visibility": "Sichtbarkeit",
+      "addresses": "Adressen",
+      "needsPublic": "Machen Sie den Space öffentlich, um die Website zu aktivieren."
+    },
+    "seo": {
+      "title": "Suche und Teilen",
+      "intro": "Wie die Website in Suchergebnissen und Link-Vorschauen erscheint.",
+      "siteTitle": "Website-Titel",
+      "tagline": "Tagline",
+      "description": "Beschreibung",
+      "descriptionCount": "{{count}} / {{limit}}",
+      "descriptionHint": "Suchmaschinen zeigen etwa 160 Zeichen an",
+      "lang": "Sprache",
+      "langDefault": "Instanzstandard",
+      "langOther": "Andere…",
+      "langCustom": "Sprachcode",
+      "langInvalid": "Verwenden Sie einen Code wie en, uk oder en-GB.",
+      "ogImage": "Social-Media-Bild",
+      "favicon": "Favicon",
+      "logo": "Logo",
+      "noImage": "Keine",
+      "missingFile": "{{name}} (nicht in Assets)",
+      "upload": "Hochladen…",
+      "remove": "Entfernen",
+      "invalidJson": "Die gespeicherten Website-Einstellungen enthalten ungültiges JSON. Korrigieren Sie die Einstellungen und laden Sie die Seite neu.",
+      "invalidFields": "Einige Werte sind ungültig: {{fields}}.",
+      "previewSearch": "In Suchergebnissen",
+      "previewSocial": "Als Link-Karte",
+      "previewNoDescription": "Keine Beschreibung — Suchmaschinen zeigen einen Auszug der Seite.",
+      "previewNoImage": "Kein Bild",
+      "pageDescriptionHint": "Die eigene Beschreibung einer Seite: Setzen Sie `description` im Frontmatter dieser Seite."
+    },
+    "appearance": {
+      "title": "Website-Stylesheet",
+      "intro": "CSS, das nur auf die öffentliche Website angewendet wird (niemals innerhalb der App). Gespeichert unter .folio/site.css.",
+      "editorLabel": "Website-Stylesheet (CSS)",
+      "warnings": "Diese Teile werden nicht wie geschrieben angewendet:",
+      "hooks": "Stabile Selektoren",
+      "preview": "Vorschau",
+      "previewTitle": "Vorschau der veröffentlichten Website",
+      "previewHint": "Zeigt Ihren Entwurf während der Eingabe, ohne zu speichern. Das gespeicherte Stylesheet ist in der Vorschau deaktiviert.",
+      "previewNeedsPublic": "Veröffentlichen Sie den Space, um die Website in der Vorschau anzuzeigen."
+    },
+    "assets": {
+      "title": "Assets",
+      "hint": "Dateien in .folio/assets/ sind öffentlich, solange der Space öffentlich ist. Verweisen Sie im Stylesheet (Schriften, Bilder) und im PDF-Header namentlich auf sie.",
+      "empty": "Noch keine Dateien.",
+      "upload": "Hochladen…",
+      "uploaded": "{{name}} hochgeladen",
+      "uploadFailed": "Die Datei konnte nicht hochgeladen werden",
+      "tooBig": "Die Datei ist größer als 1 MB.",
+      "badName": "Verwenden Sie eine png-, jpg-, webp-, gif-, svg-, ico-, woff- oder woff2-Datei mit einem einfachen Namen.",
+      "replaceTitle": "{{name}} ersetzen?",
+      "replaceBody": "Eine Datei mit diesem Namen ist bereits im Assets-Ordner vorhanden. Seiten und Styles, die sie verwenden, zeigen die neue Datei.",
+      "replace": "Ersetzen",
+      "deleteLabel": "{{name}} löschen",
+      "deleteTitle": "{{name}} löschen?",
+      "deleteBody": "Dieses Asset aus den Website-Einstellungen entfernen. Verweise auf diesen Namen funktionieren nicht mehr.",
+      "deleted": "{{name}} gelöscht",
+      "deleteFailed": "Die Datei konnte nicht gelöscht werden"
+    },
+    "pdf": {
+      "legacyBanner": "PDF-Einstellungen werden beim Speichern nach .folio/ verschoben.",
+      "separateDocs": "Kopf- und Fußzeile sind separate Dokumente: Es gelten nur Inline-Stile, das CSS unten erreicht sie nicht. Ein leeres Feld behält die Standardfußzeile mit der Seitenzahl.",
+      "header": "Kopfzeile",
+      "footer": "Fußzeile",
+      "placeholders": "{{field}}: Platzhalter",
+      "insert": "Einfügen:",
+      "uploadLogo": "Logo hochladen…",
+      "css": "Druck-Stylesheet",
+      "cssHint": "CSS für den Hauptteil der Seiten im PDF (export.css).",
+      "test": "PDF testen",
+      "noPages": "Der Space hat noch keine Seiten zum Drucken."
+    }
+  },
+  "tags": {
+    "title": "Tags",
+    "search": "Seiten suchen, die mit #{{tag}} getaggt sind",
+    "menu": "Aktionen für #{{tag}}",
+    "expand": "#{{tag}} ausklappen",
+    "collapse": "#{{tag}} einklappen",
+    "rename": {
+      "menu": "Tag umbenennen…",
+      "title": "#{{tag}} umbenennen",
+      "hint": "Benennt #{{tag}} und seine Unter-Tags (#{{tag}}/…) im Seitentext und in den Front-Matter-Daten in einem Commit um. Seiten, die du nicht bearbeiten kannst, werden übersprungen.",
+      "label": "Neuer Name",
+      "invalid": "Ein Tag enthält nur Buchstaben, Ziffern, _ - und / sowie mindestens einen Buchstaben.",
+      "action": "Umbenennen",
+      "done": "Tag umbenannt. Geänderte Seiten: {{changed}}.",
+      "doneSkipped": "Tag umbenannt. Geänderte Seiten: {{changed}}, übersprungen (keine Bearbeitungsberechtigung): {{skipped}}.",
+      "failed": "Der Tag konnte nicht umbenannt werden"
+    }
+  },
+  "search": {
+    "operators": {
+      "title": "Operatoren",
+      "label": "Suchoperatoren",
+      "tag": "Seiten mit einem Tag, einschließlich Unter-Tags: tag:project/alpha",
+      "kind": "Seitenart: doc, table, board, form, pdf, office",
+      "status": "Status: draft, published, archived",
+      "in": "Innerhalb eines Ordners: in:guides/",
+      "prop": "Front-Matter-Eigenschaft: prop:owner=anna oder prop:owner für einen beliebigen Wert",
+      "phrase": "Exakte Phrase: \"release notes\"",
+      "exclude": "Ein Wort ausschließen: -draft"
+    },
+    "saved": {
+      "title": "Gespeicherte Suchen",
+      "save": "Diese Suche speichern…",
+      "dialogTitle": "Diese Suche speichern",
+      "nameLabel": "Name",
+      "onlyThisSpace": "Nur im Space {{space}}",
+      "allSpaces": "Alle Spaces",
+      "resetScope": "In allen Spaces suchen",
+      "saved": "Suche gespeichert",
+      "saveAction": "Speichern",
+      "saveFailed": "Die Suche konnte nicht gespeichert werden",
+      "delete": "Gespeicherte Suche {{name}} löschen",
+      "deleteTitle": "Gespeicherte Suche löschen?",
+      "deleteBody": "„{{name}}“ wird aus deinen gespeicherten Suchen entfernt. Die gefundenen Seiten sind nicht betroffen.",
+      "deleteFailed": "Die Suche konnte nicht gelöscht werden"
+    }
+  },
+  "graph": {
+    "title": "Graph",
+    "settings": "Graph-Einstellungen",
+    "reset": "Standardeinstellungen wiederherstellen",
+    "counts": "Seiten: {{pages}} · Links: {{links}}",
+    "truncated": "Zeigt die {{shown}} zuletzt geänderten Seiten von {{total}}. Öffne den lokalen Graphen einer Seite, um ihre Nachbarschaft zu sehen.",
+    "error": "Der Graph konnte nicht geladen werden.",
+    "empty": "Nichts anzuzeigen: Keine Seiten entsprechen den Filtern.",
+    "aria": "Link-Graph: {{nodes}} Knoten, {{links}} Links. Verwende + und - zum Zoomen, die Pfeiltasten zum Verschieben, 0 zum Einpassen.",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "fit": "Einpassen",
+    "legendFilter": "Nur {{query}} anzeigen (erneut klicken, um alles anzuzeigen)",
+    "open": "Öffnen",
+    "searchTag": "Suche",
+    "local": {
+      "title": "Lokaler Graph",
+      "of": "Graph: {{title}}",
+      "wholeSpace": "Ganzer Space",
+      "short": "Nachbarn",
+      "depth": "Tiefe",
+      "depthN": "Tiefe {{depth}}",
+      "direction": "Links",
+      "both": "Beide Richtungen",
+      "out": "Ausgehend",
+      "in": "Eingehend",
+      "expand": "In voller Größe öffnen",
+      "hide": "Lokalen Graph ausblenden",
+      "show": "Lokalen Graph anzeigen",
+      "none": "Verknüpfe Seiten miteinander – sie erscheinen dann hier.",
+      "depthHint1": "1 – direkte Links",
+      "depthHint2": "2 – über eine Seite",
+      "depthHint3": "3 – über zwei Seiten",
+      "collapse": "Lokalen Graph einklappen",
+      "expandSection": "Lokalen Graph erweitern"
+    },
+    "filters": {
+      "title": "Filter",
+      "search": "Suche: Wörter, tag:, kind:, in:, status:",
+      "hint": "Gleiche Syntax wie die Suche; filtert Seiten, und Tags, Dateien und ungelöste Links folgen den Seiten, an denen sie hängen.",
+      "tags": "Tags",
+      "files": "Anhänge",
+      "unresolved": "Ungelöste Links",
+      "orphans": "Verwaiste Seiten",
+      "tree": "Baumstruktur",
+      "treeHint": "Eltern→Kind-Linien des Seitenbaums (gestrichelt), sodass verschachtelte Seiten ihren Platz auch ohne Links zeigen."
+    },
+    "groups": {
+      "title": "Gruppen",
+      "colorBy": "Einfärben nach",
+      "byKind": "Seitenart",
+      "byFolder": "Oberster Ordner",
+      "byTag": "Tag",
+      "none": "Nichts",
+      "color": "Gruppenfarbe",
+      "query": "Abfrage, z. B. tag:project oder in:docs/",
+      "remove": "Gruppe entfernen",
+      "add": "Neue Gruppe",
+      "rootFolder": "Space-Wurzel",
+      "otherSpace": "Andere Spaces"
+    },
+    "display": {
+      "title": "Anzeige",
+      "arrows": "Pfeile",
+      "sizeByDegree": "Größe nach Anzahl der Links",
+      "labelZoom": "Textausblendungsschwelle",
+      "nodeSize": "Knotengröße",
+      "linkThickness": "Linkdicke"
+    },
+    "forces": {
+      "title": "Kräfte",
+      "center": "Zentrumskraft",
+      "repel": "Abstoßungskraft",
+      "link": "Linkkraft",
+      "distance": "Linkabstand"
+    },
+    "kinds": {
+      "doc": "Dokumente",
+      "folder": "Ordner",
+      "table": "Tabellen",
+      "pdf": "PDF",
+      "office": "Office-Dateien",
+      "form": "Formulare",
+      "tag": "Tags",
+      "file": "Anhänge",
+      "unresolved": "Ungelöst"
+    }
+  },
+  "agentSurface": {
+    "tour": {
+      "title": "Geführte Tour",
+      "step": "Schritt {{n}} von {{total}}",
+      "type": "Typ: {{text}}",
+      "end": "Tour beenden",
+      "done": "Das war der letzte Schritt. Du hast es selbst gemacht.",
+      "away": "Dieser Schritt ist jetzt nicht verfügbar: {{reason}}",
+      "agentOnly": "Die Tour zeigt den Weg. Du machst jeden Klick.",
+      "started": "Der Agent hat eine geführte Tour vorgeschlagen.",
+      "stepOf": "Schritt {{at}} von {{count}}",
+      "finished": "Tour beendet."
+    },
+    "undo": {
+      "undone": "Rückgängig gemacht",
+      "sent": "Rückgängig an den Server gesendet.",
+      "redone": "Wiederholt",
+      "nothing": "Nichts rückgängig zu machen",
+      "nothingRedo": "Nichts zu wiederholen",
+      "barrier": "Dieser Schritt hat den Server erreicht und kann hier noch nicht rückgängig gemacht werden. Drücke Cmd-Z erneut für den Schritt davor.",
+      "conflict": "Nicht rückgängig gemacht: Dieser Teil der Seitenleiste hat sich inzwischen geändert.",
+      "agentUndone_one": "{{count}} Änderung des Agenten rückgängig gemacht.",
+      "agentUndone_other": "{{count}} Änderungen des Agenten rückgängig gemacht.",
+      "agentUndoneKept_one": "{{count}} Änderung des Agenten rückgängig gemacht. Die gespeicherten Schritte des Agenten bleiben erhalten: {{kept}}.",
+      "agentUndoneKept_other": "{{count}} Änderungen des Agenten rückgängig gemacht. Die gespeicherten Schritte des Agenten bleiben erhalten: {{kept}}.",
+      "agentKeptOnly": "Nichts rückgängig zu machen. Die gespeicherten Schritte des Agenten bleiben gespeichert: {{kept}}.",
+      "agentNothing": "Der Agent hat hier nichts geändert, was rückgängig gemacht werden kann.",
+      "agentButton_one": "{{count}} Änderung des Agenten rückgängig machen",
+      "agentButton_other": "{{count}} Änderungen des Agenten rückgängig machen"
+    },
+    "stage": {
+      "filled_one": "Der Agent hat {{count}} Feld ausgefüllt. Überprüfe es, bevor du beginnst.",
+      "filled_other": "Der Agent hat {{count}} Felder ausgefüllt. Überprüfe sie, bevor du beginnst.",
+      "filledSettings_one": "Der Agent hat {{count}} Feld auf diesem Tab geändert. Überprüfe es, bevor du speicherst.",
+      "filledSettings_other": "Der Agent hat {{count}} Felder auf diesem Tab geändert. Überprüfe sie, bevor du speicherst.",
+      "keep": "Behalten",
+      "revert": "Zurücksetzen",
+      "accepted": "Die Werte des Agenten wurden behalten.",
+      "reverted_one": "{{count}} Feld zurückgesetzt.",
+      "reverted_other": "{{count}} Felder zurückgesetzt.",
+      "proposed_one": "Der Agent hat {{count}} Feld zur Überprüfung ausgefüllt.",
+      "proposed_other": "Der Agent hat {{count}} Felder zur Überprüfung ausgefüllt."
+    },
+    "cue": {
+      "chip": "Agent kann diesen Bildschirm ändern",
+      "empty": "Noch keine Agent-Änderungen",
+      "toolCount_one": "Der Agent kann {{count}} Sache auf diesem Bildschirm tun:",
+      "toolCount_other": "Der Agent kann {{count}} Dinge auf diesem Bildschirm tun:"
+    }
+  },
+  "tours": {
+    "title": "Touren",
+    "menuLabel": "Touren",
+    "intro": "Jede Tour zeigt einen Teil von Sotai. Du machst jeden Klick; die Tour wartet auf dich.",
+    "start": "Starten",
+    "running": "Läuft",
+    "unavailable": {
+      "noPages": "Benötigt einen Ordner mit einer Seite in diesem Space.",
+      "cannotEdit": "Benötigt Bearbeitungsrechte in diesem Space.",
+      "noSidebar": "Öffne einen Space, um diese Tour zu machen.",
+      "step": "Auf diesem Bildschirm gerade nicht verfügbar.",
+      "online": "Wird angezeigt, während du offline bist oder Änderungen auf Synchronisierung warten."
+    },
+    "offer": {
+      "text": "Neu hier? Mach eine kurze Tour durch diesen Space.",
+      "start": "Tour machen",
+      "later": "Nicht jetzt"
+    },
+    "welcome": {
+      "title": "Willkommen: Wo sich was befindet",
+      "about": "Der Seitenbaum, eine Seite, die Space-Startseite und dein Kontomenü.",
+      "openFolder": "Öffne {{title}}. Ein Ordner enthält Seiten.",
+      "openPage": "Öffne {{title}}, um sie zu lesen.",
+      "home": "Space-Startseite bringt dich zurück zum Anfang des Spaces.",
+      "account": "Dein Kontomenü enthält Einstellungen, Touren und Abmelden."
+    },
+    "findYourWay": {
+      "title": "Finde dich zurecht",
+      "about": "Favoriten, Tags und der Graph verlinkter Seiten.",
+      "star": "Favorisiere {{title}}, um sie griffbereit zu haben.",
+      "tags": "Tags gruppieren Seiten ordnerübergreifend. Öffne die Tag-Liste.",
+      "graph": "Der Graph zeigt, wie Seiten miteinander verlinkt sind."
+    },
+    "makeItYours": {
+      "title": "Mach es zu deinem",
+      "about": "Ordne die Seitenleiste an und wähle ihre Dichte.",
+      "menu": "Öffne dein Kontomenü.",
+      "layout": "Wähle Layout, um die Seitenleiste anzuordnen.",
+      "compact": "Probiere die kompakte Dichte.",
+      "comfortable": "Probiere die komfortable Dichte.",
+      "done": "Schließe den Layout-Editor. Deine Auswahl bleibt."
+    },
+    "stayInTouch": {
+      "title": "Bleib in Verbindung",
+      "about": "Benachrichtigungen und der Fokus-Timer.",
+      "bell": "Die Glocke zeigt Erwähnungen, Kommentare und Aufgaben für dich.",
+      "bellClose": "Schließe die Benachrichtigungen mit der Glocke.",
+      "timer": "Der Fokus-Timer hält einen Arbeitszeitblock ein."
+    },
+    "workOffline": {
+      "title": "Offline arbeiten",
+      "about": "Sieh, ob du online bist und was auf Synchronisierung wartet.",
+      "status": "Dies zeigt, ob du online bist und was auf Synchronisierung wartet.",
+      "close": "Schließe es wieder."
+    },
+    "bringContentIn": {
+      "title": "Inhalte hereinbringen",
+      "about": "Importiere Seiten aus Confluence.",
+      "menu": "Öffne dein Kontomenü.",
+      "open": "Wähle Import aus Confluence. Du füllst das Formular aus und startest den Import selbst."
+    }
+  }
+}

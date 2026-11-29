@@ -1,21 +1,21 @@
-import * as fs from 'node:fs/promises';
-import * as path from 'node:path';
-import Fastify, { type FastifyInstance } from 'fastify';
+import { textPage } from './content/fixture.js';
+import Fastify from 'fastify';
 import * as fastifyCookieModule from '@fastify/cookie';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { SearchHit, User } from '../shared/contracts.js';
-import * as session from './auth/session.js';
 import { HttpError } from './errors.js';
-import { buildFolioMcpServer, type McpActor } from './mcp.js';
+import { buildSotaiMcpServer, type McpActor } from './mcp.js';
 import { registerRoutes } from './routes.js';
 import { deleteTestSpace, setUpTestSchema } from './db/testSchema.js';
 import { query } from './db/pool.js';
-import * as storage from './storage.js';
-import * as pageAccess from './pageAccess.js';
+import * as storage from './fixture.js';
+import * as pageAccess from './fixture.js';
 import { clampSearchLimit, clampSearchOffset, searchPages, searchPublicSpace } from './search.js';
-import * as authStore from './auth/store.js';
+import * as authStore from './fixture.js';
+import { sessionCookieFor } from './auth/testSessions.js';
+import { requireIdentity } from './auth/identity.js';
 
 describe('search (real PG: tsvector/simple + unaccent + pg_trgm)', () => {
   let teardownSchema: () => Promise<void>;
@@ -26,8 +26,8 @@ describe('search (real PG: tsvector/simple + unaccent + pg_trgm)', () => {
   beforeAll(async () => {
     teardownSchema = await setUpTestSchema();
 
-    memberId = (await authStore.createUser({ email: 'member@search-test.local', name: 'Member', passwordHash: 'x', isAdmin: false })).id;
-    outsiderId = (await authStore.createUser({ email: 'outsider@search-test.local', name: 'Outsider', passwordHash: 'x', isAdmin: false })).id;
+    memberId = (await authStore.createUser({ email: 'member@search-test.local', name: 'Member', isAdmin: false })).id;
+    outsiderId = (await authStore.createUser({ email: 'outsider@search-test.local', name: 'Outsider', isAdmin: false })).id;
 
     const spaceA = await storage.createSpace(`Search Test A ${Date.now()}`, memberId);
     spaceASlug = spaceA.slug;
@@ -69,21 +69,18 @@ describe('search (real PG: tsvector/simple + unaccent + pg_trgm)', () => {
     expect(hits.some((h) => h.space === spaceASlug)).toBe(false);
   });
 
-  // Round 27 (access and rights): the old instance-admin search bypass is gone —
-  // an instance-admin with NO explicit membership sees exactly what any other
-  // non-member sees: nothing from a private space. `isAdmin` grants nothing
-  // extra to search (spec-access.md §1/§2); SearchOptions no longer even
-  // accepts an admin flag. See server/access/accessBoundary.test.ts's "path
-  // 3" test for the full six-path acceptance version of this.
-  it('an instance admin with NO explicit membership sees NOTHING from a private space — the old admin bypass is gone', async () => {
-    const adminId = (await authStore.createUser({ email: 'admin@search-test.local', name: 'Admin', passwordHash: 'x', isAdmin: true })).id;
+  // Rule 105 (revision 15): an instance admin reads every resource, so search
+  // shows a private space's pages to an admin without a membership. Rule 114:
+  // a search hit is not an open, so it writes no admin-read audit entry.
+  it('an instance admin with NO explicit membership finds pages of a private space (rule 105)', async () => {
+    const adminId = (await authStore.createUser({ email: 'admin@search-test.local', name: 'Admin', isAdmin: true })).id;
     const hits = await searchPages('Roadmap', { userId: adminId });
-    expect(hits.some((h) => h.space === spaceASlug)).toBe(false);
+    expect(hits.some((h) => h.space === spaceASlug)).toBe(true);
   });
 
   it('a space with visibility "instance" is searchable by any active user, membership or not — including an instance-admin', async () => {
-    const anyUserId = (await authStore.createUser({ email: 'any-instance-vis@search-test.local', name: 'Any', passwordHash: 'x', isAdmin: false })).id;
-    const adminId = (await authStore.createUser({ email: 'admin2@search-test.local', name: 'Admin2', passwordHash: 'x', isAdmin: true })).id;
+    const anyUserId = (await authStore.createUser({ email: 'any-instance-vis@search-test.local', name: 'Any', isAdmin: false })).id;
+    const adminId = (await authStore.createUser({ email: 'admin2@search-test.local', name: 'Admin2', isAdmin: true })).id;
     await authStore.setSpaceVisibility(spaceASlug, 'instance');
     try {
       expect((await searchPages('Roadmap', { userId: anyUserId })).some((h) => h.title === 'Roadmap Alpha')).toBe(true);
@@ -120,15 +117,13 @@ describe('search v2 grammar (real PG): phrases, exclusions, tag:, kind:, status:
   beforeAll(async () => {
     teardownSchema = await setUpTestSchema();
     const stamp = Date.now();
-    owner = await authStore.createUser({ email: `s2-owner-${stamp}@search-test.local`, name: 'Owner', passwordHash: 'x', isAdmin: false });
-    outsider = await authStore.createUser({ email: `s2-outsider-${stamp}@search-test.local`, name: 'Outsider', passwordHash: 'x', isAdmin: false });
+    owner = await authStore.createUser({ email: `s2-owner-${stamp}@search-test.local`, name: 'Owner', isAdmin: false });
+    outsider = await authStore.createUser({ email: `s2-outsider-${stamp}@search-test.local`, name: 'Outsider', isAdmin: false });
     slug = (await storage.createSpace(`Search V2 ${stamp}`, owner.id)).slug;
     await authStore.setMembership(slug, owner.id, 'admin');
 
-    const dir = storage.getSpaceDir(slug);
     const put = async (rel: string, text: string): Promise<void> => {
-      await fs.mkdir(path.dirname(path.join(dir, rel)), { recursive: true });
-      await fs.writeFile(path.join(dir, rel), text, 'utf8');
+      await textPage(slug,rel,text);
     };
     await put(
       'docs/alpha.md',
@@ -138,8 +133,6 @@ describe('search v2 grammar (real PG): phrases, exclusions, tag:, kind:, status:
     await put('docs/sub/delta.md', '# Delta deep\n\nRolling stones gather no moss, said the cluster. #project\n');
     await put('notes/gamma.md', '# Gamma list\n\nThe cluster again, plain. #inbox\n');
     await put('notes/epsilon.md', '---\nlabels: [Legacy]\n---\n# Epsilon\n\nOld labels note about the cluster.\n');
-    await storage.scanSpace(slug);
-    await storage.scanSpace(slug);
 
     ids = {};
     for (const rel of ['docs/alpha.md', 'docs/beta.md', 'docs/sub/delta.md', 'notes/gamma.md', 'notes/epsilon.md']) ids[rel] = (await storage.getEntryIdByExactPath(slug, rel))!;
@@ -271,7 +264,7 @@ describe('search v2 grammar (real PG): phrases, exclusions, tag:, kind:, status:
     const secretId = ids['notes/gamma.md'];
     await pageAccess.setAccess(owner, (await storage.getEntry(secretId))!, 'restricted', []);
     try {
-      const member = await authStore.createUser({ email: `s2-member-${Date.now()}@search-test.local`, name: 'Member', passwordHash: 'x', isAdmin: false });
+      const member = await authStore.createUser({ email: `s2-member-${Date.now()}@search-test.local`, name: 'Member', isAdmin: false });
       await authStore.setMembership(slug, member.id, 'editor');
       for (const q of ['gamma', 'tag:inbox', 'in:notes/', 'status:published in:notes/', 'kind:doc cluster', 'cluster -rolling', 'prop:owner']) {
         const forMember = await search(q, { userId: member.id });
@@ -293,12 +286,12 @@ describe('search v2 grammar (real PG): phrases, exclusions, tag:, kind:, status:
     });
     await app.register(fastifyCookieModule.default);
     await app.register(async (scope) => {
-      scope.addHook('onRequest', session.requireSession);
+      scope.addHook('onRequest', requireIdentity);
       registerRoutes(scope);
     });
     await app.ready();
     try {
-      const auth = { cookie: `${session.SESSION_COOKIE_NAME}=${(await authStore.createSession(owner.id)).token}` };
+      const auth = { cookie: await sessionCookieFor(owner.id) };
       const get = async (q: string, extra = ''): Promise<SearchHit[]> =>
         (await app.inject({ method: 'GET', url: `/api/search?q=${encodeURIComponent(q)}&space=${slug}${extra}`, headers: auth })).json<{ hits: SearchHit[] }>().hits;
       expect((await get('tag:project/alpha')).map((h) => [h.path, h.kind, h.tags])).toEqual([['docs/alpha.md', 'doc', ['project/alpha', 'team/core']]]);
@@ -312,7 +305,7 @@ describe('search v2 grammar (real PG): phrases, exclusions, tag:, kind:, status:
 
       const call = async (name: string, args: Record<string, unknown>) => {
         const actor: McpActor = { user: owner, scopes: ['read'], tokenId: 'search-v2' };
-        const server = buildFolioMcpServer(actor);
+        const server = buildSotaiMcpServer(actor);
         const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
         const client = new Client({ name: 'test', version: '1.0.0' });
         await Promise.all([client.connect(clientTransport), server.connect(serverTransport)]);
@@ -322,11 +315,11 @@ describe('search v2 grammar (real PG): phrases, exclusions, tag:, kind:, status:
           await client.close();
         }
       };
-      const viaPages = await call('search_pages', { query: 'tag:project -rolling prop:owner=Grace', space: slug });
+      const viaPages = await call('sotai_search_pages', { query: 'tag:project -rolling prop:owner=Grace', space: slug });
       expect((viaPages.result.structuredContent as { hits: SearchHit[] }).hits.map((h) => [h.path, h.kind, h.tags])).toEqual([['docs/beta.md', 'doc', ['project/beta', 'projection']]]);
-      const viaSearch = await call('search', { query: 'tag:project -rolling prop:owner=Grace' });
+      const viaSearch = await call('sotai_search', { query: 'tag:project -rolling prop:owner=Grace' });
       expect((viaSearch.result.structuredContent as { results: Array<{ id: string }> }).results.map((r) => r.id)).toEqual([ids['docs/beta.md']]);
-      for (const name of ['search_pages', 'search']) {
+      for (const name of ['sotai_search_pages', 'sotai_search']) {
         const description = viaPages.tools.find((t) => t.name === name)!.description!;
         for (const op of ['tag:', 'kind:', 'status:', 'in:', 'prop:', '-excluded', '"an exact phrase"']) expect(description, `${name} mentions ${op}`).toContain(op);
       }

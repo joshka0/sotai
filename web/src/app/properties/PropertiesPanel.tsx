@@ -25,13 +25,13 @@ export interface PropertiesPanelProps {
   canManageTypes: boolean;
 }
 
-/** `labels:` is Obsidian's synonym of `tags:`; Folio reads it and never writes it. */
+/** `labels:` is Obsidian's synonym of `tags:`; Sotai reads it and never writes it. */
 const SYNONYM_KEYS = ['labels'];
 
 /**
  * The front matter of a document, above its body: collapsed to one line ("Properties (3)")
  * by default, the open state remembered per space. Rows are typed editors (text, number,
- * checkbox, date, list / tags / aliases as chips); a value Folio would not write itself shows
+ * checkbox, date, list / tags / aliases as chips); a value Sotai would not write itself shows
  * read-only with a "foreign value" badge, `id` is read-only, nested values are shown as JSON.
  *
  * Saving is optimistic and whole-map: every committed field (Enter or leaving it; Esc puts
@@ -40,7 +40,7 @@ const SYNONYM_KEYS = ['labels'];
  */
 /** The open state of the panel, remembered per space; the toggle and the body share it. */
 export function usePropertiesOpen(space: string) {
-  return useLocalStorage<boolean>(`folio:properties-open:${space}`, false);
+  return useLocalStorage<boolean>(`sotai:properties-open:${space}`, false);
 }
 
 /** What both halves need: the loaded front matter, the count, and whether there is anything to show at all. */
@@ -48,10 +48,12 @@ function useView(pageId: string, space: string, canEdit: boolean) {
   const state = usePageProperties(pageId, space);
   const data = state.data;
   const readOnlyKeys = useMemo(() => data?.readOnly ?? ['id'], [data]);
+
   if (!data) return { state, data, readOnlyKeys, count: 0, visible: false };
   const count = countProperties(state.properties, readOnlyKeys);
   // A viewer of a page without properties has nothing to look at, and nothing to add.
   const visible = canEdit || count > 0 || readOnlyKeys.some((key) => key in state.properties);
+
   return { state, data, readOnlyKeys, count, visible };
 }
 
@@ -83,10 +85,12 @@ export interface PropertiesToggleProps extends Omit<PropertiesHalfProps, 'canMan
 export function PropertiesToggle({ pageId, space, canEdit, open, onToggle, variant = 'chrome', buttonRef }: PropertiesToggleProps) {
   const { t } = useTranslation('app');
   const { count, visible } = useView(pageId, space, canEdit);
+
   if (!visible) return null;
   // Nothing to show yet but the user may add: the toggle says what clicking it does (owner, 16.10).
   const empty = count === 0 && canEdit;
   const label = empty ? t('properties.add') : t('properties.title', { n: count });
+
   if (variant === 'header') {
     return (
       <button
@@ -98,7 +102,7 @@ export function PropertiesToggle({ pageId, space, canEdit, open, onToggle, varia
         aria-label={label}
         title={label}
         onClick={onToggle}
-        className="ph-mask flex min-w-0 items-center gap-1 rounded px-1.5 py-1 text-sm text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800 max-md:min-h-10 max-md:min-w-10 max-md:justify-center dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
+        className="ph-mask kit-bar-button min-w-0 max-md:min-h-10 max-md:min-w-10 max-md:justify-center"
       >
         <ChevronRight size={13} className={`shrink-0 transition-transform max-md:hidden ${open ? 'rotate-90' : ''}`} aria-hidden="true" />
         {empty ? (
@@ -115,6 +119,7 @@ export function PropertiesToggle({ pageId, space, canEdit, open, onToggle, varia
       </button>
     );
   }
+
   return (
     <button
       ref={buttonRef}
@@ -122,7 +127,7 @@ export function PropertiesToggle({ pageId, space, canEdit, open, onToggle, varia
       aria-expanded={open}
       aria-controls={propertiesBodyId(pageId)}
       onClick={onToggle}
-      className="ph-mask flex min-w-0 max-w-full items-center gap-1 rounded py-1 text-xs font-medium text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200"
+      className="ph-mask kit-bar-button min-w-0 max-w-full"
     >
       <ChevronRight size={13} className={`shrink-0 transition-transform ${open ? 'rotate-90' : ''}`} aria-hidden="true" />
       <span className="truncate">{label}</span>
@@ -150,6 +155,7 @@ export function PropertiesBody({ pageId, space, canEdit, canManageTypes, open, l
     mutationFn: async (property: NewProperty) => {
       // The PUT replaces the whole file: send the merged view (Obsidian's defaults included) plus the new key.
       const current = await api.getSpacePropertyTypes(space);
+
       return api.updateSpacePropertyTypes(space, { types: { ...current.types, [property.key]: property.type } });
     },
     onSuccess: () => {
@@ -165,15 +171,19 @@ export function PropertiesBody({ pageId, space, canEdit, canManageTypes, open, l
   const keys = Object.keys(state.properties);
   const visibleKeys = keys.filter((key) => !readOnlyKeys.includes(key));
   const lockedKeys = keys.filter((key) => readOnlyKeys.includes(key));
+
   const removedKey =
     editingKey !== null && !(editingKey in state.properties) && lastSeen.current.has(editingKey) && !(draft && draft.key === editingKey) ? editingKey : null;
+
   const listedKeys = removedKey !== null ? [...visibleKeys, removedKey] : visibleKeys;
   const rowKeys = draft && !(draft.key in state.properties) ? [...listedKeys, draft.key] : listedKeys;
+
   for (const key of visibleKeys) lastSeen.current.set(key, { value: state.properties[key], type: effectiveType(key, state.properties[key], data.types) });
-  const folioStatus = data.folioKeys?.includes('status') ?? true;
+  const sotaiStatus = data.sotaiKeys?.includes('status') ?? true;
 
   function trackFocus(event: FocusEvent<HTMLElement>, focused: boolean) {
     const key = (event.target as HTMLElement).closest('[data-property]')?.getAttribute('data-property') ?? null;
+
     if (focused) setEditingKey(key);
     else setEditingKey((current) => (current === key ? null : current));
   }
@@ -181,9 +191,19 @@ export function PropertiesBody({ pageId, space, canEdit, canManageTypes, open, l
   async function handleCommit(key: string, value: unknown) {
     const next = { ...state.properties, [key]: value };
     const pending = draft && draft.key === key ? draft : null;
+
+    if (pending?.saveType) {
+      // The type first: the server decides who is notified (a person key) from the declared types at the moment of the
+      // value save. If it cannot be declared, nothing is saved and the row stays open to try again.
+      try {
+        await saveTypes.mutateAsync(pending);
+      } catch {
+        return; // saveTypes.onError has told the user
+      }
+    }
+
     if (pending) setDraft(null);
-    const ok = await state.commit(next);
-    if (ok && pending?.saveType) saveTypes.mutate(pending);
+    await state.commit(next);
   }
 
   function handleRemove(key: string) {
@@ -202,16 +222,16 @@ export function PropertiesBody({ pageId, space, canEdit, canManageTypes, open, l
 
   return (
     <section aria-label={t('properties.label')} className="ph-mask shrink-0" onFocus={(e) => trackFocus(e, true)} onBlur={(e) => trackFocus(e, false)}>
-      <div className={layout === 'popover' ? '' : 'folio-props-body'}>
+      <div className={layout === 'popover' ? '' : 'sotai-props-body'}>
         <div id={propertiesBodyId(pageId)} className={layout === 'popover' ? 'max-h-[min(60vh,32rem)] overflow-y-auto' : 'max-h-[45vh] overflow-y-auto pb-2'}>
             {state.conflict && (
-              <div role="alert" className="mb-2 flex flex-wrap items-center gap-2 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+              <div role="alert" className="mb-2 flex flex-wrap items-center gap-2 rounded-md bg-warning-muted px-3 py-2 text-sm text-warning dark:bg-warning-muted dark:text-warning">
                 <TriangleAlert size={14} className="shrink-0" aria-hidden="true" />
                 <span className="min-w-0 flex-1">{t('properties.conflict')}</span>
                 <button
                   type="button"
                   onClick={() => void state.reload()}
-                  className="rounded-md bg-amber-200/70 px-2.5 py-1 text-sm font-medium hover:bg-amber-200 dark:bg-amber-900/60 dark:hover:bg-amber-900"
+                  className="rounded-md bg-warning-muted px-2.5 py-1 text-sm font-medium hover:bg-warning-muted dark:bg-warning-muted dark:hover:bg-warning-muted"
                 >
                   {t('properties.reload')}
                 </button>
@@ -233,11 +253,12 @@ export function PropertiesBody({ pageId, space, canEdit, canManageTypes, open, l
                       ? lastSeen.current.get(key)!.type
                       : (draft?.type ?? 'text')
                 }
+                space={space}
                 foreign={data.foreign.includes(key)}
                 locked={SYNONYM_KEYS.includes(key)}
                 canEdit={editable}
                 draft={!(key in state.properties) && key !== removedKey}
-                folioStatus={folioStatus}
+                sotaiStatus={sotaiStatus}
                 removedRemotely={key === removedKey}
                 onCommit={(k, v) => void handleCommit(k, v)}
                 onRemove={handleRemove}
@@ -245,7 +266,7 @@ export function PropertiesBody({ pageId, space, canEdit, canManageTypes, open, l
               />
             ))}
 
-            {visibleKeys.length === 0 && !draft && <p className="px-1.5 py-1 text-sm text-neutral-400">{t('properties.empty')}</p>}
+            {visibleKeys.length === 0 && !draft && <p className="px-1.5 py-1 text-sm text-muted">{t('properties.empty')}</p>}
 
             {lockedKeys.map((key) => (
               <PropertyRow
@@ -274,7 +295,7 @@ export function PropertiesBody({ pageId, space, canEdit, canManageTypes, open, l
                 <button
                   type="button"
                   onClick={() => setAdding(true)}
-                  className="mt-1 flex items-center gap-1.5 rounded px-1.5 py-1 text-sm text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
+                  className="mt-1 flex items-center gap-1.5 rounded px-1.5 py-1 text-sm text-muted hover:bg-surface-muted hover:text-foreground dark:text-muted dark:hover:bg-surface-muted dark:hover:text-foreground"
                 >
                   <Plus size={13} aria-hidden="true" />
                   {t('properties.add')}
@@ -288,6 +309,7 @@ export function PropertiesBody({ pageId, space, canEdit, canManageTypes, open, l
 
 /** The popover's width cap, px (a phone gets the viewport minus its margins). */
 const POPOVER_WIDTH = 420;
+
 const POPOVER_MARGIN = 8;
 
 /**
@@ -322,11 +344,14 @@ export function PagePropertiesPopover(props: PropertiesPanelProps) {
   useLayoutEffect(() => {
     if (!shown) {
       setCoords(null);
+
       return;
     }
+
     function place() {
       const trigger = triggerRef.current;
       const root = rootRef.current;
+
       if (!trigger || !root) return;
       const triggerRect = trigger.getBoundingClientRect();
       const rootRect = root.getBoundingClientRect();
@@ -335,8 +360,10 @@ export function PagePropertiesPopover(props: PropertiesPanelProps) {
       const left = Math.max(POPOVER_MARGIN, Math.min(triggerRect.left, viewport - width - POPOVER_MARGIN));
       setCoords({ left: left - rootRect.left, top: triggerRect.bottom + 4 - rootRect.top, width });
     }
+
     place();
     window.addEventListener('resize', place);
+
     return () => window.removeEventListener('resize', place);
   }, [shown]);
 
@@ -349,18 +376,22 @@ export function PagePropertiesPopover(props: PropertiesPanelProps) {
 
   useEffect(() => {
     if (!shown) return;
+
     function onKey(event: KeyboardEvent) {
       // A field inside the panel handles its own Escape (cancel the edit) and stops it before it gets here.
       if (event.key !== 'Escape' || event.defaultPrevented) return;
       setOpen(false);
       triggerRef.current?.focus();
     }
+
     // A click into an iframe (the PDF viewer) never reaches this document's pointerdown; the window loses focus to the frame instead.
     function onBlur() {
       if (document.activeElement instanceof HTMLIFrameElement) setOpen(false);
     }
+
     document.addEventListener('keydown', onKey);
     window.addEventListener('blur', onBlur);
+
     return () => {
       document.removeEventListener('keydown', onKey);
       window.removeEventListener('blur', onBlur);
@@ -385,20 +416,23 @@ export function PagePropertiesPopover(props: PropertiesPanelProps) {
           aria-label={t('properties.label')}
           tabIndex={-1}
           style={{ left: coords?.left ?? 0, top: coords?.top ?? 0, width: coords?.width ?? POPOVER_WIDTH, visibility: coords ? 'visible' : 'hidden' }}
-          className="absolute z-50 max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-lg border border-neutral-200 bg-white p-3 shadow-lg outline-none dark:border-neutral-700 dark:bg-neutral-900"
+          className="absolute z-50 max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-lg border border-border bg-surface p-3 shadow-lg outline-none dark:border-border dark:bg-surface"
         >
           <PropertiesBody {...props} open layout="popover" />
         </div>
       )}
     </div>
   );
+
   if (slot === undefined) return content;
+
   return slot ? createPortal(content, slot) : null;
 }
 
 /** Toggle and body together (the standalone layout; PageContent splits them across the editor's chrome). */
 export function PropertiesPanel(props: PropertiesPanelProps) {
   const [open, setOpen] = usePropertiesOpen(props.space);
+
   return (
     <>
       <PropertiesToggle pageId={props.pageId} space={props.space} canEdit={props.canEdit} open={open} onToggle={() => setOpen((v) => !v)} />

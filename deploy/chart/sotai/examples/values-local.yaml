@@ -1,0 +1,23 @@
+# OrbStack shares its Docker image store with Kubernetes.
+# Build with: docker --context orbstack build -t sotai:local .
+image:
+  repository: sotai
+  tag: local
+  pullPolicy: Never
+publicUrl: http://localhost:4870
+sotai:
+  persistence:
+    size: 5Gi
+  extraEnv:
+    - name: FOLIO_BOOTSTRAP_ADMIN_EMAIL
+      value: admin@example.com
+postgres:
+  image:
+    repository: postgres
+    digest: sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24
+  persistence:
+    size: 2Gi
+redis:
+  image:
+    repository: redis
+    digest: sha256:e7723ff73d963f5cc6d9c4643ea3d989527a402a319239054e9472a7fb9219a2

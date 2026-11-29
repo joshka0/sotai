@@ -13,11 +13,13 @@ export function debounce<A extends unknown[]>(fn: (...args: A) => void, ms: numb
     timer = null;
     const args = pending;
     pending = null;
+
     if (args) fn(...args);
   };
 
   const debounced = ((...args: A) => {
     pending = args;
+
     if (timer !== null) clearTimeout(timer);
     timer = setTimeout(run, ms);
   }) as Debounced<A>;

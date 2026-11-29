@@ -1,0 +1,20 @@
+{
+  "auth": {
+    "userMenu": {
+      "general": "General"
+    }
+  },
+  "admin": {
+    "general": {
+      "title": "General",
+      "language": "Idioma predeterminado para quienes no hayan elegido uno",
+      "languageNone": "Idioma del navegador",
+      "saveFailed": "No se pudo guardar el idioma predeterminado"
+    }
+  },
+  "settings": {
+    "language": {
+      "loadFailed": "El idioma no se cargó. Verifica tu conexión e inténtalo de nuevo."
+    }
+  }
+}

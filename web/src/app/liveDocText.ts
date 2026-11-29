@@ -22,36 +22,46 @@
  * publishes.
  */
 import { useCallback, useSyncExternalStore } from 'react';
+import { registerSessionCache } from '../sessionCaches';
 
 interface LiveDoc {
   pageId: string;
   text: string;
+  owner: symbol;
 }
 
 let current: LiveDoc | null = null;
+
 const listeners = new Set<() => void>();
 
 function notify(): void {
   for (const listener of listeners) listener();
 }
 
+registerSessionCache(() => {
+  if (!current) return;
+  current = null;
+  notify();
+});
+
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
+
   return () => {
     listeners.delete(listener);
   };
 }
 
 /** Called by the mounted editor with a debounced snapshot of its document. */
-export function publishLiveDocText(pageId: string, text: string): void {
-  if (current?.pageId === pageId && current.text === text) return;
-  current = { pageId, text };
+export function publishLiveDocText(pageId: string, text: string, owner: symbol): void {
+  if (current?.pageId === pageId && current.text === text && current.owner === owner) return;
+  current = { pageId, text, owner };
   notify();
 }
 
 /** Paired with the publisher on unmount. Identity-checked so a late teardown can't erase the page that already replaced it. */
-export function clearLiveDocText(pageId: string): void {
-  if (current?.pageId !== pageId) return;
+export function clearLiveDocText(pageId: string, owner: symbol): void {
+  if (current?.pageId !== pageId || current.owner !== owner) return;
   current = null;
   notify();
 }
@@ -63,5 +73,6 @@ export function clearLiveDocText(pageId: string): void {
  */
 export function useLiveDocText(pageId: string | undefined): string | null {
   const snapshot = useCallback(() => (pageId && current?.pageId === pageId ? current.text : null), [pageId]);
+
   return useSyncExternalStore(subscribe, snapshot, snapshot);
 }

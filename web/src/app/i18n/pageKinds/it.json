@@ -1,0 +1,18 @@
+{
+  "sidebar": {
+    "newBoard": "Nuova lavagna"
+  },
+  "switcher": {
+    "createBoard": "Crea una lavagna"
+  },
+  "trash": {
+    "kinds": {
+      "board": "Lavagna"
+    }
+  },
+  "graph": {
+    "kinds": {
+      "board": "Lavagne"
+    }
+  }
+}

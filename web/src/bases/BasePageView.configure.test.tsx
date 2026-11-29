@@ -29,6 +29,7 @@ beforeEach(async () => {
     vi.fn(async (url: string) => ({ ok: true, status: 200, json: async () => (url.includes('/property-types') ? { types: {} } : RESPONSE) })),
   );
 });
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -52,7 +53,7 @@ function renderView(state: unknown, canEditBase = true) {
 
 describe('BasePageView after "New base"', () => {
   it('opens the Configure editor and forgets the one-shot state', async () => {
-    renderView({ folioConfigureBase: 'nb' });
+    renderView({ sotaiConfigureBase: 'nb' });
     expect((await screen.findByTestId('editor')).textContent).toBe('view');
     await waitFor(() => expect(screen.getByTestId('state').textContent).toBe('null'));
   });
@@ -62,11 +63,11 @@ describe('BasePageView after "New base"', () => {
     await screen.findByText('Configure');
     expect(screen.queryByTestId('editor')).toBeNull();
     cleanup();
-    renderView({ folioConfigureBase: 'other' });
+    renderView({ sotaiConfigureBase: 'other' });
     await screen.findByText('Configure');
     expect(screen.queryByTestId('editor')).toBeNull();
     cleanup();
-    renderView({ folioConfigureBase: 'nb' }, false);
+    renderView({ sotaiConfigureBase: 'nb' }, false);
     await screen.findByText(/result/);
     expect(screen.queryByTestId('editor')).toBeNull();
   });

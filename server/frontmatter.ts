@@ -3,39 +3,39 @@
  *
  * A Markdown file in a connected repository often carries front matter that
  * belongs to another tool — Docusaurus `sidebar_position`/`slug`, MkDocs/Hugo/
- * Jekyll `title`, `tags`, `description`, comments. Folio owns exactly five
+ * Jekyll `title`, `tags`, `description`, comments. Sotai owns exactly five
  * top-level keys (FOLIO_FRONTMATTER_KEYS) and must never touch anything else.
  * mergeFrontmatter edits only the lines of those keys in the existing block's
  * TEXT, so every other key keeps its order, quoting, comments and list style.
  *
  * The line edit is checked by re-parsing the result: if the parsed data is not
- * exactly "the original data with Folio's keys updated", the block is
+ * exactly "the original data with Sotai's keys updated", the block is
  * re-serialized from the parsed data instead (formatting and comments are lost
  * then, the data never is). A block that cannot be parsed at all is kept
- * verbatim — only a block made of nothing but Folio's own keys is rewritten.
+ * verbatim — only a block made of nothing but Sotai's own keys is rewritten.
  *
  * writeFrontmatterKeys (wave 3, the properties panel) is the same line editor
  * for ANY top-level key: set, add, remove — see its own comment.
  */
-import * as matterNS from 'gray-matter';
+import matter from 'gray-matter';
+import { locateBlock, type Block } from './frontmatterBlock.js';
+import { eolOf, hasMixedEol, keepLineEndings, toCrlf } from './lineEndings.js';
+export { keepLineEndings };
 
-// Same CJS interop fallback as storage.ts.
-const matter = (typeof matterNS === 'function' ? matterNS : (matterNS as unknown as { default: typeof matterNS }).default) as typeof matterNS;
-
-/** Folio's own front matter keys, in the order a freshly written block lists them. */
+/** Sotai's own front matter keys, in the order a freshly written block lists them. */
 export const FOLIO_FRONTMATTER_KEYS = ['id', 'order', 'status', 'icon', 'cover'] as const;
-export type FolioKey = (typeof FOLIO_FRONTMATTER_KEYS)[number];
+export type SotaiKey = (typeof FOLIO_FRONTMATTER_KEYS)[number];
 const FOLIO_KEY_SET: ReadonlySet<string> = new Set(FOLIO_FRONTMATTER_KEYS);
 
 /**
- * The values Folio wants in the block. `order`/`status`/`icon`/`cover`:
- * a value sets the key, undefined removes it — but only a value Folio itself
- * reads and could have written (folioCouldHaveWritten); another tool's
+ * The values Sotai wants in the block. `order`/`status`/`icon`/`cover`:
+ * a value sets the key, undefined removes it — but only a value Sotai itself
+ * reads and could have written (sotaiCouldHaveWritten); another tool's
  * `status: deprecated` is kept. `id`: a string sets it, null removes it,
  * undefined leaves whatever the file has (a light-footprint space never adds
  * an id, but keeps one the file already carries).
  */
-export interface FolioFrontmatter {
+export interface SotaiFrontmatter {
   id?: string | null;
   order?: number;
   status?: string;
@@ -45,7 +45,7 @@ export interface FolioFrontmatter {
 
 /**
  * The body as written to the file: with a trailing newline, unless the file it
- * replaces ends without one — a file Folio did not write keeps its last byte
+ * replaces ends without one — a file Sotai did not write keeps its last byte
  * (storage.ts docFileBody compares bodies with the final newline aside). An
  * empty body stays empty: a block with nothing under it is not given a blank line.
  */
@@ -54,122 +54,14 @@ function fileContent(baseRaw: string | undefined, body: string): string {
   return baseRaw && !baseRaw.endsWith('\n') ? body : `${body}\n`;
 }
 
-/** The line ending of the file being replaced, by its first line break. */
-function eolOf(raw: string | undefined): '\n' | '\r\n' {
-  const nl = raw ? raw.indexOf('\n') : -1;
-  return nl > 0 && raw![nl - 1] === '\r' ? '\r\n' : '\n';
-}
-
-const toCrlf = (text: string): string => text.replace(/\r?\n/g, '\r\n');
-
-/** Whether `raw` mixes CRLF and bare LF line breaks (LF front matter over a CRLF body, say). */
-function hasMixedEol(raw: string | undefined): boolean {
-  if (!raw) return false;
-  const lf = (raw.match(/\n/g) ?? []).length;
-  const crlf = (raw.match(/\r\n/g) ?? []).length;
-  return crlf > 0 && crlf < lf;
-}
-
-/** Lines without their breaks (a `\r` before `\n` is part of the break), and each line's break ('' for a last line without one). */
-function splitLinesWithEol(text: string): { lines: string[]; eols: string[] } {
-  const lines: string[] = [];
-  const eols: string[] = [];
-  const re = /\r?\n/g;
-  let pos = 0;
-  for (let m = re.exec(text); m; m = re.exec(text)) {
-    lines.push(text.slice(pos, m.index));
-    eols.push(m[0]);
-    pos = m.index + m[0].length;
-  }
-  if (pos < text.length) {
-    lines.push(text.slice(pos));
-    eols.push('');
-  }
-  return { lines, eols };
-}
-
-/** Above this many line pairs in the changed middle of a file, lines are paired by position instead of by an LCS. */
-const MAX_EOL_LCS_CELLS = 2_000_000;
-
-/**
- * `out` with every line break taken from the line of `baseRaw` it came from:
- * an unchanged line keeps its own `\n` or `\r\n`, a changed or new line takes
- * the break of the line it replaces (else of the line before it). So an edit of
- * one line of a file with mixed line endings is a one-line diff. A last line
- * without a break stays without one.
- */
-export function keepLineEndings(baseRaw: string, out: string): string {
-  const a = splitLinesWithEol(baseRaw);
-  const b = splitLinesWithEol(out);
-  const lfCount = a.eols.filter((e) => e === '\n').length;
-  const crlfCount = a.eols.filter((e) => e === '\r\n').length;
-  const dominant = crlfCount > lfCount ? '\r\n' : '\n';
-  const na = a.lines.length;
-  const nb = b.lines.length;
-
-  // b line -> a line it is unchanged from (-1: changed or new)
-  const match = new Int32Array(nb).fill(-1);
-  let pre = 0;
-  while (pre < na && pre < nb && a.lines[pre] === b.lines[pre]) {
-    match[pre] = pre;
-    pre++;
-  }
-  let suf = 0;
-  while (suf < na - pre && suf < nb - pre && a.lines[na - 1 - suf] === b.lines[nb - 1 - suf]) {
-    match[nb - 1 - suf] = na - 1 - suf;
-    suf++;
-  }
-  const ma = na - pre - suf;
-  const mb = nb - pre - suf;
-  if (ma > 0 && mb > 0 && ma * mb <= MAX_EOL_LCS_CELLS) {
-    // LCS of the changed middle.
-    const w = mb + 1;
-    const dp = new Uint32Array((ma + 1) * w);
-    for (let i = ma - 1; i >= 0; i--) {
-      for (let j = mb - 1; j >= 0; j--) {
-        dp[i * w + j] = a.lines[pre + i] === b.lines[pre + j] ? dp[(i + 1) * w + j + 1] + 1 : Math.max(dp[(i + 1) * w + j], dp[i * w + j + 1]);
-      }
-    }
-    let i = 0;
-    let j = 0;
-    while (i < ma && j < mb) {
-      if (a.lines[pre + i] === b.lines[pre + j]) {
-        match[pre + j] = pre + i;
-        i++;
-        j++;
-      } else if (dp[(i + 1) * w + j] >= dp[i * w + j + 1]) i++;
-      else j++;
-    }
-  }
-
-  const aMatched = new Uint8Array(na);
-  for (let j = 0; j < nb; j++) if (match[j] >= 0) aMatched[match[j]] = 1;
-  let result = '';
-  let nextA = 0; // the base line a changed line replaces
-  for (let j = 0; j < nb; j++) {
-    let eol: string;
-    if (b.eols[j] === '') eol = '';
-    else if (match[j] >= 0) {
-      nextA = match[j] + 1;
-      eol = a.eols[match[j]] || (nextA - 2 >= 0 ? a.eols[nextA - 2] || dominant : dominant);
-    } else {
-      const replaced = nextA < na && !aMatched[nextA] ? nextA : -1;
-      eol = (replaced >= 0 ? a.eols[replaced] : '') || (nextA > 0 ? a.eols[nextA - 1] : '') || dominant;
-      if (replaced >= 0) nextA++;
-    }
-    result += b.lines[j] + eol;
-  }
-  return result;
-}
-
 /** gray-matter caches parses by input and keeps a half-parsed entry when YAML throws; passing options bypasses that cache so a bad block throws every time. */
 function parseFile(raw: string): { data: Record<string, unknown>; content: string } {
   const parsed = matter(raw, {});
   return { data: structuredClone(parsed.data) as Record<string, unknown>, content: parsed.content };
 }
 
-/** What Folio wants for `key`: { set } / { remove } / undefined (leave it). */
-function intentFor(update: FolioFrontmatter, key: FolioKey): { set: unknown } | { remove: true } | undefined {
+/** What Sotai wants for `key`: { set } / { remove } / undefined (leave it). */
+function intentFor(update: SotaiFrontmatter, key: SotaiKey): { set: unknown } | { remove: true } | undefined {
   const value = update[key];
   if (key === 'id') {
     if (value === undefined) return undefined;
@@ -180,14 +72,14 @@ function intentFor(update: FolioFrontmatter, key: FolioKey): { set: unknown } | 
 }
 
 /**
- * Whether `value` is something Folio reads back under `key` (storage.ts
+ * Whether `value` is something Sotai reads back under `key` (storage.ts
  * validStatus / numericOrder / validStringField) and so could have written
- * itself. Folio reads nothing else there, so a save — which passes undefined
+ * itself. Sotai reads nothing else there, so a save — which passes undefined
  * for a key it did not read — must not take such a value for "cleared": MkDocs'
  * `status: deprecated` vanished from files that were merely opened. A remove
  * of the id is always deliberate (a copy must never share its source's id).
  */
-export function folioCouldHaveWritten(key: FolioKey, value: unknown): boolean {
+export function sotaiCouldHaveWritten(key: SotaiKey, value: unknown): boolean {
   switch (key) {
     case 'status':
       return value === 'draft' || value === 'published' || value === 'archived';
@@ -201,7 +93,7 @@ export function folioCouldHaveWritten(key: FolioKey, value: unknown): boolean {
   }
 }
 
-function freshFile(update: FolioFrontmatter, content: string): string {
+function freshFile(update: SotaiFrontmatter, content: string): string {
   const fm: Record<string, unknown> = {};
   for (const key of FOLIO_FRONTMATTER_KEYS) {
     const intent = intentFor(update, key);
@@ -229,41 +121,6 @@ function canonical(value: unknown): string {
   });
 }
 
-interface Block {
-  eol: string;
-  /** The opening `---` line, verbatim (without eol). */
-  open: string;
-  /** The closing `---` line, verbatim (without eol). */
-  close: string;
-  lines: string[];
-  /** Offset in the raw text right after the opening line's eol. */
-  openEnd: number;
-  /** Offset in the raw text where the closing line starts. */
-  closeStart: number;
-  /** Offset in the raw text right after the closing line's eol. */
-  end: number;
-}
-
-/** The leading `---` block of `raw`, or undefined when there is none (or it is never closed). */
-function locateBlock(raw: string): Block | undefined | 'unterminated' {
-  const first = /^(---[ \t]*)(\r?\n)/.exec(raw);
-  if (!first) return undefined;
-  const eol = first[2];
-  const lines: string[] = [];
-  let pos = first[0].length;
-  while (pos <= raw.length) {
-    const nl = raw.indexOf('\n', pos);
-    const lineEnd = nl === -1 ? raw.length : nl;
-    const line = raw.slice(pos, lineEnd).replace(/\r$/, '');
-    const next = nl === -1 ? raw.length : nl + 1;
-    if (/^---[ \t]*$/.test(line)) return { eol, open: first[1], close: line, lines, openEnd: first[0].length, closeStart: pos, end: next };
-    lines.push(line);
-    if (nl === -1) break;
-    pos = next;
-  }
-  return 'unterminated';
-}
-
 const KEY_LINE_RE = /^(?:"([^"\\]*)"|'([^']*)'|([^\s#'"\-?:,[\]{}&*!|>%@`][^:#]*?|-[^\s:#][^:#]*?))[ \t]*:(?:[ \t]|$)/;
 
 /** The top-level key a block line starts, if any (a column-0 `key:` line). */
@@ -273,9 +130,9 @@ function topLevelKey(line: string): string | undefined {
   return m[1] ?? m[2] ?? m[3];
 }
 
-/** [start, end) line ranges of every top-level entry whose key is one of Folio's. */
-function folioEntryRanges(lines: string[]): Map<FolioKey, Array<[number, number]>> {
-  return entryRanges(lines, FOLIO_KEY_SET) as Map<FolioKey, Array<[number, number]>>;
+/** [start, end) line ranges of every top-level entry whose key is one of Sotai's. */
+function sotaiEntryRanges(lines: string[]): Map<SotaiKey, Array<[number, number]>> {
+  return entryRanges(lines, FOLIO_KEY_SET) as Map<SotaiKey, Array<[number, number]>>;
 }
 
 /** [start, end) line ranges of every top-level entry whose key is in `keys`. */
@@ -307,34 +164,34 @@ function entryRanges(lines: string[], keys: ReadonlySet<string>): Map<string, Ar
 }
 
 /**
- * A block that YAML refuses: rewritten only when it holds nothing but Folio's
- * own one-line keys (it is Folio's own block, hand-broken); otherwise kept
- * byte for byte and only the body is replaced. When the body already starts
- * with that very block (an unparseable file is indexed — and edited — as its
- * raw text), the body IS the whole file.
+ * A block that YAML refuses: rewritten only when it holds nothing but Sotai's
+ * own one-line keys (it is Sotai's own block, hand-broken); otherwise kept
+ * byte for byte, and the body follows it, whatever text the body starts with.
  */
-function mergeUnparseable(raw: string, block: Block | 'unterminated', update: FolioFrontmatter, content: string): string {
+function mergeUnparseable(raw: string, block: Block | 'unterminated', update: SotaiFrontmatter, content: string): string {
   if (block !== 'unterminated') {
-    const onlyFolio = block.lines.every((line) => {
+    const onlySotai = block.lines.every((line) => {
       if (line.trim() === '' || line.trimStart().startsWith('#')) return true;
       const key = topLevelKey(line);
       return key !== undefined && FOLIO_KEY_SET.has(key);
     });
-    if (onlyFolio) return freshFile(update, content);
+    if (onlySotai) return freshFile(update, content);
   }
-  const blockText = block === 'unterminated' ? raw : raw.slice(0, block.end);
-  if (content.startsWith(blockText)) return content;
-  return blockText + content;
+  // An unterminated block is no block: a stored file splits into no block and its whole text as the body
+  // (frontmatterBlock.ts splitStoredFile), so that body is the file.
+  if (block === 'unterminated') return content;
+  return raw.slice(0, block.end) + content;
 }
 
 /**
- * The file text for `body` with Folio's keys set per `update`, keeping every
+ * The file text for `body` with Sotai's keys set per `update`, keeping every
  * other key of `baseRaw`'s leading block (the file as it is on disk now, or
- * the source of a copy). `baseRaw` undefined or without a block: a fresh
- * block with Folio's keys only — or no block at all when there is nothing
- * to write.
+ * the source of a copy). `body` is always the text after the block, never a
+ * whole file: a caller holding a stored file splits it first (splitStoredFile).
+ * `baseRaw` undefined or without a block: a fresh block with Sotai's keys
+ * only — or no block at all when there is nothing to write.
  */
-export function mergeFrontmatter(baseRaw: string | undefined, update: FolioFrontmatter, body: string): string {
+export function mergeFrontmatter(baseRaw: string | undefined, update: SotaiFrontmatter, body: string): string {
   // A CRLF file stays CRLF: the body arrives with "\n" only (a collab room never
   // holds "\r", see collab.ts normalizeEol), and writing it as is turned every
   // line of such a file into a change.
@@ -347,7 +204,7 @@ export function mergeFrontmatter(baseRaw: string | undefined, update: FolioFront
   return crlf ? toCrlf(merged) : merged;
 }
 
-function mergeBlock(baseRaw: string | undefined, update: FolioFrontmatter, content: string): string {
+function mergeBlock(baseRaw: string | undefined, update: SotaiFrontmatter, content: string): string {
   const block = baseRaw === undefined ? undefined : locateBlock(baseRaw);
   if (block === undefined || baseRaw === undefined) return freshFile(update, content);
 
@@ -360,10 +217,10 @@ function mergeBlock(baseRaw: string | undefined, update: FolioFrontmatter, conte
   }
 
   // The data the result must parse back to: original keys in their order,
-  // Folio's updated in place, new ones appended.
+  // Sotai's updated in place, new ones appended.
   const expected: Record<string, unknown> = { ...original };
   const lines = [...block.lines];
-  const ranges = folioEntryRanges(lines);
+  const ranges = sotaiEntryRanges(lines);
   const edits: Array<{ range: [number, number]; replacement: string[] }> = [];
   const appended: string[] = [];
   let removedSomething = false;
@@ -376,7 +233,7 @@ function mergeBlock(baseRaw: string | undefined, update: FolioFrontmatter, conte
     const found = ranges.get(key) ?? [];
     if (found.length !== (present ? 1 : 0)) consistent = false;
     if ('remove' in intent) {
-      if (!present || !folioCouldHaveWritten(key, original[key])) continue;
+      if (!present || !sotaiCouldHaveWritten(key, original[key])) continue;
       delete expected[key];
       if (found[0]) edits.push({ range: found[0], replacement: [] });
       removedSomething = true;
@@ -596,7 +453,7 @@ function renderData(data: Record<string, unknown>): string[] {
  * when `next` does not have them — byte for byte, each entry's own lines
  * appended before `next`'s closing `---`. Used for `.table.md` / `.form.md`
  * files: the codecs (shared/tables, shared/forms) rebuild the block from
- * Folio's reserved keys only, so without this every table or form save would
+ * Sotai's reserved keys only, so without this every table or form save would
  * drop the page's own properties. A key `next` already has wins (the codec's
  * value). Checked by re-parsing; when the line copy does not round-trip, the
  * values are written with js-yaml instead (the data is never lost). `prev`

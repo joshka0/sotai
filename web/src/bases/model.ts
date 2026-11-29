@@ -4,19 +4,24 @@
  */
 import type { PropertyType } from '@shared/contracts';
 import type { BaseCell, BaseColumn, BaseGroup, BaseQueryResponse, BaseRow } from '@shared/bases/types';
+import { groupKeyText } from '@shared/bases/groups';
+import { isEmptyValue, type Value } from '@shared/bases/values';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /** A UTC `YYYY-MM-DDTHH:MM:SS` from the server in the reader's time zone, `YYYY-MM-DD HH:MM`. */
 export function localDateTime(utc: string): string {
   const d = new Date(/[zZ]|[+-]\d{2}:?\d{2}$/.test(utc) ? utc : `${utc}Z`);
+
   if (Number.isNaN(d.getTime())) return utc.replace('T', ' ');
+
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
 /** Plain text of a cell (lists joined, links by their text). */
 export function cellText(cell: BaseCell | undefined): string {
   if (cell === null || cell === undefined) return '';
+
   switch (cell.t) {
     case 'list':
       return cell.v.map(cellText).filter(Boolean).join(', ');
@@ -50,8 +55,11 @@ export const FILE_FIELD_KEYS: Record<string, string> = {
 export function columnLabel(column: Pick<BaseColumn, 'id' | 'label'>, t: (key: string) => string): string {
   if (column.label !== column.id) return column.label;
   const key = FILE_FIELD_KEYS[column.id];
+
   if (key) return t(`fields.${key}`);
+
   if (column.id.startsWith('formula.')) return column.id.slice('formula.'.length);
+
   return column.label;
 }
 
@@ -63,15 +71,19 @@ export function columnLabel(column: Pick<BaseColumn, 'id' | 'label'>, t: (key: s
 export function propertyLabel(id: string, properties: Record<string, { displayName?: unknown }> | undefined, t: (key: string) => string): string {
   const named = (key: string) => {
     const v = properties?.[key]?.displayName;
+
     return typeof v === 'string' && v ? v : undefined;
   };
+
   const alias = id.startsWith('note.') ? id.slice('note.'.length) : `note.${id}`;
   const custom = named(id) ?? (id.startsWith('file.') || id.startsWith('formula.') ? undefined : named(alias));
+
   if (custom) return custom;
+
   return columnLabel({ id, label: id.startsWith('note.') ? id.slice('note.'.length) : id }, t);
 }
 
-export type CellEditor = 'text' | 'number' | 'date' | 'datetime' | 'checkbox' | 'list';
+export type CellEditor = 'text' | 'number' | 'date' | 'datetime' | 'checkbox' | 'list' | 'person';
 
 /** The editor a cell gets: the space's type for the key when there is one, else what the value looks like. */
 export function editorFor(cell: BaseCell | undefined, type: PropertyType | undefined): CellEditor {
@@ -88,40 +100,59 @@ export function editorFor(cell: BaseCell | undefined, type: PropertyType | undef
     case 'tags':
     case 'aliases':
       return 'list';
+    case 'person':
+      return 'person';
     case 'text':
       return 'text';
   }
+
   if (!cell) return 'text';
+
   if (cell.t === 'number') return 'number';
+
   if (cell.t === 'bool') return 'checkbox';
+
   if (cell.t === 'date') return 'date';
+
   if (cell.t === 'datetime') return 'datetime';
+
   if (cell.t === 'list') return 'list';
+
   return 'text';
 }
 
 /** What the inline editor starts with. */
 export function editText(cell: BaseCell | undefined, editor: CellEditor): string {
   if (!cell) return '';
+
   if (editor === 'datetime' && cell.t === 'datetime') return cell.v.slice(0, 16);
-  if (editor === 'list' && cell.t === 'list') return cell.v.map(cellText).join(', ');
+
+  if ((editor === 'list' || editor === 'person') && cell.t === 'list') return cell.v.map(cellText).join(', ');
+
   if (cell.t === 'link' && !cell.url) return cell.path && /\.md$/i.test(cell.path) ? `[[${cell.v}]]` : cell.v;
+
   return cellText(cell);
 }
 
 /** The edited text → the property value to write (null = an empty property, as Obsidian writes it). */
 export function parseEdit(text: string, editor: CellEditor): unknown {
   const v = text.trim();
+
   switch (editor) {
     case 'number': {
       if (v === '') return null;
       const n = Number(v.replace(',', '.'));
+
       return Number.isFinite(n) ? n : v;
     }
+
     case 'checkbox':
       return v === 'true';
     case 'list':
       return v === '' ? [] : v.split(',').map((x) => x.trim()).filter(Boolean);
+    case 'person':
+      // A username typed with or without the `@` is written with it.
+      return v.split(',').map((x) => x.trim().replace(/^@+/, '')).filter(Boolean).map((x) => `@${x}`);
     case 'date':
     case 'datetime':
       return v === '' ? null : v.replace(' ', 'T');
@@ -133,13 +164,116 @@ export function parseEdit(text: string, editor: CellEditor): unknown {
 /** Does the page's current value still look like the cell the reader edited? (Someone else may have changed it since the base was loaded.) */
 export function sameAsShown(current: unknown, cell: BaseCell | undefined): boolean {
   if (!cell || cell.t === 'error' || cell.t === 'unsupported' || cell.t === 'object') return true;
+
   if (current === undefined || current === null || current === '') return cell === null || cellText(cell) === '';
+
   if (cell.t === 'number') return Number(current) === cell.v;
+
   if (cell.t === 'bool') return current === cell.v;
+
   if (cell.t === 'date' || cell.t === 'datetime') return String(current).replace(' ', 'T').startsWith(cell.v.slice(0, 10));
+
   if (cell.t === 'list') return Array.isArray(current) ? current.length === cell.v.length : cell.v.length === 1;
+
   if (cell.t === 'link') return String(current).includes(cell.v) || String(current).includes(cell.path?.replace(/\.md$/i, '') ?? '\u0000');
+
   return String(current) === cellText(cell);
+}
+
+/** A value a board column stands for. `null` is the "No value" column. */
+export type BoardValue = string | number | boolean;
+
+/** The value of a board column, or undefined when Sotai cannot write it (a link, a list, an error): cards of that board stay in place. */
+export function boardColumnValue(key: BaseCell): BoardValue | null | undefined {
+  if (key === null) return null;
+
+  switch (key.t) {
+    case 'text':
+    case 'date':
+    case 'datetime':
+    case 'number':
+    case 'bool':
+      return key.v;
+    default:
+      return undefined;
+  }
+}
+
+/**
+ * The property value after a card moves from column `from` to column `to` (null = "No value"), or undefined when
+ * the page no longer is in `from` (someone else moved it since the board was loaded). Values match the way the
+ * board grouped them (shared/bases/groups.ts): typed, and an empty value (null, "", an empty list) is "No value".
+ * A list-valued property replaces only the value of `from`: its other values stay, and a value already there is
+ * not doubled. A scalar that moves to "No value" has `value: undefined`: the caller removes the key, it does not write null.
+ */
+export function movedBoardValue(current: unknown, from: BoardValue | null, to: BoardValue | null): { value: unknown } | undefined {
+  const empty = (item: unknown) => isEmptyValue(item as Value);
+  const same = (item: unknown, value: BoardValue) => !empty(item) && groupKeyText(item as Value) === groupKeyText(value);
+
+  if (Array.isArray(current)) {
+    const at = from === null ? -1 : current.findIndex((item) => same(item, from));
+
+    if (from === null ? current.some((item) => !empty(item)) : at < 0) return undefined;
+    const next = [...current];
+    const duplicate = to !== null && next.some((item, i) => i !== at && same(item, to));
+
+    if (at >= 0) {
+      if (to === null || duplicate) next.splice(at, 1);
+      else next[at] = to;
+    } else if (to !== null) {
+      // From "No value": the empty items (null, "") make way for the new value.
+      return { value: [...next.filter((item) => !empty(item)), to] };
+    }
+
+    return { value: next };
+  }
+
+  if (from === null ? !empty(current) : empty(current) || !same(current, from)) return undefined;
+
+  return { value: to === null ? undefined : to };
+}
+
+/** The columns of a board as the editor field shows them: `null` for No value, a quoted text where a bare one would read as another type. */
+export function columnsToText(columns: ReadonlyArray<string | number | boolean | null> | undefined): string {
+  return (columns ?? [])
+    .map((column) => (typeof column === 'string' && (column !== column.trim() || column === '' || /[,"]/.test(column) || parseColumn(column) !== column) ? JSON.stringify(column) : String(column)))
+    .join(', ');
+}
+
+function parseColumn(token: string): string | number | boolean | null {
+  if (token === 'null') return null;
+
+  if (token === 'true') return true;
+
+  if (token === 'false') return false;
+
+  if (token !== '' && Number.isFinite(Number(token))) return Number(token);
+
+  return token;
+}
+
+/** The editor field's text as columns: `null`, numbers and booleans keep their type; a quoted text stays text. */
+export function parseColumnsText(text: string): Array<string | number | boolean | null> {
+  const columns: Array<string | number | boolean | null> = [];
+
+  for (const match of text.matchAll(/\s*("(?:[^"\\]|\\.)*"|[^,]*?)\s*(?:,|$)/g)) {
+    const token = match[1];
+
+    if (token === '' && match[0] === '') continue;
+
+    if (token.startsWith('"')) {
+      try {
+        columns.push(JSON.parse(token) as string);
+        continue;
+      } catch {
+        // Not a quoted text after all: read it bare.
+      }
+    }
+
+    if (token !== '') columns.push(parseColumn(token));
+  }
+
+  return columns;
 }
 
 export type LaidOutItem = { kind: 'group'; index: number; group: BaseGroup } | { kind: 'row'; row: BaseRow };
@@ -149,26 +283,37 @@ export function layOut(response: Pick<BaseQueryResponse, 'rows' | 'groups'>, col
   if (!response.groups) return response.rows.map((row) => ({ kind: 'row', row }));
   const out: LaidOutItem[] = [];
   let current = -1;
+
   for (const row of response.rows) {
     const g = row.group ?? -1;
+
     if (g !== current) {
       current = g;
+
       if (g >= 0 && response.groups[g]) out.push({ kind: 'group', index: g, group: response.groups[g] });
     }
+
     if (!collapsed.has(g)) out.push({ kind: 'row', row });
   }
+
   return out;
 }
 
 /** The property ids a picker offers: the base's columns, the space's keys, file fields, the base's formulas. */
 export function propertyChoices(spaceKeys: string[], formulas: string[], extra: string[] = []): string[] {
   const out: string[] = [];
+
   const push = (id: string) => {
     if (id && !out.includes(id)) out.push(id);
   };
+
   extra.forEach(push);
+
   for (const k of [...spaceKeys].sort((a, b) => a.localeCompare(b))) push(k);
+
   for (const f of Object.keys(FILE_FIELD_KEYS)) if (f !== 'file.basename') push(f);
+
   for (const f of formulas) push(`formula.${f}`);
+
   return out;
 }

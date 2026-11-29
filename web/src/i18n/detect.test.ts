@@ -3,25 +3,25 @@ import { UI_LANGUAGES, toUiLanguage } from './languages';
 import { pickInitialLanguage } from './index';
 
 describe('interface languages', () => {
-  it('are Ukrainian and English only, Ukrainian first', () => {
-    expect([...UI_LANGUAGES]).toEqual(['uk', 'en']);
+  it('are eleven, English first', () => {
+    expect([...UI_LANGUAGES]).toEqual(['en', 'de', 'es', 'et', 'fr', 'it', 'ja', 'pt', 'ru', 'sv', 'zh']);
   });
 });
 
 describe('toUiLanguage', () => {
-  it('accepts our two languages with or without a region, in any case', () => {
-    expect(toUiLanguage('uk')).toBe('uk');
-    expect(toUiLanguage('uk-UA')).toBe('uk');
+  it('accepts a language with or without a region, in any case', () => {
+    expect(toUiLanguage('de')).toBe('de');
+    expect(toUiLanguage('de-AT')).toBe('de');
     expect(toUiLanguage('EN-gb')).toBe('en');
   });
 
-  it('maps Russian to Ukrainian', () => {
-    expect(toUiLanguage('ru')).toBe('uk');
-    expect(toUiLanguage('ru-RU')).toBe('uk');
+  it('accepts Russian as Russian', () => {
+    expect(toUiLanguage('ru')).toBe('ru');
+    expect(toUiLanguage('ru-RU')).toBe('ru');
   });
 
   it('rejects everything else', () => {
-    expect(toUiLanguage('de-DE')).toBeNull();
+    expect(toUiLanguage('pl-PL')).toBeNull();
     expect(toUiLanguage('')).toBeNull();
     expect(toUiLanguage(null)).toBeNull();
     expect(toUiLanguage(undefined)).toBeNull();
@@ -29,19 +29,19 @@ describe('toUiLanguage', () => {
 });
 
 describe('pickInitialLanguage', () => {
-  it('prefers the saved choice, and a saved ru becomes uk', () => {
-    expect(pickInitialLanguage('en', ['uk'])).toBe('en');
-    expect(pickInitialLanguage('ru', ['en'])).toBe('uk');
+  it('prefers the saved choice, and a saved ru stays ru', () => {
+    expect(pickInitialLanguage('en', null, ['de'])).toBe('en');
+    expect(pickInitialLanguage('ru', null, ['en'])).toBe('ru');
   });
 
-  it('reads the browser languages in order; a Russian browser gets Ukrainian', () => {
-    expect(pickInitialLanguage(null, ['ru-RU', 'en-US'])).toBe('uk');
-    expect(pickInitialLanguage(null, ['de-DE', 'en-US', 'uk'])).toBe('en');
-    expect(pickInitialLanguage('xx', ['uk-UA'])).toBe('uk');
+  it('reads the browser languages in order; a Russian browser gets Russian', () => {
+    expect(pickInitialLanguage(null, null, ['ru-RU', 'en-US'])).toBe('ru');
+    expect(pickInitialLanguage(null, null, ['pl-PL', 'en-US', 'de'])).toBe('en');
+    expect(pickInitialLanguage('xx', null, ['de-DE'])).toBe('de');
   });
 
   it('falls back to English when nothing matches', () => {
-    expect(pickInitialLanguage(null, ['de-DE', 'fr'])).toBe('en');
-    expect(pickInitialLanguage(null, [])).toBe('en');
+    expect(pickInitialLanguage(null, null, ['pl-PL', 'nl'])).toBe('en');
+    expect(pickInitialLanguage(null, null, [])).toBe('en');
   });
 });

@@ -9,7 +9,9 @@ import { renderHook } from '@testing-library/react';
 import { reducePagePresence, usePagePresence, type PresenceIdentityInput } from './presence';
 
 const ME: PresenceIdentityInput = { id: 'u-me', name: 'Zoe Me', color: '#1971c2' };
+
 const ALICE = { id: 'u-alice', name: 'Alice Anderson', username: 'alice', color: '#2f9e44' };
+
 const BOB = { id: 'u-bob', name: 'Bob Baker', color: '#c2255c' };
 
 describe('reducePagePresence', () => {
@@ -18,6 +20,7 @@ describe('reducePagePresence', () => {
       [1, { user: ALICE }], // Alice, tab 1
       [2, { user: ALICE }], // Alice, tab 2 — same id, different clientId
     ]);
+
     const people = reducePagePresence(states, 99, ME);
     const alices = people.filter((p) => p.name === 'Alice Anderson');
     expect(alices).toHaveLength(1);
@@ -27,10 +30,12 @@ describe('reducePagePresence', () => {
   it('does NOT merge two different anonymous guests (neither has an id)', () => {
     const anonA = { name: 'Amber Otter', color: '#d9480f' }; // no id: anon
     const anonB = { name: 'Brisk Lynx', color: '#7048e8' }; // no id: anon
+
     const states = new Map<number, unknown>([
       [1, { user: anonA }],
       [2, { user: anonB }],
     ]);
+
     const people = reducePagePresence(states, 99, ME);
     const names = people.filter((p) => !p.isSelf).map((p) => p.name);
     expect(names.sort()).toEqual(['Amber Otter', 'Brisk Lynx']);
@@ -64,6 +69,7 @@ describe('reducePagePresence', () => {
       [5, { user: { name: 'No color' } }], // missing color
       [6, { user: BOB }], // valid
     ]);
+
     expect(() => reducePagePresence(states, 0, ME)).not.toThrow();
     const people = reducePagePresence(states, 0, ME);
     expect(people.map((p) => p.name).sort()).toEqual(['Bob Baker', 'Zoe Me']);
@@ -74,6 +80,7 @@ describe('reducePagePresence', () => {
       [1, { user: BOB }], // "Bob"
       [2, { user: ALICE }], // "Alice"
     ]);
+
     const people = reducePagePresence(states, 99, ME); // "Zoe"
     expect(people.map((p) => p.name)).toEqual(['Zoe Me', 'Alice Anderson', 'Bob Baker']);
   });
@@ -83,10 +90,12 @@ describe('reducePagePresence', () => {
       [1, { user: BOB }],
       [2, { user: ALICE }],
     ]);
+
     const statesB = new Map<number, unknown>([
       [2, { user: ALICE }],
       [1, { user: BOB }],
     ]);
+
     expect(reducePagePresence(statesA, 99, ME).map((p) => p.key)).toEqual(reducePagePresence(statesB, 99, ME).map((p) => p.key));
   });
 });
@@ -111,6 +120,7 @@ describe('usePagePresence — the subscription must not miss neighbors that are 
     // how it looks live: the socket opens and hands over the whole snapshot
     // faster than React manages to commit the effect.
     let calls = 0;
+
     const awareness = {
       clientID: 1,
       getStates: () => (calls++ === 0 ? empty : filled),

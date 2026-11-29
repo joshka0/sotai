@@ -5,10 +5,17 @@
  * and callout.ts. Files are never changed by any of this.
  */
 export * from './tags.js';
+
 export * from './blockId.js';
+
 export * from './wikilink.js';
+
 export * from './callout.js';
-export * from './scan.js';
+
+export * from './tokenize.js';
+
 export * from './tree.js';
+
 export * from './remark.js';
+
 export * from './plainText.js';

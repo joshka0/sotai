@@ -1,0 +1,34 @@
+
+ RUN  v5.1.0 <repository>
+
+ ❯ web/src/app/collabAck.test.ts (12 tests | 1 failed | 11 skipped) 11ms
+   ❯ trackServerAck (11)
+     × does not treat another tab broadcast as server acknowledgement 10ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  web/src/app/collabAck.test.ts > trackServerAck > does not treat another tab broadcast as server acknowledgement
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ web/src/app/collabAck.test.ts:209:33
+    207|       serverStep2(peer, false);
+    208|       await flush();
+    209|       expect(ack.isConfirmed()).toBe(false);
+       |                                 ^
+    210|     } finally { ack.dispose(); doc.destroy(); peer.destroy(); }
+    211|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 skipped (12)
+   Start at  16:46:08
+   Duration  3.10s (import 72%, transform 27%, tests 1%)
+

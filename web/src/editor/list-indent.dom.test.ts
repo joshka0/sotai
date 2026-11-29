@@ -26,7 +26,9 @@ function mount(doc: string, from: number, to = from): EditorView {
     }),
     parent: document.body,
   });
+
   views.push(view);
+
   return view;
 }
 
@@ -41,7 +43,9 @@ function pressTab(view: EditorView, shift = false): KeyboardEvent {
     bubbles: true,
     cancelable: true,
   });
+
   view.contentDOM.dispatchEvent(event);
+
   return event;
 }
 

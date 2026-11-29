@@ -78,6 +78,7 @@ function orderableSiblings(siblings: readonly TreeNode[]): TreeNode[] {
  */
 export function sortSiblings(nodes: readonly TreeNode[]): TreeNode[] {
   const unordered = nodes.filter((n) => !hasExplicitOrder(n));
+
   // Nothing to re-anchor, or nothing to anchor AGAINST: in both cases the
   // server's own sort is already exactly this function's answer.
   if (unordered.length === 0 || unordered.length === nodes.length) return [...nodes];
@@ -90,15 +91,19 @@ export function sortSiblings(nodes: readonly TreeNode[]): TreeNode[] {
     // the first unordered node that is an ordered sibling; for later ones it
     // may be an earlier unordered node, which keeps runs of them together.
     let anchor = -1;
+
     for (let i = byTitle.indexOf(node) - 1; i >= 0; i--) {
       const at = result.findIndex((n) => n.id === byTitle[i]!.id);
+
       if (at !== -1) {
         anchor = at;
         break;
       }
     }
+
     result.splice(anchor + 1, 0, node);
   }
+
   return result;
 }
 
@@ -149,6 +154,7 @@ function assignOrders(sequence: readonly TreeNode[], movedId: string): ReorderPu
   }
 
   const puts = sequence.map((n, i) => ({ id: n.id, order: pool[i]! })).filter(({ id, order }) => currentOrderOf.get(id) !== order);
+
   return [...puts.filter((p) => p.id === movedId), ...puts.filter((p) => p.id !== movedId)];
 }
 
@@ -166,13 +172,16 @@ function assignOrders(sequence: readonly TreeNode[], movedId: string): ReorderPu
 export function computeMoveToIndex(siblings: readonly TreeNode[], nodeId: string, toIndex: number): ReorderPut[] {
   const list = orderableSiblings(siblings);
   const from = list.findIndex((n) => n.id === nodeId);
+
   if (from === -1) return [];
   const to = Math.min(Math.max(toIndex, 0), list.length - 1);
+
   if (to === from) return [];
 
   const sequence = [...list];
   const [moved] = sequence.splice(from, 1);
   sequence.splice(to, 0, moved!);
+
   return assignOrders(sequence, nodeId);
 }
 
@@ -193,7 +202,9 @@ export function computeInsertOrders(destSiblings: readonly TreeNode[], node: Tre
   const at = Math.min(Math.max(insertIndex, 0), list.length);
   const sequence = [...list];
   sequence.splice(at, 0, node);
+
   if (sequence.length < 2) return [];
+
   return sequence.map((n, i) => ({ id: n.id, order: (i + 1) * ORDER_STEP })).filter(({ id, order }) => sequence.find((n) => n.id === id)!.order !== order);
 }
 
@@ -205,7 +216,9 @@ export function computeInsertOrders(destSiblings: readonly TreeNode[], node: Tre
 export function canReorder(siblings: readonly TreeNode[], nodeId: string, direction: ReorderDirection): boolean {
   const list = orderableSiblings(siblings);
   const i = list.findIndex((n) => n.id === nodeId);
+
   if (i === -1) return false;
+
   return direction === 'up' ? i > 0 : i < list.length - 1;
 }
 
@@ -219,9 +232,12 @@ export function canReorder(siblings: readonly TreeNode[], nodeId: string, direct
 export function computeReorder(siblings: readonly TreeNode[], nodeId: string, direction: ReorderDirection): ReorderPut[] {
   const list = orderableSiblings(siblings);
   const i = list.findIndex((n) => n.id === nodeId);
+
   if (i === -1) return [];
   const j = direction === 'up' ? i - 1 : i + 1;
+
   if (j < 0 || j >= list.length) return [];
+
   return computeMoveToIndex(siblings, nodeId, j);
 }
 
@@ -246,9 +262,13 @@ export type DropZone = 'before' | 'after' | 'into';
 export function dropZoneFor(rect: { top: number; height: number }, clientY: number, canDropInto: boolean): DropZone {
   if (!(rect.height > 0)) return canDropInto ? 'into' : 'before';
   const ratio = (clientY - rect.top) / rect.height;
+
   if (!canDropInto) return ratio < 0.5 ? 'before' : 'after';
+
   if (ratio < 0.25) return 'before';
+
   if (ratio > 0.75) return 'after';
+
   return 'into';
 }
 
@@ -276,8 +296,11 @@ function isIndexPath(path: string): boolean {
 /** Filename stem using the same whole-suffix rules as server/storage.ts. */
 function pageStem(node: TreeNode): string {
   const base = node.path.slice(node.path.lastIndexOf('/') + 1);
+
   if (node.kind === 'board') return base.slice(0, -'.excalidraw.svg'.length);
+
   if (node.kind === 'table') return base.slice(0, -'.table.md'.length);
+
   // Round FORMS (nesting fix): a form's paired table (or, symmetrically, a
   // table's paired form) is now that leaf's own CHILD page — see
   // server/storage.ts#createPage's 'form' branch / #createFormFromTable —
@@ -288,13 +311,17 @@ function pageStem(node: TreeNode): string {
   // suffix — the exact class of bug the whole-suffix comment on 'table'
   // above already exists to avoid).
   if (node.kind === 'form') return base.slice(0, -'.form.md'.length);
+
   if (node.kind === 'pdf') return base.slice(0, -'.pdf'.length);
-  if (node.kind === 'canvas') return base.slice(0, -'.canvas'.length);
+
   if (node.kind === 'base') return base.slice(0, -'.base'.length);
+
   if (node.kind === 'office') {
     const fmt = officeFormat(base);
+
     if (fmt) return base.slice(0, -(fmt.length + 1));
   }
+
   return base.slice(0, -'.md'.length);
 }
 
@@ -307,10 +334,13 @@ function pageStem(node: TreeNode): string {
  */
 function childContainerPath(node: TreeNode): string | undefined {
   if (node.kind === 'folder') return node.path;
+
   if (isIndexPath(node.path)) return dirname(node.path);
-  if (node.kind === 'pdf' || node.kind === 'office' || node.kind === 'canvas' || node.kind === 'base') return undefined;
+
+  if (node.kind === 'pdf' || node.kind === 'office' || node.kind === 'base' || node.kind === 'artifact') return undefined;
   const dir = dirname(node.path);
   const stem = pageStem(node);
+
   return dir ? `${dir}/${stem}` : stem;
 }
 
@@ -350,15 +380,19 @@ export interface DropRequest {
  */
 export function computeDropPlan({ dragged, draggedParentPath, target, targetParentPath, targetSiblings, zone }: DropRequest): DropPlan | null {
   if (dragged.kind === 'folder') return null; // a folder row is not itself draggable
+
   if (dragged.id === target.id) return null;
+
   if (zone !== 'into' && target.kind === 'folder') return null;
 
   const destParent = zone === 'into' ? childContainerPath(target) : targetParentPath;
+
   if (destParent === undefined) return null;
 
   // Never into its own subtree — the same guard server/storage.ts's movePage
   // enforces, applied up front so the row simply refuses the drop.
   const ownDir = ownDirOf(dragged);
+
   if (ownDir !== undefined && (destParent === ownDir || destParent.startsWith(`${ownDir}/`))) return null;
 
   const move = destParent === draggedParentPath ? undefined : { id: dragged.id, toParentPath: destParent };
@@ -368,11 +402,13 @@ export function computeDropPlan({ dragged, draggedParentPath, target, targetPare
     // Appended last, so the page turns up where it was dropped rather than
     // wherever its old, now-meaningless order happens to land it.
     const siblingsThere = target.children;
+
     return { move, orders: computeInsertOrders(siblingsThere, dragged, siblingsThere.length) };
   }
 
   const list = orderableSiblings(targetSiblings);
   const targetIndex = list.findIndex((n) => n.id === target.id);
+
   if (targetIndex === -1) return null;
   const insertAt = zone === 'before' ? targetIndex : targetIndex + 1;
 
@@ -385,5 +421,6 @@ export function computeDropPlan({ dragged, draggedParentPath, target, targetPare
   // above the target — computeMoveToIndex's `toIndex` is post-removal.
   const from = list.findIndex((n) => n.id === dragged.id);
   const orders = computeMoveToIndex(targetSiblings, dragged.id, from !== -1 && from < insertAt ? insertAt - 1 : insertAt);
+
   return orders.length === 0 ? null : { orders };
 }

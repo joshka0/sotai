@@ -6,14 +6,14 @@ describe('createRunEventHandler', () => {
   it('turns status events into steps and deltas into text, and leaves terminal events to the caller', () => {
     const onStep = vi.fn();
     const onDelta = vi.fn();
-    const handle = createRunEventHandler({ onStep, onDelta });
+    const handle = createRunEventHandler({ onStep, onDelta, onRunStep: vi.fn() });
 
-    handle({ seq: 1, type: 'status', status: 'tool', label: 'search_pages' });
+    handle({ seq: 1, type: 'status', status: 'tool', label: 'sotai_search_pages' });
     handle({ seq: 2, type: 'delta', text: 'Hello' });
     handle({ seq: 3, type: 'stopped', conversationId: 'c1' });
 
     expect(onStep).toHaveBeenCalledOnce();
-    expect(onStep).toHaveBeenCalledWith({ status: 'tool', label: 'search_pages' });
+    expect(onStep).toHaveBeenCalledWith({ status: 'tool', label: 'sotai_search_pages' });
     expect(onDelta).toHaveBeenCalledOnce();
     expect(onDelta).toHaveBeenCalledWith('Hello');
   });
@@ -61,7 +61,7 @@ describe('runStepText', () => {
 
   it('names the tool for a tool step, the label for other labelled steps, the status otherwise', () => {
     expect(runStepText(t, null)).toBe('assistant.chat.status.starting');
-    expect(runStepText(t, { status: 'tool', label: 'search_pages' })).toBe('assistant.chat.status.tool:search_pages');
+    expect(runStepText(t, { status: 'tool', label: 'sotai_search_pages' })).toBe('assistant.chat.status.tool:sotai_search_pages');
     expect(runStepText(t, { status: 'thinking', label: 'Reading pages' })).toBe('Reading pages');
     expect(runStepText(t, { status: 'writing' })).toBe('assistant.chat.status.writing');
   });

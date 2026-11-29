@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { humanize, resolveRenameCommit } from './Breadcrumbs';
+import { humanize } from '../fk/shell/breadcrumbs';
+import { init, Message, update } from '../fk/shell/model';
+
+function committedTitle(draft: string, title: string) {
+  const initial = { ...init(false), header: { pageId: 'page', pagePath: 'page.md', title } };
+  const editing = update(update(initial, Message.StartRename()), Message.EditRename({ draft }));
+
+  return update(editing, Message.CommitRename()).rename.optimistic;
+}
 
 describe('humanize', () => {
   it('replaces hyphens and underscores with spaces', () => {
@@ -25,27 +33,27 @@ describe('humanize', () => {
   });
 });
 
-describe('resolveRenameCommit', () => {
+describe('native breadcrumb rename commit', () => {
   it('returns the trimmed title for a real edit', () => {
-    expect(resolveRenameCommit('New Title', 'Old Title')).toBe('New Title');
+    expect(committedTitle('New Title', 'Old Title')).toBe('New Title');
   });
 
   it('trims leading/trailing whitespace', () => {
-    expect(resolveRenameCommit('  New Title  ', 'Old Title')).toBe('New Title');
+    expect(committedTitle('  New Title  ', 'Old Title')).toBe('New Title');
   });
 
   it('returns null for a blank draft', () => {
-    expect(resolveRenameCommit('', 'Old Title')).toBeNull();
-    expect(resolveRenameCommit('   ', 'Old Title')).toBeNull();
+    expect(committedTitle('', 'Old Title')).toBeNull();
+    expect(committedTitle('   ', 'Old Title')).toBeNull();
   });
 
   it('returns null when the trimmed draft equals the current title (focus-then-blur, no real edit)', () => {
-    expect(resolveRenameCommit('Old Title', 'Old Title')).toBeNull();
-    expect(resolveRenameCommit('  Old Title  ', 'Old Title')).toBeNull();
+    expect(committedTitle('Old Title', 'Old Title')).toBeNull();
+    expect(committedTitle('  Old Title  ', 'Old Title')).toBeNull();
   });
 
   it('treats a whitespace-only change as a real edit if it changes non-trimmed content', () => {
     // Internal whitespace changes ARE a real edit — only leading/trailing gets trimmed.
-    expect(resolveRenameCommit('Old  Title', 'Old Title')).toBe('Old  Title');
+    expect(committedTitle('Old  Title', 'Old Title')).toBe('Old  Title');
   });
 });

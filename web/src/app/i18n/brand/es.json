@@ -1,0 +1,115 @@
+{
+  "newVersion": {
+    "message": "Hay una nueva versión de {{productName}} disponible."
+  },
+  "auth": {
+    "connectionError": "No se pudo conectar con el servidor de {{productName}}.",
+    "login": {
+      "title": "Iniciar sesión en {{productName}}",
+      "firstAccountHint": "¿Configurando este {{productName}}?",
+      "ssoError": {
+        "tenant": "Su organización no tiene permiso para iniciar sesión en este {{productName}}. Use una cuenta de Microsoft de una organización permitida o pida ayuda a un administrador."
+      }
+    },
+    "setup": {
+      "subtitle": "Solo la dirección establecida como primer administrador de este {{productName}} puede registrarse aquí. La cuenta se convierte en administrador de la instancia."
+    }
+  },
+  "errors": {
+    "requiresInstanceAdmin": "Requiere derechos de administrador de {{productName}}.",
+    "lastInstanceAdmin": "Ese es el último administrador activo de {{productName}}; designe a otro primero."
+  },
+  "admin": {
+    "spaces": {
+      "system": "{{productName}}"
+    }
+  },
+  "routes": {
+    "root": {
+      "connectionError": "No se pudo conectar con el servidor de {{productName}}. Asegúrese de que el servidor esté funcionando y recargue la página.",
+      "welcome": "Bienvenido a {{productName}}"
+    }
+  },
+  "members": {
+    "visibility": {
+      "confirmInstanceBody": "Todos los usuarios activos de {{productName}} podrán leer este espacio sin invitación. La edición sigue limitada a los miembros explícitos."
+    }
+  },
+  "sidebar": {
+    "scanSettings": {
+      "ignoreHint": "Archivos y carpetas de nivel superior que {{productName}} omite, uno por línea. \"*\" coincide con cualquier carácter; una \"/\" final significa solo carpetas. Los archivos en disco nunca se modifican.",
+      "lightHint": "Solo afecta lo que {{productName}} escriba de ahora en adelante; los ids que ya tienen los archivos permanecen."
+    },
+    "spaceMenu": {
+      "assistantKey": "Clave de IA de {{productName}}"
+    },
+    "createSpace": {
+      "vaultDetected": "Se detectó una bóveda de Obsidian: {{productName}} mantiene los ids fuera de sus archivos e ignora .obsidian/ y .trash/",
+      "lightFootprintHint": "{{productName}} nunca agrega un id a sus archivos; los ids de página viven en su propia base de datos. Para una bóveda de Obsidian o una carpeta de documentos dentro de un repositorio de producto."
+    }
+  },
+  "tokens": {
+    "connected": {
+      "empty": "Aún no hay aplicaciones conectadas. Agregue {{productName}} como conector en Claude o ChatGPT y aparecerá aquí.",
+      "confirmBody": "\"{{name}}\" perderá acceso a {{productName}} de inmediato. Puede volver a conectarlo más tarde."
+    }
+  },
+  "feedback": {
+    "privacy": "Se envía al equipo de {{productName}} con la dirección de la página (sin su consulta), el tipo de página, la versión de la aplicación y su navegador. El texto de la página no se incluye."
+  },
+  "oauth": {
+    "consent": {
+      "heading": "{{app}} quiere usar su {{productName}}"
+    }
+  },
+  "access": {
+    "addPerson": {
+      "inviteHint": "{{productName}} crea un enlace de invitación para esta dirección. La persona elige un nombre y una contraseña al aceptarlo."
+    }
+  },
+  "assistant": {
+    "menu": {
+      "label": "IA de {{productName}}"
+    },
+    "settings": {
+      "title": "IA de {{productName}} (Cursor)",
+      "personalDisabled": "Esta instancia usa una clave compartida de IA de {{productName}} administrada por un administrador."
+    },
+    "sharedKey": {
+      "titleInstance": "Clave compartida de IA de {{productName}}",
+      "titleSpace": "Clave de IA de {{productName}} de este espacio"
+    },
+    "chat": {
+      "title": "IA de {{productName}}",
+      "placeholder": "Pregunte sobre {{productName}}…"
+    }
+  },
+  "publicSite": {
+    "poweredBy": "Desarrollado por {{productName}}",
+    "formReadOnly": "Este formulario solo se puede completar dentro de {{productName}}; inicie sesión para enviarlo.",
+    "notPublic": {
+      "hint": "Es posible que el sitio no esté publicado o que la dirección sea incorrecta. Si tiene una cuenta, inicie sesión para abrirlo en {{productName}}."
+    },
+    "ask": {
+      "notConfigured": "La IA de {{productName}} aún no está configurada para este sitio.",
+      "poweredBy": "Desarrollado por la IA de {{productName}}"
+    }
+  },
+  "publish": {
+    "primaryHostAuto": "Automático",
+    "primaryHostPath": "Dirección en este {{productName}}",
+    "visibility": {
+      "instanceHint": "Todos los usuarios que hayan iniciado sesión en esta instancia de {{productName}} pueden leerlo."
+    },
+    "site": {
+      "pathUrl": "Dirección en este {{productName}}",
+      "domainHint": "Apunte un CNAME a {{mainHost}} y enrute el host a {{productName}} en su proxy inverso",
+      "allowAssistant": "Permitir que los visitantes pregunten a la IA de {{productName}} sobre este espacio (usa la clave compartida del espacio o de la instancia)"
+    }
+  },
+  "spaceSettings": {
+    "appearance": {
+      "hooksHint": "Estos hooks permanecen iguales entre versiones de {{productName}}; otros nombres de clase pueden cambiar."
+    }
+  }
+}

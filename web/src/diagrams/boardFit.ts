@@ -19,10 +19,13 @@
  */
 
 export const FIT_MIN_ZOOM = 0.1;
+
 /** A board opens at most at 100%: framing is for seeing everything, not for magnifying. */
 export const FIT_MAX_ZOOM = 1;
+
 /** Share of the canvas the content may take — a margin so the outermost shapes do not touch the edges. */
 export const FIT_FILL = 0.92;
+
 /** A canvas smaller than this (either side) has not been laid out yet (hidden tab, collapsed container) — nothing sensible can be fitted to it. */
 export const FIT_MIN_CANVAS_PX = 64;
 
@@ -62,8 +65,10 @@ export function sceneBounds(elements: readonly BoundsElement[]): SceneBounds | n
   let minY = Infinity;
   let maxX = -Infinity;
   let maxY = -Infinity;
+
   for (const el of elements) {
     if (el.isDeleted) continue;
+
     if (!finite(el.x) || !finite(el.y) || !finite(el.width) || !finite(el.height)) continue;
     // A negative width/height (an element drawn right-to-left, not yet normalized) is still a valid box.
     const x2 = el.x + el.width;
@@ -73,7 +78,9 @@ export function sceneBounds(elements: readonly BoundsElement[]): SceneBounds | n
     minY = Math.min(minY, el.y, y2);
     maxY = Math.max(maxY, el.y, y2);
   }
+
   if (![minX, minY, maxX, maxY].every(Number.isFinite)) return null;
+
   return { minX, minY, maxX, maxY };
 }
 
@@ -92,13 +99,16 @@ export function computeFitViewport(bounds: SceneBounds | null, size: CanvasSize 
   const contentWidth = Math.max(bounds.maxX - bounds.minX, 1);
   const contentHeight = Math.max(bounds.maxY - bounds.minY, 1);
   const exact = Math.min((size.width * FIT_FILL) / contentWidth, (size.height * FIT_FILL) / contentHeight);
+
   if (!Number.isFinite(exact)) return null;
   const zoom = Math.min(Math.max(exact, FIT_MIN_ZOOM), FIT_MAX_ZOOM);
   const centerX = (bounds.minX + bounds.maxX) / 2;
   const centerY = (bounds.minY + bounds.maxY) / 2;
   const scrollX = size.width / 2 / zoom - centerX;
   const scrollY = size.height / 2 / zoom - centerY;
+
   if (![scrollX, scrollY, zoom].every(Number.isFinite)) return null;
+
   return { scrollX, scrollY, zoom };
 }
 
@@ -110,11 +120,13 @@ export function computeFitViewport(bounds: SceneBounds | null, size: CanvasSize 
  */
 export function viewportShowsContent(viewport: FitViewport, bounds: SceneBounds | null, size: CanvasSize): boolean {
   if (!bounds) return true; // nothing to look at, nothing to contradict
+
   if (!(viewport.zoom > 0)) return false;
   // Excalidraw: screenX = (sceneX + scrollX) * zoom, so the visible scene rect is [-scrollX, -scrollX + size/zoom].
   const left = -viewport.scrollX;
   const top = -viewport.scrollY;
   const right = left + size.width / viewport.zoom;
   const bottom = top + size.height / viewport.zoom;
+
   return bounds.maxX >= left && bounds.minX <= right && bounds.maxY >= top && bounds.minY <= bottom;
 }

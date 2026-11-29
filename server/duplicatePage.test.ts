@@ -13,46 +13,50 @@
 import Fastify, { type FastifyInstance } from 'fastify';
 import * as fastifyCookieModule from '@fastify/cookie';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import * as authStore from './auth/store.js';
+import * as authStore from './fixture.js';
 import * as session from './auth/session.js';
 import { setUpTestSchema, deleteTestSpace } from './db/testSchema.js';
 import { HttpError } from './errors.js';
 import { registerRoutes } from './routes.js';
-import * as storage from './storage.js';
+import * as storage from './fixture.js';
+import { sessionHeadersFor } from './auth/testSessions.js';
+import { requireIdentity } from './auth/identity.js';
 
 async function buildApp(): Promise<FastifyInstance> {
   const app = Fastify();
   app.decorateRequest('authUser', null);
   app.setErrorHandler((err, _request, reply) => {
     if (err instanceof HttpError) return reply.status(err.status).send({ error: err.message });
+
     return reply.status(500).send({ error: err instanceof Error ? err.message : 'internal error' });
   });
   await app.register(fastifyCookieModule.default);
   await app.register(async (protectedScope) => {
-    protectedScope.addHook('onRequest', session.requireSession);
+    protectedScope.addHook('onRequest', requireIdentity);
     registerRoutes(protectedScope);
   });
   await app.ready();
+
   return app;
 }
 
 describe('POST /api/pages/:id/duplicate (real PG + real files, fastify inject)', () => {
   let teardownSchema: () => Promise<void>;
   let app: FastifyInstance;
-  let editorCookie: string;
-  let viewerCookie: string;
+  let editorHeaders: Record<string, string>;
+  let viewerHeaders: Record<string, string>;
   let space: string;
 
-  function duplicate(id: string, body: Record<string, unknown> | undefined, cookie = editorCookie) {
-    return app.inject({ method: 'POST', url: `/api/pages/${id}/duplicate`, payload: body, headers: { cookie } });
+  function duplicate(id: string, body: Record<string, unknown> | undefined, cookie = editorHeaders) {
+    return app.inject({ method: 'POST', url: `/api/pages/${id}/duplicate`, payload: body, headers: { ...cookie } });
   }
 
   beforeAll(async () => {
     teardownSchema = await setUpTestSchema();
-    const editor = await authStore.createUser({ email: `dup-editor-${Date.now()}@test.local`, name: 'Editor', passwordHash: 'x', isAdmin: false });
-    const viewer = await authStore.createUser({ email: `dup-viewer-${Date.now()}@test.local`, name: 'Viewer', passwordHash: 'x', isAdmin: false });
-    editorCookie = `${session.SESSION_COOKIE_NAME}=${(await authStore.createSession(editor.id)).token}`;
-    viewerCookie = `${session.SESSION_COOKIE_NAME}=${(await authStore.createSession(viewer.id)).token}`;
+    const editor = await authStore.createUser({ email: `dup-editor-${Date.now()}@test.local`, name: 'Editor', isAdmin: false });
+    const viewer = await authStore.createUser({ email: `dup-viewer-${Date.now()}@test.local`, name: 'Viewer', isAdmin: false });
+    editorHeaders = await sessionHeadersFor(editor.id);
+    viewerHeaders = await sessionHeadersFor(viewer.id);
 
     space = (await storage.createSpace(`Duplicate Route ${Date.now()}`, editor.id)).slug;
     await authStore.setMembership(space, editor.id, 'editor');
@@ -72,7 +76,7 @@ describe('POST /api/pages/:id/duplicate (real PG + real files, fastify inject)',
     const child = await storage.createPage({ space, parentPath: 'loops/fastline', title: 'Notes', kind: 'doc' });
 
     const res = await duplicate(parent.id, { title: 'Fastline (copy)' });
-    expect(res.statusCode).toBe(201);
+    expect(res.statusCode, res.body).toBe(201);
     const copy = res.json() as { id: string; space: string; path: string; title: string };
 
     expect(copy.id).not.toBe(parent.id);
@@ -92,14 +96,14 @@ describe('POST /api/pages/:id/duplicate (real PG + real files, fastify inject)',
   it('works with no body at all — the copy then keeps the title', async () => {
     const page = await storage.createPage({ space, parentPath: '', title: 'Plain', kind: 'doc' });
     const res = await duplicate(page.id, undefined);
-    expect(res.statusCode).toBe(201);
+    expect(res.statusCode, res.body).toBe(201);
     expect((res.json() as { title: string }).title).toBe('Plain');
   });
 
   it('refuses a viewer: reading the page is not enough to write next to it', async () => {
     const page = await storage.createPage({ space, parentPath: '', title: 'Guarded', kind: 'doc' });
     const before = (await storage.listEntries(space)).length;
-    const res = await duplicate(page.id, { title: 'Guarded (copy)' }, viewerCookie);
+    const res = await duplicate(page.id, { title: 'Guarded (copy)' }, viewerHeaders);
     expect(res.statusCode).toBe(403);
     expect((await storage.listEntries(space)).length).toBe(before);
   });

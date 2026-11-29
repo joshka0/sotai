@@ -9,8 +9,8 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { setUpTestSchema, deleteTestSpace } from '../db/testSchema.js';
-import * as storage from '../storage.js';
-import * as authStore from './store.js';
+import * as storage from '../fixture.js';
+import * as authStore from '../fixture.js';
 import * as session from './session.js';
 
 describe('auth/session (round 27, real PG)', () => {
@@ -23,17 +23,18 @@ describe('auth/session (round 27, real PG)', () => {
     await teardownSchema();
   });
 
-  it('effectiveRole: instance-admin with NO membership gets undefined on a private space — no bypass', async () => {
-    const admin = await authStore.createUser({ email: `sess-admin-${Date.now()}@t.local`, name: 'Admin', passwordHash: 'x', isAdmin: true });
+  // Rule 105 (revision 15): an instance admin reads every space, so a private space without a membership gives viewer.
+  it('effectiveRole: instance-admin with NO membership reads a private space as viewer (rule 105)', async () => {
+    const admin = await authStore.createUser({ email: `sess-admin-${Date.now()}@t.local`, name: 'Admin', isAdmin: true });
     const space = await storage.createSpace(`Session Private ${Date.now()}`, null);
 
-    expect(await session.effectiveRole(admin, space.slug)).toBeUndefined();
+    expect(await session.effectiveRole(admin, space.slug)).toBe('viewer');
 
     await deleteTestSpace(space.slug);
   });
 
   it('effectiveRole: explicit membership always wins, instance-admin or not', async () => {
-    const user = await authStore.createUser({ email: `sess-member-${Date.now()}@t.local`, name: 'Member', passwordHash: 'x', isAdmin: false });
+    const user = await authStore.createUser({ email: `sess-member-${Date.now()}@t.local`, name: 'Member', isAdmin: false });
     const space = await storage.createSpace(`Session Explicit ${Date.now()}`, null);
     await authStore.setMembership(space.slug, user.id, 'editor');
 
@@ -43,8 +44,8 @@ describe('auth/session (round 27, real PG)', () => {
   });
 
   it('effectiveRole: visibility "instance" grants an implicit viewer to any active user with no explicit membership, but never upgrades an explicit role', async () => {
-    const outsider = await authStore.createUser({ email: `sess-outsider-${Date.now()}@t.local`, name: 'Outsider', passwordHash: 'x', isAdmin: false });
-    const editor = await authStore.createUser({ email: `sess-editor-${Date.now()}@t.local`, name: 'Editor', passwordHash: 'x', isAdmin: false });
+    const outsider = await authStore.createUser({ email: `sess-outsider-${Date.now()}@t.local`, name: 'Outsider', isAdmin: false });
+    const editor = await authStore.createUser({ email: `sess-editor-${Date.now()}@t.local`, name: 'Editor', isAdmin: false });
     const space = await storage.createSpace(`Session Instance Vis ${Date.now()}`, null);
     await authStore.setMembership(space.slug, editor.id, 'editor');
     await authStore.setSpaceVisibility(space.slug, 'instance');
@@ -60,7 +61,7 @@ describe('auth/session (round 27, real PG)', () => {
   });
 
   it('effectiveRole: a disabled user gets nothing, via either explicit membership or instance visibility', async () => {
-    const user = await authStore.createUser({ email: `sess-disabled-${Date.now()}@t.local`, name: 'Disabled', passwordHash: 'x', isAdmin: false });
+    const user = await authStore.createUser({ email: `sess-disabled-${Date.now()}@t.local`, name: 'Disabled', isAdmin: false });
     const space = await storage.createSpace(`Session Disabled ${Date.now()}`, null);
     await authStore.setMembership(space.slug, user.id, 'admin');
     await authStore.setSpaceVisibility(space.slug, 'instance');
@@ -71,14 +72,14 @@ describe('auth/session (round 27, real PG)', () => {
     await deleteTestSpace(space.slug);
   });
 
-  it('membershipsFor: instance-admin with no explicit rows sees ONLY instance-visibility spaces, not every space', async () => {
-    const admin = await authStore.createUser({ email: `sess-msf-admin-${Date.now()}@t.local`, name: 'Admin', passwordHash: 'x', isAdmin: true });
+  it('membershipsFor: instance-admin with no explicit rows sees every space as viewer (rule 105)', async () => {
+    const admin = await authStore.createUser({ email: `sess-msf-admin-${Date.now()}@t.local`, name: 'Admin', isAdmin: true });
     const privateSpace = await storage.createSpace(`Session MembershipsFor Private ${Date.now()}`, null);
     const instanceSpace = await storage.createSpace(`Session MembershipsFor Instance ${Date.now()}`, null);
     await authStore.setSpaceVisibility(instanceSpace.slug, 'instance');
 
     const memberships = await session.membershipsFor(admin);
-    expect(memberships[privateSpace.slug]).toBeUndefined();
+    expect(memberships[privateSpace.slug]).toBe('viewer');
     expect(memberships[instanceSpace.slug]).toBe('viewer');
 
     await deleteTestSpace(privateSpace.slug);
@@ -86,7 +87,7 @@ describe('auth/session (round 27, real PG)', () => {
   });
 
   it('membershipsFor: a disabled user sees nothing at all, even with explicit memberships', async () => {
-    const user = await authStore.createUser({ email: `sess-msf-disabled-${Date.now()}@t.local`, name: 'Disabled', passwordHash: 'x', isAdmin: false });
+    const user = await authStore.createUser({ email: `sess-msf-disabled-${Date.now()}@t.local`, name: 'Disabled', isAdmin: false });
     const space = await storage.createSpace(`Session MembershipsFor Disabled ${Date.now()}`, null);
     await authStore.setMembership(space.slug, user.id, 'admin');
     const disabled = { ...user, disabled: true };
@@ -97,7 +98,7 @@ describe('auth/session (round 27, real PG)', () => {
   });
 
   it('canAdministerSpace: true for an instance-admin even with no membership at all', async () => {
-    const admin = await authStore.createUser({ email: `sess-canadmin-instance-${Date.now()}@t.local`, name: 'Admin', passwordHash: 'x', isAdmin: true });
+    const admin = await authStore.createUser({ email: `sess-canadmin-instance-${Date.now()}@t.local`, name: 'Admin', isAdmin: true });
     const space = await storage.createSpace(`Session CanAdminister Instance ${Date.now()}`, null);
 
     expect(await session.canAdministerSpace(admin, space.slug)).toBe(true);
@@ -106,9 +107,9 @@ describe('auth/session (round 27, real PG)', () => {
   });
 
   it('canAdministerSpace: true for the space\'s own explicit admin, false for editor/viewer/no-role, even non-instance-admins', async () => {
-    const spaceAdmin = await authStore.createUser({ email: `sess-canadmin-space-${Date.now()}@t.local`, name: 'SpaceAdmin', passwordHash: 'x', isAdmin: false });
-    const editor = await authStore.createUser({ email: `sess-canadmin-editor-${Date.now()}@t.local`, name: 'Editor', passwordHash: 'x', isAdmin: false });
-    const outsider = await authStore.createUser({ email: `sess-canadmin-outsider-${Date.now()}@t.local`, name: 'Outsider', passwordHash: 'x', isAdmin: false });
+    const spaceAdmin = await authStore.createUser({ email: `sess-canadmin-space-${Date.now()}@t.local`, name: 'SpaceAdmin', isAdmin: false });
+    const editor = await authStore.createUser({ email: `sess-canadmin-editor-${Date.now()}@t.local`, name: 'Editor', isAdmin: false });
+    const outsider = await authStore.createUser({ email: `sess-canadmin-outsider-${Date.now()}@t.local`, name: 'Outsider', isAdmin: false });
     const space = await storage.createSpace(`Session CanAdminister Space ${Date.now()}`, null);
     await authStore.setMembership(space.slug, spaceAdmin.id, 'admin');
     await authStore.setMembership(space.slug, editor.id, 'editor');
@@ -129,7 +130,7 @@ describe('auth/session (round 27, real PG)', () => {
     await authStore.setSpaceVisibility(publicSpace.slug, 'public');
     await authStore.setSpaceVisibility(instanceSpace.slug, 'instance');
     // Even a membership row (no route can create one — they 404 a system user) grants nothing.
-    await authStore.setMembership(privateSpace.slug, visitor.id, 'admin');
+    await expect(authStore.setMembership(privateSpace.slug, visitor.id, 'admin')).rejects.toThrow('invalid');
 
     expect(await session.effectiveRole(visitor, publicSpace.slug)).toBe('viewer');
     expect(await session.effectiveRole(visitor, instanceSpace.slug)).toBeUndefined();

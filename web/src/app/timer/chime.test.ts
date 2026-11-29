@@ -16,11 +16,13 @@ class FakeAudioContext {
   addEventListener() {}
   resume() {
     if (FakeAudioContext.resumable) this.state = 'running';
+
     return Promise.resolve();
   }
   createOscillator() {
     this.oscillators += 1;
     const node = { frequency: { value: 0 }, type: '', connect: (n: unknown) => n, start: vi.fn(), stop: vi.fn() };
+
     return node;
   }
   createGain() {
@@ -36,6 +38,7 @@ beforeEach(() => {
   (window as unknown as { AudioContext: unknown }).AudioContext = FakeAudioContext;
   localStorage.clear();
 });
+
 afterEach(() => vi.unstubAllGlobals());
 
 describe('the end-of-timer chime', () => {

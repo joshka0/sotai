@@ -1969,8 +1969,8 @@ function inlineSource(node: Node): string {
     if (node.classList.contains('cm-md-ins')) return `${lead}++${body}++${trail}`;
     return node.dataset.color ? `${lead}==${body}=={.${node.dataset.color}}${trail}` : `${lead}==${body}==${trail}`;
   }
-  if (node.classList.contains('folio-status')) {
-    const color = [...node.classList].find((c) => c.startsWith('folio-status--'))?.slice('folio-status--'.length);
+  if (node.classList.contains('sotai-status')) {
+    const color = [...node.classList].find((c) => c.startsWith('sotai-status--'))?.slice('sotai-status--'.length);
     return inner.trim() === '' ? '' : serializeStatus(inner, color);
   }
   switch (node.tagName) {
@@ -2316,12 +2316,12 @@ function createCellInput(raw: string, row: number, col: number): HTMLTextAreaEle
   Object.defineProperty(field, 'selectionStart', {
     configurable: true,
     get: () => readSelection().from,
-    set: (next: number) => setSelection(next, readSelection().to),
+    set(next: number) { setSelection(next, readSelection().to); },
   });
   Object.defineProperty(field, 'selectionEnd', {
     configurable: true,
     get: () => readSelection().to,
-    set: (next: number) => setSelection(readSelection().from, next),
+    set(next: number) { setSelection(readSelection().from, next); },
   });
   field.setSelectionRange = (from: number, to: number) => setSelection(from, to);
   field.select = () => setSelection(0, value.length);

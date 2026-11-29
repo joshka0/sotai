@@ -53,6 +53,7 @@ export function rehypeAssignNoteIds(cursor: NoteIdCursor | undefined) {
       // A foldable callout (`> [!faq]-`) is a <details>, any other a <div> (shared/ofm/remark.ts).
       const isCallout = (node.tagName === 'div' || node.tagName === 'details') && typeof node.properties?.dataAlert === 'string';
       const isTask = node.tagName === 'li' && hasClass(node, 'task-list-item');
+
       if (!isCallout && !isTask) return;
 
       node.properties = { ...node.properties, dataNoteIndex: String(cursor.index) };

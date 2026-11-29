@@ -58,6 +58,7 @@ export class PagetreeWidget extends WidgetType {
 
     wrap.addEventListener('mousedown', (event) => {
       if (event.button !== 0) return;
+
       if ((event.target as HTMLElement).closest('a')) return; // let links work
       event.preventDefault();
       revealSource(view, wrap);
@@ -68,6 +69,7 @@ export class PagetreeWidget extends WidgetType {
 
   destroy(dom: HTMLElement): void {
     const host = dom.querySelector<HTMLElement>('.cm-md-pagetree__host');
+
     if (host) unmountReact(host);
   }
 }

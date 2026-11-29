@@ -1,0 +1,14 @@
+{
+  "spaceSettings": {
+    "bar": {
+      "unsaved_other": "{{count}} 项未保存的更改",
+      "saving_other": "正在保存 {{count}} 项更改…",
+      "notSaved": "未保存。您的更改已保留。 {{reason}}",
+      "savedAt": "保存于 {{time}}",
+      "clean": "没有未保存的更改",
+      "discard": "放弃",
+      "savingButton": "正在保存…",
+      "tryAgain": "重试"
+    }
+  }
+}

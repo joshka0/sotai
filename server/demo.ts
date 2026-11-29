@@ -39,7 +39,7 @@
  * Publishing is the deliberate exception (owner's decision 14.10): a demo account
  * that administers a space MAY change its visibility and publish settings
  * (PATCH /api/spaces/:space, PUT /api/spaces/:space/public-settings), so a visitor
- * can see "Publish as website" work. The seed pre-publishes the Folio Handbook.
+ * can see "Publish as website" work. The seed pre-publishes the Sotai Handbook.
  * Whatever a visitor changes is undone by the daily reset. What stays off:
  *   assertNoDemoPublicHostnames  a subdomain or a custom domain cannot be bound to a
  *                                space (400): the shared demo answers only at
@@ -63,6 +63,7 @@ const demoAccountSchema = z.object({
   role: z.string().trim().max(40).default(''),
   description: z.string().trim().max(200).default(''),
 });
+
 const demoAccountsSchema = z.array(demoAccountSchema).max(12);
 
 const TRUTHY = new Set(['1', 'true', 'yes', 'on']);
@@ -74,8 +75,10 @@ export function isDemoMode(): boolean {
 /** FOLIO_DEMO_RESET_HOURS as a positive number, or null when unset/invalid. */
 export function demoResetHours(): number | null {
   const raw = (process.env.FOLIO_DEMO_RESET_HOURS ?? '').trim();
+
   if (!raw) return null;
   const n = Number(raw);
+
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
@@ -88,28 +91,37 @@ export function __resetDemoConfigForTests(): void {
 
 function parseAccounts(raw: string): DemoAccount[] {
   let json = raw;
+
   if (!raw.startsWith('[')) {
     try {
       json = fs.readFileSync(raw, 'utf8');
     } catch {
       console.warn('demo: FOLIO_DEMO_ACCOUNTS is neither a JSON array nor a readable file path; no demo accounts will be offered');
+
       return [];
     }
   }
+
   let data: unknown;
+
   try {
     data = JSON.parse(json);
   } catch {
     console.warn('demo: FOLIO_DEMO_ACCOUNTS is not valid JSON; no demo accounts will be offered');
+
     return [];
   }
+
   const parsed = demoAccountsSchema.safeParse(data);
+
   if (!parsed.success) {
     // Report the shape problem (field path), never the values: they include passwords.
     const where = parsed.error.issues.map((i) => i.path.join('.')).join(', ');
     console.warn(`demo: FOLIO_DEMO_ACCOUNTS is invalid (${where}); no demo accounts will be offered`);
+
     return [];
   }
+
   return parsed.data;
 }
 
@@ -117,8 +129,11 @@ function parseAccounts(raw: string): DemoAccount[] {
 export function getDemoAccounts(): DemoAccount[] {
   if (!isDemoMode()) return [];
   const raw = (process.env.FOLIO_DEMO_ACCOUNTS ?? '').trim();
+
   if (!raw) return [];
+
   if (cache?.raw !== raw) cache = { raw, accounts: parseAccounts(raw) };
+
   return cache.accounts;
 }
 
@@ -128,6 +143,7 @@ export function getDemoAccounts(): DemoAccount[] {
  */
 export function demoInfoFor(signedIn: boolean): DemoInfo | undefined {
   if (!isDemoMode()) return undefined;
+
   return { accounts: signedIn ? [] : getDemoAccounts(), resetHours: demoResetHours() };
 }
 
@@ -135,6 +151,7 @@ export function demoInfoFor(signedIn: boolean): DemoInfo | undefined {
 export function isDemoAccountEmail(email: string): boolean {
   if (!isDemoMode()) return false;
   const e = email.trim().toLowerCase();
+
   return getDemoAccounts().some((a) => a.email.trim().toLowerCase() === e);
 }
 
@@ -159,9 +176,9 @@ export function assertNoDemoPublicHostnames(settings: { subdomain: string | null
   }
 }
 
-/** The `.agent` folder at a space's content root, or its index page. */
+/** The `.agent` folder at a space's content root. Its index file is an ordinary page. */
 function isAgentRootPath(relPath: string): boolean {
-  return relPath === AGENT_FOLDER || relPath === `${AGENT_FOLDER}/index.md` || relPath === `${AGENT_FOLDER}/README.md`;
+  return relPath === AGENT_FOLDER;
 }
 
 /** Refuses (403) removing, moving or renaming the `.agent` folder itself under a shared demo login; its contents stay editable. A no-op outside demo mode and for every non-demo user. */
@@ -175,5 +192,6 @@ const DEFAULT_DEMO_MAX_UPLOAD_MB = 5;
 export function demoMaxUploadBytes(): number | null {
   if (!isDemoMode()) return null;
   const n = Number((process.env.FOLIO_DEMO_MAX_UPLOAD_MB ?? '').trim());
+
   return Math.floor((Number.isFinite(n) && n > 0 ? n : DEFAULT_DEMO_MAX_UPLOAD_MB) * 1024 * 1024);
 }

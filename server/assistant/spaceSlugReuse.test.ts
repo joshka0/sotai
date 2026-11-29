@@ -1,9 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { setUpTestSchema, deleteTestSpace } from '../db/testSchema.js';
-import * as authStore from '../auth/store.js';
-import * as storage from '../storage.js';
-import * as gitSync from '../gitSync.js';
+import * as authStore from '../fixture.js';
+import * as storage from '../fixture.js';
 import { restoreTrashItem } from '../trash/service.js';
 import { query, queryOne } from '../db/pool.js';
 
@@ -24,9 +23,9 @@ describe('assistant analytics and a reused space slug', () => {
     const actor = await authStore.createUser({
       email: `slug-reuse-${label}-${Date.now()}@test.local`,
       name: 'Owner',
-      passwordHash: 'x',
       isAdmin: true,
     });
+
     const space = await storage.createSpace(`Assistant ${label} ${Date.now()}`, actor.id);
     const conversationId = randomUUID();
     await query(`INSERT INTO ai_conversations (id, user_id, title, cursor_agent_id) VALUES ($1, $2, 'q', $3)`, [
@@ -42,43 +41,46 @@ describe('assistant analytics and a reused space slug', () => {
       `INSERT INTO ai_unanswered_questions (id, conversation_id, user_id, space, question, reason) VALUES ($1, $2, $3, $4, 'q', 'no_answer')`,
       [randomUUID(), conversationId, actor.id, space.slug],
     );
+
     return { actor, space, conversationId };
   }
 
   async function spacesOf(conversationId: string) {
     const run = await queryOne<{ space: string | null }>(`SELECT space FROM ai_runs WHERE conversation_id = $1`, [conversationId]);
+
     const report = await queryOne<{ space: string | null }>(
       `SELECT space FROM ai_unanswered_questions WHERE conversation_id = $1`,
       [conversationId],
     );
+
     return { run: run?.space ?? null, report: report?.space ?? null };
   }
 
-  it('detaches the old runs and reports when a NEW space takes the same slug', async () => {
+  it('does not reuse a deleted space slug or attach its old conversations', async () => {
     const { actor, space, conversationId } = await spaceWithAssistantActivity('recreated');
     await storage.deleteSpace(space.slug, actor.id);
     expect(await spacesOf(conversationId)).toEqual({ run: space.slug, report: space.slug }); // deletion keeps them
 
     const again = await storage.createSpace(space.name, actor.id);
+
     try {
-      expect(again.slug).toBe(space.slug);
-      expect(await spacesOf(conversationId)).toEqual({ run: null, report: null });
+      expect(again.slug).not.toBe(space.slug);
+      expect(await spacesOf(conversationId)).toEqual({ run: space.slug, report: space.slug });
     } finally {
-      await gitSync.flushAllPendingSyncs();
       await deleteTestSpace(again.slug);
     }
   });
 
-  it('keeps them when the deleted space itself is restored', async () => {
+  it('keeps historical conversations on the deleted id when a fresh space is restored', async () => {
     const { actor, space, conversationId } = await spaceWithAssistantActivity('restored');
     await storage.deleteSpace(space.slug, actor.id);
     const row = await queryOne<{ id: string }>(`SELECT id FROM trash_items WHERE kind = 'space' AND page_id = $1`, [space.slug]);
     const restored = await restoreTrashItem(actor, row!.id);
+
     try {
-      expect(restored.space).toBe(space.slug);
+      expect(restored.space).not.toBe(space.slug);
       expect(await spacesOf(conversationId)).toEqual({ run: space.slug, report: space.slug });
     } finally {
-      await gitSync.flushAllPendingSyncs();
       await deleteTestSpace(restored.space);
     }
   });

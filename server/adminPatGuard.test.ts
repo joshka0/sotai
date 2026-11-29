@@ -26,18 +26,22 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import * as fastifyCookieModule from '@fastify/cookie';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { ApiTokenScope } from '../shared/contracts.js';
-import * as authStore from './auth/store.js';
+import * as authStore from './fixture.js';
 import { setUpTestSchema, deleteTestSpace } from './db/testSchema.js';
 import { HttpError } from './errors.js';
 import * as session from './auth/session.js';
-import * as storage from './storage.js';
+import * as storage from './fixture.js';
 import * as invites from './invites.js';
 import { registerRoutes } from './routes.js';
 import { registerProtectedAuthRoutes } from './auth/routes.js';
-import { registerAccessRoutes } from './access/routes.js';
 import { registerTrashRoutes } from './trash/routes.js';
 import { registerAssistantAdminRoutes } from './assistant/adminRoutes.js';
-import { __setTrashRootForTests } from './trash/paths.js';
+import { registerInstanceLanguageRoutes } from './instanceLanguageRoutes.js';
+import { registerIntegrationHealthRoutes } from './integrationHealth/routes.js';
+import { getInstanceLanguage } from './instanceLanguage.js';
+import { sessionHeadersFor } from './auth/testSessions.js';
+import { requireIdentity } from './auth/identity.js';
+import { createPersonalToken } from './auth/tokens.js';
 
 interface Case {
   name: string;
@@ -53,7 +57,7 @@ interface Case {
 describe('QA-3 P1: admin endpoints are unreachable via a PAT, whatever its scope', () => {
   let teardownSchema: () => Promise<void>;
   let app: FastifyInstance;
-  let adminCookie: string;
+  let adminHeaders: Record<string, string>;
   let readPat: string;
   let writePat: string;
   let adminId: string;
@@ -62,13 +66,13 @@ describe('QA-3 P1: admin endpoints are unreachable via a PAT, whatever its scope
   let inviteId: string;
   let trashRoot: string;
 
-  async function inject(c: Case, auth: { cookie?: string; pat?: string }) {
+  async function inject(c: Case, auth: { cookie?: Record<string, string>; pat?: string }) {
     return app.inject({
       method: c.method,
       url: c.url(),
       payload: c.payload?.() as Record<string, unknown> | undefined,
       headers: {
-        ...(auth.cookie ? { cookie: auth.cookie } : {}),
+        ...(auth.cookie ?? {}),
         ...(auth.pat ? { authorization: `Bearer ${auth.pat}` } : {}),
       },
     });
@@ -79,43 +83,45 @@ describe('QA-3 P1: admin endpoints are unreachable via a PAT, whatever its scope
 
     // Keep the trash-routes boot backfill away from the machine's real
     // data/.trash (same precedent as server/trash/backfill.test.ts).
-    trashRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'folio-test-patguard-trash-'));
-    __setTrashRootForTests(trashRoot);
+    trashRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'sotai-test-patguard-trash-'));
 
-    const admin = await authStore.createUser({ email: `pat-admin-${Date.now()}@test.local`, name: 'PAT Admin', passwordHash: 'x', isAdmin: true });
-    const target = await authStore.createUser({ email: `pat-target-${Date.now()}@test.local`, name: 'PAT Target', passwordHash: 'x', isAdmin: false });
+    const admin = await authStore.createUser({ email: `pat-admin-${Date.now()}@test.local`, name: 'PAT Admin', isAdmin: true });
+    const target = await authStore.createUser({ email: `pat-target-${Date.now()}@test.local`, name: 'PAT Target', isAdmin: false });
     adminId = admin.id;
     targetId = target.id;
 
-    adminCookie = `${session.SESSION_COOKIE_NAME}=${(await authStore.createSession(admin.id)).token}`;
-    readPat = (await authStore.createApiToken(admin.id, 'read only', ['read'] as ApiTokenScope[])).token;
-    writePat = (await authStore.createApiToken(admin.id, 'read write', ['read', 'write'] as ApiTokenScope[])).token;
+    adminHeaders = await sessionHeadersFor(admin.id);
+    readPat = (await createPersonalToken(admin.id, 'read only', ['read'] as ApiTokenScope[])).token;
+    writePat = (await createPersonalToken(admin.id, 'read write', ['read', 'write'] as ApiTokenScope[])).token;
 
     const created = await storage.createSpace(`PAT Guard ${Date.now()}`, admin.id);
     space = created.slug;
     await authStore.setMembership(space, admin.id, 'admin');
 
     const invite = await invites.createInvite(
-      { memberships: [{ space, role: 'viewer' }], isAdmin: false, expiresInDays: 7, maxUses: 1 },
+      { grants: [{ node: space, role: 'viewer' }], isAdmin: false, email: `pat-invitee-${Date.now()}@test.local`, expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) },
       admin.id,
       'http://localhost:4871',
     );
+
     inviteId = invite.id;
 
     const app_ = Fastify();
     app_.decorateRequest('authUser', null);
     app_.setErrorHandler((err, _request, reply) => {
       if (err instanceof HttpError) return reply.status(err.status).send({ error: err.message });
+
       return reply.status(500).send({ error: err instanceof Error ? err.message : 'internal error' });
     });
     await app_.register(fastifyCookieModule.default);
     await app_.register(async (protectedScope) => {
-      protectedScope.addHook('onRequest', session.requireSession);
+      protectedScope.addHook('onRequest', requireIdentity);
       registerProtectedAuthRoutes(protectedScope);
       registerRoutes(protectedScope);
-      registerAccessRoutes(protectedScope);
       registerTrashRoutes(protectedScope);
       registerAssistantAdminRoutes(protectedScope);
+      registerInstanceLanguageRoutes(protectedScope);
+      registerIntegrationHealthRoutes(protectedScope);
     });
     await app_.ready();
     app = app_;
@@ -136,7 +142,7 @@ describe('QA-3 P1: admin endpoints are unreachable via a PAT, whatever its scope
       name: 'POST /api/invites',
       method: 'POST',
       url: () => '/api/invites',
-      payload: () => ({ memberships: [{ space, role: 'viewer' }], isAdmin: false, expiresInDays: 7, maxUses: 1 }),
+      payload: () => ({ grants: [{ node: space, role: 'viewer' }], isAdmin: false, email: `pat-guard-invitee-${Date.now()}-${Math.random().toString(36).slice(2)}@test.local` }),
       cookieStatus: 201,
       assertUnchanged: async () => {
         // exactly the one seeded in beforeAll — the two PAT calls minted nothing
@@ -145,34 +151,8 @@ describe('QA-3 P1: admin endpoints are unreachable via a PAT, whatever its scope
     },
     { name: 'DELETE /api/invites/:id', method: 'DELETE', url: () => `/api/invites/${inviteId}`, cookieStatus: 200 },
 
-    // --- server/access/routes.ts ------------------------------------------
-    { name: 'GET /api/access/matrix', method: 'GET', url: () => '/api/access/matrix', cookieStatus: 200 },
-    {
-      name: 'POST /api/access/bulk',
-      method: 'POST',
-      url: () => '/api/access/bulk',
-      payload: () => ({ changes: [{ userId: targetId, space, role: 'admin' }] }),
-      cookieStatus: 200,
-      assertUnchanged: async () => {
-        expect(await authStore.getMembershipRole(space, targetId)).toBeUndefined();
-      },
-    },
-    {
-      name: 'PATCH /api/spaces/:space',
-      method: 'PATCH',
-      url: () => `/api/spaces/${space}`,
-      payload: () => ({ visibility: 'instance' }),
-      cookieStatus: 200,
-      assertUnchanged: async () => {
-        expect(await authStore.getSpaceVisibility(space)).toBe('private');
-      },
-    },
-    { name: 'GET /api/spaces/:space/access-log', method: 'GET', url: () => `/api/spaces/${space}/access-log`, cookieStatus: 200 },
-    { name: 'GET /api/users/:id/access', method: 'GET', url: () => `/api/users/${targetId}/access`, cookieStatus: 200 },
-
     // --- server/auth/routes.ts (already guarded — regression cover) --------
     { name: 'GET /api/users', method: 'GET', url: () => '/api/users', cookieStatus: 200 },
-    { name: 'GET /api/spaces/:space/members', method: 'GET', url: () => `/api/spaces/${space}/members`, cookieStatus: 200 },
 
     // --- server/assistant/adminRoutes.ts (analytics over other people's dialogs) ---
     { name: 'GET /api/admin/assistant/access', method: 'GET', url: () => '/api/admin/assistant/access', cookieStatus: 200 },
@@ -185,7 +165,21 @@ describe('QA-3 P1: admin endpoints are unreachable via a PAT, whatever its scope
     { name: 'DELETE /api/admin/assistant/key', method: 'DELETE', url: () => '/api/admin/assistant/key', cookieStatus: 204 },
     { name: 'PUT /api/admin/assistant/key-policy', method: 'PUT', url: () => '/api/admin/assistant/key-policy', payload: () => ({ personalKeysAllowed: true }), cookieStatus: 200 },
 
+    // --- server/instanceLanguageRoutes.ts (the default interface language of the whole instance) ---
+    {
+      name: 'PUT /api/admin/instance-language',
+      method: 'PUT',
+      url: () => '/api/admin/instance-language',
+      payload: () => ({ lang: 'de' }),
+      cookieStatus: 200,
+      assertUnchanged: async () => {
+        expect(await getInstanceLanguage()).toBeNull();
+      },
+    },
+
     // --- server/trash/routes.ts (instance-admin setting) ------------------
+    // ADR 0042: the integration checks are read by an admin's browser session only (H14).
+    { name: 'GET /api/admin/integration-health', method: 'GET', url: () => '/api/admin/integration-health', cookieStatus: 200 },
     { name: 'PUT /api/trash/settings', method: 'PUT', url: () => '/api/trash/settings', payload: () => ({ retentionDays: 30 }), cookieStatus: 200 },
   ];
 
@@ -199,7 +193,7 @@ describe('QA-3 P1: admin endpoints are unreachable via a PAT, whatever its scope
 
       await c.assertUnchanged?.();
 
-      const ok = await inject(c, { cookie: adminCookie });
+      const ok = await inject(c, { cookie: adminHeaders });
       expect(ok.statusCode, `${c.name} via cookie: ${ok.body}`).toBe(c.cookieStatus);
     });
   }

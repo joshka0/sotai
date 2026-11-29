@@ -3,9 +3,9 @@
  * substring index, which is now deleted). Config 'simple' + unaccent (no
  * stemming — DEV-PLAN's explicit, fixed uk/en compromise). Title carries
  * tsvector weight 'A', body 'B' (set at write time in storage.ts), so
- * ts_rank_cd alone already ranks title matches first; pg_trgm's `%`
- * similarity operator on title additionally catches a typo that wouldn't
- * tokenize-match at all. Permission filtering is a JOIN inside the query
+ * ts_rank_cd alone already ranks title matches first; pg_trgm's `<%` word
+ * similarity and `%` similarity on title additionally catch a typo or a
+ * partial word that wouldn't tokenize-match at all. Permission filtering is a JOIN inside the query
  * (EXISTS against space_members, OR the space's own `visibility`), not a
  * post-filter, so an invisible space's rows are never even ranked, let alone
  * returned.
@@ -26,21 +26,22 @@
 import type { PageKind, SearchHit, SearchQueryAst } from '../shared/contracts.js';
 import { isEmptySearchQuery, parseSearchQuery } from '../shared/searchQuery.js';
 import { query } from './db/pool.js';
-import { sqlParam, visiblePagesSql } from './accessSql.js';
+import { sqlParam, visiblePagesSql } from './authorization/visibility.js';
 
 /**
  * Wave 3 (search v2, Obsidian brief): `q` is parsed by shared/searchQuery.ts
  * into words, "phrases", -exclusions and the filters tag:/kind:/status:/in:/prop:
  * (grammar on SearchQueryAst in contracts.ts). All of it is one SQL statement:
  *
- *   words        plainto_tsquery('simple', unaccent(words)) — all words ANDed, exactly as before —
- *                OR a trigram-similar title (the typo net), so a plain-word query behaves as it always did
+ *   words        plainto_tsquery('simple', unaccent(words)) — all words ANDed, the last one also as a prefix
+ *                ("karp" finds "Karpenter"; wordsTsQuery) — OR a trigram-similar title (the typo net: a title word
+ *                like a query word, partial or misspelled), so a plain-word query finds everything it always did
  *   "phrase"     phraseto_tsquery, ANDed with the words (the title net then only stands in for the words)
  *   -word        NOT (tsv @@ the word / the phrase)
  *   tag:a/b      EXISTS page_tags (tag = 'a/b' OR tag LIKE 'a/b/%'), one per tag, so tags AND
  *   kind:/status: equality against a list (OR inside one operator); a page without `status` is 'published'
  *   status:todo  a value outside draft|published|archived (16.10.2026): the front matter `status` as text,
- *                case-insensitive — a vault's own workflow values. Folio's page status of such a page is 'published'
+ *                case-insensitive — a vault's own workflow values. Sotai's page status of such a page is 'published'
  *                (storage.ts validStatus), so `status:published` finds it as well. Same rule in every space; the
  *                public site does not publish front matter, so there it matches nothing
  *   in:folder/   path LIKE 'folder/%' (several: OR)
@@ -62,21 +63,25 @@ interface SearchRow {
 
 /** The grammar in one paragraph, for the MCP tool descriptions (docs/AGENT-API.md has the table). */
 export const SEARCH_GRAMMAR_NOTE =
-  'The query takes words (all must match), "an exact phrase", -excluded words and these filters, ANDed together: tag:name (tag:a also matches a/b), kind:doc|table|board|form|pdf|office|canvas|base, status:draft|published|archived (any other value, e.g. status:todo, matches the front matter status), in:folder/ (path prefix), prop:key=value or prop:key (front matter). A query of filters alone lists the matching pages, most recently changed first.';
+  'The query takes words (all must match), "an exact phrase", -excluded words and these filters, ANDed together: tag:name (tag:a also matches a/b), kind:doc|table|board|form|pdf|office|base, status:draft|published|archived (any other value, e.g. status:todo, matches the front matter status), in:folder/ (path prefix), prop:key=value or prop:key (front matter). A query of filters alone lists the matching pages, most recently changed first.';
 
 export const SEARCH_DEFAULT_LIMIT = 50;
+
 export const SEARCH_MAX_LIMIT = 100;
 
 /** `?limit=` -> 1..100, default 50. */
 export function clampSearchLimit(raw: unknown): number {
   const n = typeof raw === 'number' ? raw : typeof raw === 'string' && raw.trim() !== '' ? Number(raw) : NaN;
+
   if (!Number.isFinite(n)) return SEARCH_DEFAULT_LIMIT;
+
   return Math.min(SEARCH_MAX_LIMIT, Math.max(1, Math.floor(n)));
 }
 
 /** `?offset=` -> a non-negative integer, default 0. */
 export function clampSearchOffset(raw: unknown): number {
   const n = typeof raw === 'number' ? raw : typeof raw === 'string' && raw.trim() !== '' ? Number(raw) : NaN;
+
   return Number.isFinite(n) && n > 0 ? Math.min(Math.floor(n), 1_000_000) : 0;
 }
 
@@ -100,18 +105,46 @@ interface BuiltSearch {
 /** `lower(...)` comparison helpers for `prop:` — `k` and `v` are `$n::text` placeholders. */
 function propCondition(prop: { key: string; value?: string }, params: unknown[]): string {
   const k = `${sqlParam(params, prop.key)}::text`;
+
   if (prop.value === undefined) return `p.frontmatter ? ${k}`;
   const value = prop.value;
   const v = `${sqlParam(params, value)}::text`;
   const field = `(p.frontmatter -> ${k})`;
+
   const alternatives = [
     `lower(p.frontmatter ->> ${k}) = lower(${v})`,
     `EXISTS (SELECT 1 FROM jsonb_array_elements_text(CASE WHEN jsonb_typeof(${field}) = 'array' THEN ${field} ELSE '[]'::jsonb END) pe(val) WHERE lower(pe.val) = lower(${v}))`,
   ];
+
   if (/^-?\d{1,30}(?:\.\d{1,30})?$/.test(value)) alternatives.push(`(jsonb_typeof(${field}) = 'number' AND (p.frontmatter ->> ${k})::numeric = ${v}::numeric)`);
+
   // The index stores a YAML date as an ISO timestamp.
   if (/^\d{4}-\d{2}-\d{2}$/.test(value)) alternatives.push(`(jsonb_typeof(${field}) = 'string' AND (p.frontmatter ->> ${k}) LIKE ${v} || 'T%')`);
+
   return `(${alternatives.join(' OR ')})`;
+}
+
+/** A word the user may still be typing: letters, marks and digits only, so its tsquery lexeme is never empty or syntax. */
+/** A longer word could pass the lexeme size limit of PostgreSQL (2046 bytes) and leave an empty operand. */
+const MAX_PREFIX_CHARS = 100;
+
+const PREFIX_WORD = /^[\p{L}\p{M}\p{Nd}]+$/u;
+
+/**
+ * The tsquery of the plain words, all ANDed. The last word also matches as a prefix ("karp" finds "Karpenter") when it
+ * is only letters and digits; a word with punctuation ("example.com", "well-known") stays whole. The prefix operand is
+ * the text form of a plainto_tsquery, so PostgreSQL does the quoting and no input reaches the tsquery grammar.
+ */
+function wordsTsQuery(words: readonly string[], params: unknown[]): string {
+  const last = words[words.length - 1];
+  const plain = (text: string) => `plainto_tsquery('simple', unaccent(${sqlParam(params, text)}))`;
+
+  if (!PREFIX_WORD.test(last) || last.length > MAX_PREFIX_CHARS) return plain(words.join(' '));
+  // A word that has no lexeme (a lone modifier letter, a symbol that unaccent keeps) gives an empty tsquery: no prefix.
+  const lexeme = plain(last);
+  const prefix = `(CASE WHEN numnode(${lexeme}) > 0 THEN (${lexeme}::text || ':*')::tsquery ELSE ''::tsquery END)`;
+
+  return words.length === 1 ? prefix : `(${plain(words.slice(0, -1).join(' '))} && ${prefix})`;
 }
 
 /**
@@ -124,13 +157,26 @@ function buildSearch(ast: SearchQueryAst, params: unknown[], publicReader: boole
 
   const wordsText = ast.words.join(' ');
   const wordsParam = ast.words.length > 0 ? sqlParam(params, wordsText) : null;
-  const tsWords = wordsParam ? `plainto_tsquery('simple', unaccent(${wordsParam}))` : null;
+  const tsWords = wordsParam ? wordsTsQuery(ast.words, params) : null;
   const tsPhrases = ast.phrases.length > 0 ? ast.phrases.map((ph) => `phraseto_tsquery('simple', unaccent(${sqlParam(params, ph)}))`).join(' && ') : null;
   const positive = tsWords && tsPhrases ? `(${tsWords} && ${tsPhrases})` : (tsWords ?? (tsPhrases ? `(${tsPhrases})` : null));
 
   if (positive) {
-    if (wordsParam && !tsPhrases) conditions.push(`(p.tsv @@ ${positive} OR p.title % ${wordsParam})`);
-    else if (wordsParam && tsPhrases) conditions.push(`(p.tsv @@ ${positive} OR (p.title % ${wordsParam} AND p.tsv @@ (${tsPhrases})))`);
+    // The typo net: a title that is like EVERY word (the words stay ANDed): a title word like the query word (`<%`,
+    // word similarity: also a partial word or one in a long title) or a title like the word as a whole (`%`).
+    // Both operators use the GIN trigram index on the title.
+    const titleNet = wordsParam
+      ? `(${ast.words
+          .map((word) => {
+            const w = sqlParam(params, word);
+
+            return `(${w} <% p.title OR p.title % ${w})`;
+          })
+          .join(' AND ')})`
+      : null;
+
+    if (titleNet && !tsPhrases) conditions.push(`(p.tsv @@ ${positive} OR ${titleNet})`);
+    else if (titleNet && tsPhrases) conditions.push(`(p.tsv @@ ${positive} OR (${titleNet} AND p.tsv @@ (${tsPhrases})))`);
     else conditions.push(`p.tsv @@ ${positive}`);
   }
 
@@ -149,19 +195,39 @@ function buildSearch(ast: SearchQueryAst, params: unknown[], publicReader: boole
 
   if (ast.kinds.length > 0) conditions.push(`p.kind = ANY(${sqlParam(params, ast.kinds)}::text[])`);
   const statusValues = ast.statusValues ?? [];
+
   if (ast.statuses.length > 0 || statusValues.length > 0) {
     const alternatives: string[] = [];
+
     if (ast.statuses.length > 0) alternatives.push(`COALESCE(p.status, 'published') = ANY(${sqlParam(params, ast.statuses)}::text[])`);
+
     // The front matter is not published: an anonymous reader's `status:todo` matches nothing (never every page).
     if (statusValues.length > 0) {
-      alternatives.push(publicReader ? 'false' : `lower(p.frontmatter ->> 'status') = ANY(${sqlParam(params, statusValues.map((v) => v.toLowerCase()))}::text[])`);
+      alternatives.push(
+        publicReader
+          ? 'false'
+          : `lower(p.frontmatter ->> 'status') = ANY(${sqlParam(
+              params,
+              statusValues.map((v) => v.toLowerCase()),
+            )}::text[])`,
+      );
     }
+
     conditions.push(`(${alternatives.join(' OR ')})`);
   }
-  if (ast.pathPrefixes.length > 0) conditions.push(`p.path LIKE ANY(${sqlParam(params, ast.pathPrefixes.map((prefix) => `${escapeLike(prefix)}%`))}::text[])`);
+
+  if (ast.pathPrefixes.length > 0)
+    conditions.push(
+      `p.path LIKE ANY(${sqlParam(
+        params,
+        ast.pathPrefixes.map((prefix) => `${escapeLike(prefix)}%`),
+      )}::text[])`,
+    );
+
   if (!publicReader) for (const prop of ast.props) conditions.push(propCondition(prop, params));
 
-  const rank = [positive ? `ts_rank_cd(p.tsv, ${positive})` : null, wordsParam ? `similarity(p.title, ${wordsParam})` : null].filter(Boolean).join(' + ');
+  const rank = [positive ? `ts_rank_cd(p.tsv, ${positive})` : null, wordsParam ? `word_similarity(${wordsParam}, p.title)` : null].filter(Boolean).join(' + ');
+
   return {
     conditions,
     headlineQuery: positive ?? `''::tsquery`,
@@ -171,12 +237,19 @@ function buildSearch(ast: SearchQueryAst, params: unknown[], publicReader: boole
 
 // ts_headline's default StartSel/StopSel are <b>/</b> (its options string doesn't
 // accept an empty override in this PG version) — SearchHit.snippet is plain text.
-async function runSearch(ast: SearchQueryAst, window: SearchWindow, params: unknown[], publicReader: boolean, access: (params: unknown[]) => string): Promise<SearchHit[]> {
+async function runSearch(
+  ast: SearchQueryAst,
+  window: SearchWindow,
+  params: unknown[],
+  publicReader: boolean,
+  access: (params: unknown[]) => Promise<string>,
+): Promise<SearchHit[]> {
   if (isEmptySearchQuery(ast)) return [];
   const built = buildSearch(ast, params, publicReader);
-  const visible = access(params);
+  const visible = await access(params);
   const limit = sqlParam(params, clampSearchLimit(window.limit));
   const offset = sqlParam(params, clampSearchOffset(window.offset));
+
   const rows = await query<SearchRow>(
     `SELECT p.id, p.space_slug AS space, p.path, p.title, p.kind,
             ts_headline('simple', coalesce(NULLIF(p.plain_text, ''), p.title), ${built.headlineQuery}, ${HEADLINE_OPTIONS}) AS snippet
@@ -186,6 +259,7 @@ async function runSearch(ast: SearchQueryAst, window: SearchWindow, params: unkn
       LIMIT ${limit} OFFSET ${offset}`,
     params,
   );
+
   if (rows.length === 0) return [];
 
   // The hits' tags in one more query (only for the page of results, not for every match).
@@ -196,7 +270,9 @@ async function runSearch(ast: SearchQueryAst, window: SearchWindow, params: unkn
       GROUP BY page_id`,
     [rows.map((r) => r.id)],
   );
+
   const tagsById = new Map(tagRows.map((r) => [r.page_id, r.tags]));
+
   return rows.map((r) => ({
     id: r.id,
     space: r.space,
@@ -209,7 +285,9 @@ async function runSearch(ast: SearchQueryAst, window: SearchWindow, params: unkn
 }
 
 export interface SearchOptions extends SearchWindow {
+  grantedOnly?: boolean;
   userId: string;
+  principal?: { id: string };
   /** Restrict to one space; omit to search every space the caller can see. */
   space?: string;
   /**
@@ -224,10 +302,23 @@ export interface SearchOptions extends SearchWindow {
 export async function searchPages(q: string, options: SearchOptions): Promise<SearchHit[]> {
   const ast = parseSearchQuery(q);
   const params: unknown[] = [];
-  return runSearch(ast, options, params, false, (p) => {
+
+  return runSearch(ast, options, params, false, async (p) => {
     // Templates stay searchable for members (unchanged); only the index reads hide them.
-    const visible = visiblePagesSql('p', { kind: 'user', userId: options.userId, isInstanceAdmin: options.isInstanceAdmin ?? false }, p);
+    const visible = await visiblePagesSql(
+      'p',
+      {
+        kind: 'user',
+        userId: options.userId,
+        isInstanceAdmin: options.isInstanceAdmin ?? false,
+        principal: options.principal,
+        grantedOnly: options.grantedOnly,
+      },
+      p,
+    );
+
     if (options.space === undefined) return visible;
+
     return `${visible}\n        AND p.space_slug = ${sqlParam(p, options.space)}`;
   });
 }
@@ -240,5 +331,5 @@ export async function searchPages(q: string, options: SearchOptions): Promise<Se
  * reader, the same set as publicSites.publicReadablePageIds. No user is involved.
  */
 export async function searchPublicSpace(q: string, space: string, window: SearchWindow = {}): Promise<SearchHit[]> {
-  return runSearch(parseSearchQuery(q), window, [], true, (p) => visiblePagesSql('p', { kind: 'public', space }, p));
+  return runSearch(parseSearchQuery(q), window, [], true, async (p) => await visiblePagesSql('p', { kind: 'public', space }, p));
 }

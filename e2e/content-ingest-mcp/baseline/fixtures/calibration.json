@@ -1,0 +1,128 @@
+{
+  "command": "node e2e/content-ingest-mcp/calibrate.mjs --image ingest-mcp-gate:9bba5bb --source main --out e2e/content-ingest-mcp/artifacts/fixture-calibration-3",
+  "source": "9bba5bb9e75175aaa33fd8493be7b564a6ae8b08",
+  "scope": "fixture calibration only; no transfer tools exercised",
+  "archivePrivacy": [
+    {
+      "privacy": [
+        {
+          "route": "import report",
+          "entries": [
+            {
+              "path": "response",
+              "size": 348,
+              "sha256": "330f88d14edba584a5a35f7ca87ab4523a1ff4380b089730bcf841228c9c5a5d"
+            }
+          ],
+          "leaks": [],
+          "publicMatches": [],
+          "archive": false
+        },
+        {
+          "route": "page export",
+          "entries": [
+            {
+              "path": "response",
+              "size": 27,
+              "sha256": "15e62a8adc1277000502bbc65559aa06559d8cd1eae71cd112b5f7a3aa154540"
+            }
+          ],
+          "leaks": [],
+          "publicMatches": [],
+          "archive": false
+        },
+        {
+          "route": "space export",
+          "entries": [
+            {
+              "path": "response",
+              "size": 817,
+              "sha256": "97cf85c4d57ef30954ee35d44c4ee691f3e8c0f887f028cb1b56a24ee62712b3"
+            },
+            {
+              "path": "response/transfer-specimen.md",
+              "size": 66,
+              "sha256": "e4e992372a82c0dcf2c22e3271ef12d33d313dbc2dcdfc9d4a828ffdc86424f7"
+            },
+            {
+              "path": "response/public-report-specimen/index.md",
+              "size": 97,
+              "sha256": "c7e61311226609b8725fa1720915f90e57dafeb2179f4108300b780e6ffe30f9"
+            },
+            {
+              "path": "response/.folio/.confluence-map.json",
+              "size": 47,
+              "sha256": "10a8f888d2eb8d3965c881bd62a6f4d415a3c3d3b6a0b66cd36e4cff6c3d9c85"
+            }
+          ],
+          "leaks": [],
+          "publicMatches": [
+            "response/public-report-specimen/index.md"
+          ],
+          "archive": true,
+          "publicContentControl": true,
+          "publicSentinelSha256": "40988ff917d598400eb4e0e566befd6f93fc11a64dc3d6636711dffea4a6ff25"
+        }
+      ]
+    }
+  ],
+  "walFull": {
+    "walLimitBytes": 268435456,
+    "hostDiskFill": false,
+    "fill": {
+      "exit": 1,
+      "enospc": true
+    },
+    "databaseFault": {
+      "exit": 2,
+      "enospc": true,
+      "logSha256": "22eb42a1ffb914713f964c468e5209a3d7547d64d2ef63a3e83d42f07233a92d"
+    },
+    "operation": {
+      "writeRefused": true
+    },
+    "postgres": {
+      "running": false,
+      "exit": 1,
+      "oomKilled": false
+    },
+    "recovered": true
+  },
+  "acknowledgedDataSurvived": true,
+  "status": "PASS",
+  "cleanupDone": true,
+  "commands": [
+    {
+      "label": "up",
+      "attempt": 1,
+      "code": 0,
+      "timedOut": false,
+      "elapsedMs": 3744,
+      "uptime": "15:18  up 15 days, 20:45, 2 users, load averages: 38.81 47.78 60.43"
+    },
+    {
+      "label": "replica-up",
+      "attempt": 1,
+      "code": 0,
+      "timedOut": false,
+      "elapsedMs": 1083,
+      "uptime": "15:18  up 15 days, 20:45, 2 users, load averages: 36.56 46.98 60.00"
+    },
+    {
+      "label": "wal-recover-start",
+      "attempt": 1,
+      "code": 0,
+      "timedOut": false,
+      "elapsedMs": 402,
+      "uptime": "15:18  up 15 days, 20:45, 2 users, load averages: 65.37 53.03 62.00"
+    },
+    {
+      "label": "down",
+      "attempt": 1,
+      "code": 0,
+      "timedOut": false,
+      "elapsedMs": 11459,
+      "uptime": "15:18  up 15 days, 20:46, 2 users, load averages: 58.85 52.04 61.55"
+    }
+  ]
+}

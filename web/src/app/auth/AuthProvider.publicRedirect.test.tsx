@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { SessionTestOwner } from '../fk/session/acceptance.steps';
 /**
  * A visitor with no session who opens an internal link (`/s/:space`, `/s/:space/p/:id`) to a
  * PUBLISHED space is sent to the public site's page for it instead of meeting the login wall.
@@ -23,48 +24,57 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const USER: User = { id: 'u1', email: 'ann@folio.local', name: 'Anna Lee', isAdmin: false, createdAt: '2024-01-01T00:00:00.000Z', username: 'ann' };
+const USER: User = { id: 'u1', email: 'ann@sotai.local', name: 'Anna Lee', isAdmin: false, createdAt: '2024-01-01T00:00:00.000Z', username: 'ann' };
 
 function stubApi(options: { user?: User | null; publicSpaces?: string[] }) {
   const fetchMock = vi.fn((input: unknown) => {
     const url = String(input);
+
     const reply = (status: number, body: unknown) =>
       Promise.resolve({ ok: status >= 200 && status < 300, status, statusText: '', json: () => Promise.resolve(body) });
-    if (url === '/api/auth/state') return reply(200, { needsSetup: false, user: options.user ?? null, memberships: {}, google: false });
+
+    if (url === '/api/auth/state') return reply(200, { signIn: { microsoft: false, bootstrap: false }, user: options.user ?? null, memberships: {} });
+
     if (url === '/api/me/stars') return reply(200, { spaces: [], pages: [], emojis: [] });
     const site = /^\/api\/public\/spaces\/([^/?]+)$/.exec(url);
+
     if (site) {
       return options.publicSpaces?.includes(site[1])
-        ? reply(200, { space: site[1], name: site[1], allowDownload: false, allowAssistant: false, mode: 'path', homePageId: null, instanceUrl: 'https://folio.example.com' })
+        ? reply(200, { space: site[1], name: site[1], allowDownload: false, allowAssistant: false, mode: 'path', homePageId: null, instanceUrl: 'https://sotai.example.com' })
         : reply(404, { error: 'not a public site' });
     }
+
     return reply(500, { error: `unexpected ${url}` });
   });
+
   vi.stubGlobal('fetch', fetchMock);
   const probes = () => fetchMock.mock.calls.filter(([url]) => String(url).startsWith('/api/public/')).length;
+
   return { probes };
 }
 
 function Where() {
   const { pathname, search } = useLocation();
+
   return <div data-testid="where">{pathname + search}</div>;
 }
 
 function renderAt(path: string) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
   return render(
-    <QueryClientProvider client={queryClient}>
+    <QueryClientProvider client={queryClient}><SessionTestOwner>
       <MemoryRouter initialEntries={[path]}>
         <AuthProvider>
           <div>the app</div>
         </AuthProvider>
         <Where />
       </MemoryRouter>
-    </QueryClientProvider>,
+    </SessionTestOwner></QueryClientProvider>,
   );
 }
 
-const LOGIN_TITLE = 'Log in to Folio';
+const LOGIN_TITLE = 'Sign in to Sotai';
 
 describe('AuthProvider: anonymous visitor on an internal link', () => {
   it('goes to the public site\'s page when the space is published, keeping the query', async () => {

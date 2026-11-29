@@ -54,6 +54,7 @@ export class DetailsWidget extends WidgetType {
     wrap.className = 'cm-md-block cm-md-details';
     wrap.contentEditable = 'false';
     wrap.title = t('details.editHint');
+
     if (this.startOpen) wrap.classList.add(OPEN_CLASS);
 
     const head = document.createElement('div');
@@ -97,6 +98,7 @@ export class DetailsWidget extends WidgetType {
       // make the decoration give way to the source, which a chevron click
       // must not do.
       event.preventDefault();
+
       if (event.target instanceof Element && event.target.closest('.cm-md-details__chevron')) return;
       revealSource(view, wrap);
     });
@@ -111,14 +113,17 @@ export class DetailsWidget extends WidgetType {
   updateDOM(dom: HTMLElement): boolean {
     const label = dom.querySelector<HTMLElement>('.cm-md-details__label');
     const host = dom.querySelector<HTMLElement>('.cm-md-details__host');
+
     if (!label || !host) return false;
     label.textContent = this.summary || t('details.untitled');
     this.renderBody(host);
+
     return true;
   }
 
   destroy(dom: HTMLElement): void {
     const host = dom.querySelector<HTMLElement>('.cm-md-details__host');
+
     if (host) unmountReact(host);
   }
 

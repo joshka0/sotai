@@ -1,0 +1,21 @@
+{
+  "activity": {
+    "title": "Tegevused",
+    "person": "Isik",
+    "action": "Toiming",
+    "space": "Ruumi tunnus",
+    "page": "Lehe ID",
+    "from": "Alates (UTC)",
+    "to": "Kuni (UTC)",
+    "allPeople": "Kõik inimesed",
+    "apply": "Rakenda",
+    "reset": "Lähtesta",
+    "csv": "Ekspordi CSV",
+    "next": "Edasi",
+    "retry": "Proovi uuesti",
+    "failed": "Tegevusi ei saanud laadida.",
+    "empty": "Sobivaid tegevusi ei ole.",
+    "unknownPerson": "Tundmatu isik",
+    "noTarget": "Siht puudub"
+  }
+}

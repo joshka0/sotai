@@ -109,6 +109,7 @@ describe('copyMembershipsPlan', () => {
     const matrix: Pick<AccessMatrixResponse, 'roles'> = {
       roles: { u1: { source: 'editor' }, u2: { source: 'viewer' } },
     };
+
     const plan = copyMembershipsPlan(matrix, 'source', 'target');
     expect(plan).toEqual(
       expect.arrayContaining([
@@ -123,6 +124,7 @@ describe('copyMembershipsPlan', () => {
     const matrix: Pick<AccessMatrixResponse, 'roles'> = {
       roles: { u1: { source: 'viewer', target: 'admin' }, u2: { source: 'editor', target: 'viewer' } },
     };
+
     const plan = copyMembershipsPlan(matrix, 'source', 'target');
     // u1 already has admin (>= viewer) in target -> skipped
     // u2 has only viewer in target, source grants editor (higher) -> included

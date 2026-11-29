@@ -1,5 +1,5 @@
 /**
- * Round 17 — reading-mode rendering of folio's extended tables.
+ * Round 17 — reading-mode rendering of sotai's extended tables.
  *
  * Two independent rehype passes, both deliberately conservative: anything they
  * cannot make sense of they leave exactly as remark-gfm produced it, so a
@@ -57,6 +57,7 @@ function elementChildren(node: Element): Element[] {
 function addClass(node: Element, className: string): void {
   const properties = (node.properties ??= {});
   const current = properties.className;
+
   if (Array.isArray(current)) current.push(className);
   else if (typeof current === 'string') properties.className = [current, className];
   else properties.className = [className];
@@ -83,9 +84,11 @@ interface TableSource {
  */
 function readTableSource(lines: string[], startLine: number, endLine: number): TableSource | null {
   const block = lines.slice(startLine - 1, endLine);
+
   if (block.length < 2) return null;
 
   let attrs: TableAttrs = { bg: {}, width: {} };
+
   const merge = (next: TableAttrs) => {
     attrs = {
       bg: { ...attrs.bg, ...next.bg },
@@ -99,15 +102,19 @@ function readTableSource(lines: string[], startLine: number, endLine: number): T
   // line between the two is the form we write; none is tolerated on read.
   for (let at = startLine - 2; at >= 0 && at >= startLine - 3; at--) {
     const line = lines[at];
+
     if (line === undefined) break;
+
     if (line.trim() === '') continue;
     const parsed = parseTableAttrLine(line);
+
     if (parsed) merge(parsed);
     break;
   }
 
   const header = splitPipeRow(block[0]);
   const width = header.cells.length;
+
   if (width === 0) return null;
 
   const cells: string[][] = [fitRow(header.cells, width, '')];
@@ -120,10 +127,13 @@ function readTableSource(lines: string[], startLine: number, endLine: number): T
     // next edit, because inside the body it is a visible row to github.
     if (isTableAttrLine(line)) {
       const parsed = parseTableAttrLine(line);
+
       if (parsed) merge(parsed);
       dropped.push(index);
+
       return;
     }
+
     const row = splitPipeRow(line);
     cells.push(fitRow(row.cells, width, ''));
     spanLeft.push(fitRow(row.spanLeft, width, false));
@@ -136,13 +146,16 @@ function readTableSource(lines: string[], startLine: number, endLine: number): T
 function tableRows(table: Element): { head: Element[]; body: Element[] } | null {
   const head: Element[] = [];
   const body: Element[] = [];
+
   for (const section of elementChildren(table)) {
     if (section.tagName === 'thead') head.push(...elementChildren(section).filter((r) => r.tagName === 'tr'));
     else if (section.tagName === 'tbody' || section.tagName === 'tfoot') {
       body.push(...elementChildren(section).filter((r) => r.tagName === 'tr'));
     } else if (section.tagName === 'tr') body.push(section);
   }
+
   if (head.length !== 1) return null;
+
   return { head, body };
 }
 
@@ -153,6 +166,7 @@ function detachRows(table: Element, gone: ReadonlySet<Element>): void {
       (child) => !(child.type === 'element' && gone.has(child)),
     );
   }
+
   table.children = table.children.filter(
     (child) =>
       !(
@@ -166,22 +180,27 @@ function detachRows(table: Element, gone: ReadonlySet<Element>): void {
 export function rehypeTableExtensions() {
   return (tree: Root, file: SourceFile) => {
     const source = typeof file?.value === 'string' ? file.value : '';
+
     if (!source) return;
     const lines = source.split('\n');
 
     visit(tree, 'element', (node) => {
       if (node.tagName !== 'table') return;
       const position = node.position;
+
       if (!position) return;
 
       const rows = tableRows(node);
+
       if (!rows) return;
 
       const read = readTableSource(lines, position.start.line, position.end.line);
+
       if (!read) return;
 
       if (read.dropped.length > 0) {
         const gone = new Set(read.dropped.map((index) => rows.body[index]).filter(Boolean));
+
         if (gone.size !== read.dropped.length) return;
         detachRows(node, gone);
         rows.body = rows.body.filter((row) => !gone.has(row));
@@ -191,8 +210,10 @@ export function rehypeTableExtensions() {
       // not the source this table came from (an indented table, a table inside
       // a blockquote, a parser difference we didn't foresee). Leave it alone.
       const all = [...rows.head, ...rows.body];
+
       if (all.length !== read.cells.length) return;
       const width = read.cells[0].length;
+
       if (all.some((row) => elementChildren(row).length !== width)) return;
 
       applyLayout(node, all, read, width);
@@ -209,13 +230,17 @@ function applyLayout(table: Element, rows: Element[], read: TableSource, width: 
 
     cells.forEach((cell, c) => {
       const box = layout.grid[r]?.[c];
+
       if (!box) return;
+
       if (box.row !== r || box.col !== c) return; // covered by a merge
 
       if (box.colSpan > 1) (cell.properties ??= {}).colSpan = box.colSpan;
+
       if (box.rowSpan > 1) (cell.properties ??= {}).rowSpan = box.rowSpan;
 
       const token = read.attrs.bg[cellKey(r - 1, c)];
+
       if (token) addClass(cell, bgClass(token));
       kept.push(cell);
     });
@@ -224,9 +249,11 @@ function applyLayout(table: Element, rows: Element[], read: TableSource, width: 
   });
 
   applyWidths(table, read.attrs, width);
-  if (read.attrs.layout === 'columns') addClass(table, 'folio-layout-columns');
+
+  if (read.attrs.layout === 'columns') addClass(table, 'sotai-layout-columns');
+
   if (read.attrs.display && read.attrs.display !== 'narrow') {
-    addClass(table, `folio-table-display-${read.attrs.display}`);
+    addClass(table, `sotai-table-display-${read.attrs.display}`);
   }
 }
 
@@ -242,15 +269,18 @@ function applyWidths(table: Element, attrs: TableAttrs, width: number): void {
   const widths = Object.entries(attrs.width)
     .map(([col, value]) => [Number(col) - 1, value] as const)
     .filter(([col]) => col >= 0 && col < width);
+
   if (widths.length === 0) return;
 
   const map = new Map(widths);
+
   const group: Element = {
     type: 'element',
     tagName: 'colgroup',
     properties: {},
     children: Array.from({ length: width }, (_, col): ElementContent => {
       const value = map.get(col);
+
       return {
         type: 'element',
         tagName: 'col',
@@ -259,13 +289,15 @@ function applyWidths(table: Element, attrs: TableAttrs, width: number): void {
       };
     }),
   };
+
   table.children.unshift(group);
-  addClass(table, 'folio-table-sized');
+  addClass(table, 'sotai-table-sized');
+
   if (
     widths.length === width &&
     widths.every(([, value]) => /^\d{1,4}px$/.test(value))
   ) {
-    addClass(table, 'folio-table-pixel-sized');
+    addClass(table, 'sotai-table-pixel-sized');
   }
 }
 
@@ -302,10 +334,12 @@ function taskDepth(spaces: string): number {
 /** Split a cell's inline children into lines at every `<br>`. */
 function splitLines(children: ElementContent[]): ElementContent[][] {
   const lines: ElementContent[][] = [[]];
+
   for (const child of children) {
     if (isElement(child, 'br')) lines.push([]);
     else lines[lines.length - 1].push(child);
   }
+
   return lines;
 }
 
@@ -319,9 +353,11 @@ function splitLines(children: ElementContent[]): ElementContent[][] {
  */
 function markerWidth(raw: string, line: CellLine): number {
   const segment = splitCellBreaks(raw)[0] ?? raw;
+
   // Marker alone in this text node: the item's content is in the nodes after it.
   if (line.text === '') return segment.length;
   const at = segment.indexOf(line.text);
+
   return at < 0 ? -1 : at;
 }
 
@@ -336,18 +372,23 @@ function readLine(nodes: ElementContent[]): RenderLine {
   const value = text?.value ?? '';
 
   const task = TASK.exec(value);
+
   if (task) {
     text!.value = value.slice(task[0].length);
+
     return { kind: 'task', depth: taskDepth(task[1]), checked: task[2] !== ' ', content: nodes };
   }
 
   const plain: RenderLine = { kind: 'text', depth: 0, checked: false, content: nodes };
   const [line] = parseCellLines(value);
+
   if (!line?.marker) return plain;
   const width = markerWidth(value, line);
+
   if (width < 0) return plain;
 
   text!.value = value.slice(width);
+
   return {
     kind: line.marker === 'ol' ? 'ordered' : 'bullet',
     depth: line.depth,
@@ -358,6 +399,7 @@ function readLine(nodes: ElementContent[]): RenderLine {
 
 function listItem(line: RenderLine): Element {
   const children: ElementContent[] = [...line.content];
+
   if (line.kind === 'task') {
     children.unshift({
       type: 'element',
@@ -366,6 +408,7 @@ function listItem(line: RenderLine): Element {
       children: [],
     });
   }
+
   return { type: 'element', tagName: 'li', properties: {}, children };
 }
 
@@ -377,6 +420,7 @@ function listItem(line: RenderLine): Element {
  */
 function buildList(lines: RenderLine[], at: number, level: number): { node: Element; next: number } {
   const ordered = lines[at].kind === 'ordered';
+
   const list: Element = {
     type: 'element',
     tagName: ordered ? 'ol' : 'ul',
@@ -385,20 +429,24 @@ function buildList(lines: RenderLine[], at: number, level: number): { node: Elem
   };
 
   let index = at;
+
   while (index < lines.length && lines[index].kind !== 'text' && lines[index].depth >= level) {
     if (lines[index].depth > level) {
       const nested = buildList(lines, index, lines[index].depth);
       const previous = list.children[list.children.length - 1];
+
       if (previous?.type === 'element') previous.children.push(nested.node);
       else list.children.push(nested.node);
       index = nested.next;
       continue;
     }
+
     // A different marker at the same level starts a new list of its own.
     if ((lines[index].kind === 'ordered') !== ordered) break;
     list.children.push(listItem(lines[index]));
     index++;
   }
+
   return { node: list, next: index };
 }
 
@@ -407,9 +455,11 @@ export function rehypeCellLists() {
     visit(tree, 'element', (node) => {
       if (node.tagName !== 'td' && node.tagName !== 'th') return;
       const raw = splitLines(node.children);
+
       if (raw.length < 1) return;
 
       const lines = raw.map(readLine);
+
       if (!lines.some((line) => line.kind !== 'text')) return; // nothing to build
 
       // Paragraph lines and lists come out in the order they were written —
@@ -417,24 +467,30 @@ export function rehypeCellLists() {
       // conclusion" is what a Confluence card cell usually is.
       const out: ElementContent[] = [];
       let index = 0;
+
       while (index < lines.length) {
         if (lines[index].kind === 'text') {
           if (lines[index].content.length > 0) {
             // Between two paragraph lines the `<br>` IS the line break. After
             // a list it would be a second one — `</ul>` already ended the line.
             const last = out[out.length - 1];
+
             if (out.length > 0 && !isElement(last, 'ul') && !isElement(last, 'ol')) {
               out.push({ type: 'element', tagName: 'br', properties: {}, children: [] });
             }
+
             out.push(...lines[index].content);
           }
+
           index++;
           continue;
         }
+
         const { node: list, next } = buildList(lines, index, lines[index].depth);
         out.push(list);
         index = next;
       }
+
       node.children = out;
     });
   };

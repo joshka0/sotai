@@ -1,4 +1,7 @@
+import { QueryClient } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ownerKey } from './ownership';
+import { installSession } from '../fk/session/unauthorized';
 import type { CreatePageBody, PageMeta } from '@shared/contracts';
 
 const createPage = vi.fn<(body: CreatePageBody) => Promise<PageMeta>>();
@@ -13,6 +16,7 @@ vi.mock('../api', () => {
       super(message);
     }
   }
+
   return { ApiError, api: { createPage: (body: CreatePageBody) => createPage(body) } };
 });
 
@@ -30,10 +34,10 @@ import { resetDirtyDocsForTests } from './dirtyDocs';
 import { onLocalPageSynced } from './events';
 import { createLocalPage, getLocalPage, listLocalPages, resetLocalPagesForTests, type LocalPage } from './localPages';
 import { registerOpenSession, resetOpenSessionsForTests } from './openSessions';
-import { requestSync, resetSyncEngineForTests, retryLocalPage } from './syncEngine';
+import { requestSync, resetSyncEngineForTests, retryLocalPage, startSyncEngine } from './syncEngine';
 
 const meta = (body: CreatePageBody, path: string): PageMeta => ({
-  id: body.id!,
+  id: body.retryKey!,
   space: body.space,
   path,
   kind: body.kind ?? 'doc',
@@ -43,20 +47,31 @@ const meta = (body: CreatePageBody, path: string): PageMeta => ({
   updatedAt: '2026-09-29T00:00:00.000Z',
 });
 
+let client: QueryClient;
+
+let stop = async () => {};
+
+beforeEach(() => { installSession({ instance: 'browser-fixture', generation: 1 }, () => {}, 'owner'); });
+
 beforeEach(() => {
+  vi.stubGlobal('location', new URL('http://example.com'));
+  vi.stubGlobal('history', { replaceState: vi.fn(), state: null });
+  vi.stubGlobal('window', { dispatchEvent: vi.fn() });
   createPage.mockReset();
   clearPersistedState.mockClear();
   resetOpenSessionsForTests();
-  resetLocalPagesForTests(memoryStore<LocalPage>((page) => page.id));
-  resetDirtyDocsForTests(memoryStore((doc) => doc.pageId));
+  resetLocalPagesForTests(memoryStore<LocalPage>((page) => ownerKey(page.ownerId, page.id)));
+  resetDirtyDocsForTests(memoryStore((doc) => ownerKey(doc.ownerId, doc.pageId)));
   resetSyncEngineForTests();
   resetConnectivityForTests();
+  client = new QueryClient();
+  stop = startSyncEngine(client);
 });
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(async () => { await stop(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe('the sync engine', () => {
-  it('creates the page on the server under the id it already has, with its Yjs state', async () => {
+  it('sends the device id as a retry key with its Yjs state', async () => {
     const page = await createLocalPage({ space: 's', parentPath: 'notes', title: 'Plan', kind: 'doc' });
     createPage.mockImplementation(async (body) => meta(body, 'notes/plan.md'));
     const synced: string[] = [];
@@ -66,7 +81,7 @@ describe('the sync engine', () => {
 
     expect(createPage).toHaveBeenCalledTimes(1);
     const body = createPage.mock.calls[0][0];
-    expect(body).toMatchObject({ id: page.id, space: 's', parentPath: 'notes', title: 'Plan', kind: 'doc' });
+    expect(body).toMatchObject({ retryKey: page.id, space: 's', parentPath: 'notes', title: 'Plan', kind: 'doc' });
     expect(typeof body.ydocState).toBe('string');
     expect(body.ydocState!.length).toBeGreaterThan(0);
     expect(listLocalPages()).toEqual([]);
@@ -78,11 +93,11 @@ describe('the sync engine', () => {
     const child = await createLocalPage({ space: 's', parentPath: parent.path.replace(/\.md$/, ''), title: 'Child', kind: 'board' });
     expect(child.parentId).toBe(parent.id);
     // The server picks its own (transliterated) file name for the parent.
-    createPage.mockImplementation(async (body) => meta(body, body.id === parent.id ? 'batko.md' : 'batko/dytyna.excalidraw.svg'));
+    createPage.mockImplementation(async (body) => meta(body, body.retryKey === parent.id ? 'batko.md' : 'batko/dytyna.excalidraw.svg'));
 
     await requestSync();
 
-    expect(createPage.mock.calls.map(([body]) => body.id)).toEqual([parent.id, child.id]);
+    expect(createPage.mock.calls.map(([body]) => body.retryKey)).toEqual([parent.id, child.id]);
     expect(createPage.mock.calls[1][0].parentPath).toBe('batko');
     expect(listLocalPages()).toEqual([]);
   });
@@ -114,7 +129,8 @@ describe('the sync engine', () => {
     const refused = await createLocalPage({ space: 's', parentPath: '', title: 'No', kind: 'doc' });
     const fine = await createLocalPage({ space: 's', parentPath: '', title: 'Yes', kind: 'doc' });
     createPage.mockImplementation(async (body) => {
-      if (body.id === refused.id) throw new ApiError(403, 'forbidden');
+      if (body.retryKey === refused.id) throw new ApiError(403, 'forbidden');
+
       return meta(body, 'yes.md');
     });
 
@@ -130,7 +146,7 @@ describe('the sync engine', () => {
 
     // …only when the author asks.
     createPage.mockImplementation(async (body) => meta(body, 'no.md'));
-    await retryLocalPage(refused.id);
+    await retryLocalPage(refused.id, client);
     expect(listLocalPages()).toEqual([]);
   });
 

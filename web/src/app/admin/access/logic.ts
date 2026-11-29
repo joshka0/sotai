@@ -23,8 +23,10 @@ export type MatrixCellState =
 /** `explicitRole` is `roles[userId]?.[space.slug]` — undefined when there's no row in space_members. */
 export function matrixCellState(space: Pick<AccessMatrixSpace, 'visibility'>, explicitRole: SpaceRole | undefined): MatrixCellState {
   if (explicitRole) return { kind: 'explicit', role: explicitRole };
+
   // 'public' gives every active user the same implicit viewer role 'instance' does (anonymous visitors on top of it).
   if (spaceOpenToInstance(space.visibility)) return { kind: 'implicit-viewer' };
+
   return { kind: 'none' };
 }
 
@@ -48,6 +50,7 @@ export interface ChipSummary {
 export function chipsForUser(roles: Record<string, SpaceRole> | undefined, max = 3): ChipSummary {
   const entries = Object.entries(roles ?? {}).map(([space, role]) => ({ space, role }));
   entries.sort((a, b) => a.space.localeCompare(b.space));
+
   return { shown: entries.slice(0, max), overflowCount: Math.max(0, entries.length - max) };
 }
 
@@ -83,9 +86,11 @@ export function nextVisibilityOnToggle(visibility: SpaceVisibility | undefined):
 
 /** Tailwind classes of the badge: grey private, blue instance-wide, green public. */
 export function visibilityBadgeClass(visibility: SpaceVisibility | undefined): string {
-  if (visibility === 'public') return 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300';
-  if (visibility === 'instance') return 'bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-blue-950/40 dark:text-blue-300';
-  return 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300';
+  if (visibility === 'public') return 'bg-success-muted text-success hover:bg-success-muted dark:bg-success-muted dark:text-success';
+
+  if (visibility === 'instance') return 'bg-accent-muted text-accent hover:bg-accent-muted dark:bg-accent-muted dark:text-accent';
+
+  return 'bg-surface-muted text-muted hover:bg-surface-muted dark:bg-surface-muted dark:text-muted';
 }
 
 // ---------------------------------------------------------------------------
@@ -108,13 +113,17 @@ export function usersLosingAccessOnPrivate(matrix: Pick<AccessMatrixResponse, 'u
 
 export function matchesUserQuery(user: Pick<AccessMatrixUser, 'name' | 'email'>, query: string): boolean {
   const q = query.trim().toLowerCase();
+
   if (!q) return true;
+
   return user.name.toLowerCase().includes(q) || user.email.toLowerCase().includes(q);
 }
 
 export function matchesSpaceQuery(space: Pick<AccessMatrixSpace, 'name' | 'slug'>, query: string): boolean {
   const q = query.trim().toLowerCase();
+
   if (!q) return true;
+
   return space.name.toLowerCase().includes(q) || space.slug.toLowerCase().includes(q);
 }
 
@@ -135,13 +144,17 @@ export function copyMembershipsPlan(
   targetSpace: string,
 ): { userId: string; space: string; role: SpaceRole }[] {
   const plan: { userId: string; space: string; role: SpaceRole }[] = [];
+
   for (const [userId, spaces] of Object.entries(matrix.roles)) {
     const sourceRole = spaces[sourceSpace];
+
     if (!sourceRole) continue;
     const targetRole = spaces[targetSpace];
+
     if (targetRole && ROLE_RANK[targetRole] >= ROLE_RANK[sourceRole]) continue;
     plan.push({ userId, space: targetSpace, role: sourceRole });
   }
+
   return plan;
 }
 
@@ -159,18 +172,27 @@ type Translate = (key: string, options?: Record<string, unknown>) => string;
  */
 export function accessLogDetail(entry: Pick<AccessLogEntry, 'action' | 'meta'>, t: Translate): string | null {
   const { meta } = entry;
+
   if (entry.action === 'space.visibility') {
     const v = meta.visibility;
+
     return v === 'public' || v === 'instance' || v === 'private' ? ` → ${t(visibilityLabelKey(v))}` : null;
   }
+
   if (entry.action === 'space.public_settings') {
     const state = (on: boolean) => t(on ? 'access.log.settingOn' : 'access.log.settingOff');
     const parts: string[] = [];
+
     if (typeof meta.allowDownload === 'boolean') parts.push(t('access.log.settingDownload', { state: state(meta.allowDownload) }));
+
     if (typeof meta.allowAssistant === 'boolean') parts.push(t('access.log.settingAssistant', { state: state(meta.allowAssistant) }));
+
     if (typeof meta.subdomain === 'string' && meta.subdomain) parts.push(t('access.log.settingSubdomain', { value: meta.subdomain }));
+
     if (typeof meta.domain === 'string' && meta.domain) parts.push(t('access.log.settingDomain', { value: meta.domain }));
+
     return parts.length > 0 ? ` (${parts.join(', ')})` : null;
   }
+
   return typeof meta.role === 'string' ? ` → ${meta.role}` : null;
 }

@@ -59,8 +59,8 @@ const { PageEditor } = await import('./index');
 // exercised in pin-toolbar-hotkey.dom.test.ts, on the same channel.
 const { toggleToolbarPinned, toolbarHotkeyLabel, toolbarPinnedNow } = await import('./pin-toolbar');
 
-const MODE_KEY = 'folio.editor.mode';
-const TOOLBAR_KEY = 'folio.editor.toolbar';
+const MODE_KEY = 'sotai.editor.mode';
+const TOOLBAR_KEY = 'sotai.editor.toolbar';
 
 beforeAll(() => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -94,7 +94,7 @@ afterEach(() => {
     act(() => root.unmount());
     container.remove();
   }
-  document.querySelectorAll('.folio-tablemenu').forEach((menu) => menu.remove());
+  document.querySelectorAll('.sotai-tablemenu').forEach((menu) => menu.remove());
   delete (window as { matchMedia?: unknown }).matchMedia;
   localStorage.clear();
   collab.status = 'connected';
@@ -103,7 +103,7 @@ afterEach(() => {
 });
 
 function mount(
-  props: { readOnly?: boolean; chromeStart?: boolean; mode?: EditorMode; title?: string; lightFootprint?: boolean; slots?: boolean | 'by-mode' } = {},
+  props: { readOnly?: boolean; chromeStart?: boolean; mode?: EditorMode; title?: string; slots?: boolean | 'by-mode' } = {},
 ): HTMLElement {
   const container = document.createElement('div');
   document.body.append(container);
@@ -120,7 +120,6 @@ function mount(
           space="eng"
           pagePath="a/b.md"
           title={props.title}
-          lightFootprint={props.lightFootprint}
           collabUrl="ws://localhost/collab"
           readOnly={props.readOnly}
           defaultMode={props.mode}
@@ -143,16 +142,16 @@ function mount(
 }
 
 const modeButtons = (container: HTMLElement): HTMLButtonElement[] =>
-  Array.from(container.querySelectorAll<HTMLButtonElement>('.folio-editor__mode'));
+  Array.from(container.querySelectorAll<HTMLButtonElement>('[role="radio"]'));
 
 const panelToggle = (container: HTMLElement): HTMLButtonElement | null =>
-  container.querySelector<HTMLButtonElement>('.folio-editor__panel-toggle');
+  container.querySelector<HTMLButtonElement>('.sotai-editor__panel-toggle');
 
 const statusBadge = (container: HTMLElement): HTMLElement | null =>
-  container.querySelector<HTMLElement>('.folio-editor__status');
+  container.querySelector<HTMLElement>('.sotai-editor__status');
 
 const activeMode = (container: HTMLElement): string | null =>
-  modeButtons(container).find((button) => button.getAttribute('aria-pressed') === 'true')?.textContent ?? null;
+  modeButtons(container).find((button) => button.getAttribute('aria-checked') === 'true')?.textContent ?? null;
 
 /**
  * The on-open title repair (docs-as-code compatibility test, 14.10.2026): a
@@ -182,20 +181,14 @@ describe('PageEditor title repair on open', () => {
     expect(session.ytext.toString()).toBe('\n# Tabs\n\nBody.\n');
   });
 
-  it('inserts nothing in a light-footprint space', () => {
-    const session = liveSession('Body without a heading.\n');
-    collab.session = session;
-    const container = mount({ mode: 'live', title: 'Page', lightFootprint: true });
-    expect(container.querySelector('.cm-editor')).not.toBeNull();
-    expect(session.ytext.toString()).toBe('Body without a heading.\n');
-  });
+
 });
 
 describe('PageEditor mode', () => {
   it('opens a page in reading mode when the reader has never chosen', () => {
     const container = mount();
 
-    expect(container.querySelector('.folio-editor')?.getAttribute('data-mode')).toBe('reading');
+    expect(container.querySelector('.sotai-editor')?.getAttribute('data-mode')).toBe('reading');
     expect(activeMode(container)).toBe('Reading');
     expect(container.querySelector('.mock-markdown')?.textContent).toBe('# Page body');
   });
@@ -206,14 +199,14 @@ describe('PageEditor mode', () => {
     localStorage.setItem(MODE_KEY, 'source');
     const container = mount();
 
-    expect(container.querySelector('.folio-editor')?.getAttribute('data-mode')).toBe('reading');
+    expect(container.querySelector('.sotai-editor')?.getAttribute('data-mode')).toBe('reading');
     expect(activeMode(container)).toBe('Reading');
     expect(container.querySelector('.mock-markdown')?.textContent).toBe('# Page body');
   });
 
   it('ignores a stored value that is not a mode', () => {
     localStorage.setItem(MODE_KEY, 'wysiwyg');
-    expect(mount().querySelector('.folio-editor')?.getAttribute('data-mode')).toBe('reading');
+    expect(mount().querySelector('.sotai-editor')?.getAttribute('data-mode')).toBe('reading');
   });
 
   it('lists the modes reading first, then live, then source', () => {
@@ -230,14 +223,14 @@ describe('PageEditor mode', () => {
 
     act(() => modeButtons(container)[1].click());
 
-    expect(container.querySelector('.folio-editor')?.getAttribute('data-mode')).toBe('live');
+    expect(container.querySelector('.sotai-editor')?.getAttribute('data-mode')).toBe('live');
     // Nothing was written: the next page opens in reading again.
     expect(localStorage.getItem(MODE_KEY)).toBeNull();
   });
 
   it('keeps the outer share-page scroll when the inner reader is not the real scroller', () => {
     const container = mount();
-    const reading = container.querySelector<HTMLElement>('.folio-editor__reading')!;
+    const reading = container.querySelector<HTMLElement>('.sotai-editor__reading')!;
 
     container.style.overflowY = 'auto';
     reading.style.overflowY = 'auto';
@@ -260,7 +253,7 @@ describe('PageEditor mode', () => {
     const container = mount({ readOnly: true });
 
     expect(modeButtons(container)).toHaveLength(0);
-    expect(container.querySelector('.folio-editor__readonly')).not.toBeNull();
+    expect(container.querySelector('.sotai-editor__readonly')).not.toBeNull();
   });
 });
 
@@ -272,9 +265,9 @@ describe('PageEditor mode', () => {
  */
 describe('PageEditor mode switch on a phone', () => {
   const menuButton = (container: HTMLElement): HTMLButtonElement | null =>
-    container.querySelector<HTMLButtonElement>('.folio-editor__mode-menu');
+    container.querySelector<HTMLButtonElement>('.sotai-editor__mode-menu');
   const menuItems = (): HTMLButtonElement[] =>
-    Array.from(document.querySelectorAll<HTMLButtonElement>('.folio-tablemenu__item'));
+    Array.from(document.querySelectorAll<HTMLButtonElement>('.sotai-tablemenu__item'));
 
   const openMenuFrom = (container: HTMLElement): void => {
     act(() => menuButton(container)!.click());
@@ -327,7 +320,7 @@ describe('PageEditor mode switch on a phone', () => {
     openMenuFrom(container);
     act(() => menuItems()[2].click());
 
-    expect(container.querySelector('.folio-editor')?.getAttribute('data-mode')).toBe('source');
+    expect(container.querySelector('.sotai-editor')?.getAttribute('data-mode')).toBe('source');
     expect(localStorage.getItem(MODE_KEY)).toBeNull(); // the choice lives on this page only
     expect(menuButton(container)?.textContent).toBe('Source');
     // The menu closes on its way out; nothing is left hanging over the page.
@@ -415,7 +408,7 @@ describe('PageEditor mode switch on a phone', () => {
     act(() => entry.root.unmount());
     entry.container.remove();
 
-    expect(document.querySelector('.folio-tablemenu')).toBeNull();
+    expect(document.querySelector('.sotai-tablemenu')).toBeNull();
   });
 
   it('still leaves room for the chrome-start slot beside it', () => {
@@ -426,7 +419,7 @@ describe('PageEditor mode switch on a phone', () => {
     // their place on the row instead of being pushed off by the switch. Round 27
     // took the badge's words away, so what is checked is its accessible name —
     // the dot is still there and still says which state it is in.
-    expect(container.querySelector('.folio-editor__chrome-start')).not.toBeNull();
+    expect(container.querySelector('.sotai-editor__chrome-start')).not.toBeNull();
     expect(statusBadge(container)?.getAttribute('aria-label')).toContain('connected');
     expect(menuButton(container)).not.toBeNull();
     // And the round-27 button fits beside it rather than pushing anything off.
@@ -438,15 +431,15 @@ describe('PageEditor mode switch on a phone', () => {
     const container = mount({ readOnly: true });
 
     expect(menuButton(container)).toBeNull();
-    expect(container.querySelector('.folio-editor__readonly')).not.toBeNull();
+    expect(container.querySelector('.sotai-editor__readonly')).not.toBeNull();
   });
 });
 
 describe('PageEditor chrome-lead and below-chrome slots', () => {
   it('shows the lead first in the chrome row and the body right under it, in reading mode', () => {
     const container = mount({ slots: true });
-    const chrome = container.querySelector('.folio-editor__chrome')!;
-    const lead = chrome.querySelector('.folio-editor__chrome-lead');
+    const chrome = container.querySelector('.sotai-editor__chrome')!;
+    const lead = chrome.querySelector('.sotai-editor__chrome-lead');
     expect(lead?.textContent).toBe('Properties (2)');
     expect(chrome.firstElementChild).toBe(lead);
     expect(chrome.nextElementSibling?.getAttribute('data-testid')).toBe('below');
@@ -455,18 +448,18 @@ describe('PageEditor chrome-lead and below-chrome slots', () => {
   it('keeps the lead beside chrome-start when editing, and renders nothing without them', () => {
     const container = mount({ slots: true, chromeStart: true });
     act(() => modeButtons(container)[1].click());
-    const chrome = container.querySelector('.folio-editor__chrome')!;
-    expect(chrome.querySelector('.folio-editor__chrome-lead')).not.toBeNull();
-    expect(chrome.querySelector('.folio-editor__chrome-start')).not.toBeNull();
-    expect(mount().querySelector('.folio-editor__chrome-lead')).toBeNull();
+    const chrome = container.querySelector('.sotai-editor__chrome')!;
+    expect(chrome.querySelector('.sotai-editor__chrome-lead')).not.toBeNull();
+    expect(chrome.querySelector('.sotai-editor__chrome-start')).not.toBeNull();
+    expect(mount().querySelector('.sotai-editor__chrome-lead')).toBeNull();
   });
 
   it('hands the current mode to slots given as functions (the properties are read-only in reading)', () => {
     const container = mount({ slots: 'by-mode' });
-    expect(container.querySelector('.folio-editor__chrome-lead')?.textContent).toBe('Lead in reading');
+    expect(container.querySelector('.sotai-editor__chrome-lead')?.textContent).toBe('Lead in reading');
     expect(container.querySelector('[data-testid="below"]')?.textContent).toBe('Body in reading');
     act(() => modeButtons(container)[1].click());
-    expect(container.querySelector('.folio-editor__chrome-lead')?.textContent).toBe('Lead in live');
+    expect(container.querySelector('.sotai-editor__chrome-lead')?.textContent).toBe('Lead in live');
     expect(container.querySelector('[data-testid="below"]')?.textContent).toBe('Body in live');
     act(() => modeButtons(container)[2].click());
     expect(container.querySelector('[data-testid="below"]')?.textContent).toBe('Body in source');
@@ -477,7 +470,7 @@ describe('PageEditor chrome-start slot', () => {
   it('is left out entirely in reading mode', () => {
     const container = mount({ chromeStart: true });
 
-    expect(container.querySelector('.folio-editor__chrome-start')).toBeNull();
+    expect(container.querySelector('.sotai-editor__chrome-start')).toBeNull();
     expect(container.textContent).not.toContain('Add a cover');
   });
 
@@ -486,14 +479,14 @@ describe('PageEditor chrome-start slot', () => {
 
     act(() => modeButtons(container)[1].click());
 
-    expect(container.querySelector('.folio-editor__chrome-start')).not.toBeNull();
+    expect(container.querySelector('.sotai-editor__chrome-start')).not.toBeNull();
     expect(container.textContent).toContain('Add a cover');
   });
 
   it('stays hidden for a read-only page, which is always reading', () => {
     const container = mount({ chromeStart: true, readOnly: true });
 
-    expect(container.querySelector('.folio-editor__chrome-start')).toBeNull();
+    expect(container.querySelector('.sotai-editor__chrome-start')).toBeNull();
   });
 });
 
@@ -507,11 +500,11 @@ describe('PageEditor command-panel button', () => {
   it('stands beside the mode switch, not inside the editor', () => {
     const container = mount({ mode: 'live' });
 
-    const row = container.querySelector('.folio-editor__chrome')!;
+    const row = container.querySelector('.sotai-editor__chrome')!;
     expect(panelToggle(container)).not.toBeNull();
     expect(row.contains(panelToggle(container))).toBe(true);
     // Adjacent to the switch, which is what "a button next to the mode" asked for.
-    expect(panelToggle(container)!.nextElementSibling).toBe(row.querySelector('.folio-editor__modes'));
+    expect(panelToggle(container)!.nextElementSibling).toBe(row.querySelector('.sotai-editor__modes'));
   });
 
   it('says what it does and names the shortcut, for a pointer and a screen reader', () => {
@@ -591,13 +584,13 @@ describe('PageEditor command-panel button', () => {
  */
 describe('PageEditor connection dot', () => {
   const dot = (container: HTMLElement): SVGSVGElement | null =>
-    container.querySelector<SVGSVGElement>('.folio-editor__dot');
+    container.querySelector<SVGSVGElement>('.sotai-editor__dot');
 
   it('shows the dot and no wording on the row', () => {
     const container = mount();
 
     expect(dot(container)).not.toBeNull();
-    expect(container.querySelector('.folio-editor__chrome')!.textContent).not.toContain('connected');
+    expect(container.querySelector('.sotai-editor__chrome')!.textContent).not.toContain('connected');
   });
 
   it('still announces itself as connected', () => {
@@ -653,7 +646,7 @@ describe('PageEditor connection dot', () => {
 
     expect(badge.getAttribute('aria-label')).toContain('connected');
     expect(badge.getAttribute('aria-label')).toContain('2');
-    expect(badge.querySelector('.folio-editor__peers')).toBeNull();
+    expect(badge.querySelector('.sotai-editor__peers')).toBeNull();
   });
 
   it('leaves the peer count out when there is nobody else on the page', () => {

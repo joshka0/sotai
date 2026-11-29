@@ -5,7 +5,7 @@ import type { PagePropertiesPayload } from '../api';
  * The client half of the live "the properties of this page changed" signal
  * (server/propertiesSignal.ts explains the whole mechanism). The server sends
  * `{ type: 'page-properties', space, pageId, etag }` over the `/events` socket
- * NotificationsHost keeps open — only to sessions that may read that page — or
+ * the session subscription keeps open — only to sessions that may read that page — or
  * `{ type: 'page-properties', space }` when many pages of a space changed at
  * once. This file turns it into refetches:
  *
@@ -35,13 +35,25 @@ import type { PagePropertiesPayload } from '../api';
 
 export const BASE_REFRESH_DELAY_MS = 300;
 
-/** Page ids with a properties save in flight in this tab (a count: two panels of one page may save at once). */
-const saving = new Map<string, number>();
-/** Frames that arrived during a save: refetched when the last save of that page ends. */
-const deferred = new Set<string>();
+interface ClientSaves {
+  saving: Map<string, number>;
+  deferred: Set<string>;
+}
+
+let savesByClient = new WeakMap<QueryClient, ClientSaves>();
+
 const baseWaits = new Map<QueryClient, Map<string, ReturnType<typeof setTimeout>>>();
-/** The query client of the last frame, for a deferred refetch (one client per tab). */
-let lastClient: QueryClient | null = null;
+
+function clientSaves(client: QueryClient): ClientSaves {
+  let saves = savesByClient.get(client);
+
+  if (!saves) {
+    saves = { saving: new Map(), deferred: new Set() };
+    savesByClient.set(client, saves);
+  }
+
+  return saves;
+}
 
 const propertiesKey = (pageId: string) => ['page-properties', pageId] as const;
 
@@ -51,28 +63,39 @@ function refreshPage(queryClient: QueryClient, pageId: string): void {
 }
 
 /** usePageProperties: a save of `pageId` started (true) or ended (false). */
-export function markSaving(pageId: string, isSaving: boolean): void {
-  const n = (saving.get(pageId) ?? 0) + (isSaving ? 1 : -1);
+export function markSaving(client: QueryClient, pageId: string, isSaving: boolean): void {
+  const saves = isSaving ? clientSaves(client) : savesByClient.get(client);
+
+  if (!saves) return;
+  const n = (saves.saving.get(pageId) ?? 0) + (isSaving ? 1 : -1);
+
   if (n > 0) {
-    saving.set(pageId, n);
+    saves.saving.set(pageId, n);
+
     return;
   }
-  saving.delete(pageId);
-  if (deferred.delete(pageId) && lastClient) refreshPage(lastClient, pageId);
+
+  saves.saving.delete(pageId);
+
+  if (saves.deferred.delete(pageId)) refreshPage(client, pageId);
 }
 
 function requestBaseRefresh(queryClient: QueryClient, space: string): void {
   let waits = baseWaits.get(queryClient);
+
   if (!waits) {
     waits = new Map();
     baseWaits.set(queryClient, waits);
   }
+
   const pending = waits;
+
   if (pending.has(space)) return;
   pending.set(
     space,
     setTimeout(() => {
       pending.delete(space);
+
       if (pending.size === 0) baseWaits.delete(queryClient);
       void queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'base' && query.queryKey[4] === space });
     }, BASE_REFRESH_DELAY_MS),
@@ -89,23 +112,31 @@ export interface PagePropertiesFrame {
 /** One `page-properties` frame from the `/events` socket. A malformed one (a newer server) is ignored. */
 export function applyPagePropertiesFrame(queryClient: QueryClient, event: PagePropertiesFrame): void {
   if (typeof event.space !== 'string' || !event.space) return;
-  lastClient = queryClient;
+  const saves = clientSaves(queryClient);
   requestBaseRefresh(queryClient, event.space);
+
   if (typeof event.pageId === 'string' && event.pageId) {
     const pageId = event.pageId;
     const cached = queryClient.getQueryData<PagePropertiesPayload>(propertiesKey(pageId));
+
     // Not open here (never loaded): the GET on opening reads the truth.
     if (!cached) return;
+
     if (event.etag !== undefined && cached.etag === event.etag) return;
-    if (saving.has(pageId)) deferred.add(pageId);
+
+    if (saves.saving.has(pageId)) saves.deferred.add(pageId);
     else refreshPage(queryClient, pageId);
+
     return;
   }
+
   // Many pages of the space: every properties panel on screen re-reads (the key carries no space; only active queries refetch).
   for (const query of queryClient.getQueryCache().findAll({ queryKey: ['page-properties'] })) {
     const pageId = query.queryKey[1];
+
     if (typeof pageId !== 'string') continue;
-    if (saving.has(pageId)) deferred.add(pageId);
+
+    if (saves.saving.has(pageId)) saves.deferred.add(pageId);
     else void queryClient.invalidateQueries({ queryKey: propertiesKey(pageId) });
   }
 }
@@ -116,16 +147,24 @@ export function refreshAllPageProperties(queryClient: QueryClient): void {
   void queryClient.invalidateQueries({ queryKey: ['base'] });
 }
 
-/** Forget the base refreshes that have not fired yet — the host unmounting. */
-export function cancelPendingBaseRefreshes(): void {
-  for (const waits of baseWaits.values()) for (const timer of waits.values()) clearTimeout(timer);
-  baseWaits.clear();
+/** Forget one client's waits on unmount, or every wait when resetting the store. */
+export function cancelPendingBaseRefreshes(client?: QueryClient): void {
+  const clients = client ? [client] : [...baseWaits.keys()];
+
+  for (const target of clients) {
+    for (const timer of baseWaits.get(target)?.values() ?? []) clearTimeout(timer);
+    baseWaits.delete(target);
+  }
+}
+
+/** Retire the client's deferred work when its session ends. */
+export function releasePropertiesClient(client: QueryClient): void {
+  cancelPendingBaseRefreshes(client);
+  savesByClient.delete(client);
 }
 
 /** Everything back to the start — tests. */
 export function resetPropertiesLive(): void {
   cancelPendingBaseRefreshes();
-  saving.clear();
-  deferred.clear();
-  lastClient = null;
+  savesByClient = new WeakMap();
 }

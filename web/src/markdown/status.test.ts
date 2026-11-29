@@ -6,7 +6,7 @@ const render = (md: string): string => renderMarkdownToHtml(md, { space: 's', pa
 describe('status tag in reading mode', () => {
   it('renders :status[Text]{color=green} as a coloured badge span', () => {
     expect(render(':status[Selected]{color=green}')).toBe(
-      '<p><span class="folio-status folio-status--green">Selected</span></p>',
+      '<p><span class="sotai-status sotai-status--green">Selected</span></p>',
     );
   });
 
@@ -18,16 +18,17 @@ describe('status tag in reading mode', () => {
   });
 
   it('defaults to grey with no attribute, and for an unknown colour', () => {
-    expect(render(':status[Plain]')).toContain('folio-status--grey');
-    expect(render(':status[Odd]{color=mauve}')).toContain('folio-status--grey');
+    expect(render(':status[Plain]')).toContain('sotai-status--grey');
+    expect(render(':status[Odd]{color=mauve}')).toContain('sotai-status--grey');
     expect(render(':status[Odd]{color=mauve}')).not.toContain('mauve');
   });
 
   it('reads every palette colour', () => {
     for (const color of ['grey', 'blue', 'green', 'yellow', 'red', 'purple']) {
-      expect(render(`:status[x]{color=${color}}`)).toContain(`folio-status--${color}`);
+      expect(render(`:status[x]{color=${color}}`)).toContain(`sotai-status--${color}`);
     }
-    expect(render(':status[x]{color="red"}')).toContain('folio-status--red');
+
+    expect(render(':status[x]{color="red"}')).toContain('sotai-status--red');
   });
 
   it('shows escaped label characters verbatim', () => {
@@ -36,9 +37,9 @@ describe('status tag in reading mode', () => {
   });
 
   it('works inside headings, list items and table cells', () => {
-    expect(render('## Plan :status[Open]{color=yellow}')).toContain('folio-status--yellow');
-    expect(render('- item :status[Done]{color=green}')).toContain('folio-status--green');
-    expect(render('| a |\n| - |\n| :status[Done]{color=green} |')).toContain('folio-status--green');
+    expect(render('## Plan :status[Open]{color=yellow}')).toContain('sotai-status--yellow');
+    expect(render('- item :status[Done]{color=green}')).toContain('sotai-status--green');
+    expect(render('| a |\n| - |\n| :status[Done]{color=green} |')).toContain('sotai-status--green');
   });
 
   it('leaves code alone and never prints the raw syntax for a real tag', () => {
@@ -58,7 +59,7 @@ describe('status tag in reading mode', () => {
 
 describe('status span inside raw HTML (a frozen Confluence table)', () => {
   it('survives the sanitizer with its classes', () => {
-    const html = render('<table><tr><td colspan="2">h</td></tr><tr><td><span class="folio-status folio-status--red">STOP</span></td></tr></table>');
-    expect(html).toContain('<span class="folio-status folio-status--red">STOP</span>');
+    const html = render('<table><tr><td colspan="2">h</td></tr><tr><td><span class="sotai-status sotai-status--red">STOP</span></td></tr></table>');
+    expect(html).toContain('<span class="sotai-status sotai-status--red">STOP</span>');
   });
 });

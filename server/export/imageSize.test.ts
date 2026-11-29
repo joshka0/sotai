@@ -19,6 +19,7 @@ describe('remarkImageSize (PDF)', () => {
     const html = String(
       await unified().use(remarkParse).use(remarkImageSize).use(remarkRehype).use(rehypeStringify).process('![a|200x100](x.png) ![b|50](y.png) ![c](z.png)'),
     );
+
     expect(html).toContain('alt="a" style="width:200px;height:100px;"');
     expect(html).toContain('alt="b" style="width:50px;"');
     expect(html).toContain('<img src="z.png" alt="c">');

@@ -17,9 +17,11 @@ export function minimalReplace(from: string, to: string): TextReplacement | null
 
   let start = 0;
   const max = Math.min(from.length, to.length);
+
   while (start < max && from[start] === to[start]) start++;
 
   let end = 0;
+
   while (
     end < max - start &&
     from[from.length - 1 - end] === to[to.length - 1 - end]

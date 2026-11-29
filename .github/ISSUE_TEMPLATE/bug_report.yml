@@ -27,13 +27,13 @@ body:
   - type: input
     id: version
     attributes:
-      label: Folio version or commit
+      label: Sotai version or commit
     validations:
       required: true
   - type: dropdown
     id: install
     attributes:
-      label: How Folio is installed
+      label: How Sotai is installed
       options:
         - Docker Compose on my computer
         - Docker Compose on a server

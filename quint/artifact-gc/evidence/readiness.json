@@ -1,0 +1,6 @@
+{
+  "phase": "run-local container start, final TCP SQL readiness, finally cleanup",
+  "exit": 0,
+  "seconds": 14.054,
+  "runnerSha": "8877d05d34bd9ddfcd6c0a9284fd2ece710a75124b55bfec166dcaceda4ba90c"
+}

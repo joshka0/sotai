@@ -5,7 +5,7 @@
  *   path mode  `/public/<slug>`, `/public/<slug>/p/<id>`  — on the instance's own host
  *   host mode  `/`, `/p/<id>`                             — on a subdomain / custom domain,
  *                                                            where index.html carries
- *                                                            `<meta name="folio-public-site" content="<slug>">`
+ *                                                            `<meta name="sotai-public-site" content="<slug>">`
  *
  * Every link the site draws — tree rows, search hits, breadcrumbs, links inside markdown —
  * goes through `publicPageUrl` / `publicHomeUrl`, so the two modes cannot diverge.
@@ -17,15 +17,16 @@ import { PUBLIC_SITE_PATH_PREFIX, type PublicSiteInfo } from '@shared/contracts'
 /** The part of PublicSiteInfo that decides where links point. */
 export type PublicSiteRef = Pick<PublicSiteInfo, 'space' | 'mode'>;
 
-/** The product site the "Powered by Folio" link points to (promotion), not the visitor's own Folio instance. */
-export const FOLIO_PRODUCT_URL = 'https://foliowiki.online';
+/** The product site the "Powered by Sotai" link points to (promotion), not the visitor's own Sotai instance. */
+export const FOLIO_PRODUCT_URL = 'https://github.com/joshka0/sotai';
 
 /** Name of the meta tag the server writes into index.html when the SPA is served on a site's own host. */
-export const PUBLIC_SITE_META_NAME = 'folio-public-site';
+export const PUBLIC_SITE_META_NAME = 'sotai-public-site';
 
 /** The slug of the site served on this host, from the boot meta tag; null on the instance's main host. */
 export function readHostSiteSlug(doc: Document = document): string | null {
   const content = doc.querySelector(`meta[name="${PUBLIC_SITE_META_NAME}"]`)?.getAttribute('content')?.trim();
+
   return content ? content : null;
 }
 
@@ -57,6 +58,7 @@ export function publicFileUrl(space: string, path: string): string {
 export function appPageUrl(site: Pick<PublicSiteInfo, 'space' | 'instanceUrl'>, pageId?: string | null): string {
   const base = site.instanceUrl.replace(/\/+$/, '');
   const page = pageId ? `/p/${encodeURIComponent(pageId)}` : '';
+
   return `${base}/s/${encodeURIComponent(site.space)}${page}?signin=1`;
 }
 
@@ -71,7 +73,9 @@ export function publicSiteInfoKey(mode: PublicSiteInfo['mode'], slug: string): r
 /** Where an anonymous visitor of an internal app URL should land instead, when the space is public: `/s/<slug>[/p/<id>]` → the site's page or home. Null for any other path. */
 export function publicUrlForAppPath(pathname: string): { space: string; pageId: string | null } | null {
   const match = /^\/s\/([^/]+)(?:\/p\/([^/]+))?(?:\/.*)?$/.exec(pathname);
+
   if (!match) return null;
+
   const decode = (value: string) => {
     try {
       return decodeURIComponent(value);
@@ -79,5 +83,6 @@ export function publicUrlForAppPath(pathname: string): { space: string; pageId: 
       return value;
     }
   };
+
   return { space: decode(match[1]), pageId: match[2] ? decode(match[2]) : null };
 }

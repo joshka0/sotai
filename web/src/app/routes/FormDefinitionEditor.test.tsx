@@ -8,10 +8,12 @@ import { builderDraftKey, readDraft } from '../../forms/draftStorage';
 import { FormDefinitionEditor } from './FormDefinitionEditor';
 
 const updatePage = vi.fn(async () => ({}));
+
 let currentUser = 'alice';
 
 vi.mock('../api', async () => {
   const actual = await vi.importActual<typeof import('../api')>('../api');
+
   return { ...actual, api: { ...actual.api, updatePage: (...args: unknown[]) => (updatePage as (...a: unknown[]) => unknown)(...args), addTableColumn: vi.fn() } };
 });
 
@@ -53,20 +55,24 @@ function mount(opts: { pageId?: string; onClose?: () => void; onSaved?: () => vo
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const onClose = opts.onClose ?? vi.fn();
   const onSaved = opts.onSaved ?? vi.fn();
+
   const view = render(
     <QueryClientProvider client={client}>
       <FormDefinitionEditor pageId={opts.pageId ?? 'page1'} form={FORM} tableId="t1" onClose={onClose} onSaved={onSaved} />
     </QueryClientProvider>,
   );
+
   return { ...view, onClose, onSaved };
 }
 
-const titleInput = () => screen.getByDisplayValue('Survey') as HTMLInputElement;
+const titleInput = () => screen.getByDisplayValue<HTMLInputElement>('Survey');
+
 const keyOf = (pageId = 'page1', user = 'alice') => builderDraftKey(pageId, user);
 
 function editTitle(value: string) {
   fireEvent.change(titleInput(), { target: { value } });
 }
+
 function flush() {
   act(() => {
     vi.advanceTimersByTime(600);
@@ -105,12 +111,12 @@ describe('FormDefinitionEditor local draft', () => {
     expect(screen.getByRole('alert').textContent).toMatch(/unsaved draft of this form from/);
     // The saved form is still what is on screen until the owner decides, and Save is held back.
     expect(titleInput().value).toBe('Survey');
-    expect((screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Save' }).disabled).toBe(true);
 
     fireEvent.click(screen.getByRole('button', { name: 'Restore' }));
     expect(screen.queryByRole('alert')).toBeNull();
-    expect((screen.getByDisplayValue('Half an hour of work') as HTMLInputElement).value).toBe('Half an hour of work');
-    expect((screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement).disabled).toBe(false);
+    expect(screen.getByDisplayValue<HTMLInputElement>('Half an hour of work').value).toBe('Half an hour of work');
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Save' }).disabled).toBe(false);
     // The offered draft stays stored until saved or discarded.
     expect(readDraft(keyOf())).not.toBeNull();
   });
@@ -218,7 +224,7 @@ describe('FormDefinitionEditor leaving with unsaved changes', () => {
   it.each([
     ['Cancel', () => fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))],
     ['X', () => fireEvent.click(screen.getByRole('button', { name: 'Close' }))],
-    ['Escape', () => fireEvent.keyDown(document, { key: 'Escape' })],
+    ['Escape', () => fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })],
   ])('asks before closing with changes (%s) and offers keep-editing / keep-draft / discard', (_name, close) => {
     const { onClose } = mount();
     editTitle('Changed');

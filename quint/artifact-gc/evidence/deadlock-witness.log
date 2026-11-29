@@ -1,0 +1,680 @@
+[TLC] Compiling to TLA+ (via Apalache)...
+# Usage statistics is OFF. We care about your privacy.
+# If you want to help our project, consider enabling statistics with config --enable-stats=true.
+
+Output directory: /mnt/ssd/tmp/egret-jos38/agc-out-full/_apalache-out/server/2026-11-18T04-58-52_14481018850993944859
+# APALACHE version: 0.62.4 | build: 7954daf                       I@04:58:52.293
+Starting checker server on port 18847...                          I@04:58:52.298
+The Apalache server is running on port 18847. Press Ctrl-C to stop.
+PASS #0: SanyParser                                               I@04:58:56.296
+[TLC] Running TLC model checker...
+
+TLC2 Version 2026.11.18.025859
+Warning: Please run the Java VM, which executes TLC with a throughput optimized garbage collector, by passing the "-XX:+UseParallelGC" property.
+(Use the -nowarning option to disable this warning.)
+Running breadth-first search Model-Checking with fp 109 and seed 7033656106565863628 with 2 workers on 2 cores with 2048MB heap and 64MB offheap memory [pid: 1083109] (Linux 7.0.0-38-generic amd64, Eclipse Adoptium 21.0.13 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /mnt/ssd/tmp/quint-tlc-uvQZuE/Deadlock.tla
+Parsing file /mnt/ssd/tmp/quint-tlc-uvQZuE/tlc-14235058281746575316/Integers.tla (jar:file:/home/dev/.quint/apalache-dist-0.62.4/apalache/lib/apalache.jar!/tla2sany/StandardModules/Integers.tla)
+Parsing file /mnt/ssd/tmp/quint-tlc-uvQZuE/tlc-14235058281746575316/Sequences.tla (jar:file:/home/dev/.quint/apalache-dist-0.62.4/apalache/lib/apalache.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /mnt/ssd/tmp/quint-tlc-uvQZuE/tlc-14235058281746575316/FiniteSets.tla (jar:file:/home/dev/.quint/apalache-dist-0.62.4/apalache/lib/apalache.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /mnt/ssd/tmp/quint-tlc-uvQZuE/tlc-14235058281746575316/TLC.tla (jar:file:/home/dev/.quint/apalache-dist-0.62.4/apalache/lib/apalache.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /mnt/ssd/tmp/quint-tlc-uvQZuE/tlc-14235058281746575316/Apalache.tla (jar:file:/home/dev/.quint/apalache-dist-0.62.4/apalache/lib/apalache.jar!/tla2sany/StandardModules/Apalache.tla)
+Parsing file /mnt/ssd/tmp/quint-tlc-uvQZuE/tlc-14235058281746575316/Variants.tla (jar:file:/home/dev/.quint/apalache-dist-0.62.4/apalache/lib/apalache.jar!/tla2sany/StandardModules/Variants.tla)
+Parsing file /mnt/ssd/tmp/quint-tlc-uvQZuE/tlc-14235058281746575316/_TLCTrace.tla (jar:file:/home/dev/.quint/apalache-dist-0.62.4/apalache/lib/apalache.jar!/tla2sany/StandardModules/_TLCTrace.tla)
+Parsing file /mnt/ssd/tmp/quint-tlc-uvQZuE/tlc-14235058281746575316/Naturals.tla (jar:file:/home/dev/.quint/apalache-dist-0.62.4/apalache/lib/apalache.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /mnt/ssd/tmp/quint-tlc-uvQZuE/tlc-14235058281746575316/TLCExt.tla (jar:file:/home/dev/.quint/apalache-dist-0.62.4/apalache/lib/apalache.jar!/tla2sany/StandardModules/TLCExt.tla)
+Semantic processing of module Naturals
+Semantic processing of module Integers
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module Apalache
+Semantic processing of module Variants
+Semantic processing of module TLCExt
+Semantic processing of module _TLCTrace
+Semantic processing of module Deadlock
+Linting of module Apalache
+Linting of module Variants
+Linting of module TLCExt
+Linting of module _TLCTrace
+Linting of module Deadlock
+Starting... (2026-11-18 04:58:59)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-11-18 04:58:59.
+Error: Invariant q_inv is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ Deadlock_Lifecycle_refs = { [owner |-> 1, rev |-> 0, hash |-> 1],
+  [owner |-> 1, rev |-> 1, hash |-> 2],
+  [owner |-> 2, rev |-> 0, hash |-> 1],
+  [owner |-> 2, rev |-> 1, hash |-> 2] }
+/\ Deadlock_Lifecycle_refused = FALSE
+/\ Deadlock_Lifecycle_blobs = {1, 2}
+/\ Deadlock_Lifecycle_restored = {}
+/\ Deadlock_Lifecycle_tx = << [ hash |-> 1,
+     phase |-> "idle",
+     op |-> "",
+     source |-> 0,
+     dest |-> 0,
+     wanted |-> 0,
+     row |-> 0,
+     exclusive |-> {},
+     shared |-> {},
+     add |-> {},
+     rem |-> {},
+     made |-> {},
+     gone |-> {},
+     todo |-> {},
+     saved |-> {} ],
+   [ hash |-> 1,
+     phase |-> "idle",
+     op |-> "",
+     source |-> 0,
+     dest |-> 0,
+     wanted |-> 0,
+     row |-> 0,
+     exclusive |-> {},
+     shared |-> {},
+     add |-> {},
+     rem |-> {},
+     made |-> {},
+     gone |-> {},
+     todo |-> {},
+     saved |-> {} ] >>
+
+State 2: <Deadlock_Lifecycle_BeginFor(1) line 340, col 5 to line 375, col 66 of module Deadlock>
+/\ Deadlock_Lifecycle_refs = { [owner |-> 1, rev |-> 0, hash |-> 1],
+  [owner |-> 1, rev |-> 1, hash |-> 2],
+  [owner |-> 2, rev |-> 0, hash |-> 1],
+  [owner |-> 2, rev |-> 1, hash |-> 2] }
+/\ Deadlock_Lifecycle_refused = FALSE
+/\ Deadlock_Lifecycle_blobs = {1, 2}
+/\ Deadlock_Lifecycle_restored = {}
+/\ Deadlock_Lifecycle_tx = << [ hash |-> 1,
+     phase |-> "row",
+     op |-> "remove",
+     source |-> 1,
+     dest |-> 1,
+     wanted |-> 0,
+     row |-> 0,
+     exclusive |-> {},
+     shared |-> {},
+     add |-> {},
+     rem |-> {},
+     made |-> {},
+     gone |-> {},
+     todo |-> {},
+     saved |-> {} ],
+   [ hash |-> 1,
+     phase |-> "idle",
+     op |-> "",
+     source |-> 0,
+     dest |-> 0,
+     wanted |-> 0,
+     row |-> 0,
+     exclusive |-> {},
+     shared |-> {},
+     add |-> {},
+     rem |-> {},
+     made |-> {},
+     gone |-> {},
+     todo |-> {},
+     saved |-> {} ] >>
+
+State 3: <Deadlock_Lifecycle_BeginFor(2) line 340, col 5 to line 375, col 66 of module Deadlock>
+/\ Deadlock_Lifecycle_refs = { [owner |-> 1, rev |-> 0, hash |-> 1],
+  [owner |-> 1, rev |-> 1, hash |-> 2],
+  [owner |-> 2, rev |-> 0, hash |-> 1],
+  [owner |-> 2, rev |-> 1, hash |-> 2] }
+/\ Deadlock_Lifecycle_refused = FALSE
+/\ Deadlock_Lifecycle_blobs = {1, 2}
+/\ Deadlock_Lifecycle_restored = {}
+/\ Deadlock_Lifecycle_tx = << [ hash |-> 1,
+     phase |-> "row",
+     op |-> "remove",
+     source |-> 1,
+     dest |-> 1,
+     wanted |-> 0,
+     row |-> 0,
+     exclusive |-> {},
+     shared |-> {},
+     add |-> {},
+     rem |-> {},
+     made |-> {},
+     gone |-> {},
+     todo |-> {},
+     saved |-> {} ],
+   [ hash |-> 1,
+     phase |-> "row",
+     op |-> "remove",
+     source |-> 2,
+     dest |-> 2,
+     wanted |-> 0,
+     row |-> 0,
+     exclusive |-> {},
+     shared |-> {},
+     add |-> {},
+     rem |-> {},
+     made |-> {},
+     gone |-> {},
+     todo |-> {},
+     saved |-> {} ] >>
+
+State 4: <Deadlock_Lifecycle_RowFor(1) line 613, col 3 to line 639, col 64 of module Deadlock>
+/\ Deadlock_Lifecycle_refs = { [owner |-> 1, rev |-> 0, hash |-> 1],
+  [owner |-> 1, rev |-> 1, hash |-> 2],
+  [owner |-> 2, rev |-> 0, hash |-> 1],
+  [owner |-> 2, rev |-> 1, hash |-> 2] }
+/\ Deadlock_Lifecycle_refused = FALSE
+/\ Deadlock_Lifecycle_blobs = {1, 2}
+/\ Deadlock_Lifecycle_restored = {}
+/\ Deadlock_Lifecycle_tx = << [ hash |-> 1,
+     phase |-> "link",
+     op |-> "remove",
+     source |-> 1,
+     dest |-> 1,
+     wanted |-> 0,
+     row |-> 1,
+     exclusive |-> {},
+     shared |-> {},
+     add |-> {},
+     rem |-> {},
+     made |-> {},
+     gone |-> {},
+     todo |-> {},
+     saved |-> {} ],
+   [ hash |-> 1,
+     phase |-> "row",
+     op |-> "remove",
+     source |-> 2,
+     dest |-> 2,
+     wanted |-> 0,
+     row |-> 0,
+     exclusive |-> {},
+     shared |-> {},
+     add |-> {},
+     rem |-> {},
+     made |-> {},
+     gone |-> {},
+     todo |-> {},
+     saved |-> {} ] >>
+
+State 5: <Deadlock_Lifecycle_RowFor(2) line 613, col 3 to line 639, col 64 of module Deadlock>
+/\ Deadlock_Lifecycle_refs = { [owner |-> 1, rev |-> 0, hash |-> 1],
+  [owner |-> 1, rev |-> 1, hash |-> 2],
+  [owner |-> 2, rev |-> 0, hash |-> 1],
+  [owner |-> 2, rev |-> 1, hash |-> 2] }
+/\ Deadlock_Lifecycle_refused = FALSE
+/\ Deadlock_Lifecycle_blobs = {1, 2}
+/\ Deadlock_Lifecycle_restored = {}
+/\ Deadlock_Lifecycle_tx = << [ hash |-> 1,
+     phase |-> "link",
+     op |-> "remove",
+     source |-> 1,
+     dest |-> 1,
+     wanted |-> 0,
+     row |-> 1,
+     exclusive |-> {},
+     shared |-> {},
+     add |-> {},
+     rem |-> {},
+     made |-> {},
+     gone |-> {},
+     todo |-> {},
+     saved |-> {} ],
+   [ hash |-> 1,
+     phase |-> "link",
+     op |-> "remove",
+     source |-> 2,
+     dest |-> 2,
+     wanted |-> 0,
+     row |-> 2,
+     exclusive |-> {},
+     shared |-> {},
+     add |-> {},
+     rem |-> {},
+     made |-> {},
+     gone |-> {},
+     todo |-> {},
+     saved |-> {} ] >>
+
+State 6: <Deadlock_Lifecycle_LinkFor(1) line 776, col 3 to line 826, col 69 of module Deadlock>
+/\ Deadlock_Lifecycle_refs = { [owner |-> 1, rev |-> 0, hash |-> 1],
+  [owner |-> 1, rev |-> 1, hash |-> 2],
+  [owner |-> 2, rev |-> 0, hash |-> 1],
+  [owner |-> 2, rev |-> 1, hash |-> 2] }
+/\ Deadlock_Lifecycle_refused = FALSE
+/\ Deadlock_Lifecycle_blobs = {1, 2}
+/\ Deadlock_Lifecycle_restored = {}
+/\ Deadlock_Lifecycle_tx = << [ hash |-> 1,
+     phase |-> "gc",
+     op |-> "remove",
+     source |-> 1,
+     dest |-> 1,
+     wanted |-> 0,
+     row |-> 1,
+     exclusive |-> {},
+     shared |-> {},
+     add |-> {},
+     rem |->
+         { [owner |-> 1, rev |-> 0, hash |-> 1],
+           [owner |-> 1, rev |-> 1, hash |-> 2] },
+     made |-> {},
+     gone |-> {},
+     todo |-> {1, 2},
+     saved |-> {} ],
+   [ hash |-> 1,
+     phase |-> "link",
+     op |-> "remove",
+     source |-> 2,
+     dest |-> 2,
+     wanted |-> 0,
+     row |-> 2,
+     exclusive |-> {},
+     shared |-> {},
+     add |-> {},
+     rem |-> {},
+     made |-> {},
+     gone |-> {},
+     todo |-> {},
+     saved |-> {} ] >>
+
+State 7: <Deadlock_Lifecycle_LinkFor(2) line 776, col 3 to line 826, col 69 of module Deadlock>
+/\ Deadlock_Lifecycle_refs = { [owner |-> 1, rev |-> 0, hash |-> 1],
+  [owner |-> 1, rev |-> 1, hash |-> 2],
+  [owner |-> 2, rev |-> 0, hash |-> 1],
+  [owner |-> 2, rev |-> 1, hash |-> 2] }
+/\ Deadlock_Lifecycle_refused = FALSE
+/\ Deadlock_Lifecycle_blobs = {1, 2}
+/\ Deadlock_Lifecycle_restored = {}
+/\ Deadlock_Lifecycle_tx = << [ hash |-> 1,
+     phase |-> "gc",
+     op |-> "remove",
+     source |-> 1,
+     dest |-> 1,
+     wanted |-> 0,
+     row |-> 1,
+     exclusive |-> {},
+     shared |-> {},
+     add |-> {},
+     rem |->
+         { [owner |-> 1, rev |-> 0, hash |-> 1],
+           [owner |-> 1, rev |-> 1, hash |-> 2] },
+     made |-> {},
+     gone |-> {},
+     todo |-> {1, 2},
+     saved |-> {} ],
+   [ hash |-> 1,
+     phase |-> "gc",
+     op |-> "remove",
+     source |-> 2,
+     dest |-> 2,
+     wanted |-> 0,
+     row |-> 2,
+     exclusive |-> {},
+     shared |-> {},
+     add |-> {},
+     rem |->
+         { [owner |-> 2, rev |-> 0, hash |-> 1],
+           [owner |-> 2, rev |-> 1, hash |-> 2] },
+     made |-> {},
+     gone |-> {},
+     todo |-> {1, 2},
+     saved |-> {} ] >>
+
+State 8: <Deadlock_Lifecycle_ChooseGcFor(1) line 416, col 5 to line 430, col 66 of module Deadlock>
+/\ Deadlock_Lifecycle_refs = { [owner |-> 1, rev |-> 0, hash |-> 1],
+  [owner |-> 1, rev |-> 1, hash |-> 2],
+  [owner |-> 2, rev |-> 0, hash |-> 1],
+  [owner |-> 2, rev |-> 1, hash |-> 2] }
+/\ Deadlock_Lifecycle_refused = FALSE
+/\ Deadlock_Lifecycle_blobs = {1, 2}
+/\ Deadlock_Lifecycle_restored = {}
+/\ Deadlock_Lifecycle_tx = << [ hash |-> 1,
+     phase |-> "lockgc",
+     op |-> "remove",
+     source |-> 1,
+     dest |-> 1,
+     wanted |-> 1,
+     row |-> 1,
+     exclusive |-> {},
+     shared |-> {},
+     add |-> {},
+     rem |->
+         { [owner |-> 1, rev |-> 0, hash |-> 1],
+           [owner |-> 1, rev |-> 1, hash |-> 2] },
+     made |-> {},
+     gone |-> {},
+     todo |-> {1, 2},
+     saved |-> {} ],
+   [ hash |-> 1,
+     phase |-> "gc",
+     op |-> "remove",
+     source |-> 2,
+     dest |-> 2,
+     wanted |-> 0,
+     row |-> 2,
+     exclusive |-> {},
+     shared |-> {},
+     add |-> {},
+     rem |->
+         { [owner |-> 2, rev |-> 0, hash |-> 1],
+           [owner |-> 2, rev |-> 1, hash |-> 2] },
+     made |-> {},
+     gone |-> {},
+     todo |-> {1, 2},
+     saved |-> {} ] >>
+
+State 9: <Deadlock_Lifecycle_ChooseGcFor(2) line 416, col 5 to line 430, col 66 of module Deadlock>
+/\ Deadlock_Lifecycle_refs = { [owner |-> 1, rev |-> 0, hash |-> 1],
+  [owner |-> 1, rev |-> 1, hash |-> 2],
+  [owner |-> 2, rev |-> 0, hash |-> 1],
+  [owner |-> 2, rev |-> 1, hash |-> 2] }
+/\ Deadlock_Lifecycle_refused = FALSE
+/\ Deadlock_Lifecycle_blobs = {1, 2}
+/\ Deadlock_Lifecycle_restored = {}
+/\ Deadlock_Lifecycle_tx = << [ hash |-> 1,
+     phase |-> "lockgc",
+     op |-> "remove",
+     source |-> 1,
+     dest |-> 1,
+     wanted |-> 1,
+     row |-> 1,
+     exclusive |-> {},
+     shared |-> {},
+     add |-> {},
+     rem |->
+         { [owner |-> 1, rev |-> 0, hash |-> 1],
+           [owner |-> 1, rev |-> 1, hash |-> 2] },
+     made |-> {},
+     gone |-> {},
+     todo |-> {1, 2},
+     saved |-> {} ],
+   [ hash |-> 1,
+     phase |-> "lockgc",
+     op |-> "remove",
+     source |-> 2,
+     dest |-> 2,
+     wanted |-> 2,
+     row |-> 2,
+     exclusive |-> {},
+     shared |-> {},
+     add |-> {},
+     rem |->
+         { [owner |-> 2, rev |-> 0, hash |-> 1],
+           [owner |-> 2, rev |-> 1, hash |-> 2] },
+     made |-> {},
+     gone |-> {},
+     todo |-> {1, 2},
+     saved |-> {} ] >>
+
+State 10: <Deadlock_Lifecycle_LockGcFor(1) line 844, col 3 to line 865, col 64 of module Deadlock>
+/\ Deadlock_Lifecycle_refs = { [owner |-> 1, rev |-> 0, hash |-> 1],
+  [owner |-> 1, rev |-> 1, hash |-> 2],
+  [owner |-> 2, rev |-> 0, hash |-> 1],
+  [owner |-> 2, rev |-> 1, hash |-> 2] }
+/\ Deadlock_Lifecycle_refused = FALSE
+/\ Deadlock_Lifecycle_blobs = {1, 2}
+/\ Deadlock_Lifecycle_restored = {}
+/\ Deadlock_Lifecycle_tx = << [ hash |-> 1,
+     phase |-> "checkgc",
+     op |-> "remove",
+     source |-> 1,
+     dest |-> 1,
+     wanted |-> 1,
+     row |-> 1,
+     exclusive |-> {1},
+     shared |-> {},
+     add |-> {},
+     rem |->
+         { [owner |-> 1, rev |-> 0, hash |-> 1],
+           [owner |-> 1, rev |-> 1, hash |-> 2] },
+     made |-> {},
+     gone |-> {},
+     todo |-> {1, 2},
+     saved |-> {} ],
+   [ hash |-> 1,
+     phase |-> "lockgc",
+     op |-> "remove",
+     source |-> 2,
+     dest |-> 2,
+     wanted |-> 2,
+     row |-> 2,
+     exclusive |-> {},
+     shared |-> {},
+     add |-> {},
+     rem |->
+         { [owner |-> 2, rev |-> 0, hash |-> 1],
+           [owner |-> 2, rev |-> 1, hash |-> 2] },
+     made |-> {},
+     gone |-> {},
+     todo |-> {1, 2},
+     saved |-> {} ] >>
+
+State 11: <Deadlock_Lifecycle_LockGcFor(2) line 844, col 3 to line 865, col 64 of module Deadlock>
+/\ Deadlock_Lifecycle_refs = { [owner |-> 1, rev |-> 0, hash |-> 1],
+  [owner |-> 1, rev |-> 1, hash |-> 2],
+  [owner |-> 2, rev |-> 0, hash |-> 1],
+  [owner |-> 2, rev |-> 1, hash |-> 2] }
+/\ Deadlock_Lifecycle_refused = FALSE
+/\ Deadlock_Lifecycle_blobs = {1, 2}
+/\ Deadlock_Lifecycle_restored = {}
+/\ Deadlock_Lifecycle_tx = << [ hash |-> 1,
+     phase |-> "checkgc",
+     op |-> "remove",
+     source |-> 1,
+     dest |-> 1,
+     wanted |-> 1,
+     row |-> 1,
+     exclusive |-> {1},
+     shared |-> {},
+     add |-> {},
+     rem |->
+         { [owner |-> 1, rev |-> 0, hash |-> 1],
+           [owner |-> 1, rev |-> 1, hash |-> 2] },
+     made |-> {},
+     gone |-> {},
+     todo |-> {1, 2},
+     saved |-> {} ],
+   [ hash |-> 1,
+     phase |-> "checkgc",
+     op |-> "remove",
+     source |-> 2,
+     dest |-> 2,
+     wanted |-> 2,
+     row |-> 2,
+     exclusive |-> {2},
+     shared |-> {},
+     add |-> {},
+     rem |->
+         { [owner |-> 2, rev |-> 0, hash |-> 1],
+           [owner |-> 2, rev |-> 1, hash |-> 2] },
+     made |-> {},
+     gone |-> {},
+     todo |-> {1, 2},
+     saved |-> {} ] >>
+
+State 12: <Deadlock_Lifecycle_CheckGcFor(1) line 451, col 3 to line 472, col 64 of module Deadlock>
+/\ Deadlock_Lifecycle_refs = { [owner |-> 1, rev |-> 0, hash |-> 1],
+  [owner |-> 1, rev |-> 1, hash |-> 2],
+  [owner |-> 2, rev |-> 0, hash |-> 1],
+  [owner |-> 2, rev |-> 1, hash |-> 2] }
+/\ Deadlock_Lifecycle_refused = FALSE
+/\ Deadlock_Lifecycle_blobs = {1, 2}
+/\ Deadlock_Lifecycle_restored = {}
+/\ Deadlock_Lifecycle_tx = << [ hash |-> 1,
+     phase |-> "gc",
+     op |-> "remove",
+     source |-> 1,
+     dest |-> 1,
+     wanted |-> 1,
+     row |-> 1,
+     exclusive |-> {1},
+     shared |-> {},
+     add |-> {},
+     rem |->
+         { [owner |-> 1, rev |-> 0, hash |-> 1],
+           [owner |-> 1, rev |-> 1, hash |-> 2] },
+     made |-> {},
+     gone |-> {},
+     todo |-> {2},
+     saved |-> {} ],
+   [ hash |-> 1,
+     phase |-> "checkgc",
+     op |-> "remove",
+     source |-> 2,
+     dest |-> 2,
+     wanted |-> 2,
+     row |-> 2,
+     exclusive |-> {2},
+     shared |-> {},
+     add |-> {},
+     rem |->
+         { [owner |-> 2, rev |-> 0, hash |-> 1],
+           [owner |-> 2, rev |-> 1, hash |-> 2] },
+     made |-> {},
+     gone |-> {},
+     todo |-> {1, 2},
+     saved |-> {} ] >>
+
+State 13: <Deadlock_Lifecycle_ChooseGcFor(1) line 416, col 5 to line 430, col 66 of module Deadlock>
+/\ Deadlock_Lifecycle_refs = { [owner |-> 1, rev |-> 0, hash |-> 1],
+  [owner |-> 1, rev |-> 1, hash |-> 2],
+  [owner |-> 2, rev |-> 0, hash |-> 1],
+  [owner |-> 2, rev |-> 1, hash |-> 2] }
+/\ Deadlock_Lifecycle_refused = FALSE
+/\ Deadlock_Lifecycle_blobs = {1, 2}
+/\ Deadlock_Lifecycle_restored = {}
+/\ Deadlock_Lifecycle_tx = << [ hash |-> 1,
+     phase |-> "lockgc",
+     op |-> "remove",
+     source |-> 1,
+     dest |-> 1,
+     wanted |-> 2,
+     row |-> 1,
+     exclusive |-> {1},
+     shared |-> {},
+     add |-> {},
+     rem |->
+         { [owner |-> 1, rev |-> 0, hash |-> 1],
+           [owner |-> 1, rev |-> 1, hash |-> 2] },
+     made |-> {},
+     gone |-> {},
+     todo |-> {2},
+     saved |-> {} ],
+   [ hash |-> 1,
+     phase |-> "checkgc",
+     op |-> "remove",
+     source |-> 2,
+     dest |-> 2,
+     wanted |-> 2,
+     row |-> 2,
+     exclusive |-> {2},
+     shared |-> {},
+     add |-> {},
+     rem |->
+         { [owner |-> 2, rev |-> 0, hash |-> 1],
+           [owner |-> 2, rev |-> 1, hash |-> 2] },
+     made |-> {},
+     gone |-> {},
+     todo |-> {1, 2},
+     saved |-> {} ] >>
+
+State 14: <Deadlock_Lifecycle_CheckGcFor(2) line 451, col 3 to line 472, col 64 of module Deadlock>
+/\ Deadlock_Lifecycle_refs = { [owner |-> 1, rev |-> 0, hash |-> 1],
+  [owner |-> 1, rev |-> 1, hash |-> 2],
+  [owner |-> 2, rev |-> 0, hash |-> 1],
+  [owner |-> 2, rev |-> 1, hash |-> 2] }
+/\ Deadlock_Lifecycle_refused = FALSE
+/\ Deadlock_Lifecycle_blobs = {1, 2}
+/\ Deadlock_Lifecycle_restored = {}
+/\ Deadlock_Lifecycle_tx = << [ hash |-> 1,
+     phase |-> "lockgc",
+     op |-> "remove",
+     source |-> 1,
+     dest |-> 1,
+     wanted |-> 2,
+     row |-> 1,
+     exclusive |-> {1},
+     shared |-> {},
+     add |-> {},
+     rem |->
+         { [owner |-> 1, rev |-> 0, hash |-> 1],
+           [owner |-> 1, rev |-> 1, hash |-> 2] },
+     made |-> {},
+     gone |-> {},
+     todo |-> {2},
+     saved |-> {} ],
+   [ hash |-> 1,
+     phase |-> "gc",
+     op |-> "remove",
+     source |-> 2,
+     dest |-> 2,
+     wanted |-> 2,
+     row |-> 2,
+     exclusive |-> {2},
+     shared |-> {},
+     add |-> {},
+     rem |->
+         { [owner |-> 2, rev |-> 0, hash |-> 1],
+           [owner |-> 2, rev |-> 1, hash |-> 2] },
+     made |-> {},
+     gone |-> {},
+     todo |-> {1},
+     saved |-> {} ] >>
+
+State 15: <Deadlock_Lifecycle_ChooseGcFor(2) line 416, col 5 to line 430, col 66 of module Deadlock>
+/\ Deadlock_Lifecycle_refs = { [owner |-> 1, rev |-> 0, hash |-> 1],
+  [owner |-> 1, rev |-> 1, hash |-> 2],
+  [owner |-> 2, rev |-> 0, hash |-> 1],
+  [owner |-> 2, rev |-> 1, hash |-> 2] }
+/\ Deadlock_Lifecycle_refused = FALSE
+/\ Deadlock_Lifecycle_blobs = {1, 2}
+/\ Deadlock_Lifecycle_restored = {}
+/\ Deadlock_Lifecycle_tx = << [ hash |-> 1,
+     phase |-> "lockgc",
+     op |-> "remove",
+     source |-> 1,
+     dest |-> 1,
+     wanted |-> 2,
+     row |-> 1,
+     exclusive |-> {1},
+     shared |-> {},
+     add |-> {},
+     rem |->
+         { [owner |-> 1, rev |-> 0, hash |-> 1],
+           [owner |-> 1, rev |-> 1, hash |-> 2] },
+     made |-> {},
+     gone |-> {},
+     todo |-> {2},
+     saved |-> {} ],
+   [ hash |-> 1,
+     phase |-> "lockgc",
+     op |-> "remove",
+     source |-> 2,
+     dest |-> 2,
+     wanted |-> 1,
+     row |-> 2,
+     exclusive |-> {2},
+     shared |-> {},
+     add |-> {},
+     rem |->
+         { [owner |-> 2, rev |-> 0, hash |-> 1],
+           [owner |-> 2, rev |-> 1, hash |-> 2] },
+     made |-> {},
+     gone |-> {},
+     todo |-> {1},
+     saved |-> {} ] >>
+
+2023 states generated, 619 distinct states found, 60 states left on queue.
+The depth of the complete state graph search is 15.
+Finished in 00s at (2026-11-18 04:59:00)
+Trace exploration spec path: /mnt/ssd/tmp/quint-tlc-uvQZuE/Deadlock_TTrace_1794970739.tla
+
+[violation] Found an issue (1229ms).
+Picked up JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=2
+Nov 18, 2026 4:58:54 AM com.google.protobuf.GeneratedMessage warnPre22Gencode
+WARNING: Vulnerable protobuf generated type in use: io.grpc.reflection.v1alpha.ServerReflectionRequest
+As of 2022/09/29 (release 21.7) makeExtensionsImmutable should not be called from protobuf gencode. If you are seeing this message, your gencode is vulnerable to a denial of service attack. You should regenerate your code using protobuf 25.6 or later. Use the latest version that meets your needs. However, if you understand the risks and wish to continue with vulnerable gencode, you can set the system property `-Dcom.google.protobuf.use_unsafe_pre22_gencode` on the command line to silence this warning. You also can set `-Dcom.google.protobuf.error_on_unsafe_pre22_gencode` to throw an error instead. See security vulnerability: https://github.com/protocolbuffers/protobuf/security/advisories/GHSA-h4h5-3hr4-j3g2
+Picked up JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=2
+error: found a counterexample

@@ -1,0 +1,1960 @@
+{
+  "_language": "中文",
+  "newVersion": {
+    "reload": "重新加载",
+    "dismiss": "忽略"
+  },
+  "auth": {
+    "loading": "加载中…",
+    "retry": "重试",
+    "name": "名称",
+    "password": "密码",
+    "demo": {
+      "heading": "公开演示 — 以…身份登录",
+      "hint": "选择一个账户，一键登录。",
+      "note_other": "数据每 {{count}} 小时重置一次；请勿存储任何私人信息。",
+      "noteNoInterval": "数据会定期重置；请勿存储任何私人信息。",
+      "signInAs": "以 {{name}} 身份登录",
+      "banner_other": "公开演示 · 共享登录 · 数据每 {{count}} 小时重置一次 · 请勿输入个人数据或 API 密钥",
+      "bannerNoInterval": "公开演示 · 共享登录 · 数据会定期重置 · 请勿输入个人数据或 API 密钥"
+    },
+    "setup": {
+      "title": "创建首个账户",
+      "passwordLabel": "密码（至少 8 个字符）",
+      "failed": "无法创建账户",
+      "creating": "创建中…",
+      "submit": "创建并登录",
+      "back": "返回登录"
+    },
+    "userMenu": {
+      "label": "用户菜单",
+      "settings": "设置",
+      "users": "用户",
+      "spaces": "空间",
+      "assistantAnalytics": "助手分析",
+      "help": "提示",
+      "signOut": "登出",
+      "reportProblem": "报告问题",
+      "sections": {
+        "tools": "工具",
+        "admin": "管理"
+      }
+    }
+  },
+  "settings": {
+    "title": "个人设置",
+    "name": {
+      "label": "名称",
+      "placeholder": "你的名称",
+      "required": "名称不能为空",
+      "saveFailed": "无法保存名称"
+    },
+    "width": {
+      "label": "宽度",
+      "narrow": "窄",
+      "wide": "宽"
+    },
+    "theme": {
+      "label": "主题",
+      "light": "浅色",
+      "dark": "深色",
+      "system": "系统"
+    },
+    "language": {
+      "label": "语言"
+    },
+    "username": {
+      "label": "用户名（@…）",
+      "placeholder": "用户名",
+      "taken": "该用户名已被占用",
+      "saveFailed": "无法保存用户名",
+      "willBeSaved": "将保存为 @{{username}}"
+    }
+  },
+  "history": {
+    "justNow": "刚刚",
+    "minutesAgo_other": "{{count}} 分钟前",
+    "hoursAgo_other": "{{count}} 小时前",
+    "daysAgo_other": "{{count}} 天前",
+    "panel": {
+      "title": "页面历史",
+      "loadFailed": "无法加载历史记录。",
+      "empty": "暂无历史记录。",
+      "selectVersion": "在左侧选择一个版本。",
+      "selectVersionRight": "在右侧选择一个版本。",
+      "showDiff": "显示更改",
+      "hideDiff": "隐藏更改",
+      "loadingDiff": "正在比较版本…",
+      "restored": "版本已恢复",
+      "restoreFailed": "无法恢复该版本",
+      "versionFrom": "来自 {{date}} 的版本",
+      "restoreThisVersion": "恢复此版本",
+      "loadingVersion": "正在加载版本…",
+      "contentLoadFailed": "无法加载该版本的内容。",
+      "versionEmpty": "此版本为空。",
+      "restoreConfirmTitle": "恢复此版本？",
+      "restoreConfirmAction": "恢复",
+      "restoreConfirmBody": "页面的当前内容将被来自 {{date}} 的版本替换。这会成为一次新的编辑（通过实时文档），而不是历史回滚。",
+      "boardVersionAlt": "白板版本",
+      "fileName": "当时的文件名：{{name}}",
+      "fileSize": "文件大小：{{size}}",
+      "downloadVersion": "下载此版本",
+      "restoreConfirmBodyFile": "页面的文件将被来自 {{date}} 的版本替换。这会成为历史记录中的一个新版本，当前文件也会保留在历史记录中。",
+      "revision": "修订 {{rev}}"
+    }
+  },
+  "header": {
+    "showSidebar": "显示侧边栏",
+    "hideSidebar": "隐藏侧边栏",
+    "history": "历史",
+    "moreActions": "更多操作",
+    "searchAndGo": "搜索并跳转至…",
+    "breadcrumbs": {
+      "label": "面包屑导航",
+      "navigateFailed": "无法导航",
+      "renameFailed": "无法重命名页面",
+      "rename": "重命名"
+    },
+    "presence": {
+      "you": "你",
+      "summary": "当前 {{count}} 人：{{names}}"
+    }
+  },
+  "pageAccess": {
+    "button": "页面访问权限",
+    "title": "页面访问权限",
+    "description": "选择哪些实际空间成员可以查看和编辑此页面。",
+    "spaceWide": "对所有空间成员可用",
+    "restricted": "访问受限",
+    "everyone": "所有空间成员",
+    "everyoneHint": "权限继承自空间。",
+    "onlyMe": "仅我",
+    "onlyMeHint": "只有你可以看到此页面。",
+    "custom": "指定人员",
+    "customHint": "为特定人员授予查看或编辑权限。",
+    "owner": "所有者",
+    "roleFor": "{{name}} 的角色",
+    "noAccess": "无访问权限",
+    "viewer": "可查看",
+    "editor": "可编辑",
+    "save": "保存",
+    "saving": "正在保存…",
+    "saved": "页面访问权限已更新",
+    "saveFailed": "无法更新页面访问权限"
+  },
+  "star": {
+    "noun": {
+      "space": "空间",
+      "page": "页面"
+    },
+    "add": "收藏此{{noun}}",
+    "remove": "取消收藏此{{noun}}"
+  },
+  "roles": {
+    "viewer": "查看者",
+    "editor": "编辑者",
+    "admin": "管理员"
+  },
+  "errors": {
+    "invalidCredentials": "邮箱或密码错误。",
+    "authRequired": "请登录——你的会话已结束。",
+    "tooManyAttempts": "尝试次数过多。请在一分钟后重试。",
+    "requiresRole": "需要在此空间中具有“{{role}}”或更高角色。",
+    "requiresRolePage": "需要在此页面的空间中具有“{{role}}”或更高角色。",
+    "requiresSpaceAdmin": "需要在此空间中具有管理员角色。",
+    "tokenWriteScope": "此访问令牌为只读。",
+    "demoDisabled": "在公开演示中已禁用。",
+    "notViaToken": "此操作不适用于 API 令牌 — 请登录应用。",
+    "onlyCreator": "只有创建者或空间管理员才能更改或撤销此项。",
+    "spaceNotFound": "没有此空间。",
+    "pageNotFound": "没有此页面。",
+    "formTableNotFound": "未找到与此表单配对的表格（查找路径为“{{path}}”）。",
+    "userNotFound": "没有此用户。",
+    "shareNotFound": "未找到分享链接 — 可能已被撤销。",
+    "inviteNotFound": "未找到邀请。",
+    "revisionNotFound": "该版本已不在修订历史中。",
+    "assetNotFound": "未找到文件。",
+    "trashItemNotFound": "该项目已不在回收站中。",
+    "inviteInvalid": "此邀请已失效 — 已用完、被撤销或已过期。",
+    "lastSpaceAdmin": "这是该空间的最后一位管理员 — 请先指定另一位管理员。",
+    "pageSlugTaken": "此文件夹中已存在使用此地址的页面。",
+    "pageExistsAtDestination": "目标文件夹中已存在同名页面。",
+    "emailTaken": "已存在使用此电子邮件的用户。",
+    "usernameTaken": "该用户名已被占用。",
+    "spaceSlugTaken": "已存在使用此地址的空间。",
+    "undoUnsafe": "此操作后页面已更改。自动撤消可能会清除较新的更改。",
+    "undoUnavailable": "此更改已无法安全撤消。",
+    "invalidRepoUrl": "无效的仓库 URL。",
+    "repoUrlRequired": "请输入仓库 URL。",
+    "titleRequired": "请输入标题。",
+    "spaceNameRequired": "请输入空间名称。",
+    "invalidSlug": "无效地址：只能使用拉丁字母、数字和连字符。",
+    "pathEscapes": "路径指向空间外部。",
+    "notAPageId": "这是一个文件夹，不是页面 — 此操作不适用于它。",
+    "unavailable": "服务器暂时不可用（可能正在更新）。请稍后再试。",
+    "status": {
+      "badRequest": "服务器拒绝了请求：{{detail}}",
+      "unauthorized": "请登录 — 您的会话已结束。",
+      "forbidden": "您没有执行此操作的权限。",
+      "notFound": "未找到。",
+      "conflict": "无法执行 — 与当前状态冲突。",
+      "gone": "此链接已失效。",
+      "tooLarge": "文件过大。",
+      "tooManyRequests": "请求过多。请稍等片刻再试。",
+      "server": "服务器错误：{{detail}}",
+      "unknown": "出了点问题。"
+    },
+    "gitBranchesFailed": "无法列出仓库的分支 — 请检查 URL 和您的访问权限。",
+    "gitDirsFailed": "无法列出文件夹 — 请检查分支和您的访问权限。",
+    "spaceAlreadyConnected": "此空间已连接到 git 仓库。",
+    "repoNotEmpty": "仓库不为空。该空间已有自己的内容和 git 历史记录，无法自动合并两个历史记录。请改为从该仓库创建新空间。",
+    "emptyBoardOverwrite": "空场景无法替换非空白板。请重新加载白板。",
+    "subdomainTaken": "此子域已被占用 — 请选择另一个。",
+    "domainInUse": "此域已被另一个空间使用。",
+    "notPublicSite": "这不是一个公开站点。",
+    "invitationRequired": "账户仅通过邀请创建。"
+  },
+  "admin": {
+    "noAccess": "您没有访问此页面的权限。",
+    "backHome": "返回首页",
+    "role": "角色",
+    "isAdmin": "管理员",
+    "editUser": {
+      "title": "用户：{{name}}",
+      "saving": "正在保存…",
+      "save": "保存",
+      "newPassword": "新密码",
+      "newPasswordPlaceholder": "留空则保持不变",
+      "disabled": "已禁用",
+      "failed": "无法保存更改"
+    },
+    "spaces": {
+      "notLive": "服务器尚未更新 — 空间部分即将推出。",
+      "empty": "暂无空间。",
+      "name": "名称",
+      "slug": "标识",
+      "pages": "页面",
+      "git": "Git 仓库",
+      "local": "本地空间",
+      "actions": "空间操作",
+      "exportZip": "ZIP",
+      "syncNow": "立即同步",
+      "syncComplete": "Git 同步完成",
+      "syncFailed": "无法与 Git 同步",
+      "rename": "重命名",
+      "renameTitle": "重命名“{{name}}”",
+      "renameLabel": "新空间名称",
+      "renamed": "空间已重命名",
+      "renameFailed": "无法重命名空间",
+      "delete": "删除空间",
+      "deleteTitle": "删除“{{name}}”？",
+      "deleteBody": "该空间及其 {{count}} 个页面将被移至回收站，可以恢复。",
+      "deleted": "空间已移至回收站",
+      "deleteFailed": "无法删除空间",
+      "lastSync": "{{date}} · {{name}}",
+      "neverSynced": "尚未同步",
+      "members_other": "{{count}} 位成员"
+    }
+  },
+  "routes": {
+    "notFound": {
+      "generic": "此页面不存在。",
+      "title": "未找到",
+      "pageNotFound": "页面未找到。"
+    },
+    "noAccess": {
+      "title": "无访问权限",
+      "space": "您无权访问空间“{{space}}”。",
+      "restrictedPage": "此页面仅限特定人员访问。请联系页面所有者或空间管理员添加您。",
+      "generic": "您无权访问此页面。"
+    },
+    "root": {
+      "noSpacesYet": "暂无空间。创建第一个空间以启动您的 wiki——可以从头开始，也可以基于现有 git 仓库。",
+      "createSpace": "创建空间"
+    },
+    "spaceHome": {
+      "loading": "正在加载空间…",
+      "notFound": "未找到空间“{{space}}”。",
+      "openFailed": "无法打开空间"
+    },
+    "board": {
+      "empty": "此白板目前为空。",
+      "readOnly": "仅查看——您没有编辑此白板的权限。"
+    },
+    "pdf": {
+      "openInNewTab": "在新标签页中打开",
+      "download": "下载"
+    },
+    "office": {
+      "loading": "正在加载文档…",
+      "renderFailed": "此文件无法在浏览器中显示。"
+    },
+    "table": {
+      "connecting": "正在连接到表格…"
+    },
+    "form": {
+      "invalid": "无法读取此表单文件：{{message}}",
+      "createFromTable": "创建表单",
+      "createFromTableFailed": "无法创建表单：{{message}}",
+      "viewTable": "查看表格",
+      "editDefinition": "编辑表单",
+      "fieldTitle": "表单标题",
+      "fieldDescription": "描述",
+      "fieldSubmitButton": "提交按钮文本",
+      "submitButtonPlaceholder": "提交",
+      "fieldPublic": "允许通过分享链接匿名回复",
+      "publicHint": "与此页面自身的“分享”链接配合使用——两者都开启后，表单即可接受无需登录的回复。",
+      "fieldsHeading": "字段",
+      "fieldHelpPlaceholder": "帮助文本（可选）",
+      "fieldRequired": "必填字段",
+      "addField": "添加字段",
+      "newFieldNamePlaceholder": "字段名称",
+      "deleteField": "删除字段",
+      "deleteFieldHint": "仅从表单中移除此字段——表格中的列和已收集的任何回答保持不变。",
+      "tableNotReady": "正在等待关联的表格加载——请稍后再试。",
+      "tableNotFound": "无法保存：{{message}}",
+      "save": "保存",
+      "saving": "正在保存…",
+      "draftBanner": "此表单有一个来自 {{time}} 的未保存草稿。",
+      "draftStale": "此草稿开始后表单已被更改——恢复将替换这些更改。",
+      "draftRestore": "恢复",
+      "draftDiscard": "丢弃",
+      "draftSaved": "草稿已保存在此设备上",
+      "closeTitle": "放弃更改？",
+      "closeBody": "您对此表单有未保存的更改。它们会作为草稿保存在此设备上，直到您保存或丢弃。",
+      "closeKeepEditing": "继续编辑",
+      "closeKeepDraft": "关闭，保留草稿",
+      "closeDiscard": "放弃更改"
+    },
+    "folder": {
+      "loadFailed": "无法加载该文件夹。",
+      "notFound": "没有这样的文件夹——它现在可能有一个 index.md/README.md 并变成了一个常规页面。",
+      "empty": "此空间中的页面和文件夹会显示在这里。"
+    },
+    "page": {
+      "crashed": "无法显示此页面。",
+      "chunkFailed": "部分应用无法加载。请重新加载页面。",
+      "loading": "正在加载页面…",
+      "notFound": "未找到此页面——它可能已被删除或移动。",
+      "loadFailed": "无法加载页面"
+    }
+  },
+  "outline": {
+    "show": "显示大纲",
+    "hide": "隐藏大纲",
+    "label": "大纲"
+  },
+  "notes": {
+    "label": "笔记",
+    "hide": "隐藏笔记",
+    "show": "显示笔记",
+    "tasksDone": "已勾选 {{done}}/{{total}}"
+  },
+  "pageChrome": {
+    "saveFailed": "无法保存",
+    "uploadFailed": "无法上传图片",
+    "change": "更改",
+    "remove": "移除",
+    "icon": "页面图标",
+    "favoritesFailed": "无法保存您收藏的部分表情符号",
+    "addCover": "添加封面",
+    "emojiPicker": {
+      "search": "搜索表情符号…",
+      "favorites": "收藏",
+      "nothingFound": "未找到任何内容",
+      "custom": "自定义图标（表情符号）…",
+      "clear": "移除图标",
+      "addFavorite": "将 {{emoji}} 添加到收藏",
+      "removeFavorite": "从收藏中移除 {{emoji}}",
+      "categories": {
+        "business": "商务",
+        "smileys": "笑脸和情感",
+        "people": "人物和手势",
+        "nature": "动物和自然",
+        "food": "食物和饮品",
+        "activity": "活动",
+        "travel": "旅行和地点",
+        "symbols": "符号"
+      }
+    }
+  },
+  "help": {
+    "title": "编辑器命令",
+    "shortcuts": {
+      "slash": {
+        "trigger": "/",
+        "desc": "块插入菜单（表格、Mermaid 图表、图片、标注…）"
+      },
+      "pageLink": {
+        "trigger": "[[",
+        "desc": "链接到页面（按标题搜索）"
+      },
+      "emojiPicker": {
+        "trigger": "((",
+        "desc": "快速插入表情符号（收藏优先）"
+      },
+      "emojiName": {
+        "trigger": ":名称",
+        "desc": "按名称插入表情符号（例如 :plus）"
+      },
+      "quickSwitcher": {
+        "trigger": "⌘K",
+        "desc": "搜索并跳转至"
+      },
+      "pageSearch": {
+        "trigger": "⌘F",
+        "desc": "在页面内搜索"
+      },
+      "sidebarToggle": {
+        "trigger": "⌘B / Ctrl+B · ⌥T / Alt+T",
+        "desc": "显示或隐藏侧边栏"
+      },
+      "dragDrop": {
+        "trigger": "将文件拖入文本",
+        "desc": "上传并插入"
+      },
+      "diagram": {
+        "trigger": "点击图表",
+        "desc": "源代码 + 预览；“编辑”打开完整编辑器"
+      },
+      "toolbar": {
+        "trigger": "⌥⇧P / Alt+Shift+P",
+        "desc": "显示或隐藏命令工具栏"
+      },
+      "tableMerge": {
+        "trigger": "||| 和 ^^",
+        "desc": "合并单元格：||| 跨列合并，^^ 继承上方单元格（github 显示空单元格和字面 ^^）"
+      },
+      "tableMeta": {
+        "trigger": "[//]: # (sotai-table: …)",
+        "desc": "不可见的表格元数据：单元格背景和列宽"
+      }
+    }
+  },
+  "switcher": {
+    "createPage": "创建页面",
+    "createTable": "创建数据表格",
+    "createForm": "创建表单",
+    "createBase": "新建基础",
+    "saveAsBase": "另存为基础…",
+    "cycleTheme": "切换主题（当前：{{theme}}）",
+    "syncSpace": "同步空间",
+    "label": "快速切换器",
+    "placeholder": "页面名称或操作…",
+    "recent": "最近",
+    "searching": "搜索中…",
+    "searchResults": "搜索结果",
+    "noResults": "没有匹配搜索的页面。",
+    "actions": "操作",
+    "emptyHint": "开始输入以查找页面或操作。"
+  },
+  "share": {
+    "button": "分享",
+    "mode": {
+      "view": "查看",
+      "edit": "编辑"
+    },
+    "linkCopied": "链接已复制",
+    "linkCreatedNoCopy": "链接已创建 — 从列表中复制",
+    "createFailed": "无法创建链接",
+    "revokeFailed": "无法撤销链接",
+    "revokeConfirmTitle": "撤销此链接？",
+    "revokeConfirmBody": "“{{mode}}”链接将立即失效 — 已打开该链接的任何人将失去访问权限。",
+    "copyLink": "复制链接",
+    "revokeLink": "撤销链接",
+    "creating": "创建中…",
+    "createLink": "创建链接",
+    "public": {
+      "pill": "通过链接打开 · {{mode}}",
+      "editMode": "编辑",
+      "viewMode": "仅查看",
+      "invalid": "此链接无效 — 已被撤销或从未存在。",
+      "loadFailed": "无法通过此链接加载页面。",
+      "navLabel": "页面",
+      "navRoot": "根页面"
+    },
+    "mdCopied": "MD 链接已复制",
+    "mdCopyFailed": "无法复制 MD 链接 — 请手动复制",
+    "copyFailed": "无法复制 — 请手动复制链接",
+    "includeChildren": "包含子页面",
+    "includeChildrenHint": "链接也会显示子页面，并且在导出和 MD 链接中，它们会合并为一个文档。",
+    "asMarkdown": "用于代理的 Markdown",
+    "asMarkdownHint": "显示并复制此页面的原始 Markdown 链接 — 以便通过一条命令将其提供给 AI 代理或脚本。"
+  },
+  "export": {
+    "button": "导出",
+    "exporting": "正在导出…",
+    "format": {
+      "md": "Markdown (.md)",
+      "pdf": "PDF (.pdf)",
+      "docx": "Word (.docx)",
+      "yaml": "YAML (.yaml)"
+    },
+    "includeChildren": "包含子页面",
+    "includeChildrenHint": "该页面及其所有后代页面将合并为一个文档。",
+    "failed": "无法导出页面",
+    "pdfUnavailable": "PDF 导出不可用：服务器没有 chromium。请联系管理员 — Markdown 和 DOCX 仍可正常使用。",
+    "truncated": {
+      "pages": "文档已被截断：超出页面数量限制。已保存的页面：{{pages}}。",
+      "bytes": "文档已被截断：超出大小限制。已保存的页面：{{pages}}。",
+      "rows": "文档已被截断：某个表格行数过多。已保存的页面：{{pages}}。",
+      "generic": "文档因组合限制而被截断。已保存的页面：{{pages}}。"
+    },
+    "tableView": "表格视图"
+  },
+  "members": {
+    "menuLabel": "成员",
+    "setRoleFailed": "无法更改角色",
+    "removeFailed": "无法移除成员",
+    "title": "“{{space}}”的成员",
+    "loadFailed": "无法加载成员。",
+    "empty": "此空间中暂无成员。",
+    "removeNamed": "移除 {{name}}",
+    "removeConfirmTitle": "移除此成员？",
+    "removeConfirmBody": "“{{name}}”将失去对“{{space}}”的访问权限。",
+    "user": "用户",
+    "noCandidates": "没有可用的用户",
+    "selectUser": "选择…",
+    "add": "添加",
+    "instanceAdminAccess": "实例管理员访问权限",
+    "accessLogLink": "访问变更",
+    "visibility": {
+      "label": "可见性",
+      "changed": "空间可见性已更新。",
+      "confirmInstanceTitle": "将“{{space}}”设为对整个实例可见？",
+      "confirmPrivateTitle": "将“{{space}}”设为私有？",
+      "confirmPrivateBody": "只有上面列出的明确成员才能看到此空间。",
+      "confirmPublicTitle": "将“{{space}}”发布到互联网上？",
+      "confirmPublicBody": "互联网上的任何人都可以在不登录的情况下阅读此空间。受限页面和 .agent 规则将保持隐藏。"
+    }
+  },
+  "invites": {
+    "title": "分享邀请",
+    "notLive": "服务器尚未更新 — 邀请功能即将推出。",
+    "accept": {
+      "continue": "继续",
+      "continuing": "正在继续…",
+      "continueFailed": "无法为此账户接受邀请",
+      "signingOut": "正在登出…",
+      "loadFailed": "无法加载邀请。",
+      "reasonExpired": "此邀请链接已过期。",
+      "reasonRevoked": "此邀请链接已被撤销。",
+      "reasonExhausted": "此邀请链接已被使用。",
+      "reasonNotFound": "未找到此邀请。",
+      "title": "{{name}} 邀请了你",
+      "spacesIntro": "加入：",
+      "subtitle": "创建一个账户以接受邀请。",
+      "emailPinnedHint": "此邮箱已绑定到该邀请",
+      "failed": "无法接受邀请",
+      "accepting": "正在接受…"
+    },
+    "empty": "暂无活跃邀请。",
+    "createLink": "通过链接邀请",
+    "linkCreated": "链接已创建并已复制到剪贴板。",
+    "linkCopied": "链接已复制",
+    "revokeFailed": "无法撤销邀请",
+    "revokeConfirmTitle": "撤销此邀请？",
+    "revokeConfirmBody": "链接将立即失效——已接受邀请的人将保留其访问权限；此操作无法撤销。",
+    "instanceAdmin": "实例管理员",
+    "expiresAt": "有效期至 {{date}}",
+    "presetSpace": "空间“{{space}}”，角色：",
+    "grantInstanceAdmin": "授予实例管理员权限",
+    "expiresInDays": "有效期（天）",
+    "createFailed": "无法创建邀请",
+    "creating": "正在创建…",
+    "email": "邮箱（仅此地址可接受邀请）",
+    "accepted": "已接受"
+  },
+  "import": {
+    "title": "从 Confluence 导入",
+    "pageUrl": "Confluence 页面 URL",
+    "authKind": {
+      "label": "授权类型",
+      "pat": "本地部署（PAT）",
+      "basic": "云端（邮箱 + 令牌）"
+    },
+    "email": "邮箱",
+    "pat": "个人访问令牌",
+    "apiToken": "API 令牌",
+    "target": {
+      "label": "导入到",
+      "new": "新空间",
+      "existing": "现有空间"
+    },
+    "newSpaceName": "新空间名称",
+    "existingSpace": "空间",
+    "targetPath": "空间内的路径",
+    "includeChildren": "包含子页面",
+    "start": "开始导入",
+    "starting": "正在启动…",
+    "progress": "已导入 {{done}}/{{total}}",
+    "doneCount_other": "已导入 {{count}} 个页面",
+    "openSpace": "打开空间",
+    "runInBackground": "在后台继续运行",
+    "savedCredential": {
+      "using": "使用已保存的令牌（{{label}}）",
+      "useManual": "输入其他令牌"
+    },
+    "saveForNextTime": "保存以供将来导入使用",
+    "errors": {
+      "requiredUrl": "请输入 Confluence 页面链接",
+      "required": "请填写页面 URL 和访问令牌",
+      "spaceName": "请输入新空间的名称",
+      "generic": "导入失败",
+      "confluence": {
+        "unauthorized": "令牌无效或已过期",
+        "forbidden": "令牌有效但无权访问此页面或空间",
+        "notFound": "未找到页面——请检查链接（Confluence 对缺失页面和缺失访问权限的提示相同）",
+        "rateLimited": "对 Confluence 的请求过多——请稍后重试",
+        "unavailable": "Confluence 当前不可用"
+      }
+    }
+  },
+  "git": {
+    "repos": {
+      "errors": {
+        "tokenInvalid": "{{host}} 的已保存令牌被拒绝：无效或已过期。请保存新令牌后重试。",
+        "rateLimited": "{{host}} 正在限制此令牌的请求。请等待几分钟后重试。",
+        "ssoRequired": "某些仓库所属的组织要求 SAML 单点登录。请在您的 {{host}} 令牌设置中为该组织授权令牌，然后重试。",
+        "forbidden": "{{host}} 拒绝了请求。令牌可能缺少列出仓库的权限。",
+        "unreachable": "无法连接到 {{host}}。请检查地址和网络，然后重试。",
+        "failed": "{{host}} 返回了意外响应。"
+      }
+    },
+    "conflictBanner": {
+      "intro": "此空间存在未解决的 git 冲突——请打开带有",
+      "outro": "标记的页面，并以纯文本形式解决冲突。",
+      "affectedPages": "受影响的页面："
+    },
+    "status": {
+      "local": "本地",
+      "synced": "已同步",
+      "syncing": "正在同步…",
+      "pendingChanges": "存在未推送/未拉取的更改",
+      "conflict": "冲突",
+      "syncError": "同步错误"
+    },
+    "resetToRemote": {
+      "menuLabel": "采用 git 中的版本",
+      "confirmTitle": "从 git 获取版本？",
+      "confirmBody": "尚未提交到 git 的本地更改将被 git 版本替换。当前状态的备份会保留在服务器上。",
+      "confirmButton": "从 git 获取版本",
+      "success": "已从 git 获取版本 — 更改的文件数：{{count}}",
+      "failed": "无法从 git 获取版本"
+    },
+    "pageConflictBanner": {
+      "text": "此页面存在未解决的 git 合并冲突。"
+    },
+    "confluenceCredentials": {
+      "intro": "当链接的主机匹配时，已保存的 Confluence 令牌会自动填入。",
+      "notLive": "此功能尚不可用。",
+      "empty": "尚无已保存的 Confluence 凭据。",
+      "deleteNamed": "删除凭据“{{name}}”",
+      "deleteFailed": "无法删除凭据",
+      "deleteConfirmTitle": "删除凭据？",
+      "deleteConfirmBody": "下次从此主机导入时需要手动授权。",
+      "kind": {
+        "pat": "本地部署（PAT）",
+        "cloud": "云端（电子邮件 + 令牌）"
+      }
+    },
+    "credentials": {
+      "title": "Git 访问",
+      "intro": "从同一主机上的仓库创建空间时，已保存的令牌会自动使用 — 无需再次输入。",
+      "loadFailed": "无法加载已保存的凭据。",
+      "empty": "尚无已保存的凭据。",
+      "deleteFailed": "无法删除凭据",
+      "deleteNamed": "删除“{{name}}”凭据",
+      "saved": "凭据已保存",
+      "connectPrompt": "连接 GitLab/GitHub",
+      "deleteConfirmTitle": "删除此凭据？",
+      "deleteConfirmBody": "已使用此凭据创建的空间将继续工作 — 新空间需要手动输入令牌。",
+      "provider": "提供商",
+      "host": "主机",
+      "token": "访问令牌（PAT）",
+      "label": "标签",
+      "labelPlaceholder": "可选，例如“个人”",
+      "saveFailed": "无法保存凭据",
+      "connecting": "正在连接…",
+      "connect": "连接",
+      "github": {
+        "oauthBadge": "OAuth",
+        "oauthBadgeTitle": "已以 @{{login}} 身份通过 GitHub 连接"
+      },
+      "tokenHelp": {
+        "github": "GitHub：经典令牌需要 repo 范围；细粒度令牌需要 Contents（读写）和 Metadata（读）。",
+        "gitlab": "GitLab：令牌需要 read_api 和 write_repository 范围。",
+        "createLink": "创建令牌"
+      }
+    }
+  },
+  "sidebar": {
+    "graphHint": "此空间的地图：页面为点，它们之间的链接为线。点击一个点以打开页面。仅显示您可以打开的页面。",
+    "branchField": {
+      "emptyRepo": "仓库为空 — 将创建主分支",
+      "fetchError": "无法获取分支 — 请手动输入一个"
+    },
+    "templates": {
+      "createFailed": "无法从模板创建页面"
+    },
+    "resizeHandle": {
+      "label": "调整侧边栏大小",
+      "title": "拖动以调整大小 — 双击重置"
+    },
+    "changes": {
+      "title": "我最近的更改",
+      "undoLatest": "撤销",
+      "undoing": "正在撤销…",
+      "undoThis": "撤销此更改",
+      "undoNewerFirst": "请先撤销较新的更改",
+      "loading": "正在加载更改…",
+      "empty": "尚无结构性更改可撤销。",
+      "undone": "已撤销最近的更改",
+      "undoFailed": "无法撤销更改",
+      "rename": "{{before}} → {{after}}",
+      "move": "已移动：{{before}} → {{after}}",
+      "slug": "地址：{{before}} → {{after}}",
+      "create": "页面已创建",
+      "copy": "页面副本已创建",
+      "delete": "已删除“{{title}}”"
+    },
+    "newTable": "新建数据表格",
+    "newForm": "新建表单",
+    "newBase": "新建基础",
+    "newPage": "新建页面",
+    "uploadFile": "上传文件",
+    "createPageFailed": "无法创建页面",
+    "uploadPdfFailed": "无法上传文件",
+    "syncFailed": "无法同步空间",
+    "fromTemplate": "来自模板：\"{{title}}\"",
+    "spaceHome": "空间主页",
+    "scanSettings": {
+      "title": "索引与文件",
+      "ignoreLabel": "不索引",
+      "defaultsLabel": "始终跳过：",
+      "ignorePlaceholder": "Templates/\ndraft-*",
+      "invalid": "无效条目：{{entry}}。请使用顶级文件或文件夹的名称，内部不要包含 \"..\" 或 \"/\"。",
+      "tooMany": "最多 {{max}} 个条目。",
+      "lightLabel": "轻量足迹（文件中无 ID）",
+      "lightAlways": "绑定到仓库子文件夹的空间始终为轻量模式。",
+      "rescanNote": "保存时将重新索引该空间。",
+      "save": "保存",
+      "saving": "正在保存…",
+      "saveFailed": "无法保存设置"
+    },
+    "imageStorage": {
+      "title": "图片存储",
+      "label": "从页面树链接图片",
+      "hint": "新图片将获得 assets/ 下的相对路径。现有图片链接保持不变。",
+      "save": "保存",
+      "saving": "正在保存…",
+      "saveFailed": "无法保存设置"
+    },
+    "spaceMenu": {
+      "label": "空间菜单",
+      "sync": "同步",
+      "siteSettings": "站点与 PDF 设置…",
+      "imageStorage": "图片存储",
+      "scanSettings": "索引与文件…",
+      "openRepo": "打开仓库",
+      "connectGit": "连接 git",
+      "publish": "发布为网站"
+    },
+    "newPageMenu": {
+      "label": "在空间根目录新建页面"
+    },
+    "spaceSwitcher": {
+      "label": "切换空间",
+      "searchLabel": "搜索空间",
+      "searchPlaceholder": "搜索空间…",
+      "noMatches": "无匹配的空间",
+      "noSpaces": "无空间",
+      "newSpace": "新建空间",
+      "personal": "个人"
+    },
+    "starred": {
+      "title": "已收藏",
+      "unavailable": "不可用",
+      "deleted": "页面已删除",
+      "deletedHint": "此页面已不存在。如果已被删除，可以从回收站恢复。",
+      "noAccess": "无访问权限",
+      "noAccessHint": "页面存在，但您无权访问其所在空间。",
+      "remove": "从收藏中移除"
+    },
+    "tree": {
+      "loading": "正在加载页面树…",
+      "loadFailed": "无法加载页面树。",
+      "empty": "此空间中暂无其他页面。",
+      "label": "页面树",
+      "collapse": "折叠",
+      "expand": "展开",
+      "addPage": "添加页面",
+      "conflictMarker": "此页面存在未解决的 git 合并冲突",
+      "moreActions": "更多操作",
+      "copyLink": "复制链接",
+      "linkCopied": "链接已复制",
+      "move": "移动",
+      "copyTo": "复制到…",
+      "duplicate": "创建副本",
+      "duplicateTitle": "{{title}} (副本)",
+      "duplicateFailed": "无法创建页面副本",
+      "moveUp": "上移",
+      "moveDown": "下移",
+      "reorderFailed": "无法重新排序页面",
+      "deleteFailed": "无法删除页面",
+      "deleteConfirmTitle": "删除此页面？",
+      "deleteConfirmBody": "“{{title}}”将被移至",
+      "deleteConfirmBodyWithChildren": "“{{title}}”及其所有子页面将被移至"
+    },
+    "agent": {
+      "empty": "尚无规则页面 — 点击 «+» 添加第一个。",
+      "about": "这些页面会在该空间每次请求时加入 AI 助手的上下文中。仅管理员可见。",
+      "hint": "此空间 AI 助手的规则：会添加到每次请求的上下文中。仅管理员可见。",
+      "demoNote": "共享演示：任何人都可以编辑这些规则；它们每天重置。"
+    },
+    "move": {
+      "failed": "无法移动页面",
+      "title": "移动“{{title}}”",
+      "moving": "移动中…",
+      "action": "移动",
+      "subtitle": "在“{{space}}”中选择一个新目录。",
+      "spaceRoot": "空间根目录",
+      "current": "当前"
+    },
+    "copy": {
+      "failed": "无法复制页面",
+      "title": "复制“{{title}}”",
+      "copying": "复制中…",
+      "action": "复制",
+      "space": "空间",
+      "destination": "目标位置",
+      "spaceRoot": "空间根目录",
+      "includeChildren": "同时复制子页面",
+      "hint": "选择一个页面，在其下创建副本。"
+    },
+    "slug": {
+      "menuLabel": "更改别名",
+      "title": "更改别名 — “{{title}}”",
+      "current": "当前别名：{{slug}}",
+      "label": "新别名",
+      "hint": "小写字母、数字、连字符",
+      "invalid": "仅允许小写拉丁字母、数字和连字符（不能以连字符开头）",
+      "preview": "新路径：{{path}}",
+      "warning": "传入链接将自动更新",
+      "conflict": "该别名已被占用",
+      "notLive": "服务器尚未更新 — 更改别名功能即将推出",
+      "failed": "无法更改别名",
+      "changing": "更改中…",
+      "action": "更改",
+      "renameTitle": "重命名 — “{{title}}”",
+      "currentName": "当前名称：{{name}}",
+      "nameLabel": "新名称",
+      "nameHint": "任意字母、数字和空格；扩展名 {{ext}} 会保留",
+      "nameInvalid": "名称不能为空，不能以点开头或结尾，也不能包含 / \\ : * ? \" < > |",
+      "nameConflict": "此文件夹中已存在同名文件",
+      "nameFailed": "无法重命名文件",
+      "renameWarning": "笔记和画布中指向它的链接将自动更新"
+    },
+    "createSpace": {
+      "title": "新建空间",
+      "creating": "创建中…",
+      "tabEmpty": "空白空间",
+      "tabGit": "从 git 仓库",
+      "name": "名称",
+      "credential": "凭据",
+      "repository": "仓库",
+      "loadingRepos": "正在加载仓库…",
+      "reposFailed": "无法获取列表 — 请在下方手动输入 URL",
+      "selectRepo": "选择一个仓库…",
+      "noRepos": "未找到仓库",
+      "repoUrl": "仓库 URL",
+      "branch": "分支",
+      "rootPath": "仓库内的根路径",
+      "rootPathPlaceholder": "留空 = 仓库根目录",
+      "rootPathHint": "留空以使用整个仓库。当一个仓库包含多个空间时，设置子文件夹。",
+      "rootPathTreeLabel": "或从仓库的文件夹树中选择：",
+      "rootPathTreeRoot": "仓库根目录",
+      "rootPathTreeToggle": "展开 / 折叠文件夹",
+      "rootPathTreeEmpty": "无子文件夹",
+      "usingSavedToken": "使用已保存的令牌",
+      "enterManually": "手动输入",
+      "tokenPlaceholder": "用于私有 https 仓库",
+      "multiSpaceHint": "多个空间可以指向同一仓库的不同根路径。",
+      "lightFootprint": "轻量足迹（文件中不含 ID）",
+      "failed": "无法创建空间",
+      "progress": {
+        "preparing": "正在准备导入…",
+        "checking": "正在检查仓库…",
+        "cloning": "正在下载仓库…",
+        "scanning": "正在索引页面…",
+        "finalizing": "正在完成设置…",
+        "done": "导入完成",
+        "error": "导入失败",
+        "files": "{{done}} / {{total}} 个文件",
+        "waiting": "正在计算文件数…"
+      }
+    },
+    "connectGit": {
+      "title": "连接一个 git 仓库",
+      "description": "此空间已有自己的文件和 git 历史记录。只能连接到一个空仓库 — 空间的所有现有内容将作为初始提交推送到该仓库。",
+      "connecting": "正在连接…",
+      "action": "连接",
+      "notEmptyWarning": "此仓库非空 — 连接将导致两个不相关的历史记录之间产生冲突。请从此仓库创建新空间，而不是连接此空间。",
+      "tokenPlaceholder": "用于私有 https 仓库",
+      "savedTokenHint": "如果此主机的令牌已保存，可以留空。",
+      "failed": "无法连接仓库",
+      "probeFailed": "无法检查此仓库是否为空。您仍可尝试连接 — 服务器会重新检查，如果仓库已有自己的历史记录，则会拒绝。"
+    },
+    "layout": {
+      "menu": "自定义侧边栏",
+      "title": "侧边栏布局",
+      "done": "完成",
+      "reset": "重置",
+      "moveUp": "上移{{section}}",
+      "moveDown": "下移{{section}}",
+      "show": "显示{{section}}",
+      "hide": "隐藏{{section}}",
+      "pinned": "{{section}}始终显示",
+      "density": "行间距",
+      "comfortable": "舒适",
+      "compact": "紧凑",
+      "sections": {
+        "starred": "已收藏",
+        "tree": "页面",
+        "agent": ".agent",
+        "tags": "标签",
+        "graph": "图谱"
+      }
+    }
+  },
+  "tokens": {
+    "title": "API 令牌",
+    "notLive": "服务器尚未更新 — API 令牌部分即将推出。",
+    "empty": "暂无令牌。",
+    "createToken": "创建令牌",
+    "revealOnce": "请立即复制 — 我们不会再次显示。",
+    "copiedDismiss": "我已复制，隐藏",
+    "createdAt": "创建于 {{date}}",
+    "lastUsedAt": "使用于 {{date}}",
+    "neverUsed": "从未使用",
+    "revokeNamed": "撤销 {{name}}",
+    "revoke": "撤销",
+    "name": "名称",
+    "namePlaceholder": "例如：我的笔记本电脑上的 MCP",
+    "creating": "正在创建…",
+    "createFailed": "无法创建令牌",
+    "revokeFailed": "无法撤销令牌",
+    "revokeConfirmTitle": "撤销此令牌？",
+    "revokeConfirmBody": "令牌 \"{{name}}\" 将立即停止工作 — 此操作无法撤销。",
+    "scope": {
+      "read": "读取",
+      "write": "写入"
+    },
+    "connected": {
+      "title": "已连接的应用",
+      "disconnect": "断开连接",
+      "disconnectNamed": "断开 {{name}}",
+      "confirmTitle": "断开此应用？",
+      "failed": "无法断开应用",
+      "from": "通过 {{host}}",
+      "demoNote": "共享演示账号：其他访客的连接在此可见，每日重置。"
+    },
+    "tokenPlaceholder": "<your token>",
+    "mcp": {
+      "title": "连接 MCP",
+      "tabOther": "其他",
+      "cursorHint": "粘贴到 ~/.cursor/mcp.json",
+      "replaceHint": "将令牌占位符替换为真实令牌——在上方新建一个或粘贴现有令牌。"
+    }
+  },
+  "feedback": {
+    "title": "报告问题",
+    "messageLabel": "出了什么问题？",
+    "messagePlaceholder": "描述你做了什么以及实际发生了什么。你可以在此粘贴截图。",
+    "attach": "附加截图",
+    "removeImage": "移除截图",
+    "tooLarge": "图片大于 5 MB。",
+    "send": "发送",
+    "sending": "发送中…",
+    "thanks": "谢谢，报告已发送。",
+    "failed": "无法发送报告。请稍后重试。",
+    "attachReplay": "附加近期操作记录（文本已隐藏）",
+    "replayWhat": "记录了什么？",
+    "replayInfo": "你在此标签页中最近一分钟左右的操作：点击、滚动以及打开了哪些屏幕。所有文本、表单字段和图片均被占位符替换，白板绘图不会被记录，因此你输入和阅读的内容保留在你的设备上。取消勾选即可发送不含此记录的报告。",
+    "forError": "该报告与你刚看到的错误相关联。",
+    "reportCrash": "报告问题"
+  },
+  "oauth": {
+    "consent": {
+      "title": "允许访问",
+      "signedInAs": "以 {{name}} ({{email}}) 身份登录。",
+      "scopesIntro": "它请求：",
+      "scope": {
+        "read": "读取你可读的页面",
+        "write": "创建和更改你可编辑的页面",
+        "offlineAccess": "保持连接，直到你断开它"
+      },
+      "revokeHint": "你可以随时在 API 令牌 → 已连接应用下断开该应用。",
+      "allow": "允许",
+      "deny": "拒绝",
+      "failed": "无法保存你的回答",
+      "invalid": "此授权链接无效。请从应用中重新开始连接。"
+    }
+  },
+  "ui": {
+    "clear": "清除",
+    "cancel": "取消",
+    "confirm": "确认",
+    "pleaseWait": "请稍候…",
+    "close": "关闭",
+    "loading": "加载中…",
+    "pagination": {
+      "range": "{{from}}–{{to}} / {{total}}",
+      "prev": "上一页",
+      "next": "下一页"
+    },
+    "create": "创建",
+    "copy": "复制",
+    "delete": "删除",
+    "back": "返回",
+    "revoke": "撤销",
+    "remove": "移除"
+  },
+  "access": {
+    "title": "访问",
+    "loadFailed": "无法加载访问矩阵。",
+    "tabs": {
+      "people": "人员",
+      "matrix": "矩阵",
+      "spaces": "空间"
+    },
+    "addPerson": {
+      "title": "添加人员",
+      "save": "保存",
+      "failed": "无法保存人员",
+      "adminWarning": "管理用户和访问权限；不会获得任何空间内容的访问权限。"
+    },
+    "block": {
+      "title": "访问",
+      "spaceLabel": "空间",
+      "roleLabel": "角色",
+      "selectSpace": "选择一个空间…",
+      "addSpace": "添加空间",
+      "copyFrom": "复制访问权限自",
+      "selectUser": "选择一个人…",
+      "copyApply": "复制"
+    },
+    "people": {
+      "searchPlaceholder": "按姓名或邮箱搜索…",
+      "filterAll": "全部",
+      "filterNoAccess": "无访问权限",
+      "filterAdmins": "实例管理员",
+      "filterDisabled": "已停用",
+      "empty": "没有匹配的人员。",
+      "toggleNamed": "切换 {{name}} 的访问权限",
+      "editAccount": "编辑账户",
+      "noMemberships": "尚无显式访问权限。",
+      "addSpace": "添加",
+      "recentChanges": "最近更改",
+      "changeFailed": "无法更改访问权限",
+      "person": "人员",
+      "access": "访问权限",
+      "status": "状态",
+      "actions": "操作",
+      "active": "活跃",
+      "disabled": "已停用",
+      "activate": "激活",
+      "deactivate": "停用",
+      "deactivateTitle": "停用 {{name}}？",
+      "deactivateBody": "他们将被登出，且在重新激活前无法登录。"
+    },
+    "matrix": {
+      "searchUsers": "搜索人员…",
+      "searchSpaces": "搜索空间…",
+      "person": "人员",
+      "implicitViewer": "查看者（全部）",
+      "selectedCount": "已选择 {{count}} 项",
+      "revoke": "— 撤销 —",
+      "applyBulk": "设置角色",
+      "undo": "撤销",
+      "undone": "已还原",
+      "bulkApplied": "已更改 {{count}} 人的访问权限",
+      "bulkPartialFailure": "{{count}} 项更改失败 — 请查看行",
+      "changeFailed": "无法更改访问权限",
+      "spaceActions": "\"{{name}}\" 的操作",
+      "goToSpace": "打开空间",
+      "copyMembersFrom": "从以下位置添加所有成员…"
+    },
+    "spaces": {
+      "visibility": "可见性",
+      "visibilityPrivate": "私有",
+      "visibilityInstance": "实例范围",
+      "members": "成员",
+      "addMember": "添加成员",
+      "oneAdminWarning": "此空间仅有一位管理员",
+      "toggleLog": "\"{{name}}\" 的访问日志",
+      "logTitle": "访问权限更改",
+      "logEmpty": "尚无访问权限更改。",
+      "logFailed": "无法加载访问日志。",
+      "visibilityFailed": "无法更改可见性",
+      "makePrivate": "设为私有",
+      "makeInstance": "设为实例范围",
+      "visibilityPublic": "公开",
+      "makePublic": "设为公开"
+    },
+    "visibility": {
+      "toInstanceTitle": "将 \"{{space}}\" 设为实例范围？",
+      "toInstanceBody": "“{{space}}”将对实例的所有 {{count}} 位用户可见，身份为只读查看者。",
+      "toPrivateTitle": "将“{{space}}”设为私有？",
+      "toPrivateBody": "“{{space}}”将仅对其显式成员可见。以下人员将失去访问权限：",
+      "toPrivateNoneLost": "无人失去访问权限——所有能看到此空间的人已是显式成员。",
+      "toPublicTitle": "在互联网上发布“{{space}}”？",
+      "toPublicBody": "互联网上的任何人都无需登录即可阅读此空间。受限页面和 .agent 规则保持隐藏。",
+      "toInstanceFromPublicBody": "“{{space}}”将不再公开。它仍对实例的所有 {{count}} 位用户可见，身份为只读查看者。"
+    },
+    "log": {
+      "access_grant": "授予了访问权限",
+      "access_revoke": "撤销了访问权限",
+      "access_self_grant": "为自己授予了访问权限",
+      "space_visibility": "更改了可见性",
+      "space_public_settings": "更改了发布设置",
+      "settingOn": "开",
+      "settingOff": "关",
+      "settingDownload": "下载：{{state}}",
+      "settingAssistant": "助手：{{state}}",
+      "settingSubdomain": "子域名：{{value}}",
+      "settingDomain": "域名：{{value}}"
+    }
+  },
+  "trash": {
+    "title": "回收站",
+    "empty": "已删除的页面会显示在此处，直到你恢复或移除它们。",
+    "loadFailed": "加载回收站失败。",
+    "columns": {
+      "what": "内容",
+      "kind": "类型",
+      "where": "原始位置",
+      "who": "删除者",
+      "when": "时间"
+    },
+    "kinds": {
+      "doc": "页面",
+      "table": "表格",
+      "pdf": "PDF",
+      "office": "Office 文件",
+      "form": "表单",
+      "canvas": "画布",
+      "base": "基础",
+      "folder": "文件夹",
+      "space": "空间"
+    },
+    "childrenCount": "+{{count}} 个页面",
+    "unknownUser": "未知",
+    "filters": {
+      "space": "空间",
+      "kind": "类型",
+      "dates": "日期",
+      "allSpaces": "所有空间",
+      "allKinds": "所有类型"
+    },
+    "restore": "恢复",
+    "restoreFailed": "恢复失败。",
+    "restored": "已恢复：{{path}}",
+    "restoredConflict": "路径已被占用——已恢复至旁边，路径为：{{path}}",
+    "restoredSpace": "空间已恢复：{{space}}",
+    "restrictedItem": "受限页面",
+    "restoredRestricted": "已恢复。该页面仍对相同人员保持受限。",
+    "open": "打开",
+    "deleteForever": "永久删除",
+    "deleteForeverTitle": "永久删除？",
+    "deleteForeverText": "“{{title}}”将被永久删除，无法恢复。",
+    "deleteFailed": "删除失败。",
+    "emptyTrash": "清空回收站",
+    "emptyTrashTitle": "清空回收站？",
+    "emptyTrashText": "回收站中的每个项目都将被永久删除。",
+    "emptyTrashTextSpace": "“{{space}}”空间回收站中的每个项目都将被永久删除。",
+    "emptied": "回收站已清空：{{count}}",
+    "retention": {
+      "label": "保留已删除项目（天）",
+      "hint": "留空则不自动清理：默认情况下回收站永远不会自动清理。",
+      "save": "保存",
+      "saved": "设置已保存。",
+      "failed": "保存设置失败。"
+    }
+  },
+  "assistant": {
+    "settings": {
+      "source": "密钥来源",
+      "sources": {
+        "personal": "我的密钥",
+        "space": "此空间的共享密钥",
+        "instance": "此实例的共享密钥",
+        "environment": "服务器密钥",
+        "none": "未配置"
+      },
+      "keyName": "密钥名称",
+      "connected": "已连接",
+      "personalIgnored": "您保存的个人密钥被忽略：此实例已关闭个人密钥。",
+      "sharedInUse": "正在使用共享密钥。您在此处连接的密钥将优先于它。",
+      "runtimeUnavailable": "Cursor SDK 需要 Node.js 22.13 或更高版本。请更新服务器运行时。",
+      "encryptionUnavailable": "服务器上未配置 FOLIO_SECRET，因此无法安全存储个人密钥。",
+      "keyLabel": "Cursor API 密钥",
+      "keyPlaceholder": "粘贴 Cursor API 密钥",
+      "keyHint": "密钥将针对 Cursor 进行验证并加密存储。",
+      "save": "检查并连接",
+      "savedAs": "密钥已连接：{{name}}",
+      "check": "检查已保存的密钥",
+      "checkOk": "Cursor 已确认密钥：{{name}}",
+      "checkFailed": "Cursor 未确认密钥。请检查或创建新密钥。",
+      "saveFailed": "无法检查并保存密钥。",
+      "disconnect": "忘记我的密钥",
+      "forgetConfirmBody": "密钥将从服务器中移除。是否继续？",
+      "forgetFailed": "无法移除密钥。",
+      "model": "模型",
+      "autoModel": "自动",
+      "modelHint": "Cursor 自动选择模型。此设置适用于新对话。",
+      "modelsFailed": "Cursor 模型目录不可用",
+      "modelSaveFailed": "无法保存模型。"
+    },
+    "sharedKey": {
+      "introInstance": "整个实例共用一个 Cursor 密钥。当成员没有个人密钥且空间没有自己的密钥时，将使用此密钥。",
+      "introSpace": "此空间共用一个 Cursor 密钥。在此处与助手聊天的成员将使用此密钥，除非他们连接了个人密钥。",
+      "connected": "已连接：{{name}}",
+      "account": "Cursor 账户：{{email}}",
+      "updatedBy": "由 {{name}} 于 {{date}} 设置",
+      "updatedAt": "于 {{date}} 设置",
+      "notConfigured": "尚无共享密钥。请在下方粘贴 Cursor API 密钥以启用助手。",
+      "replaceLabel": "替换为新的 Cursor API 密钥",
+      "saved": "共享密钥已连接：{{name}}",
+      "remove": "移除密钥",
+      "removeTitle": "移除共享密钥？",
+      "removeConfirmBody": "密钥将从服务器中移除。助手将停止为依赖它的所有人工作，直到设置新密钥。是否继续？",
+      "removeFailed": "无法移除密钥。",
+      "encryptionUnavailable": "服务器上未配置 FOLIO_SECRET，因此无法安全存储密钥。",
+      "policyLabel": "允许成员使用自己的个人密钥",
+      "policyHint": "关闭时，共享密钥将用于所有人，个人密钥将被忽略。",
+      "policyNoKey": "个人密钥已关闭，但未设置共享密钥。助手将无法为成员工作，直到您添加一个。",
+      "policyFailed": "无法更改策略。",
+      "loadFailed": "无法加载共享密钥。"
+    },
+    "chat": {
+      "shortTitle": "询问 AI",
+      "close": "关闭聊天",
+      "minimize": "最小化",
+      "expand": "展开",
+      "new": "新对话",
+      "history": "历史记录",
+      "noHistory": "尚无对话。",
+      "untitled": "未命名对话",
+      "notConfiguredTitle": "请先连接 Cursor",
+      "notConfiguredDescription": "智能助手需要您的 Cursor API 密钥和兼容的服务器运行时。",
+      "openSettings": "打开设置",
+      "emptyTitle": "有什么可以帮您？",
+      "status": {
+        "starting": "正在启动智能助手…",
+        "thinking": "智能助手正在分析请求…",
+        "tool": "正在使用 {{tool}}…",
+        "writing": "智能助手正在撰写回复…"
+      },
+      "stop": "停止",
+      "finished": "智能助手已完成",
+      "reconnecting": "正在重新连接…",
+      "sendFailed": "无法发送消息。请重试或在设置中检查您的 Cursor 密钥。",
+      "send": "发送",
+      "modes": {
+        "ask": "提问",
+        "agent": "智能助手"
+      },
+      "modeHints": {
+        "ask": "只读",
+        "agent": "可进行允许的更改"
+      },
+      "agentRules": ".agent 规则 ({{count}})",
+      "agentRulesHint": "此空间中 AI 助手的规则——由管理员维护。",
+      "privacyNote": "管理员可以查看与助手的对话。",
+      "feedback": {
+        "group": "评价此回答",
+        "up": "有帮助",
+        "down": "无帮助",
+        "failed": "无法保存您的评分。"
+      },
+      "survey": {
+        "question": "助手解决了您的问题吗？",
+        "solved": "是",
+        "partly": "部分解决",
+        "notSolved": "否",
+        "skip": "暂不",
+        "commentPlaceholder": "缺少了什么？（可选）",
+        "send": "发送",
+        "skipComment": "跳过评论",
+        "thanks": "感谢您的反馈！",
+        "failed": "无法保存您的回答。"
+      },
+      "errors": {
+        "keyRequired": "请先在设置中连接您的 Cursor 密钥。",
+        "busy": "请稍候，上一个请求仍在处理中。",
+        "generic": "无法获取回复。请重试。"
+      }
+    }
+  },
+  "assistantAdmin": {
+    "title": "助手分析",
+    "loadFailed": "无法加载助手分析数据。",
+    "scopeNote": "您看到的是来自您管理的空间的对话：{{spaces}}。",
+    "empty": "暂无对话。",
+    "emptyUnanswered": "没有未回答的问题。",
+    "restatedByAssistant": "助手的表述",
+    "spaceDeleted": "已删除",
+    "spaceDeletedHint": "空间 \"{{slug}}\" 已不存在",
+    "openConversation": "打开对话",
+    "likes": "有帮助的回答 (👍)",
+    "dislikes": "无帮助的回答 (👎)",
+    "tabs": {
+      "conversations": "对话",
+      "unanswered": "未回答的问题",
+      "key": "运行时"
+    },
+    "filters": {
+      "space": "空间",
+      "allSpaces": "所有空间",
+      "user": "用户",
+      "allUsers": "所有用户",
+      "reason": "原因",
+      "allReasons": "任何原因",
+      "dates": "日期"
+    },
+    "columns": {
+      "date": "日期",
+      "user": "用户",
+      "space": "空间",
+      "firstQuestion": "第一个问题",
+      "questions": "问题",
+      "ratings": "评分",
+      "survey": "调查",
+      "unanswered": "未回答",
+      "question": "问题",
+      "reason": "原因",
+      "missing": "缺少什么"
+    },
+    "reasons": {
+      "no_answer": "无回答",
+      "low_confidence": "不确定"
+    },
+    "surveyShort": {
+      "solved": "已解决",
+      "partly": "部分解决",
+      "notSolved": "未解决"
+    },
+    "surveyAnswers": {
+      "solved": "已解决",
+      "partly": "部分解决",
+      "not_solved": "未解决",
+      "skipped": "已跳过"
+    },
+    "conversation": {
+      "back": "返回",
+      "notFound": "未找到此对话。",
+      "started": "已开始",
+      "updated": "最后活动",
+      "title": "标题",
+      "survey": "调查：{{answer}}",
+      "unanswered": "问题无回答",
+      "missing": "缺少",
+      "ratedUp": "有帮助",
+      "ratedDown": "无帮助",
+      "hiddenMessages_other": "{{count}} 条您空间外的消息已隐藏。",
+      "views": {
+        "title": "谁打开了此对话",
+        "hint": "分析中会记录每次对话打开。",
+        "empty": "尚未记录任何打开。",
+        "loadFailed": "无法加载打开列表。",
+        "deletedUser": "已删除用户",
+        "earlier_other": "及更早的 {{count}} 次打开"
+      }
+    }
+  },
+  "timer": {
+    "button": "计时器",
+    "buttonTitle": "计时器 — 与此页面上的所有人共享",
+    "buttonTitleSpace": "计时器 — 与查看此空间文件夹的所有人共享",
+    "title": "计时器",
+    "sharedPage": "打开此页面的每个人都能看到和听到。",
+    "sharedSpace": "查看此空间文件夹的每个人都能看到和听到。",
+    "presets": "预设",
+    "minutesShort": "{{count}} 分钟",
+    "custom": "自定义",
+    "minutes": "分钟",
+    "seconds": "秒",
+    "start": "开始",
+    "invalid": "请输入 1 秒到 3 小时之间的时间。",
+    "pause": "暂停",
+    "resume": "继续",
+    "addMinute": "+1 分钟",
+    "reset": "重置",
+    "paused": "已暂停，剩余 {{time}}",
+    "finished": "时间到",
+    "timeUp": "时间到",
+    "startedBy": "由 {{name}} 开始",
+    "pill": "计时器：{{time}}",
+    "pillPaused": "计时器已暂停：{{time}}",
+    "pillFinished": "计时器：时间到",
+    "muteLabel": "时间到时播放声音",
+    "soundLocked": "浏览器已阻止声音 — 点击页面任意位置即可启用。",
+    "enableSound": "启用声音",
+    "soundLockedToast": "点击任意位置以启用声音。",
+    "failed": "无法更改计时器"
+  },
+  "notifications": {
+    "bell": "通知",
+    "bellUnread": "通知（{{count}} 条未读）",
+    "empty": "暂无通知。",
+    "decideFailed": "无法保存决定",
+    "request": {
+      "asks": "{{name}} 请求访问“{{space}}”",
+      "roleLabel": "角色",
+      "approve": "授予访问权限",
+      "deny": "拒绝",
+      "someone": "一位管理员",
+      "approvedBy": "{{name}} 已授予访问权限 — {{role}}",
+      "deniedBy": "{{name}} 拒绝了该请求"
+    },
+    "decision": {
+      "approved": "已授予对“{{space}}”的访问权限 — {{role}}",
+      "denied": "对“{{space}}”的访问请求已被拒绝"
+    },
+    "requestAccess": {
+      "action": "请求访问",
+      "sending": "发送中…",
+      "sent": "请求已发送 — 空间管理员将看到该请求。",
+      "already": "您已拥有此空间的访问权限 — 请尝试重新加载页面。",
+      "failed": "无法发送请求"
+    }
+  },
+  "onboarding": {
+    "title": "设置您的工作区",
+    "choice": {
+      "import": "从 Confluence 导入",
+      "blank": "从空白开始",
+      "starter": "使用模板"
+    },
+    "continue": "继续",
+    "back": "返回",
+    "spaceName": "空间名称",
+    "spaceNameDefault": "团队 wiki",
+    "createSpace": "创建空间",
+    "pageUrl": "Confluence 页面 URL",
+    "token": "个人访问令牌",
+    "startImport": "开始导入",
+    "working": "正在处理…",
+    "template": {
+      "home": "主页",
+      "work": "我们的工作方式",
+      "runbooks": "操作手册",
+      "meeting": "会议笔记"
+    },
+    "noSpace": {
+      "title": "向管理员请求访问权限",
+      "body": "您的管理员可以授予您对某个空间的访问权限。"
+    },
+    "report": {
+      "title": "导入报告",
+      "imported": "已导入",
+      "skipped": "已跳过",
+      "failed": "失败",
+      "back": "返回工作区"
+    },
+    "dismiss": "关闭提示",
+    "hint": {
+      "ask-ai": "就您的页面提问，以查找带来源的答案。",
+      "graph": "跟随连接探索相关页面。",
+      "table": "使用列来组织记录，使用视图来探索它们。"
+    }
+  },
+  "files": {
+    "replace": {
+      "action": "替换为新版本…",
+      "done": "文件已替换。",
+      "undo": "撤销",
+      "same": "新文件与当前文件相同，未做任何更改。",
+      "undone": "已恢复上一版本",
+      "failed": "无法替换文件",
+      "undoFailed": "无法恢复上一版本",
+      "unsupportedType": "只有 .pdf、.docx、.xlsx 和 .pptx 文件可以替换此页面的文件。",
+      "dropOne": "拖放单个文件以替换页面文件。",
+      "dropHint": "拖放以替换文件",
+      "dropTitle": "替换为“{{name}}”？",
+      "dropConfirm": "替换",
+      "dropBody": "此页面的文件将被新版本替换。页面保留其链接、在树中的位置和访问权限；旧版本保留在页面历史中。",
+      "dropBodyExt": "文件类型从 {{from}} 更改为 {{to}}：文件名也会更改，其他页面指向它的链接将更新。"
+    }
+  },
+  "offline": {
+    "pageUnavailable": "此页面离线不可用：尚未在此设备上打开过。连接恢复后会自动加载。",
+    "status": {
+      "offline": "离线",
+      "degraded": "连接不佳",
+      "syncing": "正在同步…",
+      "pending": "未同步：{{count}}"
+    },
+    "title": {
+      "offline": "无法连接服务器。新页面和编辑内容保存在此设备上，连接恢复后立即发送。",
+      "degraded": "连接缓慢或不稳定。保存可能延迟；不会丢失任何内容。"
+    },
+    "panel": {
+      "heading": "等待同步",
+      "empty": "所有内容已同步。",
+      "unsyncedEdits": "有未发送编辑的页面：{{count}}",
+      "syncNow": "立即同步",
+      "retry": "重试",
+      "state": {
+        "pending": "等待连接",
+        "syncing": "正在发送",
+        "failed": "被服务器拒绝"
+      }
+    },
+    "toast": {
+      "offline": "您处于离线状态。更改保存在此设备上。",
+      "online": "连接已恢复。",
+      "synced": "已与服务器同步：{{count}}"
+    },
+    "createdLocally": "在此设备上创建。连接恢复后将发送到服务器。",
+    "unsupportedKind": "离线时只能创建页面和白板。",
+    "tree": {
+      "localMarker": "尚未与服务器同步",
+      "discard": "丢弃草稿",
+      "discardConfirmTitle": "丢弃此草稿？",
+      "discardConfirmBody": "“{{title}}”仅存在于此设备上。一旦丢弃将无法恢复。"
+    }
+  },
+  "publicSite": {
+    "loadFailed": "无法加载此页面。",
+    "treeFailed": "无法加载页面列表。",
+    "pageNotFound": "此站点上不存在此页面。",
+    "backHome": "返回主页",
+    "empty": "此站点尚无页面。",
+    "openMenu": "打开页面菜单",
+    "closeMenu": "关闭菜单",
+    "breadcrumbs": "面包屑导航",
+    "signIn": "登录",
+    "notPublic": {
+      "title": "此空间未公开"
+    },
+    "nav": {
+      "home": "空间主页"
+    },
+    "tree": {
+      "label": "页面",
+      "expand": "展开“{{title}}”",
+      "collapse": "折叠“{{title}}”"
+    },
+    "index": {
+      "label": "所有页面"
+    },
+    "search": {
+      "placeholder": "搜索此站点…",
+      "label": "搜索此站点",
+      "button": "搜索",
+      "hint": "输入以搜索此站点的页面。",
+      "clear": "清除搜索",
+      "searching": "搜索中…",
+      "noResults": "未找到“{{query}}”的相关结果",
+      "failed": "搜索失败。请重试。"
+    },
+    "download": {
+      "button": "下载",
+      "disabled": "此站点的下载功能已关闭。",
+      "pdfUnavailable": "PDF 下载暂时不可用。Markdown 和 DOCX 仍可下载。",
+      "truncated": "文件因页面过大而被截断。"
+    },
+    "ask": {
+      "button": "向 AI 询问此空间",
+      "buttonShort": "询问 AI",
+      "title": "询问 AI",
+      "intro": "回答仅来自 {{space}} 的页面。",
+      "placeholder": "就此站点提问…",
+      "send": "发送",
+      "stop": "停止",
+      "newConversation": "新对话",
+      "rateLimited": "当前提问过多，请几分钟后重试。",
+      "rateLimitedIn_other": "当前提问过多，请 {{count}} 分钟后重试。"
+    }
+  },
+  "publish": {
+    "indexing": "允许搜索引擎索引此站点",
+    "indexingHint": "关闭后，每个页面都会标记为 noindex，且 robots.txt 会禁止站点访问。",
+    "primaryHost": "主地址",
+    "primaryHostHint": "搜索引擎指向的规范地址。",
+    "primaryHostSubdomain": "子域名",
+    "primaryHostDomain": "自定义域名",
+    "appearanceLink": "站点的外观、SEO 和 CSS →",
+    "title": "将“{{space}}”发布为网站",
+    "save": "保存",
+    "saved": "站点设置已保存。",
+    "saveFailed": "无法保存站点设置",
+    "loadFailed": "无法加载站点设置",
+    "visibility": {
+      "heading": "谁可以阅读此空间",
+      "privateHint": "仅您添加的成员。",
+      "publicHint": "互联网上的任何人都可以以网站形式阅读，无需登录。受限页面和 .agent 规则保持隐藏。"
+    },
+    "site": {
+      "heading": "网站",
+      "needsPublic": "将空间设为公开以启用网站。",
+      "subdomain": "子域名",
+      "subdomainPlaceholder": "my-docs",
+      "subdomainInvalid": "小写字母、数字和连字符（不能位于开头或结尾）。",
+      "domain": "自定义域名",
+      "domainInvalid": "输入主机名，例如 docs.example.com。",
+      "allowDownload": "允许访客下载页面（Markdown、PDF、DOCX）"
+    }
+  },
+  "spaceSettings": {
+    "title": "站点和 PDF 设置",
+    "noAccess": "仅空间管理员可以更改站点和 PDF 设置。",
+    "backToSpace": "返回空间",
+    "loadFailed": "无法加载设置",
+    "filesForbidden": "仅空间管理员可以编辑站点和 PDF 设置。",
+    "tabs": {
+      "site": "站点",
+      "appearance": "站点外观",
+      "pdf": "PDF"
+    },
+    "unsaved": "未保存的更改",
+    "save": "保存",
+    "saved": "设置已保存",
+    "saveFailed": "无法保存设置",
+    "repoFile": {
+      "open": "在仓库中打开",
+      "notCreated": "尚未在仓库中——保存时创建",
+      "legacy": "旧版位置，保存时移至 .folio/"
+    },
+    "conflict": {
+      "title": "已在别处更改",
+      "body": "{{files}} 在您打开此页面后发生了更改。您的草稿已保留。",
+      "reload": "重新加载",
+      "showDiff": "显示差异",
+      "hideDiff": "隐藏差异",
+      "keepMine": "保留我的",
+      "noDiff": "已保存的版本在此不可用。请使用重新加载。",
+      "diffLabel": "差异",
+      "legend": "- 已保存版本   + 您的草稿",
+      "unchanged": "… {{count}} 行未更改 …"
+    },
+    "publication": {
+      "title": "发布",
+      "change": "更改…",
+      "visibility": "可见性",
+      "addresses": "地址",
+      "needsPublic": "将空间设为公开以开启网站。"
+    },
+    "seo": {
+      "title": "搜索与分享",
+      "intro": "网站在搜索结果和链接预览中的显示方式。",
+      "siteTitle": "站点标题",
+      "tagline": "标语",
+      "description": "描述",
+      "descriptionCount": "{{count}} / {{limit}}",
+      "descriptionHint": "搜索引擎显示约 160 个字符",
+      "lang": "语言",
+      "langDefault": "实例默认",
+      "langOther": "其他…",
+      "langCustom": "语言代码",
+      "langInvalid": "请使用如 en、uk 或 en-GB 的代码。",
+      "ogImage": "社交图片",
+      "favicon": "网站图标",
+      "logo": "徽标",
+      "noImage": "无",
+      "missingFile": "{{name}}（不在 assets 中）",
+      "upload": "上传…",
+      "remove": "移除",
+      "invalidJson": "已保存的站点设置包含无效的 JSON。请更正设置并重新加载页面。",
+      "invalidFields": "某些值无效：{{fields}}。",
+      "previewSearch": "在搜索结果中",
+      "previewSocial": "作为链接卡片",
+      "previewNoDescription": "无描述 — 搜索引擎将显示页面摘要。",
+      "previewNoImage": "无图片",
+      "pageDescriptionHint": "页面自身的描述：在该页面的前言中设置 `description`。"
+    },
+    "appearance": {
+      "title": "站点样式表",
+      "intro": "仅应用于公开站点的 CSS（绝不在应用内）。保存至 .folio/site.css。",
+      "editorLabel": "站点样式表（CSS）",
+      "warnings": "以下部分将不会按原样应用：",
+      "hooks": "稳定选择器",
+      "preview": "预览",
+      "previewTitle": "已发布站点的预览",
+      "previewHint": "在您输入时显示草稿，无需保存。预览中已保存的样式表已关闭。",
+      "previewNeedsPublic": "发布空间以预览站点。"
+    },
+    "assets": {
+      "title": "资源",
+      "hint": "当空间公开时，.folio/assets/ 中的文件是公开的。在样式表（字体、图片）和 PDF 页眉中按名称引用它们。",
+      "empty": "尚无文件。",
+      "upload": "上传…",
+      "uploaded": "已上传 {{name}}",
+      "uploadFailed": "无法上传文件",
+      "tooBig": "文件大于 1 MB。",
+      "badName": "请使用名称简单的 png、jpg、webp、gif、svg、ico、woff 或 woff2 文件。",
+      "replaceTitle": "替换 {{name}}？",
+      "replaceBody": "资源文件夹中已存在同名文件。使用它的页面和样式将显示新文件。",
+      "replace": "替换",
+      "deleteLabel": "删除 {{name}}",
+      "deleteTitle": "删除 {{name}}？",
+      "deleteBody": "从站点设置中移除此资源。对此名称的引用将失效。",
+      "deleted": "已删除 {{name}}",
+      "deleteFailed": "无法删除文件"
+    },
+    "pdf": {
+      "legacyBanner": "保存时 PDF 设置将移至 .folio/。",
+      "separateDocs": "页眉和页脚是单独的文档：仅内联样式生效，下方的 CSS 不会影响它们。空字段将保留带页码的默认页脚。",
+      "header": "页眉",
+      "footer": "页脚",
+      "placeholders": "{{field}}：占位符",
+      "insert": "插入：",
+      "uploadLogo": "上传徽标…",
+      "css": "打印样式表",
+      "cssHint": "用于 PDF 中页面正文的 CSS（export.css）。",
+      "test": "测试 PDF",
+      "noPages": "该空间尚无页面可供打印。"
+    }
+  },
+  "tags": {
+    "title": "标签",
+    "search": "搜索标记为 #{{tag}} 的页面",
+    "menu": "#{{tag}} 的操作",
+    "expand": "展开 #{{tag}}",
+    "collapse": "折叠 #{{tag}}",
+    "rename": {
+      "menu": "重命名标签…",
+      "title": "重命名 #{{tag}}",
+      "hint": "在一次提交中重命名页面文本和前言中的 #{{tag}} 及其子标签（#{{tag}}/…）。无法编辑的页面将被跳过。",
+      "label": "新名称",
+      "invalid": "标签仅包含字母、数字、_、- 和 /，且至少包含一个字母。",
+      "action": "重命名",
+      "done": "标签已重命名。更改的页面：{{changed}}。",
+      "doneSkipped": "标签已重命名。更改的页面：{{changed}}，跳过（无编辑权限）：{{skipped}}。",
+      "failed": "无法重命名标签"
+    }
+  },
+  "search": {
+    "operators": {
+      "title": "运算符",
+      "label": "搜索运算符",
+      "tag": "带有标签的页面，包括子标签：tag:project/alpha",
+      "kind": "页面类型：doc、table、board、form、pdf、office",
+      "status": "状态：draft、published、archived",
+      "in": "在文件夹内：in:guides/",
+      "prop": "前言属性：prop:owner=anna，或 prop:owner 表示任意值",
+      "phrase": "精确短语：\"release notes\"",
+      "exclude": "排除某个词：-draft"
+    },
+    "saved": {
+      "title": "已保存的搜索",
+      "save": "保存此搜索…",
+      "dialogTitle": "保存此搜索",
+      "nameLabel": "名称",
+      "onlyThisSpace": "仅在空间 {{space}} 中",
+      "allSpaces": "所有空间",
+      "resetScope": "在所有空间中搜索",
+      "saved": "搜索已保存",
+      "saveAction": "保存",
+      "saveFailed": "无法保存搜索",
+      "delete": "删除已保存的搜索 {{name}}",
+      "deleteTitle": "删除已保存的搜索？",
+      "deleteBody": "“{{name}}”将从您已保存的搜索中移除。其找到的页面不受影响。",
+      "deleteFailed": "无法删除搜索"
+    }
+  },
+  "graph": {
+    "title": "图谱",
+    "settings": "图谱设置",
+    "reset": "恢复默认值",
+    "counts": "页面：{{pages}} · 链接：{{links}}",
+    "truncated": "显示 {{total}} 个页面中最近更改的 {{shown}} 个。打开页面的局部图谱以查看其邻域。",
+    "error": "无法加载图谱。",
+    "empty": "无内容可显示：没有页面匹配筛选条件。",
+    "aria": "链接图谱：{{nodes}} 个节点，{{links}} 条链接。使用 + 和 - 缩放，方向键平移，0 适应屏幕。",
+    "zoomIn": "放大",
+    "zoomOut": "缩小",
+    "fit": "适应屏幕",
+    "legendFilter": "仅显示 {{query}}（再次点击显示全部）",
+    "open": "打开",
+    "searchTag": "搜索",
+    "local": {
+      "title": "本地图谱",
+      "of": "图谱：{{title}}",
+      "wholeSpace": "整个空间",
+      "short": "邻近页面",
+      "depth": "深度",
+      "depthN": "深度 {{depth}}",
+      "direction": "链接方向",
+      "both": "双向",
+      "out": "出链",
+      "in": "入链",
+      "expand": "打开全尺寸",
+      "hide": "隐藏本地图谱",
+      "show": "显示本地图谱",
+      "none": "将页面相互链接——它们将显示在此处。",
+      "depthHint1": "1 — 直接链接",
+      "depthHint2": "2 — 通过一个页面",
+      "depthHint3": "3 — 通过两个页面",
+      "collapse": "折叠本地图谱",
+      "expandSection": "展开本地图谱"
+    },
+    "filters": {
+      "title": "筛选器",
+      "search": "搜索：词语、tag:、kind:、in:、status:",
+      "hint": "语法与搜索相同；它筛选页面，而标签、文件和未解析链接跟随它们所依附的页面。",
+      "tags": "标签",
+      "files": "附件",
+      "unresolved": "未解析链接",
+      "orphans": "孤立页面",
+      "tree": "树状结构",
+      "treeHint": "页面树的父 → 子连线（虚线），因此嵌套页面即使没有链接也能显示其位置。"
+    },
+    "groups": {
+      "title": "分组",
+      "colorBy": "按以下方式着色",
+      "byKind": "页面类型",
+      "byFolder": "顶级文件夹",
+      "byTag": "标签",
+      "none": "无",
+      "color": "分组颜色",
+      "query": "查询，例如 tag:project 或 in:docs/",
+      "remove": "移除分组",
+      "add": "新建分组",
+      "rootFolder": "空间根目录",
+      "otherSpace": "其他空间"
+    },
+    "display": {
+      "title": "显示",
+      "arrows": "箭头",
+      "sizeByDegree": "按链接数量调整大小",
+      "labelZoom": "文本淡出阈值",
+      "nodeSize": "节点大小",
+      "linkThickness": "链接粗细"
+    },
+    "forces": {
+      "title": "力导向",
+      "center": "中心力",
+      "repel": "排斥力",
+      "link": "链接力",
+      "distance": "链接距离"
+    },
+    "kinds": {
+      "doc": "文档",
+      "folder": "文件夹",
+      "table": "表格",
+      "pdf": "PDF",
+      "office": "Office 文件",
+      "form": "形式",
+      "tag": "标签",
+      "file": "附件",
+      "unresolved": "未解决"
+    }
+  },
+  "agentSurface": {
+    "tour": {
+      "title": "引导式导览",
+      "step": "第 {{n}} 步，共 {{total}} 步",
+      "type": "类型：{{text}}",
+      "end": "结束导览",
+      "done": "这是最后一步。您已自行完成。",
+      "away": "此步骤当前不可用：{{reason}}",
+      "agentOnly": "导览展示路径，每次点击由您执行。",
+      "started": "智能助手提议进行一次引导浏览。",
+      "stepOf": "第 {{at}} 步，共 {{count}} 步",
+      "finished": "引导浏览已完成。"
+    },
+    "undo": {
+      "undone": "已撤销",
+      "sent": "已向服务器发送撤销操作。",
+      "redone": "已重做",
+      "nothing": "无可撤销操作",
+      "nothingRedo": "无可重做操作",
+      "barrier": "该步骤已到达服务器，暂时无法在此撤销。请再次按下 Cmd-Z 以撤销前一步骤。",
+      "conflict": "未撤销：侧边栏的此部分自那时起已更改。",
+      "agentUndone_other": "已撤销智能助手的 {{count}} 项更改。",
+      "agentUndoneKept_other": "撤消了智能体的 {{count}} 项更改。智能体已保存的步骤保持已保存状态：{{kept}}。",
+      "agentKeptOnly": "没有可撤销的操作。代理已保存的步骤保持已保存状态：{{kept}}。",
+      "agentNothing": "智能助手在此处未做任何可撤销的更改。",
+      "agentButton_other": "撤销智能助手的 {{count}} 项更改"
+    },
+    "stage": {
+      "filled_other": "智能助手已填写 {{count}} 个字段。开始前请检查。",
+      "filledSettings_other": "智能助手更改了此选项卡上的 {{count}} 个字段。保存前请检查。",
+      "keep": "保留",
+      "revert": "还原",
+      "accepted": "已保留智能助手填写的值。",
+      "reverted_other": "已还原 {{count}} 个字段。",
+      "proposed_other": "智能助手已填写 {{count}} 个字段，请检查。"
+    },
+    "cue": {
+      "chip": "智能助手可更改此屏幕",
+      "empty": "暂无智能助手更改",
+      "toolCount_other": "智能助手可在此屏幕执行 {{count}} 项操作："
+    }
+  },
+  "tours": {
+    "title": "导览",
+    "menuLabel": "导览",
+    "intro": "每个导览展示 Sotai 的一部分。每次点击都由您完成；导览会等待您的操作。",
+    "start": "开始",
+    "running": "运行中",
+    "unavailable": {
+      "noPages": "需要在此空间中有一个包含页面的文件夹。",
+      "cannotEdit": "需要在此空间中拥有编辑权限。",
+      "noSidebar": "打开一个空间以进行此导览。",
+      "step": "当前屏幕不可用。",
+      "online": "在您离线或更改等待同步时显示。"
+    },
+    "offer": {
+      "text": "新来的？快速导览一下这个空间。",
+      "start": "开始导览",
+      "later": "暂不"
+    },
+    "welcome": {
+      "title": "欢迎：了解布局",
+      "about": "页面树、页面、空间主页和您的账户菜单。",
+      "openFolder": "打开 {{title}}。文件夹用于存放页面。",
+      "openPage": "打开 {{title}} 进行阅读。",
+      "home": "空间主页带您返回空间的起始位置。",
+      "account": "您的账户菜单包含设置、导览和登出。"
+    },
+    "findYourWay": {
+      "title": "找到方向",
+      "about": "收藏、标签和链接页面图。",
+      "star": "收藏 {{title}} 以便随时访问。",
+      "tags": "标签可跨文件夹对页面进行分组。打开标签列表。",
+      "graph": "图表显示页面之间的链接关系。"
+    },
+    "makeItYours": {
+      "title": "个性化设置",
+      "about": "调整侧边栏并选择其密度。",
+      "menu": "打开您的账户菜单。",
+      "layout": "选择布局以调整侧边栏。",
+      "compact": "尝试紧凑密度。",
+      "comfortable": "尝试舒适密度。",
+      "done": "关闭布局编辑器。您的选择会保留。"
+    },
+    "stayInTouch": {
+      "title": "保持联系",
+      "about": "通知和专注计时器。",
+      "bell": "铃铛图标显示与您相关的提及、评论和任务。",
+      "bellClose": "点击铃铛图标关闭通知。",
+      "timer": "专注计时器用于保持一段工作时间。"
+    },
+    "workOffline": {
+      "title": "离线工作",
+      "about": "查看您是否在线以及哪些内容等待同步。",
+      "status": "此处显示您是否在线以及哪些内容等待同步。",
+      "close": "再次关闭它。"
+    },
+    "bringContentIn": {
+      "title": "导入内容",
+      "about": "从 Confluence 导入页面。",
+      "menu": "打开您的账户菜单。",
+      "open": "选择从 Confluence 导入。您需要自行填写表单并开始导入。"
+    }
+  }
+}

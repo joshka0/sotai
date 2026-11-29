@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Folio installer for a plain Linux server (or any machine with Docker).
+# Sotai installer for a plain Linux server (or any machine with Docker).
 #
-#   curl -fsSL https://raw.githubusercontent.com/evergreen-it-dev/folio/main/deploy/vps/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/joshka0/sotai/main/deploy/vps/install.sh | bash
 #
 # What it does: checks Docker, downloads docker-compose.yml, generates the
-# secrets, writes .env, starts Folio from the published image and waits until
+# secrets, writes .env, starts Sotai from the published image and waits until
 # it answers. Safe to run again: an existing .env (and its secrets) is kept.
 #
 #   install.sh            install, or re-apply after editing .env
@@ -13,8 +13,8 @@
 #
 # Settings (environment variables, all optional):
 #   FOLIO_DOMAIN   wiki.example.com  -> automatic HTTPS with Caddy (needs DNS and ports 80/443)
-#   FOLIO_DIR      where to install (default: /opt/folio as root, ~/folio otherwise)
-#   FOLIO_IMAGE    image to run (default: ghcr.io/evergreen-it-dev/folio:latest)
+#   FOLIO_DIR      where to install (default: /opt/sotai as root, ~/sotai otherwise)
+#   FOLIO_IMAGE    image to run (default: ghcr.io/joshka0/sotai:latest)
 #   FOLIO_PORT     port without a domain (default: 4870)
 #   FOLIO_RAW_BASE where the compose file is downloaded from
 #   FOLIO_YES=1    never ask questions
@@ -23,11 +23,11 @@
 # $FOLIO_DIR/install.sh.
 set -euo pipefail
 
-RAW_BASE="${FOLIO_RAW_BASE:-https://raw.githubusercontent.com/evergreen-it-dev/folio/main/deploy/vps}"
+RAW_BASE="${FOLIO_RAW_BASE:-https://raw.githubusercontent.com/joshka0/sotai/main/deploy/vps}"
 if [ -n "${FOLIO_DIR:-}" ]; then DIR="$FOLIO_DIR"
 elif [ -f "$0" ] && [ -f "$(cd "$(dirname "$0")" && pwd)/.env" ]; then DIR="$(cd "$(dirname "$0")" && pwd)"
-elif [ "$(id -u)" -eq 0 ]; then DIR=/opt/folio
-else DIR="$HOME/folio"; fi
+elif [ "$(id -u)" -eq 0 ]; then DIR=/opt/sotai
+else DIR="$HOME/sotai"; fi
 
 say()  { printf '\033[1m%s\033[0m\n' "$*"; }
 warn() { printf '\033[33mwarning:\033[0m %s\n' "$*" >&2; }
@@ -64,8 +64,8 @@ get_env() { sed -n "s/^$1=//p" "$DIR/.env" | tail -n 1; }
 backup() {
   umask 077
   stamp="$(date +%Y%m%d-%H%M%S)"; mkdir -p "$DIR/backups"
-  compose exec -T postgres pg_dump -U folio folio > "$DIR/backups/folio-db-$stamp.sql"
-  compose exec -T app tar czf - -C /app/data . > "$DIR/backups/folio-data-$stamp.tgz"
+  compose exec -T postgres pg_dump -U sotai sotai > "$DIR/backups/sotai-db-$stamp.sql"
+  compose exec -T app tar czf - -C /app/data . > "$DIR/backups/sotai-data-$stamp.tgz"
   say "Backup written to $DIR/backups ($stamp)"
 }
 
@@ -89,11 +89,11 @@ command -v curl >/dev/null 2>&1 || die "curl is required"
 
 if [ -r /proc/meminfo ]; then
   mem_mb=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
-  [ "$mem_mb" -ge 1500 ] || warn "only ${mem_mb} MB of RAM. Folio with its database needs about 2 GB; it may be killed under load."
+  [ "$mem_mb" -ge 1500 ] || warn "only ${mem_mb} MB of RAM. Sotai with its database needs about 2 GB; it may be killed under load."
 fi
 
 mkdir -p "$DIR"
-say "Installing Folio into $DIR"
+say "Installing Sotai into $DIR"
 curl -fsSL "$RAW_BASE/docker-compose.yml" -o "$DIR/docker-compose.yml" || die "could not download $RAW_BASE/docker-compose.yml"
 curl -fsSL "$RAW_BASE/install.sh" -o "$DIR/install.sh" && chmod +x "$DIR/install.sh" || warn "could not save install.sh next to the compose file"
 
@@ -109,6 +109,7 @@ else
     umask 077
     {
       echo "# Written by install.sh. Edit, then run: docker compose up -d"
+      echo "FOLIO_BOOTSTRAP_ADMIN_EMAIL=${FOLIO_BOOTSTRAP_ADMIN_EMAIL:-}"
       echo "POSTGRES_PASSWORD=$(random_hex 24)"
       echo "FOLIO_SECRET=$(random_hex 32)"
       [ -z "${FOLIO_IMAGE:-}" ] || echo "FOLIO_IMAGE=$FOLIO_IMAGE"
@@ -129,16 +130,17 @@ fi
 # The compose file mounts ./Caddyfile even when HTTPS is off.
 curl -fsSL "$RAW_BASE/Caddyfile" -o "$DIR/Caddyfile" || die "could not download $RAW_BASE/Caddyfile"
 
-say "Starting Folio (the first start downloads a few hundred MB)"
+say "Starting Sotai (the first start downloads a few hundred MB)"
 compose up -d --wait --wait-timeout 300
 
 url="$(get_env PUBLIC_URL)"
 cat <<DONE
 
-Folio is running.
+Sotai is running.
 
   Open:     $url
-  Sign up:  the first account becomes the administrator.
+  Sign up:  set FOLIO_BOOTSTRAP_ADMIN_EMAIL in .env, run docker compose up -d,
+            then create the first account with that email address.
   Folder:   $DIR   (settings in .env - keep it private and back it up)
   Update:   cd $DIR && ./install.sh update
   Backup:   cd $DIR && ./install.sh backup

@@ -9,6 +9,7 @@
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import i18next from 'i18next';
@@ -33,9 +34,13 @@ afterEach(() => {
 });
 
 const OLHA = { id: 'u-olha', name: 'Olha', email: 'olha@t.local' };
+
 const IVAN = { id: 'u-ivan', name: 'Ivan', email: 'ivan@t.local' };
+
 const C1 = '11111111-1111-4111-8111-111111111111';
+
 const C2 = '22222222-2222-4222-8222-222222222222';
+
 const LONG_QUESTION = 'How do I give a contractor read-only access to one space without letting them see the others? '.repeat(3).trim();
 
 const ROWS: AdminAssistantConversationRow[] = [
@@ -123,32 +128,45 @@ function jsonResponse(body: unknown, status = 200): Response {
 /** Mimics the server's contract closely enough for the UI: filter options always reflect the FULL data set. */
 function stubApi(options: { total?: number; access?: AdminAssistantAccess | 'forbidden'; hiddenMessages?: number; views?: AdminAssistantConversationViews | 'fail' } = {}) {
   const access = options.access ?? { scope: 'instance', spaces: [] };
+
   const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
     const url = typeof input === 'string' ? input : input.toString();
     const [path, query = ''] = url.split('?');
     const params = new URLSearchParams(query);
     const spaces = [{ slug: 'eng', name: 'Engineering' }, { slug: 'wiki', name: null }];
     const users = [OLHA, IVAN];
+
     if (path === '/api/admin/assistant/access') return access === 'forbidden' ? jsonResponse({ error: 'requires instance or space admin' }, 403) : jsonResponse(access);
+
     if (path === '/api/admin/assistant/conversations') {
       const items = ROWS.filter((r) => (!params.get('space') || r.space === params.get('space')) && (!params.get('userId') || r.user.id === params.get('userId')));
       const body: AdminAssistantConversationsResponse = { items, total: options.total ?? items.length, spaces, users, scope: access === 'forbidden' ? 'instance' : access.scope };
+
       return jsonResponse(body);
     }
+
     if (path === `/api/admin/assistant/conversations/${C1}/views`) {
       if (options.views === 'fail') return jsonResponse({ error: 'boom' }, 500);
+
       return jsonResponse(options.views ?? { items: [{ user: OLHA, at: '2026-10-02T09:00:00.000Z' }], total: 1 });
     }
+
     if (path === `/api/admin/assistant/conversations/${C1}`) return jsonResponse({ ...DETAIL, hiddenMessages: options.hiddenMessages ?? 0 });
+
     if (path.startsWith('/api/admin/assistant/conversations/')) return jsonResponse({ error: 'not found' }, 404);
+
     if (path === '/api/admin/assistant/unanswered') {
       const items = UNANSWERED.filter((r) => !params.get('reason') || r.reason === params.get('reason'));
       const body: AdminAssistantUnansweredResponse = { items, total: items.length, spaces, users, scope: 'instance' };
+
       return jsonResponse(body);
     }
+
     return jsonResponse({ error: 'not found' }, 404);
   });
+
   vi.stubGlobal('fetch', fetchMock);
+
   return fetchMock;
 }
 
@@ -238,7 +256,7 @@ describe('AssistantAnalytics', () => {
     expect(within(row).getByText('4')).toBeTruthy();
     expect(within(row).getByText('Solved 1')).toBeTruthy();
     expect(within(row).getByText('Partly 1')).toBeTruthy();
-    expect(within(row).getByText('2', { selector: 'span.bg-red-50' })).toBeTruthy();
+    expect(within(row).getByText('2', { selector: 'span.bg-danger-muted' })).toBeTruthy();
     expect(screen.getByText('Where is the trash?')).toBeTruthy();
   });
 
@@ -258,13 +276,24 @@ describe('AssistantAnalytics', () => {
       expect(last.get('offset')).toBe('0');
     });
     fireEvent.change(screen.getByLabelText('User'), { target: { value: IVAN.id } });
-    fireEvent.change(screen.getByLabelText('From'), { target: { value: '2026-09-01' } });
-    fireEvent.change(screen.getByLabelText('To'), { target: { value: '2026-10-31' } });
+    await waitFor(() => expect(listCalls(fetchMock, '/api/admin/assistant/conversations').at(-1)!.get('userId')).toBe(IVAN.id));
+
+    // Page forward again, then type the date range as a person does: month, day, year of the start, then of the end.
+    fireEvent.click(screen.getByRole('button', { name: /Next/ }));
+    await waitFor(() => expect(listCalls(fetchMock, '/api/admin/assistant/conversations').at(-1)!.get('offset')).toBe('50'));
+    const user = userEvent.setup();
+    await user.click(screen.getAllByRole('spinbutton', { name: /month/i })[0]!);
+    await user.keyboard('09012026');
+    // A half-filled range is not a filter yet.
+    expect(listCalls(fetchMock, '/api/admin/assistant/conversations').at(-1)!.get('from')).toBeNull();
+    await user.keyboard('10312026');
     await waitFor(() => {
       const last = listCalls(fetchMock, '/api/admin/assistant/conversations').at(-1)!;
       expect(last.get('userId')).toBe(IVAN.id);
+      expect(last.get('space')).toBe('eng');
       expect(last.get('from')).toBe('2026-09-01');
       expect(last.get('to')).toBe('2026-10-31');
+      expect(last.get('offset')).toBe('0');
     });
   });
 
@@ -272,6 +301,7 @@ describe('AssistantAnalytics', () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) =>
       String(input).startsWith('/api/admin/assistant/access') ? jsonResponse({ scope: 'instance', spaces: [] }) : jsonResponse({ items: [], total: 0, spaces: [], users: [], scope: 'instance' }),
     );
+
     vi.stubGlobal('fetch', fetchMock);
     renderPage();
     expect(await screen.findByText('No conversations yet.')).toBeTruthy();
@@ -284,7 +314,7 @@ describe('AssistantAnalytics', () => {
     expect(screen.getByText('Folder-level sharing is not documented')).toBeTruthy();
     expect(screen.getByText('Does the export keep comments?')).toBeTruthy();
     // Badge texts (the reason <select> has the same labels, so look at the table).
-    const table = screen.getByRole('table');
+    const table = screen.getByRole('grid', { name: 'Questions without an answer' });
     expect(within(table).getByText('No answer')).toBeTruthy();
     expect(within(table).getByText('Not sure')).toBeTruthy();
     const links = screen.getAllByRole('link', { name: 'Open conversation' });
@@ -298,7 +328,7 @@ describe('AssistantAnalytics', () => {
   it('shows space names (slug in the tooltip, as the filter value) and marks a deleted space', async () => {
     stubApi();
     renderPage('/admin/assistant?tab=unanswered');
-    const table = await screen.findByRole('table');
+    const table = await screen.findByRole('grid', { name: 'Questions without an answer' });
     const name = within(table).getByText('Engineering');
     expect(name.getAttribute('title')).toBe('eng');
     expect(within(table).queryByText('eng')).toBeNull();
@@ -331,7 +361,7 @@ describe('AssistantAnalytics', () => {
     expect(link.getAttribute('href')).toBe('/s/wiki/p/export-1');
     expect(link.getAttribute('target')).toBe('_blank');
     expect(link.getAttribute('rel')).toContain('noopener');
-    const table = screen.getByRole('table');
+    const table = screen.getByRole('grid', { name: 'Questions without an answer' });
     expect(table.querySelector('strong')?.textContent).toBe('comments');
     expect(table.textContent).not.toContain('](');
     expect(table.textContent).not.toContain('**');
@@ -349,7 +379,7 @@ describe('AssistantAnalytics', () => {
     expect(await screen.findByText('Contractor access')).toBeTruthy();
     expect(screen.getByText('(olha@t.local)')).toBeTruthy();
     // Assistant markdown is rendered, not shown raw.
-    expect(document.querySelector('.folio-chat-md strong')?.textContent).toBe('not');
+    expect(document.querySelector('.sotai-chat-md strong')?.textContent).toBe('not');
     expect(screen.getByText('Survey: Not solved')).toBeTruthy();
     expect(screen.getByText('No folder-level rights')).toBeTruthy();
     expect(screen.getByText('Question without an answer')).toBeTruthy();
@@ -368,6 +398,7 @@ describe('AssistantAnalytics', () => {
         total: 5,
       },
     });
+
     renderPage(`/admin/assistant?tab=conversations&conversation=${C1}`);
     const section = (await screen.findByText('Who opened this conversation')).closest('section')!;
     expect(await within(section).findByText('Ivan')).toBeTruthy();

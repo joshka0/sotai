@@ -1,0 +1,34 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: gate
+      POSTGRES_PASSWORD: ${AUTH_GATE_DATABASE_PASSWORD:?runner supplies a disposable password}
+      POSTGRES_DB: auth_gate
+    ports: ["127.0.0.1:5480:5432"]
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U gate -d auth_gate"]
+      interval: 1s
+      timeout: 3s
+      retries: 40
+  redis:
+    image: redis:7-alpine
+    command: [redis-server, --save, "", --appendonly, "no"]
+    ports: ["127.0.0.1:6380:6379"]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 1s
+      timeout: 3s
+      retries: 40
+  oidc:
+    image: node:24-alpine
+    command: [node, /fixture/mock-oidc.mjs]
+    volumes: ["./mock-oidc.mjs:/fixture/mock-oidc.mjs:ro"]
+    ports: ["127.0.0.1:8088:8088"]
+    read_only: true
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:8088/.well-known/openid-configuration').then(r=>{if(!r.ok)process.exit(1)})"]
+      interval: 1s
+      timeout: 3s
+      retries: 40

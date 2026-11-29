@@ -1,0 +1,18 @@
+{
+  "errors": {
+    "writeOutcomeUnknown": "The server response was lost. The change may have been applied. Check the current state before you try again.",
+    "expectedPrincipal": "Your sign-in changed. This request was not applied. Reload to continue."
+  },
+  "auth": {
+    "principalChanged": "Your sign-in changed. Reload to continue.",
+    "reload": "Reload"
+  },
+  "offlineOwnership": {
+    "retained": "Offline work retained",
+    "foreign": "Offline work from another account is kept on this device ({{count}} records). Sign in with that account to sync it.",
+    "unowned": "Older offline work has no account owner ({{count}} records). It is kept on this device and will not sync automatically.",
+    "legacy": "Older editor data is kept on this device ({{count}} databases). It will not load or sync automatically.",
+    "unavailable": "Retained offline storage could not be checked. Older work has not been loaded or sent.",
+    "signedOut": "You have unsynced work from the account you signed out of ({{count}} records). It remains in this tab. Signing in opens a new page and can discard work kept only in memory."
+  }
+}

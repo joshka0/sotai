@@ -29,15 +29,17 @@
 import type { LibraryItems } from '@excalidraw/excalidraw/types';
 import { getPresetLibraryItems } from './presetLibraries';
 
-/** Round 18's own key, namespaced per the zone's localStorage convention (see web/src/i18n's `folio:lang`). */
-export const LIBRARY_STORAGE_KEY = 'folio:excalidraw-library';
+/** Round 18's own key, namespaced per the zone's localStorage convention (see web/src/i18n's `sotai:lang`). */
+export const LIBRARY_STORAGE_KEY = 'sotai:excalidraw-library';
 
 /** Reads the user's own previously-saved library items. Never throws — a missing key, disabled storage (private mode), or corrupt JSON all just mean "nothing saved yet". */
 function readStoredItems(): LibraryItems {
   try {
     const raw = localStorage.getItem(LIBRARY_STORAGE_KEY);
+
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
+
     return Array.isArray(parsed) ? (parsed as LibraryItems) : [];
   } catch {
     return [];
@@ -62,6 +64,7 @@ function writeStoredItems(items: LibraryItems): void {
 export function mergeLibraryItemsById(primary: LibraryItems, secondary: LibraryItems): LibraryItems {
   const seen = new Set(primary.map((item) => item.id));
   const rest = secondary.filter((item) => !seen.has(item.id));
+
   return [...primary, ...rest];
 }
 
@@ -73,7 +76,7 @@ export function mergeLibraryItemsById(primary: LibraryItems, secondary: LibraryI
  * structural typing against useHandleLibrary's own parameter type instead
  * of reaching into the package's internals for a name.
  */
-export const folioLibraryAdapter = {
+export const sotaiLibraryAdapter = {
   load(): { libraryItems: LibraryItems } {
     return { libraryItems: mergeLibraryItemsById(getPresetLibraryItems(), readStoredItems()) };
   },

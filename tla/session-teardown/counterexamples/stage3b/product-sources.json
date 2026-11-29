@@ -1,0 +1,10 @@
+{
+  "product_commit": "2e9f89a7a0869cd11c2e9c8a88e1208432f57949",
+  "sha256": {
+    "web/src/app/fk/root/bridge.ts": "b2c1cc54850ef40dbfed72a54d1697da3e7a7e9bf16ecd6f838864c01c07e60e",
+    "web/src/app/fk/root/view.tsx": "1f9113ba1bf42d73937b286f3b6b3cfa9b860a53eafdb3a3d4f57022a8fe5f3f",
+    "web/src/app/fk/shell/headerView.ts": "64a0d783b3e39a35ce3efd80491e58c4bdb23441c0abf273ccbf02e40cc3abfc",
+    "web/src/app/fk/shell/presenceView.ts": "05e4fa2efa60d7d9ea9842d2d934aa575acf396285292f3752c74dd09dc0cafd",
+    "web/src/app/fk/session/unauthorized.ts": "7e5d98be2a519515728390da43ff2e9f9036477ec73d1bd343d996d2fa89778a"
+  }
+}

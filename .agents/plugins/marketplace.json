@@ -1,11 +1,11 @@
 {
-  "name": "foliowiki",
+  "name": "sotai",
   "interface": {
-    "displayName": "Folio Wiki"
+    "displayName": "Sotai Wiki"
   },
   "plugins": [
     {
-      "name": "foliowiki",
+      "name": "sotai",
       "source": {
         "source": "local",
         "path": "./integrations/codex-plugin"

@@ -7,7 +7,7 @@ import {
   inputForOperator,
   operatorsForColumn,
 } from './operators';
-import { COLUMN_TYPES } from './cells/typeMeta';
+import { COLUMN_TYPES } from './columnTypes';
 
 /**
  * Round 26 (DATA TABLES) — the per-type operator catalogue (spec §3).

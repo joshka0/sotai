@@ -16,15 +16,16 @@ export interface StaticBoardViewProps {
  */
 export function StaticBoardView({ svg, title }: StaticBoardViewProps) {
   const { t } = useTranslation('app');
+
   if (!svg) {
-    return <div className="p-8 text-sm text-neutral-400">{t('routes.board.empty')}</div>;
+    return <div className="p-8 text-sm text-muted">{t('routes.board.empty')}</div>;
   }
 
   const src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 
   return (
     <div className="flex h-full flex-col">
-      <div className="border-b border-neutral-200 bg-neutral-50 px-4 py-2 text-xs text-neutral-500 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400">
+      <div className="border-b border-border bg-surface-muted px-4 py-2 text-xs text-muted dark:border-border dark:bg-surface dark:text-muted">
         {t('routes.board.readOnly')}
       </div>
       <div className="min-h-0 flex-1 overflow-auto p-4">

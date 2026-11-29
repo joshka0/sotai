@@ -29,7 +29,7 @@ export function Chip({ value, color, outOfList, onRemove, removeLabel, className
     <span
       className={`inline-flex max-w-full items-center gap-1 rounded px-1.5 py-0.5 text-xs leading-4 ${
         outOfList
-          ? 'border border-dashed border-amber-500 bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-200'
+          ? 'border border-dashed border-warning bg-warning-muted text-warning dark:bg-warning-muted dark:text-warning'
           : chipClass(color)
       } ${className ?? ''}`}
       // Marks the value as out-of-list for assistive tech too, not just

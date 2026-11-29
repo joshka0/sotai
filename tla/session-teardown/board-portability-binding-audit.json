@@ -1,0 +1,40 @@
+{
+  "reviewed_product": "fb0d969383b87ff1d1d46a099d0f76160aa77246",
+  "initial_reviewed_product": "61e87e347081dc7a9cfd8c77b784a277f96a69bf",
+  "last_accepted_binding": "a7a94286008fd0691fbbe48484819b739d96f6fd",
+  "followup_product_commits": [
+    "835cf7bf118c9cb7b157736d0227d7eb382ff948",
+    "bdd7a909b004af8f36f5b276f144ac9f1468b7ab",
+    "0eccb7a659b70d527a20c7502cf622e546721863",
+    "fb0d969383b87ff1d1d46a099d0f76160aa77246"
+  ],
+  "unchanged_anchors": 53,
+  "moved_anchors": 0,
+  "new_sites": {
+    "OFFLINE_REACT_SUBSCRIPTION_SITE": "web/src/app/offline/react.ts:5"
+  },
+  "bound_sites": 54,
+  "todo_sites": 0,
+  "followup_paths": [
+    "package.json",
+    "package-lock.json",
+    "web/src/app/offline/dirtyDocs.ts",
+    "web/src/app/offline/localPages.ts",
+    "web/src/app/offline/react.ts",
+    "web/src/app/fk/shell/HeaderProjection.tsx",
+    "web/src/app/header/ConnectivityIndicator.tsx",
+    "web/src/app/routes/PageContent.tsx",
+    "web/src/app/sidebar/PageTree.tsx",
+    "web/src/app/sidebar/TreeRow.tsx",
+    "web/src/diagrams/boardHeading.ts",
+    "web/src/diagrams/reactionsModel.ts",
+    "web/src/diagrams/boardSelection.ts"
+  ],
+  "excalidraw_helper_version": "0.18.0-7f66e1f",
+  "model_or_property_changes": false,
+  "react_extraction_product": "bdd7a909b004af8f36f5b276f144ac9f1468b7ab",
+  "total_changed_product_paths_from_last_accepted_binding": 15,
+  "selection_function_body_unchanged_after_type_rename": true,
+  "roughjs_direct_pin": "4.6.4",
+  "roughjs_lock_delta": "non-root entries remove only dev:true; existing versions and integrity unchanged"
+}

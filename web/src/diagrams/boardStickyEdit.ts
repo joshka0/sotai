@@ -29,12 +29,14 @@ export function soleSelection(elementId: string) {
 }
 
 const POLL_INTERVAL_MS = 16;
+
 const MAX_POLLS = 40;
 
 /** True when the committed selection is exactly `elementId`. */
 export function isSoleSelection(api: StickyEditApi, elementId: string): boolean {
   const selected = api.getAppState().selectedElementIds ?? {};
   const ids = Object.keys(selected).filter((id) => selected[id]);
+
   return ids.length === 1 && ids[0] === elementId;
 }
 
@@ -51,17 +53,24 @@ export function openStickyTextEditor(api: StickyEditApi, host: HTMLElement, elem
   host.querySelector<HTMLTextAreaElement>('textarea.excalidraw-wysiwyg')?.blur();
   let polls = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
+
   const tick = () => {
     timer = undefined;
+
     if (!host.isConnected) return;
+
     if (!isSoleSelection(api, elementId)) {
       if (++polls < MAX_POLLS) timer = setTimeout(tick, POLL_INTERVAL_MS);
+
       return;
     }
+
     const target = host.querySelector<HTMLElement>('canvas.excalidraw__canvas.interactive') ?? host;
     target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true }));
   };
+
   timer = setTimeout(tick, 0);
+
   return () => {
     if (timer !== undefined) clearTimeout(timer);
     timer = undefined;

@@ -1,4 +1,4 @@
-import type { AssistantRunEvent, AssistantRunStep } from '@shared/contracts';
+import type { AssistantRunEvent, AssistantRunStep, AssistantStep } from '@shared/contracts';
 
 /**
  * The pieces of "show a run as it streams" that do not depend on WHO is asking: shared by the signed-in
@@ -15,6 +15,8 @@ export interface RunEventHandlers {
   onStep: (step: AssistantRunStep) => void;
   /** A piece of the reply text. */
   onDelta: (text: string) => void;
+  /** A tool call or reasoning passage, new or updated (ADR 0027). */
+  onRunStep: (step: AssistantStep) => void;
 }
 
 /**
@@ -22,11 +24,19 @@ export interface RunEventHandlers {
  * (`complete`, `stopped`, `error`) are deliberately ignored here — they end the subscription, and each
  * panel reacts to the terminal event it gets back from subscribeAssistantRun.
  */
-export function createRunEventHandler({ onStep, onDelta }: RunEventHandlers): (event: RunDataEvent) => void {
+export function createRunEventHandler({ onStep, onDelta, onRunStep }: RunEventHandlers): (event: RunDataEvent) => void {
   return (event) => {
     if (event.type === 'status') onStep({ status: event.status, label: event.label });
     else if (event.type === 'delta') onDelta(event.text);
+    else if (event.type === 'step') onRunStep(event.step);
   };
+}
+
+/** `steps` with `step` added, or with the step of its id replaced: a replayed event changes nothing. */
+export function withStep(steps: AssistantStep[], step: AssistantStep): AssistantStep[] {
+  const index = steps.findIndex((existing) => existing.id === step.id);
+
+  return index < 0 ? [...steps, step] : steps.map((existing, i) => (i === index ? step : existing));
 }
 
 export interface DeltaBatcher {
@@ -44,12 +54,15 @@ export interface DeltaBatcher {
 export function createDeltaBatcher(flush: (chunk: string) => void): DeltaBatcher {
   let pending = '';
   let frame: number | null = null;
+
   return {
     push(text) {
       pending += text;
+
       if (frame !== null) return;
       frame = requestAnimationFrame(() => {
         frame = null;
+
         if (!pending) return;
         const chunk = pending;
         pending = '';
@@ -61,6 +74,7 @@ export function createDeltaBatcher(flush: (chunk: string) => void): DeltaBatcher
         cancelAnimationFrame(frame);
         frame = null;
       }
+
       pending = '';
     },
   };
@@ -69,6 +83,8 @@ export function createDeltaBatcher(flush: (chunk: string) => void): DeltaBatcher
 /** The "what is the agent doing" line shown next to the spinner while a run streams. `t` is the app namespace's translate function. */
 export function runStepText(t: (key: string, values?: Record<string, unknown>) => string, step: AssistantRunStep | null): string {
   if (!step) return t('assistant.chat.status.starting');
+
   if (step.status === 'tool' && step.label) return t('assistant.chat.status.tool', { tool: step.label });
+
   return step.label ?? t(`assistant.chat.status.${step.status}`);
 }

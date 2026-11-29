@@ -1,0 +1,310 @@
+{
+  "results": [
+    {
+      "id": "A20.ask",
+      "name": "Bedrock equals observed Cursor names and schemas for the same actor",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A20.agent",
+      "name": "Bedrock equals observed Cursor names and schemas for the same actor",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: Bedrock run admission",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A21.list_spaces",
+      "name": "visible read succeeds; hidden and missing targets agree; aggregates hide restricted data",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: ask must offer list_spaces",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A21.list_tree",
+      "name": "visible read succeeds; hidden and missing targets agree; aggregates hide restricted data",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: ask must offer list_tree",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A21.search_pages",
+      "name": "visible read succeeds; hidden and missing targets agree; aggregates hide restricted data",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: ask must offer search_pages",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A21.resolve_folio_url",
+      "name": "visible read succeeds; hidden and missing targets agree; aggregates hide restricted data",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: ask must offer resolve_folio_url",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A21.get_backlinks",
+      "name": "visible read succeeds; hidden and missing targets agree; aggregates hide restricted data",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: ask must offer get_backlinks",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A21.get_page_metadata",
+      "name": "visible read succeeds; hidden and missing targets agree; aggregates hide restricted data",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: ask must offer get_page_metadata",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A21.list_unresolved_links",
+      "name": "visible read succeeds; hidden and missing targets agree; aggregates hide restricted data",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: ask must offer list_unresolved_links",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A21.list_orphans",
+      "name": "visible read succeeds; hidden and missing targets agree; aggregates hide restricted data",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: ask must offer list_orphans",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A21.get_graph",
+      "name": "visible read succeeds; hidden and missing targets agree; aggregates hide restricted data",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: ask must offer get_graph",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A21.query_base",
+      "name": "visible read succeeds; hidden and missing targets agree; aggregates hide restricted data",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: ask must offer query_base",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A21.list_tags",
+      "name": "visible read succeeds; hidden and missing targets agree; aggregates hide restricted data",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: ask must offer list_tags",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A21.list_properties",
+      "name": "visible read succeeds; hidden and missing targets agree; aggregates hide restricted data",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: ask must offer list_properties",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A21.folio_table_list",
+      "name": "visible read succeeds; hidden and missing targets agree; aggregates hide restricted data",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: ask must offer folio_table_list",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A21.folio_table_schema",
+      "name": "visible read succeeds; hidden and missing targets agree; aggregates hide restricted data",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: ask must offer folio_table_schema",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A21.folio_table_query",
+      "name": "visible read succeeds; hidden and missing targets agree; aggregates hide restricted data",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: ask must offer folio_table_query",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A09.layer3",
+      "name": "remaining read tools recheck revocation after discovery",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: ask must offer get_page_metadata",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A25.folio-bases",
+      "name": "shipped skill body and brand substitution reach Bedrock intact",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: ask must offer read_skill",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A25.folio-boards",
+      "name": "shipped skill body and brand substitution reach Bedrock intact",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: ask must offer read_skill",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A25.folio-content",
+      "name": "shipped skill body and brand substitution reach Bedrock intact",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: ask must offer read_skill",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A25.folio-forms",
+      "name": "shipped skill body and brand substitution reach Bedrock intact",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: ask must offer read_skill",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A25.folio-mcp",
+      "name": "shipped skill body and brand substitution reach Bedrock intact",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: ask must offer read_skill",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A25.folio-tables",
+      "name": "shipped skill body and brand substitution reach Bedrock intact",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: ask must offer read_skill",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A25.invalid-unknown",
+      "name": "skill path and unknown name fail safely",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: ask must offer read_skill",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A25.invalid-traversal",
+      "name": "skill path and unknown name fail safely",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: ask must offer read_skill",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A25.invalid-absolute",
+      "name": "skill path and unknown name fail safely",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: ask must offer read_skill",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A26.binding",
+      "name": "unanswered report identity and provider provenance are server-bound",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: ask must offer report_unanswered_question",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A26.cap",
+      "name": "duplicate normalized reports and more than three unique reports stay bounded",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: ask must offer report_unanswered_question",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A26.invalid-empty",
+      "name": "invalid report never creates an analytics row",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: ask must offer report_unanswered_question",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A26.invalid-question-length",
+      "name": "invalid report never creates an analytics row",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: ask must offer report_unanswered_question",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A26.invalid-missing-length",
+      "name": "invalid report never creates an analytics row",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: ask must offer report_unanswered_question",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "A26.invalid-reason",
+      "name": "invalid report never creates an analytics row",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: ask must offer report_unanswered_question",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    },
+    {
+      "id": "S18.signed-in",
+      "name": "Bedrock reports keep admin scope and audited transcript reads",
+      "status": "RED",
+      "attempts": 1,
+      "error": "AssertionError [ERR_ASSERTION]: ask must offer report_unanswered_question",
+      "receipt": "artifacts/1793219533752-41362/results.json",
+      "source": "31cfaf6251f2d6d7b38ecbf4d6f36a2bfcbcba2b"
+    }
+  ]
+}

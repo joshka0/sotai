@@ -1,17 +1,16 @@
 {
-  "name": "foliowiki",
+  "name": "sotai",
   "version": "0.2.0",
-  "description": "Skills that teach Codex to search, read and update a team's Folio wiki (pages, data tables, whiteboards) through the Folio MCP server.",
+  "description": "Skills that teach Codex to search, read and update a team's Sotai wiki (pages, data tables, whiteboards) through the Sotai MCP server.",
   "author": {
-    "name": "Evergreen",
-    "url": "https://github.com/evergreen-it-dev"
+    "name": "joshka0",
+    "url": "https://github.com/joshka0"
   },
-  "homepage": "https://foliowiki.online/integrations/codex",
-  "repository": "https://github.com/evergreen-it-dev/folio",
+  "homepage": "https://github.com/joshka0/sotai/tree/main/integrations/codex-plugin",
+  "repository": "https://github.com/joshka0/sotai",
   "license": "MIT",
   "keywords": [
-    "foliowiki",
-    "folio",
+    "sotai",
     "wiki",
     "mcp",
     "knowledge-base",
@@ -19,21 +18,19 @@
   ],
   "skills": "./skills/",
   "interface": {
-    "displayName": "Folio Wiki",
-    "shortDescription": "Work with your team's Folio wiki",
-    "longDescription": "Folio is a self-hosted team wiki whose pages are Markdown files in Git. This plugin adds a skill that tells the agent how to find, read and carefully update Folio pages, data tables and whiteboards through the Folio MCP server. Connect the server separately with your own Folio address (see the plugin README).",
-    "developerName": "Evergreen",
+    "displayName": "Sotai Wiki",
+    "shortDescription": "Work with your team's Sotai wiki",
+    "longDescription": "Sotai is a self-hosted team wiki backed by Postgres. This plugin adds a skill that tells the agent how to find, read and carefully update Sotai pages, data tables and whiteboards through the Sotai MCP server. Connect the server separately with your own Sotai address (see the plugin README).",
+    "developerName": "joshka0",
     "category": "Productivity",
     "capabilities": [
       "Read",
       "Write"
     ],
-    "websiteURL": "https://foliowiki.online",
-    "privacyPolicyURL": "https://foliowiki.online/privacy/",
-    "termsOfServiceURL": "https://foliowiki.online/terms/",
+    "websiteURL": "https://github.com/joshka0/sotai",
     "defaultPrompt": [
-      "Find the release process page in Folio and tell me which checklist items are still open.",
-      "Create a page called Release notes in Folio under Engineering with a short summary of what shipped."
+      "Find the release process page in Sotai and tell me which checklist items are still open.",
+      "Create a page called Release notes in Sotai under Engineering with a short summary of what shipped."
     ],
     "brandColor": "#36C5F0",
     "composerIcon": "./assets/icon.png",

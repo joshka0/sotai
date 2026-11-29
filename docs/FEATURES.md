@@ -1,32 +1,28 @@
-# Folio features
+# Sotai features
 
-What Folio does today. Everything listed here works in the code; the limits
+What Sotai does today. Everything listed here works in the code; the limits
 and exceptions are collected in [LIMITATIONS.md](LIMITATIONS.md).
 
-## 1. The idea
+## 1. Content and storage
 
-Folio is a wiki whose **source of truth is a Git repository**, not a database.
-Each space is a separate Git repository or a folder inside one. A page is a
-file:
+Sotai is a collaborative wiki. Postgres holds page text, properties, versions,
+access rules and collaborative snapshots. Binary file pages and uploaded
+attachments use a content-addressed asset store, either local `data/assets`
+or a private S3-compatible bucket. Redis holds transient state.
 
-| Page kind | File | Editable |
+| Page kind | Stored representation | Editing |
 |---|---|---|
-| Document | `*.md` | yes, together |
-| Whiteboard | `*.excalidraw.svg` | yes, together |
-| Data table | `*.table.md` | yes, together |
-| Form | `*.form.md` | yes |
-| PDF | `*.pdf` | no, view only |
-| Office | `*.docx`, `*.xlsx`, `*.pptx` | no, view only |
-| Obsidian canvas | `*.canvas` (JSON Canvas 1.0) | no, view only; can be converted into a whiteboard |
-| Obsidian base | `*.base` (Bases YAML) | yes: views and filters are configured, a row's properties are edited in the cells |
+| Document | Markdown in Postgres | Collaborative |
+| Whiteboard | SVG with scene data in Postgres | Collaborative |
+| Data table | Markdown table and schema in Postgres | Collaborative |
+| Form | Markdown and form definition in Postgres | Form editor |
+| Base | YAML in Postgres | Views, filters and page properties |
+| PDF | Asset blob, metadata in Postgres | Replace or view |
+| Office | Asset blob, metadata in Postgres | Replace or view |
 
-PostgreSQL stores the index, access rights, the activity history and the state
-of collaborative editing — but not the content itself. Any page can be read
-and changed directly in Git, and Folio picks the change up.
-
-The title of a document is its **first `#` heading**, not the file name. PDF
-and Office files are the exception: their title is the file name with the
-extension.
+Paths organize the page tree; they are not paths to files on the server.
+The title of a document is its first `#` heading. PDF and Office titles come
+from the uploaded file name.
 
 ## 2. Editor
 
@@ -44,9 +40,9 @@ visual editor), an image, a link, a quote, **callouts** (`> [!NOTE]`, `tip`,
 `important`, `warning`), a collapsible details block, emoji, a divider, and
 `::pagetree` — a live tree of child pages right in the text.
 
-**Obsidian markup is read, not written.** A vault's notes look right in Folio:
-the files are never changed, Folio only draws what is already in the text, in
-Reading, Live and Source alike.
+**Extended Markdown.** Sotai renders wikilinks, embeds, callouts, comments,
+tags and formulas in stored page text. The editor's page picker inserts
+ordinary Markdown links.
 
 - `[[Note]]`, `[[Note|alias]]`, `[[Note#Heading]]`, `[[Note#^block]]` and
   `[[#Heading]]` are links to pages, resolved through the page index (the
@@ -69,7 +65,7 @@ Reading, Live and Source alike.
 - `%%comments%%` (inline and block) are hidden in Reading and in PDF/DOCX
   export, dimmed in Live, visible in Source, and left out of search. An unclosed
   `%%` stays text. A comment is not a way to keep something secret: the text
-  stays in the file, in Git and in MCP.
+  stays in Postgres and in MCP responses.
 - A `^block-id` at the end of a paragraph is a hidden anchor; `#tag` and `#a/b`
   are chips (a click opens Cmd+K with the query `tag:<tag>`; on a public site a tag is plain text); `$inline$` and `$$display$$` formulas are drawn with
   KaTeX, loaded only on pages that have one (invalid TeX stays as text).
@@ -93,14 +89,23 @@ export, and arrive from a Confluence import as the same tag.
 **Copy and paste** — copying or cutting in Live edit keeps the formatting: the
 clipboard holds the selection as Markdown (plain text) and as rendered HTML, so
 a pasted result keeps bold, links, highlights and status tags in Slack, Google
-Docs or mail. Pasting such HTML into Folio turns it back into Markdown.
+Docs or mail. Pasting such HTML into Sotai turns it back into Markdown.
 
 Also in the editor: pasting from Excel and Google Docs keeps tables and
-formatting; `[[` picks a page (an ordinary relative link is written to disk,
+formatting; `[[` picks a page (an ordinary relative link is stored in the body,
 not a private dialect); `@` mentions a person; an outline panel on the right;
 a page cover and icon; image attachments.
 
-A link to a Folio page is shown in Reading mode as the **page title**, not as
+**Attach files** — drop or paste files in Live edit or Source. Each file shows
+a pending item below the editor with **Cancel**, or **Retry** and **Remove**
+after a failure. The page text changes only when the upload is done: an image
+becomes `![name](url)` and another file a link. Text that others type moves the
+insertion point, and deleting that point cancels the upload. A file dropped or
+pasted in Reading mode does not leave the page: **Edit to attach files** opens
+the editor and attaches it. A file is at most 50 MiB, and the upload needs
+edit access to the page.
+
+A link to a Sotai page is shown in Reading mode as the **page title**, not as
 a URL.
 
 ## 3. Working together
@@ -109,7 +114,18 @@ Real-time collaborative editing (Yjs) works for **documents, tables and
 whiteboards**: changes appear in every open tab at once, and you see who else
 is present.
 
-Authorship reaches the Git commit: the history shows who changed the page.
+Version history records explicit page changes in Postgres.
+
+**Workbooks.** A folder with two or more data tables shows them as sheet tabs,
+and **Add a sheet** creates another table there. The space root is not a
+workbook. A **Formula** column computes each cell when the table is read, and the
+file stores only the expression. Its language is the Bases expression language,
+and a name is a column id. **Insert a sheet** in the column editor adds a
+reference to another table, such as `sheets.prices`, which is that table's list
+of rows. You see a referenced table's data only if you can read that table;
+otherwise the cell shows `#NO_ACCESS`. Other errors are `#ERROR`, `#REF`,
+`#CYCLE`, `#UNSUPPORTED`, `#BUDGET` and `#TOO_DEEP`, each explained on hover.
+Details: [ADR 0032](adr/0032-table-workbook.md).
 
 **Shared page timer.** Every page has a timer icon in its header (document, table,
 whiteboard, form, PDF/Office, a space's home page; a folder listing has one for
@@ -126,12 +142,113 @@ popover. Someone who opens the page later sees the current state, and a reload
 long after the end stays silent. People with the editor role on the page (the
 space role and the page's own access, checked on the server) can start, pause
 and reset; everyone else who can read the page only watches. The state is held
-in server memory (never in the page file, Git, the shared document or the audit
-log), is sent over the existing `/events` socket to the people who can read the
+in server memory, is sent over the existing `/events` socket to the people who can read the
 page, and clears itself five minutes after the end (two hours when paused).
 There is also a REST API, `GET`/`POST /api/pages/:id/timer` (and
 `/api/spaces/:space/timer`). Share-link guests and visitors of a public site do
 not see the timer.
+
+**Tasks.** A task is a document page with properties, such as `state`,
+`assignee` and `due`. (`status` stays Sotai's own key for draft, published and
+archived.) No task table exists. Tasks use pages, Bases, comments,
+history, search and export as they are.
+
+- **Board view.** A base view with `type: board` shows one column per value of
+  the property in `groupBy`. A page without a value is in the **No value**
+  column. `columns` lists the values left to right. A listed value shows even
+  when no page has it, and other values follow in `groupBy` order:
+  ```yaml
+  views:
+    - type: board
+      name: Board
+      groupBy: stage
+      columns: [Todo, Doing, Done]
+  ```
+  `groupBy` is a property name, or a `property` and a `direction` as in other
+  views. The visual editor of the base sets both. A property with a list of
+  values shows a page in the column of each value. Only a board whose `groupBy`
+  is a page property (not a file field or a formula) moves cards.
+- **Moving a card.** Drag a card to another column, or use the **Move to** list
+  on the card. Sotai writes the new value to that page through
+  `PUT /api/pages/:id/properties` and changes no other property. For a list, only
+  the value of the column you dragged from changes. If someone else changed the
+  page, or moved the card, since the board loaded, the board shows an error and
+  reloads. You need the edit right on the page. Without it, the card is read-only.
+  A board that groups by `status` cannot move a card whose value is not one of
+  Sotai's three, because that key is reserved. Group a task board by `state`.
+- **Person property.** In the properties panel, give a key the type `person`
+  and keep the type for the space. The value is `@username` or a list of them.
+  In YAML, write the value in quotes: `assignee: "@alice"`. The panel shows the
+  members of the space you can see as chips and offers them in a list. A value
+  that names nobody you can see stays plain text. Obsidian reads the value as
+  text.
+- **Assignments.** When a save adds a username to a `person` property of a
+  document page, that user gets a notification in the bell. The user must exist,
+  be enabled and be able to read the page. Nobody is notified about their own
+  save. A save that keeps an assignee notifies nobody. Each `person` property
+  counts on its own: a user added to `assignee` is notified even when `reviewer`
+  already names them. The properties panel,
+  base cells, MCP tools and restoring a version all count, because Sotai
+  compares the front matter before and after every save of a page body. A page
+  that is created with an assignee already in it notifies that user too. An
+  import notifies nobody.
+  The notification disappears when the page goes to the trash or you lose the
+  right to read it. It comes back when the page is restored.
+- **`/task`** in the editor menu (or **Task page** with text selected) opens a
+  dialog for the title, with the selected text filled in. It creates a page in
+  the space folder `Tasks/` with `state: Todo` and inserts a wikilink such as
+  `[[../Tasks/fix-login|Fix login]]`, written relative to the page that holds it.
+  The page and its `state` are created in one request. A title that exists already
+  gets a new file name. You
+  need the right to create pages in the space.
+- **My tasks over MCP.** `sotai_list_my_tasks` lists the open tasks assigned to
+  the caller, by the rule of due reminders: a `due` date, the caller in a
+  `person` property, and a `state` that is not done. Only pages the caller
+  can read count. A read-only token can call it (docs/MCP.md).
+- **Not yet.** Task keys, workflows that
+  limit state values, sub-tasks, `person` properties on tables, forms, boards
+  and files, and Jira or Linear import.
+
+**Page comments.** A document page has a comment panel. Open it with the
+**Comments** button in the page header. In Live or Source mode, select text and
+choose **Comment** in the selection bar to start a thread on that text. The
+thread shows the quoted text, and the text gets a highlight. Click the highlight
+to open the thread. Reading mode shows the same highlight where your browser
+supports the CSS Custom Highlight API. Click or tap the text to open the thread.
+With a mouse, point at it to see the author, the start of the first comment and
+the number of replies. Reading mode finds the text again by its words: if the
+same words also occur in hidden text, such as a `%%comment%%`, the thread has no
+highlight in Reading mode and stays in the panel.
+Comments are Markdown. Raw HTML, images and scripts do not render. You can
+edit or delete your own comments. A page administrator can delete any comment.
+If you delete the first comment of a thread, the thread goes with it. Anyone
+with the edit right on the page starts threads, replies, resolves and reopens
+them. Anyone who can read the page reads the comments. A resolved thread takes
+no replies until you reopen it. A comment has at most 10,000 characters and
+cannot be empty. Threads do not change the page Markdown. Exports, Git sync and
+public sites do not contain them. Each thread keeps two Yjs relative positions
+for its text range, so the highlight follows the text when other people edit
+before it. If the text is deleted, or Source mode or a Git sync replaces the
+page text, the thread is detached. A detached thread stays in the panel under
+**Detached from the text** with its quoted text. A reply notifies the earlier
+participants of the thread. An `@username` mention notifies that person only if
+they can read the page. Nobody is notified about their own comment. The
+notification appears in the bell and opens the page. Comment notifications
+disappear when the comment is deleted, when the page goes to the trash, or when
+you lose the right to read the page. Moving a page to the trash hides its
+comments. Restoring the page shows them again. Deleting the page permanently
+deletes them. When a user is removed, the comments stay and show the author as
+**Former member**. Your browser reads the comments again when you open the page,
+when the window gets focus, after your own action and when a comment
+notification arrives. Other people's comments do not appear live. Share-link
+guests and visitors of a public site do not see comments. REST API, cookie or
+token (writes need a write-scope token):
+`GET`/`POST /api/pages/:id/comment-threads`,
+`PATCH /api/pages/:id/comment-threads/:threadId` (resolve or reopen),
+`POST /api/pages/:id/comment-threads/:threadId/comments` (reply), and
+`PATCH`/`DELETE /api/pages/:id/comment-threads/:threadId/comments/:commentId`.
+Comments on boards, tables and files, live push, and assistant or MCP comment
+tools do not exist yet.
 
 **Typed text is protected.** The editor and the shared document are compared
 after every change and any difference is repaired, so text cannot stay on
@@ -139,60 +256,25 @@ screen only. The browser keeps a local copy of the page and deletes it only
 once the server's own state shows that it holds your edits. When it does not,
 the header shows **Not saved** and closing the tab asks for confirmation. A
 page you may only view opens read-only. On the server, a failed write of the
-page file is retried and the newer live state wins over the older file the next
-time the page opens; page files are written atomically; and the text a live
-page held is saved in a backup table before the server replaces all of it (a
-file changed outside, an API or MCP body write, "Take the version from Git").
+content is retried until it commits. Postgres keeps the collaborative snapshot
+with the text. Before an API or MCP replacement reaches a live room, the old
+text is saved in a backup table.
 
-**Obsidian canvases (`.canvas`).** A canvas from an Obsidian vault (the open
-[JSON Canvas 1.0](https://jsoncanvas.org/spec/1.0/) format) is a page of its
-own in the tree, shown as it is and read-only: Folio never writes the file
-while showing or indexing it. The view is an infinite canvas with pan (drag,
-scroll), zoom (Ctrl/⌘ + wheel, pinch, `+` `-`, `0` for 100%) and a fit button;
-the first view fits the whole canvas, between 10% and 100%. Text cards are
-Markdown drawn by Folio's own reading view (Obsidian syntax included); a note
-card shows the note's title and its start, or the `#heading` / `#^block` it is
-narrowed to, and a double click or its label opens the note; an image, audio
-or video card shows the file; a web page card shows its domain and URL (no
-preview is fetched); groups are frames with their label and background image.
-The six preset colours use Obsidian's palette in light and dark, hex colours
-are used as written, and connections are drawn as Obsidian draws them, with
-sides, arrowheads, labels and colours. A card pointing at a page you may not
-open shows only "No access" — no title, no path. Text cards and group labels
-are searchable, their `#tags` are the canvas's tags, and its file cards and the
-links in its text cards count as links (backlinks, unresolved links). A file
-that is not a valid canvas opens on a readable error; a canvas over 8 MB, or the
-part of it over 5,000 cards / 10,000 connections, is not shown. Properties live
-in a sidecar `.folio/<path>.props.yaml`, as for a whiteboard. **The name is the
-file name, as in Obsidian:** "Rename" in the tree menu of a canvas or a base takes
-any valid file name (Unicode and spaces, such as "Sprint notes"; no `/ \ : * ? " < > |`,
-no leading or trailing dot, up to 200 bytes), keeps the extension, and moves the
-property sidecar, the links to the file (wikilinks, Markdown links, file cards of
-other canvases, in a vault too) and the page id along in one commit; a name that is
-taken is refused. When a page a canvas points at is renamed or moved in Folio, its
-file cards and the links in its text cards follow in every space, a vault included,
-only the changed path strings rewritten. **Convert to Folio
-board** (editors, in the canvas toolbar) makes a new whiteboard next to the
-canvas, in one commit by you, and lists first what changes: Markdown becomes
-plain text, text longer than its card is cut, note cards become a title with a
-link, images over 1.5 MB (4 MB together) become linked cards, audio, video and
-web page cards become links, group background images and nesting are dropped,
-curved connections become right-angled arrows. The canvas itself always stays.
-
-**Obsidian Bases (`.base`).** A base from an Obsidian vault is a page of its own
+**Bases (`.base`).** A base is a page of its own
 in the tree (kind `base`). It is not storage but a **query**: the file holds
 filters, formulas and views, and the rows are the pages of the same space that
 you may open. Access is applied inside the query, as in search and the graph:
 space membership, page access, `.agent/**` for administrators only, `_templates/**`
 never, no folders. Any page can be a row: documents, data tables and forms (their
-front matter), whiteboards, PDFs, Office files and other bases (their sidecar
+front matter), whiteboards, PDFs, Office files and other bases (their stored
 properties); attachments are not rows. The base's id lives only in the page
-index and its title is the file name without `.base`; Folio never rewrites the
+index and its title is the file name without `.base`; Sotai never rewrites the
 file while showing or indexing it. Broken YAML opens a readable error page with
 the line number.
 
 - **Views.** Table, cards (the cover comes from an `image:` property: a link to
-  an image, a URL or a `#hex` colour) and list (with markers). `kanban`, `map`
+  an image, a URL or a `#hex` colour), list (with markers) and board (see
+  **Tasks** below). `kanban`, `map`
   and plugin views show "not supported yet" and fall back to a table. Group by
   one property (with `groupOrder`, including rows with no value), sort by
   several keys, limit, column summaries (Average, Min, Max, Sum, Range, Median,
@@ -227,9 +309,8 @@ the line number.
   on a 409 the view refreshes and says so). Only rows you can edit are
   editable (editor or above on that page; a restricted page needs its owner or
   an edit grant; a read-only token cannot), and only note properties, never
-  `file.*` or `formula.*`. Folio's own keys with a foreign value are read-only
-  (for example `status: deprecated` on a document in a native space; in a vault
-  `status` is an ordinary property and `todo` is editable), and labels follow the rules of the
+  `file.*` or `formula.*`. Sotai's own keys with a foreign value are read-only
+  (for example `status: deprecated` on a document), and labels follow the rules of the
   properties API.
 - **Visual editor** ("Configure", editors on the base page). Views (add, rename,
   delete, layout, column order, sort, group, summaries, limit, card image),
@@ -237,8 +318,7 @@ the line number.
   groups; raw expressions are kept as text), formulas and display names, and a
   raw YAML tab. Saving is `PUT /api/pages/:id/base` with an etag. The writer
   keeps unchanged top-level blocks and unchanged views byte for byte, comments
-  and unknown keys included, and the write is one debounced commit authored by
-  you.
+  and unknown keys included. Saving creates a content version.
 - **Creating.** "+ → New base" in the sidebar and the tree, and "New base" in
   the quick switcher (the starter is one table view filtered to the folder it is
   created in). "Save as base…" in the quick switcher's search (editors, inside a
@@ -252,12 +332,12 @@ the line number.
   code fence; `kind:base` works in search.
 - **API and MCP.** `GET /api/pages/:id/base?view=&offset=&limit=`,
   `GET /api/pages/:id/base/source`, `PUT /api/pages/:id/base` and
-  `POST /api/spaces/:space/base/preview`. MCP has a read-only `query_base` tool
-  (`limit` 1 to 500, default 100) and a `save_base` tool that creates a `.base`
+  `POST /api/spaces/:space/base/preview`. MCP has a read-only `sotai_query_base` tool
+  (`limit` 1 to 500, default 100) and a `sotai_save_base` tool that creates a `.base`
   or replaces its YAML (invalid YAML is refused with the line number, and the
-  answer carries a preview of the first view); `read_page` on a base returns
-  its YAML and `fetch` renders the rows as a Markdown table. Public sites refuse
-  `query_base`.
+  answer carries a preview of the first view); `sotai_read_page` on a base returns
+  its YAML and `sotai_fetch` renders the rows as a Markdown table. Public sites refuse
+  `sotai_query_base`.
 - **Not yet.** `kanban` and `map` views, editing cells inside an embedded `base`
   block, attachments as rows, `![[x.base]]` embeds, autocomplete in the formula
   editor, `html()` / `image()` / `icon()`, relative dates by the viewer's time
@@ -269,11 +349,11 @@ progress marks first), each with a name on hover. Reactions appear as chips with
 shape, click a chip to add or remove yours, and the tooltip names who reacted.
 They sync in real time, two people reacting at once both keep theirs, people
 with the viewer role, or anyone in View mode, see them but cannot add any, and they are not part of the
-board's SVG file or Git history.
+board's exported SVG.
 
 ## 4. Offline mode
 
-Folio keeps working when the connection does not.
+Sotai keeps working when the connection does not.
 
 - **Documents and whiteboards you have opened on the device stay editable**
   without a connection.
@@ -290,112 +370,58 @@ Folio keeps working when the connection does not.
 - If the server refuses to create the page (no rights, the space was deleted),
   the page stays on the device with the reason and a "Retry" button.
 - The editor for whiteboards is fetched ahead of time, a few seconds after
-  Folio opens, so a board can be created offline even if none was opened
+  Sotai opens, so a board can be created offline even if none was opened
   before.
 
 Need a connection: data tables, forms, file uploads, templates, and a page
-that was never opened on this device. Folio itself is loaded from the server,
+that was never opened on this device. Sotai itself is loaded from the server,
 so a browser closed without a connection cannot open it again until the
 connection is back.
 
-## 5. Git
+## 5. History and restore
 
-- A space can be created empty, **cloned from a remote repository**, or
-  connected to a repository later. Several spaces can live in one repository
-  in different folders.
-- Edits are written to disk immediately, and **the commit is made after about
-  90 seconds of quiet** in the space. Right after saving, the history may
-  still be empty.
-- The synchronization state is visible in the interface: local, clean,
-  syncing, ahead, behind, conflict, error — with the number of commits and who
-  synchronized last.
-- **Conflicts** are listed for the whole space.
-- **"Take the version from Git"** — one button that brings the space into
-  exact agreement with the remote branch. It is destructive by design (local
-  changes are discarded), but the state is first saved into a backup branch
-  `folio-backup/<timestamp>`, so it can be rolled back.
-- **Front matter from other tools is kept.** Folio manages only its own keys
-  (`id`, `order`, `status`, `icon`, `cover`); everything else — `title`,
-  `sidebar_position`, `slug`, `tags`, `description` from Docusaurus, MkDocs,
-  Hugo or Jekyll, comments, lists, quoting — stays byte for byte when a page is
-  saved, copied or duplicated.
-- **A light footprint in a product repository.** When a space is bound to a
-  folder of a repository (a root path such as `docs/`), Folio does not write an
-  `id` into the files — not on the first scan, not when a page is created or
-  edited; the id lives in Folio's index and survives moves, renames, copies and
-  restores from the trash. The space's metadata file goes inside that folder as
-  a dotfile, `docs/.<slug>.folio`, which site generators ignore, not into the
-  repository root. Spaces that already carry ids in their files keep working
-  as they are.
-- **An Obsidian vault connects without changing a single file.** When the
-  repository (or the folder you pick) contains `.obsidian/`, the "new space"
-  dialog says so. A space made from a repository that already has files of its
-  own is created with a light footprint by default, with or without
-  `.obsidian/` (a gitignored `.obsidian`, a plain notes repo, a GitHub Wiki),
-  even if it is the whole repository; only an empty repository and one that
-  already was a Folio space (`<slug>.folio` at its root) get the native mode: no `id` is written into the files, the metadata file is
-  a dotfile (`.<slug>.folio`) at the root, and `git status` stays clean after
-  the scan. The "Light footprint (no ids in files)" checkbox can also be turned
-  on by hand, in that dialog and later in the space menu ("Indexing & files…");
-  a space bound to a sub-folder is always light. Existing spaces that carry ids
-  in their files are not changed.
-- **What the scan skips is set per space.** `.obsidian/`, `.trash/` and `.git/`
-  (like every other dotfile or dot-folder; `.agent` at the root is the one
-  exception) and the `assets` folder are always skipped. A space administrator
-  can add their own entries: names of **top-level** files and folders, `*` for
-  any characters, a trailing `/` for folders only (`Templates/`, `draft-*`),
-  up to 50, case-insensitive. Saving a changed list re-indexes the space — pages
-  under a newly skipped entry leave the index, pages under a released one enter
-  it — and never touches the files. Space menu → "Indexing & files…", or
-  `PATCH /api/spaces/:space/scan-settings`.
-- **Obsidian wikilinks are indexed and follow renames and moves.** `[[Note]]`,
-  `[[Note|alias]]`, `[[Note#Heading]]`, `[[Note#^block]]`, `![[Note]]` and
-  `![[image.png]]` (outside code blocks and inline code) count as links: they
-  appear in backlinks and in the unresolved-link list. They are resolved the way
-  Obsidian does ("shortest path when possible"): a name without an extension
-  means `name.md`; a path is tried from the page's folder, from the space root,
-  and as the tail of a longer path; a bare name finds the one page of that name
-  anywhere (with several, the one nearest to the page's folder); case does not
-  matter; `%20` is read both literally and decoded. When a page is renamed or
-  moved, the wikilinks that point at it are rewritten in the same form —
-  `[[Old|alias]]` becomes `[[New|alias]]`, `#heading`, `#^block` and the `!` of
-  an embed stay; a bare name is left alone when a move keeps it unambiguous, a
-  `[[folder/page]]` path follows the page, and an explicit `[[../page]]` also
-  follows a page that moved itself. Nothing else in the file changes. Folio
-  does not create wikilinks (the `[[` picker in the editor still inserts a
-  relative link), but it shows them (see section 2).
-- **Page history**: the list of commits and a view of any revision. For a
-  PDF or Office page each version shows its file name and size, can be
-  downloaded (a PDF can also be previewed), and can be restored.
-- Separately from Git there is **undo for structural actions** (create, copy,
-  rename, move, delete) — your own only, and only if nothing has changed
-  since.
-- **Git access** (user menu): saved tokens for GitHub and GitLab are used
-  automatically for repositories on the same host, and list your repositories
-  in the "create space" dialog. On an instance with a GitHub OAuth App
-  configured, **"Connect with GitHub"** saves github.com access in one click
-  instead of pasting a token (see `INSTALL.md`).
+Postgres holds an append-only version table. A REST body write, MCP update,
+rename, move or restore creates a version in its transaction. Collaborative
+editing creates a version after 90 seconds without a committed flush.
+
+History lists revisions and lets you view or restore a version. Binary history
+reads the asset blob for that revision without text decoding. Structural undo
+covers create, copy, move, rename and delete. Trash retains content in Postgres;
+restore assigns fresh node ids and preserves restrictions and grants.
 
 ## 6. Access
 
+- **Sign-in**: email and password, or "Sign in with Microsoft" (Entra ID)
+  when the operator configures it. A new Microsoft user is not an
+  administrator, and a Microsoft sign-in is never linked to an existing
+  password account with the same email. A signed-in user can link their own
+  Microsoft account in **Settings** (**Link Microsoft account**): the
+  Microsoft account must have the same email and come from an allowed
+  tenant, and a user has at most one. Sign-in failures are rate-limited.
+  Sessions last 30 days by default. A disabled user is refused everywhere
+  (browser, tokens, MCP, live editing): disabling ends their sessions and
+  closes their open connections. The last active instance administrator
+  cannot be disabled or demoted.
 - **Roles in a space**: `admin`, `editor`, `viewer`.
 - **Space visibility**: `private` (explicit members only), `instance` (any
   active user may view) or `public` (any active user may view, and anyone on
   the internet may read it as a website, see section 7).
 - **Rights on a single page** can be narrower than the role in the space.
-- **The instance administrator does not see the content of spaces** they are
-  not a member of: they manage users and invitations, but the pages are closed
-  to them. They can grant access to themselves — and that is written to the
-  audit log and shown with a mark.
-- **Invitations** — links with preset roles, an expiry date and a usage limit.
-  A signed-in person can accept one with the current account, or sign out to
-  use another account.
+- **Instance administrators** can read live resources without a grant.
+  Admin-only content reads are recorded in the space audit. Admin status does
+  not grant content editing rights, and agents do not receive admin read.
+  Administrators can apply space grants and revokes from the access matrix.
+- **Invitations** — the only way to get an account (one bootstrap address of
+  the operator excepted). An instance administrator creates them. Each is
+  tied to one email address, works once, expires (7 days by default, 90 at
+  most) and can be revoked. A signed-in person can accept one with the
+  current account, or sign out to use another account.
 - **Access requests**: a user who runs into a 403 sends a request; the space
   administrators are notified and decide.
 
 ## 7. Sharing outside
 
-A link to a page for people without an account: view or edit, optionally
+A read-only link to a page for people without an account, optionally
 "with child pages". There is also a `.md` form of the link that returns plain
 Markdown — convenient for external agents.
 
@@ -404,12 +430,9 @@ restrictions, nor anything below it: such a page is shared only by a link
 made for that page itself. This is checked on every visit, so restricting a
 page later also removes it from links that already exist. Of the space's
 files, a guest gets only those of the pages the link covers and the images
-and attachments those pages embed or link to. A link is a credential, so
-links are listed, created and revoked only in the browser, never with an API
-token.
-
-Edits made by a guest through such a link reach Git with the matching
-authorship.
+and attachments those pages embed or link to. A link is a credential. Creation and listing require a browser session.
+Revocation also accepts the owner's scoped MCP OAuth token when its authority
+allows sharing. Link readers cannot edit pages.
 
 ### Publish a space as a website
 
@@ -423,17 +446,17 @@ it exactly as they read a space with `instance` visibility.
   `PUBLIC_SITES_DOMAIN` and the administrator picked a label (lowercase
   letters, digits and hyphens). A custom domain such as `docs.example.com`
   works when the host has a CNAME to the instance and the reverse proxy routes
-  it to Folio. A subdomain and a domain belong to one space each. The
+  it to Sotai. A subdomain and a domain belong to one space each. The
   operator's part is in [INSTALL](INSTALL.md#public-sites).
 - **What a visitor sees.** The page tree, breadcrumbs, search inside the space,
   documents, data tables (live, read-only), whiteboards as pictures, forms
-  (view only: submitting needs a Folio account), PDF and Office files, the
+  (view only: submitting needs a Sotai account), PDF and Office files, the
   images and files that public pages use. On a phone the tree folds behind a
-  menu button. The footer has "Powered by Folio" and "Sign in" links.
+  menu button. The footer has "Powered by Sotai" and "Sign in" links.
 - **Downloads** (opt-in per space): a page as Markdown, PDF or DOCX. PDF and
   DOCX are rate limited per address (`PUBLIC_EXPORT_PER_MINUTE`, default 6); a
   visitor's search query is cut at 200 characters.
-- **Ask Folio AI** (opt-in per space, see section 11).
+- **Ask Sotai AI** (opt-in per space, see section 11).
 - **Never published**: pages with their own access restrictions, the `.agent`
   folder and templates. A restriction is not inherited by child pages, so each
   page that must stay closed needs its own lock. A raw file is served only if a
@@ -442,39 +465,23 @@ it exactly as they read a space with `instance` visibility.
   the site.
 - **Control.** Only administrators change visibility and publishing settings,
   from the browser (an API token is refused; the public demo allows it for the
-  Folio Handbook, without a subdomain or a custom domain). The
+  Sotai Handbook, without a subdomain or a custom domain). The
   decisions about publication (who sees the site, its addresses, downloads,
-  Folio AI, indexing, the primary address) live in the database, not in Git;
+  Sotai AI, indexing, the primary address) live in Postgres;
   changes are written to the audit log. Moving a space back to `instance` or
   `private` takes the site down within seconds, and the settings are kept for
   the next publication.
-- **Site & PDF settings and the `.folio/` folder.** How a space presents itself
-  outside the app lives in the repository, in a `.folio/` folder at the root of
-  the space's content (`docs/.folio/` for a space with a root path), and one
-  page edits it: space menu, **Site & PDF settings…**, at `/s/<space>/settings`
-  (space administrators). Tab **Site**: title, tagline, description (the
-  default meta description), language, social image, favicon and logo, with a
-  preview as a search result and as a link card, next to a summary of the
-  publication. Tab **Site appearance**: the site's stylesheet with a live
-  preview. Tab **PDF**: header, footer and print stylesheet, and a "Test PDF"
-  button. The files are `site.json`, `site.css`, `export.css`, `pdf-header.html`,
-  `pdf-footer.html` and `assets/` (png, jpg, webp, gif, svg, ico, woff, woff2;
-  up to 1 MB a file and 5 MB in total). Each file shows its path and an "Open
-  in repository" link. Every save is one commit, `settings: update
-  .folio/<files>`, with only those files in it, so unsaved page edits of other
-  people are not swept into it. Git is an equal editor: if a file changed in
-  the repository after the page was opened, the save is refused with a 409 and
-  the page shows the difference and offers the repository's version or yours.
-  PDF settings from before (the `export` section of `<slug>.folio` and
-  `<slug>.export.css`) are still read, and the first save of the PDF tab moves
-  them into `.folio/` in one commit. The "Powered by Folio" footer is not
-  configurable.
+- **Site & PDF settings.** Space administrators edit the title, language,
+  metadata, styles, header and footer in the space settings. Postgres holds
+  these values. Images and fonts are asset blobs with paths recorded in
+  Postgres. A stale etag returns 409 so one editor cannot overwrite another's
+  settings without seeing the change. The footer is not configurable.
 - **Site stylesheet.** `.folio/site.css` applies to the public site only, never
   inside the app. Before it is served, comments and `@import` are removed,
   `url()` keeps only `data:` images and fonts and files from `.folio/assets/`
   (anything else becomes `none`) and a file over 256 KB is not applied; the
-  editor shows the same warnings. Stable selectors are `.folio-site` and
-  `[data-folio-site-part="header|sidebar|main|footer|page"]`. No JavaScript and
+  editor shows the same warnings. Stable selectors are `.sotai-site` and
+  `[data-sotai-site-part="header|sidebar|main|footer|page"]`. No JavaScript and
   no third-party snippets.
 - **SEO.** The server renders a `<head>` for every public page: title (page
   title, then site title), description (the page's front matter `description`,
@@ -490,7 +497,7 @@ it exactly as they read a space with `instance` visibility.
   `unlisted`, with `lastmod`. The publishing dialog has an "Allow search engines
   to index this site" switch (on by default; off means `noindex`, `Disallow: /`
   and no sitemap) and a "Primary address" (automatic: custom domain, else
-  subdomain, else the address on this Folio; or one of them) that the canonical
+  subdomain, else the address on this Sotai; or one of them) that the canonical
   links and the sitemap use. The site answers on every address; only the
   canonical one is declared. In the public demo every site is `noindex`.
 - **Not yet.** There is no PDF preview before saving, no editor for the SEO
@@ -507,20 +514,27 @@ it exactly as they read a space with `instance` visibility.
   The API returns one entry per link, with its syntax, anchor, line and the
   line of text around it as context.
 - **A page index.** Every page is parsed once, with a real Markdown parser,
-  when it is scanned and when it is saved: headings (level, text and the same
+  when it is saved: headings (level, text and the same
   anchor the outline uses), block ids (`^id`), tags (`#tag` and `#a/b` in the
-  text, outside code and links, plus `tags:` in the front matter (`labels:` is read as a synonym; Folio never removes or moves it)),
+  text, outside code and links, plus `tags:` in the front matter (`labels:` is read as a synonym; Sotai never removes or moves it)),
   the whole front matter as properties, and links of every kind —
   `[text](path)`, images, `[[…]]`, `![[…]]`, HTML `<a href>` / `<img src>` and
   reference-style `[x]: path` — with their `#heading` / `#^block` anchor and
-  whether that anchor exists. Links are resolved in a second step for the
-  whole space, so a page created later picks up the links that were waiting
-  for it, and deleting a page turns the links to it into unresolved ones
-  instead of dropping them (restoring it from the trash resolves them again).
+  whether that anchor exists now (checked when the link is read). A page
+  created later picks up the links that were waiting for it, a rename or a
+  move updates the links to it, and deleting a page turns the links to it into
+  unresolved ones instead of dropping them (restoring it from the trash
+  resolves them again); these follow within 90 seconds, with no save of the
+  linking page. The index of a page always holds one saved revision, never an
+  older one after a newer one, and one metadata response shows one revision.
+  A REST or MCP save waits up to 2 seconds for the page's index. When the index
+  is not done by then, the save still answers 200 with the saved page and
+  `indexPending: true`; the index follows within 90 seconds. An edit in the
+  editor does not wait.
   REST: `GET /api/pages/:id/meta`, `GET /api/spaces/:space/tags`,
   `GET /api/spaces/:space/unresolved-links`, and `GET /api/spaces/:space/orphans`
-  (pages nothing links to); MCP: `get_page_metadata`, `list_unresolved_links`,
-  `list_orphans`. Access is applied inside the query, as in search: tag and
+  (pages nothing links to); MCP: `sotai_get_page_metadata`, `sotai_list_unresolved_links`,
+  `sotai_list_orphans`. Access is applied inside the query, as in search: tag and
   backlink counts never include pages you cannot open, and a link to such a
   page looks like a link to nothing. The interface for all this comes in the
   next waves.
@@ -543,14 +557,14 @@ it exactly as they read a space with `instance` visibility.
   query, as in search: a page you cannot open is never a node, a ghost or an
   edge. Past 10,000 readable pages the most recently changed 10,000 are kept and
   the view suggests the local graph. REST: `GET /api/spaces/:space/graph` and
-  `GET /api/pages/:id/graph?depth=&direction=`; MCP: `get_graph`. The graph is
+  `GET /api/pages/:id/graph?depth=&direction=`; MCP: `sotai_get_graph`. The graph is
   drawn on a canvas by a small layout engine that loads only when a graph is
   opened.
-  Links written the Folio way count like any other: the page URL "Copy link"
+  Links written the Sotai way count like any other: the page URL "Copy link"
   gives, a pasted page address, `/s/<space>/p/<id>` (what the assistant and MCP
   write), the space home `/s/<space>` and a folder route, root-relative or on
   the instance's own host (`PUBLIC_URL`). They feed the graph, backlinks,
-  orphans, unresolved links, bases and `get_backlinks`, across spaces too: a
+  orphans, unresolved links, bases and `sotai_get_backlinks`, across spaces too: a
   page of another space that you may open appears in the graph labelled
   "space / title" in its own colour. The "Tree structure" toggle (on by
   default) adds the page tree's parent → child lines, dashed, so nested pages
@@ -563,13 +577,19 @@ it exactly as they read a space with `instance` visibility.
   itself.
 - **Moving or renaming a page keeps links working**: relative links and images
   inside the page (and its subtree) are recalculated for the new location, and
-  links to it from other pages are rewritten. The change is one commit,
+  links to it from other pages are rewritten. The change creates a content version,
   `docs: move <old> -> <new>` (`docs: rename …` for a slug).
-- A **welcome wizard** for someone with no space yet: choose a document, a
-  whiteboard or a data table to start with, read a short overview of Folio and
-  of the assistant, and the first space is created with that page open. The
-  same tour is in the account menu ("Welcome tour") at any time; with spaces
-  already there it creates the page in the one you were last in.
+- A first-run start screen for an instance administrator offers Confluence
+  import, a blank space or a starter template. Import reports survive a server
+  restart. Users with no space access can sign out and ask their admin.
+- One-time hints explain Ask AI, the graph and tables. Hint dismissal follows
+  your account.
+- **Tours** (user menu or quick switcher) lists one guided tour per feature
+  area: welcome, find your way, make it yours, stay in touch, work offline and
+  bring content in. A ring travels to the control of each step and dims the
+  page around it; you make every click, and the tour moves only when you do. A
+  tour your space cannot carry says why. Your first visit to a space offers the
+  welcome tour once. With reduced motion, the ring jumps instead of travelling.
 - **Duplicate** and **Copy to…** in the page menu. Duplicate puts a copy
   next to the original, child pages included; Copy to… puts it under any
   page of any space you can edit, with or without the child pages. Every
@@ -584,35 +604,25 @@ it exactly as they read a space with `instance` visibility.
 
 - **Properties panel** (collapsed by default): the page's front matter keys with
   types `text`, `number`, `checkbox`, `date`, `datetime`, `list`, `tags`,
-  `aliases`. Types come from `.folio/properties.json` in the repository, or from
-  `.obsidian/types.json` when that file is absent. Saving rewrites only the front
-  matter block; every other byte of the file stays. `id` cannot be changed, and a
-  Folio key holding a value Folio would not write itself (`status: deprecated`)
-  is shown as a foreign value and never overwritten (except `status` in a vault, see
-  below). **Reading mode is read-only:** properties are shown there, and added,
+  `aliases`, `person`. Property type settings live in Postgres. A save changes the
+  front matter and preserves the body. `id` cannot be changed. A reserved key
+  with a foreign value is shown without overwriting it.
+  **Reading mode is read-only:** properties are shown there, and added,
   edited or removed in Live and Source.
 - **Properties update live.** When someone else changes a page's properties — in
-  the panel, in a base cell, through MCP, by renaming a tag or with a Git sync —
+  the panel, in a base cell, through MCP or by renaming a tag —
   everyone who has the page open and may read it sees the change without a reload,
   and the bases of that space refresh. A field you are typing into is never
   overwritten: it shows "Someone else changed this to …", Enter keeps your value,
   Esc takes theirs, and changes to other keys are merged.
-- **`status` in an Obsidian vault or a repository with files of its own is an
-  ordinary property:** any value (`todo`, `doing`, `In Review`), editable in the
-  panel and in a base cell, typed like any other key. Folio's own page status reads
-  only `draft`, `published` and `archived` from it and takes anything else as
-  `published`. In a native Folio space `status` stays Folio's key (draft, published,
-  archived).
 - **Properties on data tables, forms, boards and files** (PDF, Office): the same
   panel, as a thin row above the page with "Properties (N)" at its top left.
-  A table or a form keeps them in its own front matter, next to Folio's reserved
+  A table or a form keeps them in its own front matter, next to Sotai's reserved
   keys (the table schema, the form fields): those are never shown, never edited,
   and a table or form save never drops the properties. A board or a file keeps
-  them in a sidecar, `.folio/<path>.props.yaml` (`docs/report.pdf` →
-  `.folio/docs/report.pdf.props.yaml`): created with the first property, deleted
-  with the last, one commit per save, and it follows the page through renames,
+  them in Postgres, linked to the page. Properties follow renames,
   moves, the trash and a restore. Their tags and properties work in search
-  (`tag:`, `prop:`) and in MCP `get_page_metadata`; whoever can edit the page can
+  (`tag:`, `prop:`) and in MCP `sotai_get_page_metadata`; whoever can edit the page can
   edit them.
 - **Tags:** a tag tree in the sidebar (`a/b` nests), a list of a tag's pages and a
   **bulk rename** (`#tag` in the text and `tags:` in the front matter, plus the
@@ -668,7 +678,7 @@ answers from 14:05 were restored. Clear", and are dropped once the response is s
 Leaving the page with unsent answers shows the browser's warning. File contents and
 sensitive field types are never stored.
 
-## 11. Folio AI
+## 11. Sotai AI
 
 An assistant in the side panel with two modes: **Ask** (read only) and
 **Agent** (read and write). Each person adds a Cursor API key in their account
@@ -682,7 +692,7 @@ checked on the server, not only in the interface.
 the space, visible to and editable by space administrators only. Everything in
 it — the agent's role, tone, glossary, rules, templates — is added to every
 assistant run in that space, in Ask and Agent modes alike. Each space can
-therefore have an agent of its own, and its instructions are versioned in Git
+therefore have an agent of its own, and its instructions are versioned in Postgres
 like any other page. About 60,000 characters of instructions are used; if
 there is more, whole pages at the end are left out and the assistant is told
 so.
@@ -712,7 +722,7 @@ already have. Cursor is supported today; other providers are coming soon.
 **Who pays: personal, space and instance keys.** A run uses the first key that
 exists, in this order: the person's own key, the key of the space the question
 is asked in, the key of the instance, `CURSOR_API_KEY` from the server
-environment. A space administrator sets the key of a space (space menu, "Folio
+environment. A space administrator sets the key of a space (space menu, "Sotai
 AI key"); an instance administrator sets the instance key (the "Shared key"
 tab of Assistant analytics) and can turn personal keys off so that everyone
 uses the shared one: a stored personal key is then ignored and the form for
@@ -722,14 +732,14 @@ returned by the API (only the key's name, the Cursor account and who set it
 and when) and every change is written to the audit log. The public demo
 cannot change them.
 
-**Ask Folio AI on a public site.** A space administrator can let visitors of a
+**Ask Sotai AI on a public site.** A space administrator can let visitors of a
 published space ask questions (opt-in per space; "Ask AI about this space" on
 the site). Visitors are anonymous. The run is **Ask mode only**, confined to
 that one space and to its public pages: it cannot write, cannot read page
 history, and a page that is restricted, in `.agent` or a template is "not
 found" to it, like any other page that does not exist. It uses the key of the
 space, else of the instance, else `CURSOR_API_KEY`; the owner of that key pays,
-and without any key the site says Folio AI is not set up. A conversation is
+and without any key the site says Sotai AI is not set up. A conversation is
 tied to the browser that started it by a random token (only its hash is
 stored). Questions are rate limited per address and per site
 (`PUBLIC_ASSISTANT_RUNS_PER_HOUR`, default 20; `PUBLIC_ASSISTANT_SPACE_RUNS_PER_HOUR`,
@@ -742,31 +752,17 @@ work continues; come back and read on from where it stopped.
 
 ## 12. Integration for external tools (MCP)
 
-The `/mcp` endpoint with a personal access token (`folio_pat_…`), scopes
-`read` and `write`. 40 tools: listing spaces and trees, reading a page,
-search (plus `search` and `fetch` for ChatGPT deep research), creating and updating pages, resolving a Folio link, backlinks
+The `/mcp` endpoint with a personal access token (`folio_pat_…`) or an OAuth
+connection, scopes `read` and `write`. 45 tools: listing spaces and trees, reading a page,
+search (plus `sotai_search` and `sotai_fetch` for ChatGPT deep research), creating and updating pages, resolving a Sotai link, backlinks
 with context, a page's metadata (outline, tags, properties, links), a space's
 unresolved links and orphan pages, the link graph of a space or a page's neighbourhood, the rows of an Obsidian base (and creating or replacing one), a space's tags and property keys, renaming a tag across a space, setting a page's properties, history and reading a page at a given
-commit, working with whiteboards (and converting an Obsidian canvas into one), a full set of operations on data tables (rows, columns, views), and building forms with the table their answers go to.
+revision, working with whiteboards, a full set of operations on data tables (rows, columns, views), building forms with the table their answers go to, and uploading an attachment in chunks.
 See [MCP.md](MCP.md).
-
-### Link previews in Slack and Microsoft Teams
-
-A Folio link pasted into Slack or Teams unfurls into a card: icon and title,
-`Space / Parent / Page`, the first lines of text, the section headings, tags,
-the last update and who made it, and for a data table its rows and columns. Each
-person connects their own Folio account once, from the chat app, through
-Folio's own OAuth consent screen, and the card is built with that person's
-access: a page they cannot open gives a card with no title at all. Because a
-preview is seen by the whole conversation, a page restricted to specific people
-shows its title only. Share links and public-site pages unfurl for anyone.
-People disconnect in API tokens → Chat apps; instance administrators see the
-setup and every connection in Administration → Chat integrations. Setup:
-[CHAT-PREVIEWS.md](CHAT-PREVIEWS.md).
 
 ## 13. Import, export and the rest
 
-**Privacy of the installation.** Folio sends no telemetry. An optional hook for
+**Privacy of the installation.** Sotai sends no telemetry. An optional hook for
 a PostHog project of your own (`FOLIO_POSTHOG_KEY`) exists for people running
 a public demo; with no key set, no analytics library is loaded and no
 connection is opened. Likewise opt-in: error reporting to a Sentry project of
@@ -785,17 +781,25 @@ See [INSTALL](INSTALL.md).
   Excalidraw boards.
 - **File upload**: images, and also pdf/docx/xlsx/pptx — they become pages in
   the tree.
-- **Images in the repository**: a space admin can turn on "Store images in the
-  repository" (space menu → Image storage). New pasted or dropped images then go
-  to `assets/` in the space's folder (`docs/assets/` for a space with a root
-  path), are committed with the page, and are linked by a **relative** path
-  (`../assets/diagram.png`), so they also show on GitHub. By default images are
-  kept in Folio's storage; images already in pages do not move.
+- **Import Markdown**: a folder or one zip, from **Import Markdown** in the
+  sidebar menu. The import creates a new folder in the space you choose and
+  keeps the source tree. Relative links, wikilinks and embeds between imported
+  pages keep working. Referenced images and files become attachments; files
+  that no page references are skipped. Limits: 5,000 entries, 2,000 pages,
+  1 MiB per page, 50 MiB per file, a 50 MiB zip and 250 MiB in total. A page
+  that fails does not stop the others. The report lists every failed and
+  skipped file with its reason.
+- **PDF text** becomes available in search and MCP `sotai_read_page` after local
+  English OCR. Each page has a text marker. The original PDF stays unchanged.
+  Replace and restore select the text for the current file version.
+- **Images and attachments** use the asset store. Default attachment URLs are
+  `/a/<sha>/<filename>` capability URLs. Anyone who knows one can read it.
+  Space files have paths in Postgres and are served through space access checks.
 - **Replace a file page with a new version**: the tree menu item "Replace with
   new version…", a button in the page header (editors), or a file dropped
   on the open page. The page keeps its id, link, place in the tree, access and
   stars; a different file type renames the file and rewrites links to it.
-  Every replace is a commit of its own, an "Undo" toast restores the previous
+  Every replace creates a version, an "Undo" toast restores the previous
   version, and the history panel restores any older one.
 - **Export**: `md`, `pdf`, `docx`, `yaml`, print, and a zip of the whole
   space. Export with child pages and custom page headers and footers for a
@@ -804,9 +808,13 @@ See [INSTALL](INSTALL.md).
   headers say so.
 - **Trash** with restore. Deleting a page that has children takes them along,
   and restoring brings them back.
-- **Notifications** about access requests, delivered instantly.
-- **Interface languages**: English and Ukrainian; a new language is a set
-  of bundle files. Content is not translated — it is data.
+- **Notifications** about access requests, comments and task assignments, delivered instantly.
+- **Interface languages**: English (the default), Spanish, French, German,
+  Portuguese, Italian, Chinese (Simplified), Japanese, Russian, Swedish and
+  Estonian. Ukrainian was removed on 2026-11-15: a person or an instance that had
+  chosen it sees English. A new language is a set of bundle files plus its code in
+  `uiLanguageSchema`, `LANGUAGE_NAMES` and the two language `CHECK`s. Only the
+  language in use downloads. An administrator can set a default under **General**. Content is not translated — it is data.
 - **Theme**: light, dark, system.
 - **Mobile**: responsive layout, a separate mobile mode for tables. There is
   no separate app.

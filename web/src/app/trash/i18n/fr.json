@@ -1,0 +1,19 @@
+{
+  "trash": {
+    "emptyOutcomeUnknown": "Impossible de confirmer si la corbeille a été vidée. Vérifiez la liste avant de réessayer.",
+    "filters": {
+      "from": "De",
+      "to": "À"
+    },
+    "pagination": {
+      "range": "{{from}}–{{to}} sur {{total}}",
+      "prev": "Retour",
+      "next": "Suivant"
+    },
+    "confirmName": {
+      "label": "Saisissez le nom pour confirmer",
+      "hint": "La suppression définitive s'active lorsque le nom correspond.",
+      "matches": "Le nom correspond. La suppression définitive est activée."
+    }
+  }
+}

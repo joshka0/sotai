@@ -23,6 +23,7 @@ describe('loadedBundleId', () => {
       '<html><head><script type="module" crossorigin src="/assets/index-AAAA1111.js"></script></head><body></body></html>',
       'text/html',
     );
+
     expect(loadedBundleId(doc)).toBe('index-AAAA1111.js');
   });
   it('is null without a built entry (development)', () => {
